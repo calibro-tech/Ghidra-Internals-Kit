@@ -1,0 +1,398 @@
+{
+  "name": "ValGen",
+  "comment": "The bytecode generator for a specific value (operand) access.\n\n\nThe JitCodeGenerator selects the correct generator for each input operand using\n#lookup(JitVal) and each output operand VarGen#lookup(JitVar). The op generator\nhas already retrieved the JitOp whose operands are of the JitVal class.\n\n\n\nVarnode Type\nUse-Def Type\nGenerator Type\nRead Bytecodes / Methods\nWrite Bytecodes / Methods\n\n\nVarnode#isConstant()\nJitConstVal\nConstValGen\nOp#ldc__i(Emitter, int)\n\n\nVarnode#isUnique(),\nVarnode#isRegister()\n\nJitInputVar,\nJitLocalOutVar,\nJitMissingVar\nInputVarGen,\nLocalOutVarGen\nOp#iload(Emitter, Local), Op#lload(Emitter, Local),\nOp#fload(Emitter, Local), Op#dload(Emitter, Local)\nOp#istore(Emitter, Local), Op#lstore(Emitter, Local),\nOp#fstore(Emitter, Local), Op#dstore(Emitter, Local)\n\n\nVarnode#isAddress()\nJitDirectMemoryVar,\nJitMemoryOutVar\nDirectMemoryVarGen,\nMemoryOutVarGen\nJitCompiledPassage#readInt1(byte[], int),\nJitCompiledPassage#readLong1(byte[], int), etc.\nJitCompiledPassage#writeInt1(int, byte[], int),\nJitCompiledPassage#writeLong1(long, byte[], int), etc.\n\n\n*indirect\nJitIndirectMemoryVar\nNone\n\n",
+  "javadoc": "The bytecode generator for a specific value (operand) access.\n\n\u003cp\u003e\nThe {@link JitCodeGenerator} selects the correct generator for each input operand using\n{@link #lookup(JitVal)} and each output operand {@link VarGen#lookup(JitVar)}. The op generator\nhas already retrieved the {@link JitOp} whose operands are of the {@link JitVal} class.\n\n\u003ctable border\u003d\"1\"\u003e\n\u003ctr\u003e\n\u003cth\u003eVarnode Type\u003c/th\u003e\n\u003cth\u003eUse-Def Type\u003c/th\u003e\n\u003cth\u003eGenerator Type\u003c/th\u003e\n\u003cth\u003eRead Bytecodes / Methods\u003c/th\u003e\n\u003cth\u003eWrite Bytecodes / Methods\u003c/th\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@link Varnode#isConstant() constant}\u003c/td\u003e\n\u003ctd\u003e{@link JitConstVal}\u003c/td\u003e\n\u003ctd\u003e{@link ConstValGen}\u003c/td\u003e\n\u003ctd\u003e{@link Op#ldc__i(Emitter, int) ldc}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@link Varnode#isUnique() unique},\u003cbr/\u003e\n{@link Varnode#isRegister() register}\u003cbr/\u003e\n\u003c/td\u003e\n\u003ctd\u003e{@link JitInputVar},\u003cbr/\u003e\n{@link JitLocalOutVar},\u003cbr/\u003e\n{@link JitMissingVar}\u003c/td\u003e\n\u003ctd\u003e{@link InputVarGen},\u003cbr/\u003e\n{@link LocalOutVarGen}\u003c/td\u003e\n\u003ctd\u003e{@link Op#iload(Emitter, Local) iload}, {@link Op#lload(Emitter, Local) lload},\n{@link Op#fload(Emitter, Local) fload}, {@link Op#dload(Emitter, Local) dload}\u003c/td\u003e\n\u003ctd\u003e{@link Op#istore(Emitter, Local) istore}, {@link Op#lstore(Emitter, Local) lstore},\n{@link Op#fstore(Emitter, Local) fstore}, {@link Op#dstore(Emitter, Local) dstore}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@link Varnode#isAddress() memory}\u003c/td\u003e\n\u003ctd\u003e{@link JitDirectMemoryVar},\u003cbr/\u003e\n{@link JitMemoryOutVar}\u003c/td\u003e\n\u003ctd\u003e{@link DirectMemoryVarGen},\u003cbr/\u003e\n{@link MemoryOutVarGen}\u003c/td\u003e\n\u003ctd\u003e{@link JitCompiledPassage#readInt1(byte[], int) readInt*},\n{@link JitCompiledPassage#readLong1(byte[], int) readLong*}, etc.\u003c/td\u003e\n\u003ctd\u003e{@link JitCompiledPassage#writeInt1(int, byte[], int) writeInt*},\n{@link JitCompiledPassage#writeLong1(long, byte[], int) writeLong*}, etc.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e*indirect\u003c/td\u003e\n\u003ctd\u003e{@link JitIndirectMemoryVar}\u003c/td\u003e\n\u003ctd\u003eNone\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/table\u003e\n@implNote Memory-mapped registers are treated as {@code memory} varnodes, not {@code register},\n          because they are shared by all threads. \u003cb\u003eTODO\u003c/b\u003e: A {@link JitConfiguration} flag\n          that says \"the machine is single threaded!\" so we can optimize memory accesses in the\n          same manner we do registers and uniques.\n@implNote The memory variables are all generally handled as if ints, and then {@link Opnd type\n          conversions} are applied if necessary to access them as floating point.\n@implNote {@link JitMissingVar} is a special case of {@code unique} and {@code register} variable\n          where the definition could not be found. It is used as an intermediate result in the\n          {@link JitDataFlowModel}, but should be converted to a {@link JitOutVar} defined by a\n          {@link JitPhiOp} before it enters the use-def graph.\n@implNote {@link JitIndirectMemoryVar} is a singleton dummy used in the {@link JitDataFlowModel}.\n          It is immediately thrown away, as indirect memory access is instead modeled by\n          {@link JitLoadOp} and {@link JitStoreOp}.\n@see VarGen\n@param \u003cV\u003e the class op p-code value node in the use-def graph",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "lookup",
+      "comment": "Lookup the generator for a given p-code value use-def node",
+      "javadoc": "Lookup the generator for a given p-code value use-def node\n@param \u003cV\u003e the class of the value\n@param v the {@link JitVal} whose generator to look up\n@return the generator",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the JitVal whose generator to look up"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.var.ValGen\u003cV\u003e",
+        "type_short": "ValGen",
+        "comment": "the generator"
+      },
+      "throws": []
+    },
+    {
+      "name": "castBack",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN0\u003e",
+          "type_short": "Emitter",
+          "comment": ""
+        },
+        {
+          "name": "to",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.SimpleJitType\u003cTT,?\u003e",
+          "type_short": "SimpleJitType",
+          "comment": ""
+        },
+        {
+          "name": "from",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.SimpleJitType\u003cFT,?\u003e",
+          "type_short": "SimpleJitType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN1,TT\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "genValInit",
+      "comment": "Emit code to prepare any class-level items required to use this variable\n\nFor example, if this represents a direct memory variable, then this can prepare a reference\nto the portion of the state involved, allowing it to access it readily.\n\nThis should be used to emit code into the constructor.",
+      "javadoc": "Emit code to prepare any class-level items required to use this variable\n\u003cp\u003e\nFor example, if this represents a direct memory variable, then this can prepare a reference\nto the portion of the state involved, allowing it to access it readily.\n\u003cp\u003e\nThis should be used to emit code into the constructor.\n@param \u003cTHIS\u003e the type of the generated class\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param gen the code generator\n@param v the value\n@return the emitter with ...",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003cTHIS\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with ..."
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToStack",
+      "comment": "Emit code to read the value onto the stack",
+      "javadoc": "Emit code to read the value onto the stack\n@param \u003cTHIS\u003e the type of the generated class\n@param \u003cT\u003e the desired JVM type\n@param \u003cJT\u003e the desired p-code type\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param gen the code generator\n@param v the value\n@param type the desired p-code type\n@param ext the kind of extension to apply\n@return the emitter with ..., result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003cTHIS\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value"
+        },
+        {
+          "name": "type",
+          "type_long": "JT",
+          "type_short": "JT",
+          "comment": "the desired p-code type"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,T\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with ..., result"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToOpnd",
+      "comment": "Emit code to read the value into local variables\n\nNOTE: In some cases, this may not emit any code at all. It may simple compose the operand\nfrom locals already allocated for a variable being \"read.\"",
+      "javadoc": "Emit code to read the value into local variables\n\u003cp\u003e\nNOTE: In some cases, this may not emit any code at all. It may simple compose the operand\nfrom locals already allocated for a variable being \"read.\"\n@param \u003cTHIS\u003e the type of the generated class\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param gen the code generator\n@param v the value\n@param type the desired p-code type\n@param ext the kind of extension to apply\n@param scope a scope for generated temporary variables\n@return the operand and emitter with ...",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003cTHIS\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the desired p-code type"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generated temporary variables"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.OpndEm\u003cghidra.pcode.emu.jit.analysis.JitType.MpIntJitType,N\u003e",
+        "type_short": "OpndEm",
+        "comment": "the operand and emitter with ..."
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadLegToStack",
+      "comment": "Emit code to read a leg of the value onto the stack",
+      "javadoc": "Emit code to read a leg of the value onto the stack\n@param \u003cTHIS\u003e the type of the generated class\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param gen the code generator\n@param v the value\n@param type the desired p-code type\n@param leg the leg index, 0 being the least significant\n@param ext the kind of extension to apply\n@return the emitter with ..., result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003cTHIS\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the desired p-code type"
+        },
+        {
+          "name": "leg",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the leg index, 0 being the least significant"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TInt\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with ..., result"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToArray",
+      "comment": "Emit code to read the value into an array",
+      "javadoc": "Emit code to read the value into an array\n@param \u003cTHIS\u003e the type of the generated class\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param gen the code generator\n@param v the value\n@param type the desired p-code type\n@param ext the kind of extension to apply\n@param scope a scope for generated temporary variables\n@param slack the number of extra (more significant) elements to allocate in the array\n@return the operand and emitter with ..., arrayref",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003cTHIS\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the desired p-code type"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generated temporary variables"
+        },
+        {
+          "name": "slack",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of extra (more significant) elements to allocate in the array"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cint[]\u003e\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the operand and emitter with ..., arrayref"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToBool",
+      "comment": "Emit code to read the value onto the stack as a boolean",
+      "javadoc": "Emit code to read the value onto the stack as a boolean\n@param \u003cTHIS\u003e the type of the generated class\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param gen the code generator\n@param v the value\n@return the emitter with ..., result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003cTHIS\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "v",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TInt\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with ..., result"
+      },
+      "throws": []
+    },
+    {
+      "name": "subpiece",
+      "comment": "Create a generator for a PcodeOp#SUBPIECE of a value.",
+      "javadoc": "Create a generator for a {@link PcodeOp#SUBPIECE} of a value.\n@param byteOffset the number of least-significant bytes to remove\n@param maxByteSize the maximum size of the resulting variable. In general, a subpiece should\n           never exceed the size of the parent varnode, but if it does, this will truncate\n           that excess.\n@return the resulting subpiece generator",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "byteOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of least-significant bytes to remove"
+        },
+        {
+          "name": "maxByteSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum size of the resulting variable. In general, a subpiece should\n           never exceed the size of the parent varnode, but if it does, this will truncate\n           that excess."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.var.ValGen\u003cV\u003e",
+        "type_short": "ValGen",
+        "comment": "the resulting subpiece generator"
+      },
+      "throws": []
+    }
+  ]
+}

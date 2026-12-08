@@ -1,0 +1,1014 @@
+{
+  "name": "UiDefaultsMapper",
+  "comment": "The purpose of this class is to introduce multiple levels of indirection into the Java\n (LaF), which allows the user to change these values.  Further, when\nintroducing this indirection we combine the Java settings into user-friendly system ids to make\nchanging these values easier.\n\nThis class defines these user-friendly groups.  The default system assignments are based on the\nBasicLookAndFeel values.\n\nSubclasses can override the mapping of these standard system values for particular LaFs that have\ndifferent ids or color assignments.\n\nSome basic concepts:\n \n \tUI Defaults - key-value pairs defined by the Java LaF; there are 2 key types, widget\n                       keys and Java group/reusable keys (e.g., Button.background; control)\n     UI Indirection - UI Defaults values are changed to point to custom terms we created to\n                       allow for indirection (e.g., Button.background -\u003e laf.color.Button.background)\n     Normalized Keys - keys we created to facilitate the UI Indirection, based upon the Java\n                       keys (e.g., laf.color.Button.background)\n \tSystem Color/Font Keys - user facing terms for common color or font concepts into an\n \t\t\t\t\teasy-to-change setting (e.g., system.color.fg.text)\n     Palette Keys - dynamically generated color palette keys based on the LaF for any colors\n     \t\t\t\t  and fonts that were not mapped into an system color or font (e.g.,\n     \t\t\t\t  laf.palette.color.01)\n \n\n\n The mapper performs the following operations:\n \nExtracts all color, font, and icon values from the UI Defaults.\nUse the current LaF values to populate the pre-defined system colors and fonts.\nAny UI Defaults values not assigned in the previous step will be assigned to a dynamic shared\n    palette color or font.\nUpdate Java UI Defaults to use our indirection and system values.\n",
+  "javadoc": "The purpose of this class is to introduce multiple levels of indirection into the Java\n{@code LookAndFeel} (LaF), which allows the user to change these values.  Further, when\nintroducing this indirection we combine the Java settings into user-friendly system ids to make\nchanging these values easier.\n\u003cP\u003e\nThis class defines these user-friendly groups.  The default system assignments are based on the\n{@link BasicLookAndFeel} values.\n\u003cP\u003e\nSubclasses can override the mapping of these standard system values for particular LaFs that have\ndifferent ids or color assignments.\n\u003cP\u003e\nSome basic concepts:\n \u003cUL\u003e\n \t\u003cLI\u003eUI Defaults - key-value pairs defined by the Java LaF; there are 2 key types, widget\n                       keys and Java group/reusable keys (e.g., Button.background; control)\u003c/LI\u003e\n     \u003cLI\u003eUI Indirection - UI Defaults values are changed to point to custom terms we created to\n                       allow for indirection (e.g., Button.background -\u003e laf.color.Button.background)\u003c/LI\u003e\n     \u003cLI\u003eNormalized Keys - keys we created to facilitate the UI Indirection, based upon the Java\n                       keys (e.g., laf.color.Button.background)\u003c/LI\u003e\n \t\u003cLI\u003eSystem Color/Font Keys - user facing terms for common color or font concepts into an\n \t\t\t\t\teasy-to-change setting (e.g., system.color.fg.text)\u003c/LI\u003e\n     \u003cLI\u003ePalette Keys - dynamically generated color palette keys based on the LaF for any colors\n     \t\t\t\t  and fonts that were not mapped into an system color or font (e.g.,\n     \t\t\t\t  laf.palette.color.01)\u003c/LI\u003e\n \u003c/UL\u003e\n\n\u003cP\u003e\n The mapper performs the following operations:\n \u003cOL\u003e\n\u003cLI\u003eExtracts all color, font, and icon values from the UI Defaults.\u003c/LI\u003e\n\u003cLI\u003eUse the current LaF values to populate the pre-defined system colors and fonts.\u003c/LI\u003e\n\u003cLI\u003eAny UI Defaults values not assigned in the previous step will be assigned to a dynamic shared\n    palette color or font.\u003c/LI\u003e\n\u003cLI\u003eUpdate Java UI Defaults to use our indirection and system values.\u003c/LI\u003e\n\u003c/OL\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "LAF_COLOR_ID_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"laf.color.\""
+    },
+    {
+      "name": "LAF_FONT_ID_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"laf.font.\""
+    },
+    {
+      "name": "LAF_ICON_ID_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"laf.icon.\""
+    },
+    {
+      "name": "LAF_PROPERTY_PREFIX",
+      "comment": "A prefix for UIManager properties that are not colors, fonts or icons (e.g., boolean)",
+      "javadoc": "A prefix for UIManager properties that are not colors, fonts or icons (e.g., boolean)",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"laf.property.\""
+    },
+    {
+      "name": "LAF_COLOR_PALETTE_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"laf.palette.color.\""
+    },
+    {
+      "name": "LAF_FONT_PALETTE_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"laf.palette.font.\""
+    },
+    {
+      "name": "MENU_COMPONENTS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String[]",
+      "type_short": "java.lang.String[]",
+      "constant_value": null
+    },
+    {
+      "name": "VIEW_COMPONENTS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String[]",
+      "type_short": "java.lang.String[]",
+      "constant_value": null
+    },
+    {
+      "name": "TOOLTIP_COMPONENTS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String[]",
+      "type_short": "java.lang.String[]",
+      "constant_value": null
+    },
+    {
+      "name": "defaults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "javax.swing.UIDefaults",
+      "type_short": "UIDefaults",
+      "constant_value": null
+    },
+    {
+      "name": "extractedValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.theme.GThemeValueMap",
+      "type_short": "GThemeValueMap",
+      "constant_value": null
+    },
+    {
+      "name": "normalizedValues",
+      "comment": "\u0027normalized\u0027 values have keys that start with \u0027laf.\u0027",
+      "javadoc": "\u0027normalized\u0027 values have keys that start with \u0027laf.\u0027",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.theme.GThemeValueMap",
+      "type_short": "GThemeValueMap",
+      "constant_value": null
+    },
+    {
+      "name": "javaIdToNormalizedId",
+      "comment": "Maps Look and Feel keys to standardized keys that start with \u0027laf.\u0027",
+      "javadoc": "Maps Look and Feel keys to standardized keys that start with \u0027laf.\u0027",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "ignoredJavaIds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "componentToColorGrouper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,generic.theme.laf.UiDefaultsMapper.ColorGrouper\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "componentToFontGrouper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,generic.theme.laf.UiDefaultsMapper.FontGrouper\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "viewColorGrouper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.laf.UiDefaultsMapper.ColorGrouper",
+      "type_short": "ColorGrouper",
+      "constant_value": null
+    },
+    {
+      "name": "tooltipColorGrouper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.laf.UiDefaultsMapper.ColorGrouper",
+      "type_short": "ColorGrouper",
+      "constant_value": null
+    },
+    {
+      "name": "defaultColorMatcher",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.laf.UiDefaultsMapper.ColorGrouper",
+      "type_short": "ColorGrouper",
+      "constant_value": null
+    },
+    {
+      "name": "menuFontGrouper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.laf.UiDefaultsMapper.FontGrouper",
+      "type_short": "FontGrouper",
+      "constant_value": null
+    },
+    {
+      "name": "viewFontGrouper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.laf.UiDefaultsMapper.FontGrouper",
+      "type_short": "FontGrouper",
+      "constant_value": null
+    },
+    {
+      "name": "defaultFontMatcher",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.laf.UiDefaultsMapper.FontGrouper",
+      "type_short": "FontGrouper",
+      "constant_value": null
+    },
+    {
+      "name": "lafColorPaletteMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.awt.Color,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "lafFontPaletteMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.awt.Font,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "nextColorPaletteId",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "nextFontPaletteId",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "defaults",
+          "type_long": "javax.swing.UIDefaults",
+          "type_short": "UIDefaults",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNormalizedJavaDefaults",
+      "comment": "Returns the normalized id to value map that will be installed into the theme manager to be\nthe user changeable values for affecting the Java LookAndFeel colors, fonts, and icons.\n\nThe keys in the returned map have been normalized and all start with \u0027laf.\u0027",
+      "javadoc": "Returns the normalized id to value map that will be installed into the theme manager to be\nthe user changeable values for affecting the Java LookAndFeel colors, fonts, and icons.\n\u003cp\u003e\nThe keys in the returned map have been normalized and all start with \u0027laf.\u0027\n@return a map of changeable values that affect java LookAndFeel values",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "a map of changeable values that affect java LookAndFeel values"
+      },
+      "throws": []
+    },
+    {
+      "name": "installValuesIntoUIDefaults",
+      "comment": "Updates the UIDefaults file with indirect colors (GColors) and any overridden font or icon\nvalues as defined in theme.properites files and saved themes.",
+      "javadoc": "Updates the UIDefaults file with indirect colors (GColors) and any overridden font or icon\nvalues as defined in theme.properites files and saved themes.\n@param currentValues a Map that contains all the values including those the may have\nbeen overridden by the theme.properties files or saved themes",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "currentValues",
+          "type_long": "generic.theme.GThemeValueMap",
+          "type_short": "GThemeValueMap",
+          "comment": "a Map that contains all the values including those the may have\nbeen overridden by the theme.properties files or saved themes"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNormalizedIdToLafIdMap",
+      "comment": "Returns a mapping of normalized LaF Ids so that when fonts and icons get changed using the\nnormalized ids that are presented to the user, we know which LaF ids need to be updated in\nthe UiDefaults so that the LookAndFeel will pick up and use the changes.",
+      "javadoc": "Returns a mapping of normalized LaF Ids so that when fonts and icons get changed using the\nnormalized ids that are presented to the user, we know which LaF ids need to be updated in\nthe UiDefaults so that the LookAndFeel will pick up and use the changes.\n@return a mapping of normalized LaF ids to original LaF ids.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "a mapping of normalized LaF ids to original LaF ids."
+      },
+      "throws": []
+    },
+    {
+      "name": "registerIgnoredJavaIds",
+      "comment": "Registers any LookAndFeel ids that are not used directly (e.g. \"control\", \"text\",\netc.) so that these values won\u0027t get mapped to any normalized id. There is no need for these\nvalues to show up in the theme values, since changing them will have no effect. They are\nused to seed the values for the system color and fonts. Subclasses should\noverride this method to add additional ids so they won\u0027t show up in the theme values.",
+      "javadoc": "Registers any {@link LookAndFeel} ids that are not used directly (e.g. \"control\", \"text\",\netc.) so that these values won\u0027t get mapped to any normalized id. There is no need for these\nvalues to show up in the theme values, since changing them will have no effect. They are\nused to seed the values for the system color and fonts. Subclasses should\noverride this method to add additional ids so they won\u0027t show up in the theme values.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "pickRepresentativeValueForColorGroups",
+      "comment": "Defines the values to assign to all the system color ids based on the best representative\nvalue defined in the BasicLookAndFeel",
+      "javadoc": "Defines the values to assign to all the system color ids based on the best representative\nvalue defined in the {@link BasicLookAndFeel}",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setGroupColorUsingJavaRepresentative",
+      "comment": "Assigns the system color id to a color value from the UiDefaults map.",
+      "javadoc": "Assigns the system color id to a color value from the UiDefaults map.\n@param group the system color id to get a value for\n@param javaId the LaF key to use to retrieve a color from the UiDefaults",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "group",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the system color id to get a value for"
+        },
+        {
+          "name": "javaId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the LaF key to use to retrieve a color from the UiDefaults"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setGroupColor",
+      "comment": "This allows clients to hard-code a chosen color for a group",
+      "javadoc": "This allows clients to hard-code a chosen color for a group\n@param group the system color id to assign the given color\n@param color the color to be assigned to the system color id",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "group",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the system color id to assign the given color"
+        },
+        {
+          "name": "color",
+          "type_long": "java.awt.Color",
+          "type_short": "Color",
+          "comment": "the color to be assigned to the system color id"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setGroupFont",
+      "comment": "This allows clients to hard-code a chosen font for a group",
+      "javadoc": "This allows clients to hard-code a chosen font for a group\n@param group the system font id to assign the given font\n@param font the font to be assigned to the system font id",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "group",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the system font id to assign the given font"
+        },
+        {
+          "name": "font",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": "the font to be assigned to the system font id"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setComponentFont",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "componentName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "font",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "pickRepresentativeValueForFontGroups",
+      "comment": "Defines the font values to use for each group based upon a chosen Java representative.",
+      "javadoc": "Defines the font values to use for each group based upon a chosen Java representative.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setGroupFontUsingRepresentative",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fontGroup",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "javaId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildComponentToFontGrouperMap",
+      "comment": "Sets the font grouper for each component group",
+      "javadoc": "Sets the font grouper for each component group",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildComponentToColorGrouperMap",
+      "comment": "Sets the color grouper for each component group",
+      "javadoc": "Sets the color grouper for each component group",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mapComponentsToColorGrouper",
+      "comment": "Assigns every component name in the component group to the given ColorValueMatcher",
+      "javadoc": "Assigns every component name in the component group to the given ColorValueMatcher\n@param grouper the ColorMatcher that will provide the precedence of system ids to\nsearch when replacing LaF component specific values\n@param componentGroup a list of component names",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "grouper",
+          "type_long": "generic.theme.laf.UiDefaultsMapper.ColorGrouper",
+          "type_short": "ColorGrouper",
+          "comment": "the ColorMatcher that will provide the precedence of system ids to\nsearch when replacing LaF component specific values"
+        },
+        {
+          "name": "componentGroup",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": "a list of component names"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mapComponentsToFontGrouper",
+      "comment": "Assigns every component name in a component group to the given FontValueMapper",
+      "javadoc": "Assigns every component name in a component group to the given FontValueMapper\n@param grouper the FontValueMatcher that will provide the precedence of system font ids to\nsearch when replacing LaF component specific fonts with a system Font\n@param componentGroup a list of component names",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "grouper",
+          "type_long": "generic.theme.laf.UiDefaultsMapper.FontGrouper",
+          "type_short": "FontGrouper",
+          "comment": "the FontValueMatcher that will provide the precedence of system font ids to\nsearch when replacing LaF component specific fonts with a system Font"
+        },
+        {
+          "name": "componentGroup",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": "a list of component names"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assignNormalizedFontValues",
+      "comment": "Populates the GThemeValueMap with normalized font ids. For example\nit will assign \"laf.font.Button.font\" to \"system.font.control\".",
+      "javadoc": "Populates the GThemeValueMap with normalized font ids. For example\nit will assign \"laf.font.Button.font\" to \"system.font.control\".",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assignNormalizedIconValues",
+      "comment": "Populates the GThemeValueMap with normalized icon ids. For example\nit will assign \"laf.font.CheckBox.icon\" to a direct icon that was mined from the UiDefaults\nusing the id \"CheckBox.icon\"",
+      "javadoc": "Populates the GThemeValueMap with normalized icon ids. For example\nit will assign \"laf.font.CheckBox.icon\" to a direct icon that was mined from the UiDefaults\nusing the id \"CheckBox.icon\"",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assignNormalizedColorValues",
+      "comment": "Populates the GThemeValueMap with normalized color ids. For example\nit will assign \"laf.color.Button.background\" to \"system.color.bg.control\".",
+      "javadoc": "Populates the GThemeValueMap with normalized color ids. For example\nit will assign \"laf.color.Button.background\" to \"system.color.bg.control\".",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColorValue",
+      "comment": "Creates a ColorValue for the given id. It either finds a system color id that matches\nthe given color, or a shared palette color if no system color found.",
+      "javadoc": "Creates a {@link ColorValue} for the given id. It either finds a system color id that matches\nthe given color, or a shared palette color if no system color found.\n@param id the id to get a color value for\n@param lafId the lafId that we are creating a standard id/color value for\n@param lafColor the color as defined in the UiDefaults for the lafId\n@return a {@link ColorValue} for the given id. It either finds a system color id that matches\nthe given color, or a shared palette color if no system color found.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to get a color value for"
+        },
+        {
+          "name": "lafId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the lafId that we are creating a standard id/color value for"
+        },
+        {
+          "name": "lafColor",
+          "type_long": "java.awt.Color",
+          "type_short": "Color",
+          "comment": "the color as defined in the UiDefaults for the lafId"
+        }
+      ],
+      "return": {
+        "type_long": "generic.theme.ColorValue",
+        "type_short": "ColorValue",
+        "comment": "a ColorValue for the given id. It either finds a system color id that matches\nthe given color, or a shared palette color if no system color found."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFontValue",
+      "comment": "Creates a FontValue for the given id. It either finds a system font id that matches\nthe given Font, or a shared palette Font if no system font found.",
+      "javadoc": "Creates a {@link FontValue} for the given id. It either finds a system font id that matches\nthe given Font, or a shared palette Font if no system font found.\n@param id the id to get a Font value for\n@param lafId the lafId that we are creating a standard id/Font value for\n@param lafFont the Font as defined in the UiDefaults for the lafId\n@return a {@link FontValue} for the given id. It either finds a system font id that matches\nthe given Font, or a shared palette Font if no group Font found.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to get a Font value for"
+        },
+        {
+          "name": "lafId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the lafId that we are creating a standard id/Font value for"
+        },
+        {
+          "name": "lafFont",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": "the Font as defined in the UiDefaults for the lafId"
+        }
+      ],
+      "return": {
+        "type_long": "generic.theme.FontValue",
+        "type_short": "FontValue",
+        "comment": "a FontValue for the given id. It either finds a system font id that matches\nthe given Font, or a shared palette Font if no group Font found."
+      },
+      "throws": []
+    },
+    {
+      "name": "getColorPaletteId",
+      "comment": "Finds a matching color palette id or creates a new one",
+      "javadoc": "Finds a matching color palette id or creates a new one\n@param lafColor the color to find a matching palette color for\n@return a matching color palette id or creates a new one",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "lafColor",
+          "type_long": "java.awt.Color",
+          "type_short": "Color",
+          "comment": "the color to find a matching palette color for"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a matching color palette id or creates a new one"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFontPaletteId",
+      "comment": "Finds a matching font palette id or creates a new one",
+      "javadoc": "Finds a matching font palette id or creates a new one\n@param lafFont the font to find a matching palette font for\n@return a matching font palette id or creates a new one",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "lafFont",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": "the font to find a matching palette font for"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a matching font palette id or creates a new one"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSystemColorId",
+      "comment": "Attempts to find a system color id that matches the given color. The order system ids are\nsearched depends on the component (Button, Menu, etc.) which is derived from the given\nlafId.",
+      "javadoc": "Attempts to find a system color id that matches the given color. The order system ids are\nsearched depends on the component (Button, Menu, etc.) which is derived from the given\nlafId.\n@param lafId the lafId we are attempting to get a system color for\n@param lafColor the color we are trying to match to a system color\n@return a system color id that matches the given lafColor or null if one can\u0027t be found",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "lafId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the lafId we are attempting to get a system color for"
+        },
+        {
+          "name": "lafColor",
+          "type_long": "java.awt.Color",
+          "type_short": "Color",
+          "comment": "the color we are trying to match to a system color"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a system color id that matches the given lafColor or null if one can\u0027t be found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSystemFontId",
+      "comment": "Attempts to find a system font id that matches the given font. The order system fonts are\nsearched depends on the component (Button, Menu, etc.) which is derived from the given\nlafId.",
+      "javadoc": "Attempts to find a system font id that matches the given font. The order system fonts are\nsearched depends on the component (Button, Menu, etc.) which is derived from the given\nlafId.\n@param lafId the lafId we are attempting to get a system font for\n@param lafFont the font we are trying to match to a system font\n@return a system font id that matches the given lafFont or null if one can\u0027t be found",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "lafId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the lafId we are attempting to get a system font for"
+        },
+        {
+          "name": "lafFont",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": "the font we are trying to match to a system font"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a system font id that matches the given lafFont or null if one can\u0027t be found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getComponentName",
+      "comment": "Gets the component name from the given lafId.",
+      "javadoc": "Gets the component name from the given lafId.\n@param lafId the lafId that starts with a component name\n@return the component name from the given lafId.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "lafId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the lafId that starts with a component name"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the component name from the given lafId."
+      },
+      "throws": []
+    },
+    {
+      "name": "installGColorsIntoUIDefaults",
+      "comment": "Replaces UiDefaults values with GColorUIResource values the provide the theme\nindirection.",
+      "javadoc": "Replaces UiDefaults values with {@link GColorUIResource} values the provide the theme\nindirection.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "installOverriddenIconsIntoUIDefaults",
+      "comment": "Replace UiDefault values with theme overridden values.",
+      "javadoc": "Replace UiDefault values with theme overridden values.\n@param currentValues the theme values that potentially override a laf icon value",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "currentValues",
+          "type_long": "generic.theme.GThemeValueMap",
+          "type_short": "GThemeValueMap",
+          "comment": "the theme values that potentially override a laf icon value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "installOverriddenFontsIntoUIDefaults",
+      "comment": "Replaces any theme overridden fonts into the UiDefaults.",
+      "javadoc": "Replaces any theme overridden fonts into the UiDefaults.\n@param currentValues the theme values that potentially override a laf font value",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "currentValues",
+          "type_long": "generic.theme.GThemeValueMap",
+          "type_short": "GThemeValueMap",
+          "comment": "the theme values that potentially override a laf font value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "installOverriddenPropertiesIntoUIDefaults",
+      "comment": "Updates all non- (color/font/icon) UIManager properties.  These properties are UIManager\nproperties that the user has overridden in the  files.  These\nproperties may use any type of value that is not a color/font/icon.",
+      "javadoc": "Updates all non- (color/font/icon) UIManager properties.  These properties are UIManager\nproperties that the user has overridden in the {@code theme.properties} files.  These\nproperties may use any type of value that is not a color/font/icon.\n@param currentValues the theme values that potentially override a laf font value",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "currentValues",
+          "type_long": "generic.theme.GThemeValueMap",
+          "type_short": "GThemeValueMap",
+          "comment": "the theme values that potentially override a laf font value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSharedGColor",
+      "comment": "When putting GColorUIResource values into the UiDefaults, we need to make sure\nwe use the same instance for the same color. Some LookAndFeels do \"\u003d\u003d\" checks on colors\nwhen updating UI values.",
+      "javadoc": "When putting {@link GColorUIResource} values into the UiDefaults, we need to make sure\nwe use the same instance for the same color. Some LookAndFeels do \"\u003d\u003d\" checks on colors\nwhen updating UI values.\n@param cache the cache of shared {@link GColorUIResource}s\n@param id the id we are creating a shared GColorUIResource for\n@return a GColorUIResource such that only one instance for a given id exists.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cache",
+          "type_long": "java.util.Map\u003cjava.lang.String,generic.theme.GColorUIResource\u003e",
+          "type_short": "Map",
+          "comment": "the cache of shared GColorUIResources"
+        },
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id we are creating a shared GColorUIResource for"
+        }
+      ],
+      "return": {
+        "type_long": "generic.theme.GColorUIResource",
+        "type_short": "GColorUIResource",
+        "comment": "a GColorUIResource such that only one instance for a given id exists."
+      },
+      "throws": []
+    },
+    {
+      "name": "overrideColor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lafId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "sytemId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "extractColorFontAndIconValuesFromDefaults",
+      "comment": "Mines the UiDefaults for all color values.",
+      "javadoc": "Mines the UiDefaults for all color values.\n@return a map of id to values for UIDefaults Colors.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "a map of id to values for UIDefaults Colors."
+      },
+      "throws": []
+    },
+    {
+      "name": "fromUiResource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "font",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.awt.Font",
+        "type_short": "Font",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLookAndFeelIdsForType",
+      "comment": "Finds all ids in the UIDefaults for a specific type (Color, Font, Icon)",
+      "javadoc": "Finds all ids in the UIDefaults for a specific type (Color, Font, Icon)\n@param clazz the class of the type to mine for\n@return a list of all ids that have the given value type",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "the class of the type to mine for"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "a list of all ids that have the given value type"
+      },
+      "throws": []
+    }
+  ]
+}

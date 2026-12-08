@@ -1,0 +1,943 @@
+{
+  "name": "SourceFileManagerDB",
+  "comment": "Database Manager for managing source files and source map information.",
+  "javadoc": "Database Manager for managing source files and source map information.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.sourcemap.SourceFileManager",
+    "ghidra.program.database.ManagerDB",
+    "db.util.ErrorHandler"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.ProgramDB",
+      "type_short": "ProgramDB",
+      "constant_value": null
+    },
+    {
+      "name": "sourceFileTableAdapter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.sourcemap.SourceFileAdapter",
+      "type_short": "SourceFileAdapter",
+      "constant_value": null
+    },
+    {
+      "name": "sourceMapTableAdapter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.sourcemap.SourceMapAdapter",
+      "type_short": "SourceMapAdapter",
+      "constant_value": null
+    },
+    {
+      "name": "addrMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.map.AddressMapDB",
+      "type_short": "AddressMapDB",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.Lock",
+      "type_short": "Lock",
+      "constant_value": null
+    },
+    {
+      "name": "lastKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Long",
+      "type_short": "Long",
+      "constant_value": null
+    },
+    {
+      "name": "lastSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.sourcemap.SourceFile",
+      "type_short": "SourceFile",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param dbh database handle\n@param addrMap map longs to addresses\n@param openMode mode\n@param lock program synchronization lock\n@param monitor task monitor\n@throws VersionException if the database is incompatible with the current schema",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "database handle"
+        },
+        {
+          "name": "addrMap",
+          "type_long": "ghidra.program.database.map.AddressMapDB",
+          "type_short": "AddressMapDB",
+          "comment": "map longs to addresses"
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "mode"
+        },
+        {
+          "name": "lock",
+          "type_long": "ghidra.util.Lock",
+          "type_short": "Lock",
+          "comment": "program synchronization lock"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if the database is incompatible with the current schema"
+        }
+      ]
+    },
+    {
+      "name": "setProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.database.ProgramDB",
+          "type_short": "ProgramDB",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "programReady",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "currentRevision",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "all",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "deleteAddressRange",
+      "comment": "\nNote: this method will split any source map entries that intersect the address \nrange but are not entirely contained within it. Parts within the range to delete will\nbe deleted.",
+      "javadoc": "{@inheritDoc}\u003cbr\u003e\nNote: this method will split any source map entries that \u003cb\u003eintersect\u003c/b\u003e the address \nrange but are not entirely contained within it. Parts within the range to delete will\nbe deleted.\n@param start first address in range\n@param end last address in range\n@param monitor task monitor\n@throws CancelledException if {@code monitor} is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "first address in range"
+        },
+        {
+          "name": "end",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "last address in range"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if  is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "moveAddressRange",
+      "comment": "\nNote: this method will move any source map entry which is entirely contained within the\nsource address range.  Entries which also contain addresses outside of this range will \nbe split and parts within the range to move will be moved.",
+      "javadoc": "{@inheritDoc}\u003cbr\u003e\nNote: this method will move any source map entry which is entirely contained within the\nsource address range.  Entries which also contain addresses outside of this range will \nbe split and parts within the range to move will be moved.\n@param fromAddr first address of range to be moved\n@param toAddr target address\n@param length number of addresses to move\n@param monitor task monitor\n@throws AddressOverflowException if overflow occurs when computing new addresses\n@throws CancelledException if {@code monitor} is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fromAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "first address of range to be moved"
+        },
+        {
+          "name": "toAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "target address"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "number of addresses to move"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if overflow occurs when computing new addresses"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if  is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "addSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "removeSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSourceMapEntries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.sourcemap.SourceMapEntry\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addSourceMapEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        },
+        {
+          "name": "lineNumber",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "baseAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.sourcemap.SourceMapEntry",
+        "type_short": "SourceMapEntry",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "intersectsSourceMapEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addrs",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dbError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.RuntimeException",
+          "type_short": "RuntimeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getMappedSourceFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.database.sourcemap.SourceFile\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllSourceFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.database.sourcemap.SourceFile\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "transferSourceMapEntries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "source",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        },
+        {
+          "name": "target",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSourceMapEntryIterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.sourcemap.SourceMapEntryIterator",
+        "type_short": "SourceMapEntryIterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceMapEntries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        },
+        {
+          "name": "minLine",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "maxLine",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.sourcemap.SourceMapEntry\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeSourceMapEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.sourcemap.SourceMapEntry",
+          "type_short": "SourceMapEntry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.sourcemap.SourceFile",
+        "type_short": "SourceFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceMapEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.sourcemap.SourceMapEntry",
+        "type_short": "SourceMapEntry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLessOrEqualInSameSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "addr1",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "addr2",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLessInSameSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "addr1",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "addr2",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addZeroLengthEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sourceFileId",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "lineNumber",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "baseAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.sourcemap.SourceMapEntry",
+        "type_short": "SourceMapEntry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStartAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileAndLine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEndAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceFileFromKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.sourcemap.SourceFile",
+        "type_short": "SourceFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getKeyForSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateLastSourceFileAndLastKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dbRecord",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

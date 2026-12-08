@@ -1,0 +1,407 @@
+{
+  "name": "LabelBoundPcodeParser",
+  "comment": "A p-code parser that can resolve labels from a trace or its mapped programs.",
+  "javadoc": "A p-code parser that can resolve labels from a trace or its mapped programs.",
+  "static": true,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.exec.SleighProgramCompiler.ErrorCollectingPcodeParser",
+  "fields": [
+    {
+      "name": "mappings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.services.DebuggerStaticMappingService",
+      "type_short": "DebuggerStaticMappingService",
+      "constant_value": null
+    },
+    {
+      "name": "coordinates",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.debug.api.tracemgr.DebuggerCoordinates",
+      "type_short": "DebuggerCoordinates",
+      "constant_value": null
+    },
+    {
+      "name": "current",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcodeCPort.slghsymbol.VarnodeSymbol",
+      "type_short": "VarnodeSymbol",
+      "constant_value": null
+    },
+    {
+      "name": "mode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.exec.SleighUtils.LitIdMode",
+      "type_short": "LitIdMode",
+      "constant_value": null
+    },
+    {
+      "name": "sc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.sleigh.grammar.SleighCompiler",
+      "type_short": "SleighCompiler",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a parser bound to the given coordinates",
+      "javadoc": "Construct a parser bound to the given coordinates\n@param provider the service provider (usually the tool)\n@param coordinates the current coordinates for context\n@param current the current address for the \".\" symbol\n@param mode the mode for parsing integer literals and ids",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.framework.plugintool.ServiceProvider",
+          "type_short": "ServiceProvider",
+          "comment": "the service provider (usually the tool)"
+        },
+        {
+          "name": "coordinates",
+          "type_long": "ghidra.debug.api.tracemgr.DebuggerCoordinates",
+          "type_short": "DebuggerCoordinates",
+          "comment": "the current coordinates for context"
+        },
+        {
+          "name": "current",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the current address for the \".\" symbol"
+        },
+        {
+          "name": "mode",
+          "type_long": "ghidra.pcode.exec.SleighUtils.LitIdMode",
+          "type_short": "LitIdMode",
+          "comment": "the mode for parsing integer literals and ids"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newSleighLexer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "org.antlr.runtime.CharStream",
+          "type_short": "CharStream",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.sleigh.grammar.SleighLexer",
+        "type_short": "SleighLexer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newSleighCompiler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nodes",
+          "type_long": "org.antlr.runtime.tree.CommonTreeNodeStream",
+          "type_short": "CommonTreeNodeStream",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.sleigh.grammar.SleighCompiler",
+        "type_short": "SleighCompiler",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSleighConstant",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sourceName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.VarnodeSymbol",
+        "type_short": "VarnodeSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseIntegerLiteral",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.sleigh.grammar.RadixBigInteger",
+        "type_short": "RadixBigInteger",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultConstantSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tryIntegerLiteral",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "check",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+        "type_short": "SleighSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+        "type_short": "SleighSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tryMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "symbol",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "externals",
+          "type_long": "java.util.List\u003cghidra.pcodeCPort.slghsymbol.SleighSymbol\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+        "type_short": "SleighSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tryExternalLinkage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "symbol",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        },
+        {
+          "name": "externals",
+          "type_long": "java.util.List\u003cghidra.pcodeCPort.slghsymbol.SleighSymbol\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+        "type_short": "SleighSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findUserSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+        "type_short": "SleighSymbol",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

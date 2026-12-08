@@ -1,0 +1,1044 @@
+{
+  "name": "FileSystemIndexHelper",
+  "comment": "A helper class used by GFilesystem implementors to track mappings between GFile\ninstances and the underlying container filesystem\u0027s native file objects.\n\nThreadsafe (methods are synchronized).\n\nThis class also provides filename \u0027unique-ifying\u0027 (per directory) where an auto-incrementing\nnumber will be added to a file\u0027s filename if it is not unique in the directory.",
+  "javadoc": "A helper class used by GFilesystem implementors to track mappings between GFile\ninstances and the underlying container filesystem\u0027s native file objects.\n\u003cp\u003e\nThreadsafe (methods are synchronized).\n\u003cp\u003e\nThis class also provides filename \u0027unique-ifying\u0027 (per directory) where an auto-incrementing\nnumber will be added to a file\u0027s filename if it is not unique in the directory.\n@param \u003cMETADATATYPE\u003e the filesystem specific native file object that the user of this\nclass wants to be able to correlate with Ghidra {@link GFile} instances.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAX_SYMLINK_RECURSE_DEPTH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "10"
+    },
+    {
+      "name": "MAX_FILEENTRY_COUNT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "500000"
+    },
+    {
+      "name": "rootDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+      "type_short": "FileData",
+      "constant_value": null
+    },
+    {
+      "name": "fileToEntryMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.formats.gfilesystem.GFile,ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fileIndexToEntryMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "directoryToListing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.formats.gfilesystem.GFile,java.util.Map\u003cjava.lang.String,ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Creates a new FileSystemIndexHelper for the specified GFileSystem.\n\nA \"root\" directory GFile will be auto-created for the filesystem.",
+      "javadoc": "Creates a new {@link FileSystemIndexHelper} for the specified {@link GFileSystem}.\n\u003cp\u003e\nA \"root\" directory GFile will be auto-created for the filesystem.\n@param fs the {@link GFileSystem} that this index will be for.\n@param fsFSRL the {@link FSRLRoot fsrl} of the filesystem itself.\n(this parameter is explicitly passed here so there is no possibility of trying to call\nback to the fs\u0027s {@link GFileSystem#getFSRL()} on a half-constructed filesystem.)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fs",
+          "type_long": "ghidra.formats.gfilesystem.GFileSystem",
+          "type_short": "GFileSystem",
+          "comment": "the GFileSystem that this index will be for."
+        },
+        {
+          "name": "fsFSRL",
+          "type_long": "ghidra.formats.gfilesystem.FSRLRoot",
+          "type_short": "FSRLRoot",
+          "comment": "the FSRLRoot of the filesystem itself.\n(this parameter is explicitly passed here so there is no possibility of trying to call\nback to the fs\u0027s GFileSystem#getFSRL() on a half-constructed filesystem.)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootDir",
+      "comment": "Gets the root GFile object for this filesystem index.",
+      "javadoc": "Gets the root {@link GFile} object for this filesystem index.\n@return root {@link GFile} object.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "root GFile object."
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "Removes all file info from this index.",
+      "javadoc": "Removes all file info from this index.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileCount",
+      "comment": "Number of files in this index.",
+      "javadoc": "Number of files in this index.\n@return number of file in this index",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "number of file in this index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMetadata",
+      "comment": "Gets the opaque filesystem specific blob that was associated with the specified file.",
+      "javadoc": "Gets the opaque filesystem specific blob that was associated with the specified file.\n@param f {@link GFile} to look for\n@return Filesystem specific blob associated with the specified file, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile to look for"
+        }
+      ],
+      "return": {
+        "type_long": "METADATATYPE",
+        "type_short": "METADATATYPE",
+        "comment": "Filesystem specific blob associated with the specified file, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "setMetadata",
+      "comment": "Sets the associated metadata blob for the specified file.",
+      "javadoc": "Sets the associated metadata blob for the specified file.\n@param f GFile to update\n@param metaData new metadata blob\n@throws IOException if unknown file",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile to update"
+        },
+        {
+          "name": "metaData",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": "new metadata blob"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if unknown file"
+        }
+      ]
+    },
+    {
+      "name": "getFileByIndex",
+      "comment": "Gets the GFile instance that was associated with the filesystem file index.",
+      "javadoc": "Gets the GFile instance that was associated with the filesystem file index.\n@param fileIndex index of the file in its filesystem\n@return the associated GFile instance, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "index of the file in its filesystem"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "the associated GFile instance, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileIndex",
+      "comment": "the index of the specified file",
+      "javadoc": "{@return the index of the specified file}\n@param file GFile",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getListing",
+      "comment": "Mirrors GFileSystem#getListing(GFile) interface.",
+      "javadoc": "Mirrors {@link GFileSystem#getListing(GFile)} interface.\n@param directory {@link GFile} directory to get the list of child files that have been\nadded to this index, null means root directory\n@return {@link List} of GFile files that are in the specified directory, never null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "directory",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile directory to get the list of child files that have been\nadded to this index, null means root directory"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.formats.gfilesystem.GFile\u003e",
+        "type_short": "List",
+        "comment": "List of GFile files that are in the specified directory, never null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lookup",
+      "comment": "Mirrors GFileSystem#lookup(String) interface.",
+      "javadoc": "Mirrors {@link GFileSystem#lookup(String)} interface.\n@param path path and filename of a file to find\n@return {@link GFile} instance or null if no file was added to the index at that path",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "path and filename of a file to find"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "GFile instance or null if no file was added to the index at that path"
+      },
+      "throws": []
+    },
+    {
+      "name": "lookup",
+      "comment": "Mirrors GFileSystem#lookup(String) interface, with additional parameters to\ncontrol the lookup.",
+      "javadoc": "Mirrors {@link GFileSystem#lookup(String)} interface, with additional parameters to\ncontrol the lookup.\n@param baseDir optional starting directory to perform lookup\n@param path path and filename of a file to find\n@param nameComp optional {@link Comparator} that compares file names.  Suggested values are \n{@code String::compareTo} or {@code String::compareToIgnoreCase} or {@code null} (also exact).\n@return {@link GFile} instance or null if no file was added to the index at that path",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "baseDir",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "optional starting directory to perform lookup"
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "path and filename of a file to find"
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": "optional Comparator that compares file names.  Suggested values are \n or  or  (also exact)."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "GFile instance or null if no file was added to the index at that path"
+      },
+      "throws": []
+    },
+    {
+      "name": "lookup",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "baseDir",
+          "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+          "type_short": "FileData",
+          "comment": ""
+        },
+        {
+          "name": "nameparts",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": ""
+        },
+        {
+          "name": "maxpart",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "createIfMissing",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resolveSymlinkPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "baseDir",
+          "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+          "type_short": "FileData",
+          "comment": ""
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "depth",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "symlinkPathDebug",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": ""
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "resolveSymlinks",
+      "comment": "If supplied file is a symlink, converts the supplied file into the targeted file, otherwise\njust returns the original file.",
+      "javadoc": "If supplied file is a symlink, converts the supplied file into the targeted file, otherwise\njust returns the original file.\n@param file {@link GFile} to convert\n@return symlink targeted {@link GFile}, or original file it not a symlink, or null if\nsymlink path was invalid or reached outside the bounds of this file system\n@throws IOException if symlinks are nested too deeply",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile to convert"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "symlink targeted GFile, or original file it not a symlink, or null if\nsymlink path was invalid or reached outside the bounds of this file system"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if symlinks are nested too deeply"
+        }
+      ]
+    },
+    {
+      "name": "getSymlinkPath",
+      "comment": "the symlink path that the specified file contains",
+      "javadoc": "{@return the symlink path that the specified file contains}\n@param file GFile",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateSymlinkPath",
+      "comment": "Update the symlink path of the specified file",
+      "javadoc": "Update the symlink path of the specified file\n@param file GFile\n@param newSymlinkPath string path",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "GFile"
+        },
+        {
+          "name": "newSymlinkPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string path"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getParentFileData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+          "type_short": "FileData",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "storeFile",
+      "comment": "Creates and stores a file entry into in-memory indexes.\n\nThe string path will be normalized to forward slashes before being split into\ndirectory components.\n\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.",
+      "javadoc": "Creates and stores a file entry into in-memory indexes.\n\u003cp\u003e\nThe string path will be normalized to forward slashes before being split into\ndirectory components.\n\u003cp\u003e\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.\n@param path string path and filename of the file being added to the index.  Back\nslashes are normalized to forward slashes\n@param fileIndex the filesystem specific unique index for this file, or -1\nif not available\n@param isDirectory boolean true if the new file is a directory\n@param length number of bytes in the file or -1 if not known or directory\n@param metadata opaque blob that will be stored and associated with the new\nGFile instance\n@return new GFile instance\n@throws IOException if error adding files (too many files)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string path and filename of the file being added to the index.  Back\nslashes are normalized to forward slashes"
+        },
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the filesystem specific unique index for this file, or -1\nif not available"
+        },
+        {
+          "name": "isDirectory",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean true if the new file is a directory"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "number of bytes in the file or -1 if not known or directory"
+        },
+        {
+          "name": "metadata",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": "opaque blob that will be stored and associated with the new\nGFile instance"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "new GFile instance"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error adding files (too many files)"
+        }
+      ]
+    },
+    {
+      "name": "storeFileWithParent",
+      "comment": "Creates and stores a file entry into in-memory indexes.\n\nUse this when you already know the parent directory GFile object.\n\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.",
+      "javadoc": "Creates and stores a file entry into in-memory indexes.\n\u003cp\u003e\nUse this when you already know the parent directory GFile object.\n\u003cp\u003e\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.\n@param filename the new file\u0027s name\n@param parent the new file\u0027s parent directory\n@param fileIndex the filesystem specific unique index for this file, or -1\nif not available\n@param isDirectory boolean true if the new file is a directory\n@param length number of bytes in the file or -1 if not known or directory\n@param metadata opaque blob that will be stored and associated with the new\nGFile instance\n@return new GFile instance\n@throws IOException if error adding files (too many files)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the new file\u0027s name"
+        },
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "the new file\u0027s parent directory"
+        },
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the filesystem specific unique index for this file, or -1\nif not available"
+        },
+        {
+          "name": "isDirectory",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean true if the new file is a directory"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "number of bytes in the file or -1 if not known or directory"
+        },
+        {
+          "name": "metadata",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": "opaque blob that will be stored and associated with the new\nGFile instance"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "new GFile instance"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error adding files (too many files)"
+        }
+      ]
+    },
+    {
+      "name": "storeSymlink",
+      "comment": "Creates and stores a file entry that is a symlink into in-memory indexes.\n\nThe string path will be normalized to forward slashes before being split into\ndirectory components.\n\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.",
+      "javadoc": "Creates and stores a file entry that is a symlink into in-memory indexes.\n\u003cp\u003e\nThe string path will be normalized to forward slashes before being split into\ndirectory components.\n\u003cp\u003e\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.\n@param path string path and filename of the file being added to the index.  Back\nslashes are normalized to forward slashes\n@param fileIndex the filesystem specific unique index for this file, or -1\nif not available\n@param symlinkPath destination of the symlink\n@param length number of bytes in the file or -1 if not known or directory\n@param metadata opaque blob that will be stored and associated with the new\nGFile instance\n@return new GFile instance\n@throws IOException if error adding files (too many files)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string path and filename of the file being added to the index.  Back\nslashes are normalized to forward slashes"
+        },
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the filesystem specific unique index for this file, or -1\nif not available"
+        },
+        {
+          "name": "symlinkPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "destination of the symlink"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "number of bytes in the file or -1 if not known or directory"
+        },
+        {
+          "name": "metadata",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": "opaque blob that will be stored and associated with the new\nGFile instance"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "new GFile instance"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error adding files (too many files)"
+        }
+      ]
+    },
+    {
+      "name": "storeSymlinkWithParent",
+      "comment": "Creates and stores a file entry that is a symlink into in-memory indexes.\n\nUse this when you already know the parent directory GFile object.\n\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.",
+      "javadoc": "Creates and stores a file entry that is a symlink into in-memory indexes.\n\u003cp\u003e\nUse this when you already know the parent directory GFile object.\n\u003cp\u003e\nFilenames that are not unique in their directory will have a \"[nnn]\"\nsuffix added to the resultant GFile name, where nnn is the file\u0027s\norder of occurrence in the container file.\n@param filename the new file\u0027s name\n@param parent the new file\u0027s parent directory\n@param fileIndex the filesystem specific unique index for this file, or -1\nif not available\n@param symlinkPath destination of the symlink\n@param length number of bytes in the file or -1 if not known or directory\n@param metadata opaque blob that will be stored and associated with the new\nGFile instance\n@return new GFile instance\n@throws IOException if error adding files (too many files)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the new file\u0027s name"
+        },
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "the new file\u0027s parent directory"
+        },
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the filesystem specific unique index for this file, or -1\nif not available"
+        },
+        {
+          "name": "symlinkPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "destination of the symlink"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "number of bytes in the file or -1 if not known or directory"
+        },
+        {
+          "name": "metadata",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": "opaque blob that will be stored and associated with the new\nGFile instance"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "new GFile instance"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error adding files (too many files)"
+        }
+      ]
+    },
+    {
+      "name": "doStoreMissingDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doStoreFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "isDirectory",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "symlinkPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "metadata",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeUniqueFilename",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "wasNameCollision",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fileIndex",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDirectoryContents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "directoryFile",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "createIfMissing",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lookupParent",
+      "comment": "Walks a list of names of directories in nameparts (stopping prior to the last element)\nstarting at the root of the filesystem and returns the final directory.\n\nDirectories in a path that have not been encountered before (ie. a file\u0027s path references \na directory that hasn\u0027t been mentioned yet as its own file entry) will have a stub entry \nGFile created for them if createIfMissing is true.\n\nSuperfluous slashes in the original filename (ie. name/sub//subafter_extra_slash) will\nbe represented as empty string elements in the nameparts array and will be skipped\nas if they were not there.",
+      "javadoc": "Walks a list of names of directories in nameparts (stopping prior to the last element)\nstarting at the root of the filesystem and returns the final directory.\n\u003cp\u003e\nDirectories in a path that have not been encountered before (ie. a file\u0027s path references \na directory that hasn\u0027t been mentioned yet as its own file entry) will have a stub entry \nGFile created for them if createIfMissing is true.\n\u003cp\u003e\nSuperfluous slashes in the original filename (ie. name/sub//subafter_extra_slash) will\nbe represented as empty string elements in the nameparts array and will be skipped\nas if they were not there.\n@param nameparts String[] containing the elements of a path\nfor them\n@param nameComp optional comparator that will compare names, usually case-sensitive vs case\ninsensitive\n@return GFile that represents the parent directory",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nameparts",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": "String[] containing the elements of a path\nfor them"
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": "optional comparator that will compare names, usually case-sensitive vs case\ninsensitive"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "GFile that represents the parent directory"
+      },
+      "throws": []
+    },
+    {
+      "name": "lookupFileInDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dirContents",
+          "type_long": "java.util.Map\u003cjava.lang.String,ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemIndexHelper.FileData\u003cMETADATATYPE\u003e",
+        "type_short": "FileData",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createNewFile",
+      "comment": "Creates a new GFile instance, using per-filesystem custom logic.",
+      "javadoc": "Creates a new GFile instance, using per-filesystem custom logic.\n@param parentFile the parent file of the new instance.  Never null.\n@param name the name of the file\n@param isDirectory is this is file or directory?\n@param size length of the file data\n@param metadata filesystem specific BLOB that may have data that this method needs to\ncreate the new GFile instance.  Can be null if this method is being called to create\na missing directory that was referenced in a filename.\n@return new GFileImpl instance",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentFile",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "the parent file of the new instance.  Never null."
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the file"
+        },
+        {
+          "name": "isDirectory",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is this is file or directory?"
+        },
+        {
+          "name": "size",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "length of the file data"
+        },
+        {
+          "name": "metadata",
+          "type_long": "METADATATYPE",
+          "type_short": "METADATATYPE",
+          "comment": "filesystem specific BLOB that may have data that this method needs to\ncreate the new GFile instance.  Can be null if this method is being called to create\na missing directory that was referenced in a filename."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFileImpl",
+        "type_short": "GFileImpl",
+        "comment": "new GFileImpl instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "updateFSRL",
+      "comment": "Updates the FSRL of a file already in the index.",
+      "javadoc": "Updates the FSRL of a file already in the index.\n@param file current {@link GFile}\n@param newFSRL the new FSRL the new file will be given",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "current GFile"
+        },
+        {
+          "name": "newFSRL",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "the new FSRL the new file will be given"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

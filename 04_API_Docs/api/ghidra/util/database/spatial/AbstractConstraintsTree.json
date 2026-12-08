@@ -1,0 +1,1281 @@
+{
+  "name": "AbstractConstraintsTree",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAX_CACHE_ENTRIES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "50"
+    },
+    {
+      "name": "dataStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cDR\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "nodeStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cNR\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "cachedDataChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Long,java.util.List\u003cDR\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "cachedNodeChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Long,java.util.List\u003cNR\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "root",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "NR",
+      "type_short": "NR",
+      "constant_value": null
+    },
+    {
+      "name": "leafLevel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "storeFactory",
+          "type_long": "ghidra.util.database.DBCachedObjectStoreFactory",
+          "type_short": "DBCachedObjectStoreFactory",
+          "comment": ""
+        },
+        {
+          "name": "tableName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "dataType",
+          "type_long": "java.lang.Class\u003cDR\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "nodeType",
+          "type_long": "java.lang.Class\u003cNR\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "upgradable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createDataEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "store",
+          "type_long": "ghidra.util.database.DBCachedObjectStore\u003cDR\u003e",
+          "type_short": "DBCachedObjectStore",
+          "comment": ""
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createNodeEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "store",
+          "type_long": "ghidra.util.database.DBCachedObjectStore\u003cNR\u003e",
+          "type_short": "DBCachedObjectStore",
+          "comment": ""
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultBoundsComparator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Comparator\u003cNS\u003e",
+        "type_short": "Comparator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNodeChildrenOf",
+      "comment": "For non-leaf nodes, get the children.\n\nFor leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them. Filtering is performed by TreeRecordVisitor.",
+      "javadoc": "For non-leaf nodes, get the children.\n\u003cp\u003e\nFor leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them. Filtering is performed by {@link TreeRecordVisitor}.\n@param parentKey the key of the parent whose children to get\n@return an iterable of the children",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key of the parent whose children to get"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cNR\u003e",
+        "type_short": "Collection",
+        "comment": "an iterable of the children"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNodeChildrenOf",
+      "comment": "For non-leaf nodes, get the children.\n\nFor leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them, or else the collection will return an incorrect\nCollection#size(). Filtering is performed by TreeRecordVisitor.",
+      "javadoc": "For non-leaf nodes, get the children.\n\u003cp\u003e\nFor leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them, or else the collection will return an incorrect\n{@link Collection#size()}. Filtering is performed by {@link TreeRecordVisitor}.\n@param parent the parent node\n@return a collection of the children",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the parent node"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cNR\u003e",
+        "type_short": "Collection",
+        "comment": "a collection of the children"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataChildrenOf",
+      "comment": "For leaf nodes, get the children.\n\nFor non-leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them, or else the collection will return an incorrect\nCollection#size(). Filtering is performed by TreeRecordVisitor.",
+      "javadoc": "For leaf nodes, get the children.\n\u003cp\u003e\nFor non-leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them, or else the collection will return an incorrect\n{@link Collection#size()}. Filtering is performed by {@link TreeRecordVisitor}.\n@param parentKey the key of the parent whose children to get\n@return an iterable of the children",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key of the parent whose children to get"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cDR\u003e",
+        "type_short": "Collection",
+        "comment": "an iterable of the children"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataChildrenOf",
+      "comment": "For leaf nodes, get the children.\n\nFor non-leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them, or else the collection will return an incorrect\nCollection#size(). Filtering is performed by TreeRecordVisitor.",
+      "javadoc": "For leaf nodes, get the children.\n\u003cp\u003e\nFor non-leaf nodes, the behavior is undefined. Note that the query should not filter the\nchildren, only order them, or else the collection will return an incorrect\n{@link Collection#size()}. Filtering is performed by {@link TreeRecordVisitor}.\n@param parent the parent node\n@return a collection of the children",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the parent node"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cDR\u003e",
+        "type_short": "List",
+        "comment": "a collection of the children"
+      },
+      "throws": []
+    },
+    {
+      "name": "getChildrenOf",
+      "comment": "Get the children.\n\nBecause the children may be either nodes or data, the exact type is not known. The only\nguarantee is that it is a tree record, which permits access to its bounds and parent. Note\nthat the query should not filter the children, only order them, or else the collection will\nreturn an incorrect Collection#size(). Filtering is performed by\nTreeRecordVisitor.",
+      "javadoc": "Get the children.\n\u003cp\u003e\nBecause the children may be either nodes or data, the exact type is not known. The only\nguarantee is that it is a tree record, which permits access to its bounds and parent. Note\nthat the query should not filter the children, only order them, or else the collection will\nreturn an incorrect {@link Collection#size()}. Filtering is performed by\n{@link TreeRecordVisitor}.\n@param parent the parent node\n@return a collection of the children",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the parent node"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.util.database.spatial.DBTreeRecord\u003c?,? extends NS\u003e\u003e",
+        "type_short": "Collection",
+        "comment": "a collection of the children"
+      },
+      "throws": []
+    },
+    {
+      "name": "getParentOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "ghidra.util.database.spatial.DBTreeRecord\u003c?,?\u003e",
+          "type_short": "DBTreeRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrCreateRoot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeLeafLevel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doInsertData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "shape",
+          "type_long": "DS",
+          "type_short": "DS",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        },
+        {
+          "name": "visitor",
+          "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree\u003cDS,DR,NS,NR,T,Q\u003e.TreeRecordVisitor",
+          "type_short": "TreeRecordVisitor",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree.VisitResult",
+        "type_short": "VisitResult",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visitLeaf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        },
+        {
+          "name": "visitor",
+          "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree\u003cDS,DR,NS,NR,T,Q\u003e.TreeRecordVisitor",
+          "type_short": "TreeRecordVisitor",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "inclusion",
+          "type_long": "ghidra.util.database.spatial.Query.QueryInclusion",
+          "type_short": "QueryInclusion",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree.VisitResult",
+        "type_short": "VisitResult",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visitDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        },
+        {
+          "name": "visitor",
+          "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree\u003cDS,DR,NS,NR,T,Q\u003e.TreeRecordVisitor",
+          "type_short": "TreeRecordVisitor",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "inclusion",
+          "type_long": "ghidra.util.database.spatial.Query.QueryInclusion",
+          "type_short": "QueryInclusion",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree.VisitResult",
+        "type_short": "VisitResult",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        },
+        {
+          "name": "visitor",
+          "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree\u003cDS,DR,NS,NR,T,Q\u003e.TreeRecordVisitor",
+          "type_short": "TreeRecordVisitor",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.spatial.AbstractConstraintsTree.VisitResult",
+        "type_short": "VisitResult",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "iterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cDR\u003e",
+        "type_short": "Iterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003cDR\u003e",
+        "type_short": "Stream",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "iterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cDR\u003e",
+        "type_short": "Iterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "orderedIterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cDR\u003e",
+        "type_short": "Iterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "count",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEmpty",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "first",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visitAllData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cDR\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFindExact",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "shape",
+          "type_long": "DS",
+          "type_short": "DS",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doUpdateOrDeleteAlongPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doDecrementDataCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unionStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "shapes",
+          "type_long": "java.util.stream.Stream\u003cNS\u003e",
+          "type_short": "Stream",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "NS",
+        "type_short": "NS",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRecomputeBounds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRemoveFromCachedChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "child",
+          "type_long": "R",
+          "type_short": "R",
+          "comment": ""
+        },
+        {
+          "name": "cache",
+          "type_long": "java.util.Map\u003cjava.lang.Long,java.util.List\u003cR\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doAddToCachedChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "child",
+          "type_long": "R",
+          "type_short": "R",
+          "comment": ""
+        },
+        {
+          "name": "cache",
+          "type_long": "java.util.Map\u003cjava.lang.Long,java.util.List\u003cR\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetParentKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "child",
+          "type_long": "R",
+          "type_short": "R",
+          "comment": ""
+        },
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "cache",
+          "type_long": "java.util.Map\u003cjava.lang.Long,java.util.List\u003cR\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doUnparentEntry",
+      "comment": "Remove a data record from the tree, but keep the orphaned record in the table\n\nNote that at most one orphaned record should be in the table at any time, otherwise behavior\nis undefined. It is up to the implementor to provide a means of inserting orphaned data\nrecords back into the tree. This is useful for implementations which allow a data record\u0027s\nshape to be mutated: Orphan the record, adjust its shape, re-insert the orphan.",
+      "javadoc": "Remove a data record from the tree, but keep the orphaned record in the table\n\u003cp\u003e\nNote that at most one orphaned record should be in the table at any time, otherwise behavior\nis undefined. It is up to the implementor to provide a means of inserting orphaned data\nrecords back into the tree. This is useful for implementations which allow a data record\u0027s\nshape to be mutated: Orphan the record, adjust its shape, re-insert the orphan.\n@param data the data record",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "DR",
+          "type_short": "DR",
+          "comment": "the data record"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doDeleteEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "DR",
+          "type_short": "DR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRemoveData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "shape",
+          "type_long": "DS",
+          "type_short": "DS",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "destroySubtree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resyncMetadata",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dump",
+      "comment": "Dump the tree to the console, for debugging and testing purposes",
+      "javadoc": "Dump the tree to the console, for debugging and testing purposes\n@param query optionally include only those portions matching a query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "Q",
+          "type_short": "Q",
+          "comment": "optionally include only those portions matching a query"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkNodeIntegrity",
+      "comment": "Check the integrity of a single node entry.\n\nThis method is for tree developers and testers. Override this method if you have additional\nintegrity checks.",
+      "javadoc": "Check the integrity of a single node entry.\n\u003cp\u003e\nThis method is for tree developers and testers. Override this method if you have additional\nintegrity checks.\n@param n the entry to check",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the entry to check"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkDataIntegrity",
+      "comment": "Check the integrity of a single data entry.\n\nThis method is for tree developers and testers. Override this method if you have additional\nintegrity checks.",
+      "javadoc": "Check the integrity of a single data entry.\n\u003cp\u003e\nThis method is for tree developers and testers. Override this method if you have additional\nintegrity checks.\n@param d the entry to check",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "d",
+          "type_long": "DR",
+          "type_short": "DR",
+          "comment": "the entry to check"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkIntegrity",
+      "comment": "An integrity checker for use by tree developers and testers.\n\n\nTo incorporate additional checks, please prefer to override\n#checkNodeIntegrity(DBTreeNodeRecord) and/or\n#checkDataIntegrity(DBTreeDataRecord) instead of this method.",
+      "javadoc": "An integrity checker for use by tree developers and testers.\n\n\u003cp\u003e\nTo incorporate additional checks, please prefer to override\n{@link #checkNodeIntegrity(DBTreeNodeRecord)} and/or\n{@link #checkDataIntegrity(DBTreeDataRecord)} instead of this method.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "asSpatialMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.database.spatial.AbstractConstraintsTreeSpatialMap\u003cDS,DR,NS,T,Q\u003e",
+        "type_short": "AbstractConstraintsTreeSpatialMap",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataByKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUserIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fieldClass",
+          "type_long": "java.lang.Class\u003cK\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "column",
+          "type_long": "ghidra.util.database.DBObjectColumn",
+          "type_short": "DBObjectColumn",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,DR\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

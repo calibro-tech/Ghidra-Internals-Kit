@@ -1,0 +1,749 @@
+{
+  "name": "PartitionCodeSubModel",
+  "comment": "PartitionCodeSubModel (Model-P) defines subroutines which do not share code with\nother subroutines and may have one or more entry points.\nEntry points represent anyone of a variety of flow entries, including a source, called, jump or\nfall-through entry point.\n\nMODEL-P is the answer to those who always want to be able to know what subroutine\na given instruction is in, but also do not want the subroutine to have multiple\nentry points.  When a model-M subroutine has multiple entry points,\nthat set of code will necessarily consist of several model-P subroutines.  When\na model-M subroutine has a single entry point, it will consist of a single model-P subroutine\nwhich has the same address set and entry point.",
+  "javadoc": "\u003cCODE\u003ePartitionCodeSubModel\u003c/CODE\u003e (Model-P) defines subroutines which do not share code with\nother subroutines and may have one or more entry points.\nEntry points represent anyone of a variety of flow entries, including a source, called, jump or\nfall-through entry point.\n\u003cP\u003e\nMODEL-P is the answer to those who always want to be able to know what subroutine\na given instruction is in, but also do not want the subroutine to have multiple\nentry points.  When a model-M subroutine has multiple entry points,\nthat set of code will necessarily consist of several model-P subroutines.  When\na model-M subroutine has a single entry point, it will consist of a single model-P subroutine\nwhich has the same address set and entry point.\n@see ghidra.program.model.block.CodeBlockModel Created February 7, 2002.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.block.SubroutineBlockModel"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Partitioned Code\""
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "listing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Listing",
+      "type_short": "Listing",
+      "constant_value": null
+    },
+    {
+      "name": "foundModelP",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.block.CodeBlockCache",
+      "type_short": "CodeBlockCache",
+      "constant_value": null
+    },
+    {
+      "name": "modelM",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.block.MultEntSubModel",
+      "type_short": "MultEntSubModel",
+      "constant_value": null
+    },
+    {
+      "name": "emptyArray",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.program.model.block.CodeBlock[]",
+      "type_short": "ghidra.program.model.block.CodeBlock[]",
+      "constant_value": null
+    },
+    {
+      "name": "ENTRY_POINT_TAG",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Entry Point Tag\""
+    },
+    {
+      "name": "SOURCE_NUMBER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Source Number\""
+    },
+    {
+      "name": "attributeType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "g",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.graph.DirectedGraph",
+      "type_short": "DirectedGraph",
+      "constant_value": null
+    },
+    {
+      "name": "vertexAttributes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.graph.attributes.AttributeManager\u003c?\u003e",
+      "type_short": "AttributeManager",
+      "constant_value": null
+    },
+    {
+      "name": "entAttribute",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.graph.attributes.IntegerAttribute\u003cghidra.util.graph.Vertex\u003e",
+      "type_short": "IntegerAttribute",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a Model-P subroutine on a program.",
+      "javadoc": "Construct a Model-P subroutine on a program.\n@param program program to create blocks from.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program to create blocks from."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a Model-P subroutine on a program.",
+      "javadoc": "Construct a Model-P subroutine on a program.\n@param program program to create blocks from.\n@param includeExternals externals included if true",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program to create blocks from."
+        },
+        {
+          "name": "includeExternals",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "externals included if true"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeBlockAt",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#getCodeBlockAt(ghidra.program.model.address.Address, ghidra.util.task.TaskMonitor)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlock",
+        "type_short": "CodeBlock",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getCodeBlocksContaining",
+      "comment": "Get all the Code Blocks containing the address.\nFor model-P, there is only one.",
+      "javadoc": "Get all the Code Blocks containing the address.\nFor model-P, there is only one.\n@param addr Address to find a containing block.\n@param monitor task monitor which allows user to cancel operation.\n@return A CodeBlock array with one entry containing the subroutine that\n             contains the address null otherwise.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "Address to find a containing block."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlock[]",
+        "type_short": "ghidra.program.model.block.CodeBlock[]",
+        "comment": "A CodeBlock array with one entry containing the subroutine that\n             contains the address null otherwise."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getFirstCodeBlockContaining",
+      "comment": "Get the (first) Model-P subroutine that contains the address.\nThis is equivalent to getCodeBlocksContaining(addr) except that\nit doesn\u0027t return an array since model-P subroutines don\u0027t share code.",
+      "javadoc": "Get the (first) Model-P subroutine that contains the address.\nThis is equivalent to getCodeBlocksContaining(addr) except that\nit doesn\u0027t return an array since model-P subroutines don\u0027t share code.\n@param addr Address to find a containing block.\n@param monitor task monitor which allows user to cancel operation.\n@return A CodeBlock if any block contains the address.\n        empty array otherwise.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "Address to find a containing block."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlock",
+        "type_short": "CodeBlock",
+        "comment": "A CodeBlock if any block contains the address.\n        empty array otherwise."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getCodeBlocks",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#getCodeBlocks(ghidra.util.task.TaskMonitor)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlockIterator",
+        "type_short": "CodeBlockIterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeBlocksContaining",
+      "comment": "Get an iterator over CodeBlocks which overlap the specified address set.",
+      "javadoc": "Get an iterator over CodeBlocks which overlap the specified address set.\n@param addrSet an address set within program\n@param monitor task monitor which allows user to cancel operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addrSet",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "an address set within program"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlockIterator",
+        "type_short": "CodeBlockIterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgram",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#getProgram()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getListing",
+      "comment": "Returns the listing associated with this block model.",
+      "javadoc": "Returns the listing associated with this block model.\n@return the listing associated with this block model",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Listing",
+        "type_short": "Listing",
+        "comment": "the listing associated with this block model"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#getName(ghidra.program.model.block.CodeBlock)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFlowType",
+      "comment": "Return in general how things flow out of this node.\nThis method exists for the SIMPLEBLOCK model.\n\n\nSince it doesn\u0027t make a great deal of sense to ask for this method\nin the case of subroutines, we return FlowType.UNKNOWN\nas long as the block exists.\n\n\nIf this block has no valid instructions, it can\u0027t flow,\nso FlowType.INVALID is returned.",
+      "javadoc": "Return in general how things flow out of this node.\nThis method exists for the SIMPLEBLOCK model.\n\n\u003cp\u003e\nSince it doesn\u0027t make a great deal of sense to ask for this method\nin the case of subroutines, we return FlowType.UNKNOWN\nas long as the block exists.\u003c/p\u003e\n\n\u003cp\u003e\nIf this block has no valid instructions, it can\u0027t flow,\nso FlowType.INVALID is returned.\u003c/p\u003e\n@return flow type of this node",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.FlowType",
+        "type_short": "FlowType",
+        "comment": "flow type of this node"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSources",
+      "comment": "Get an iterator over source blocks flowing into this block.",
+      "javadoc": "Get an iterator over source blocks flowing into this block.\n@param block code block to get the source iterator for.\n@param monitor task monitor which allows user to cancel operation.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": "code block to get the source iterator for."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlockReferenceIterator",
+        "type_short": "CodeBlockReferenceIterator",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getNumSources",
+      "comment": "Get number of block source references flowing into this block.",
+      "javadoc": "Get number of block source references flowing into this block.\n@param block code block to get the source iterator for.\n@param monitor task monitor which allows user to cancel operation.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": "code block to get the source iterator for."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getDestinations",
+      "comment": "Get an iterator over destination blocks flowing from this block.",
+      "javadoc": "Get an iterator over destination blocks flowing from this block.\n@param block code block to get the destination block iterator for.\n@param monitor task monitor which allows user to cancel operation.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": "code block to get the destination block iterator for."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlockReferenceIterator",
+        "type_short": "CodeBlockReferenceIterator",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getNumDestinations",
+      "comment": "Get number of destination references flowing out of this subroutine (block).\nAll Calls from this block, and all external FlowType block references\nfrom this block are counted.",
+      "javadoc": "Get number of destination references flowing out of this subroutine (block).\nAll Calls from this block, and all external FlowType block references\nfrom this block are counted.\n@param block code block to get the number of destination references from.\n@param monitor task monitor which allows user to cancel operation.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": "code block to get the number of destination references from."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "createSub",
+      "comment": "Create a new Subroutine which has an address set and entry point.",
+      "javadoc": "Create a new Subroutine which has an address set and entry point.\n@param set the address set contained within the subroutine/block.\n@param entryPt the entry point address.\n@return subroutine that was created",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the address set contained within the subroutine/block."
+        },
+        {
+          "name": "entryPt",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the entry point address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlock",
+        "type_short": "CodeBlock",
+        "comment": "subroutine that was created"
+      },
+      "throws": []
+    },
+    {
+      "name": "createBlockGraph",
+      "comment": "Generate a graph of a Model-M subroutine.  This graph will facilitate the\nModel-P algorythm as performed in the partitionGraph() method.",
+      "javadoc": "Generate a graph of a Model-M subroutine.  This graph will facilitate the\nModel-P algorythm as performed in the partitionGraph() method.\n@param modelMSub a valid Model-M subroutine block.\n@param monitor task monitor which allows user to cancel operation.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "modelMSub",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": "a valid Model-M subroutine block."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "partitionGraph",
+      "comment": "Partition the Model-M subroutine graph using the Model-P algorythm.\nThe method createBlockGraph() must first be called to generate the\ninitial Model-M graph.",
+      "javadoc": "Partition the Model-M subroutine graph using the Model-P algorythm.\nThe method createBlockGraph() must first be called to generate the\ninitial Model-M graph.\n@param monitor task monitor which allows user to cancel operation.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "fromGraphToSubs",
+      "comment": "Extract Model-P subroutines from Model-M subroutine graph following\ncall to partitionGraph().",
+      "javadoc": "Extract Model-P subroutines from Model-M subroutine graph following\ncall to partitionGraph().\n@param monitor task monitor which allows user to cancel operation.\n@return array of Model-P subroutine blocks.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor which allows user to cancel operation."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlock[]",
+        "type_short": "ghidra.program.model.block.CodeBlock[]",
+        "comment": "array of Model-P subroutine blocks."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getModelPSubs",
+      "comment": "Generate a list of Model-P subroutines contained within a single Model-M subroutine.",
+      "javadoc": "Generate a list of Model-P subroutines contained within a single Model-M subroutine.\n@param modelMSub a valid Model-M subroutine block.\n@return array of Model-P subroutines.\n@throws CancelledException if the monitor cancels the operation.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "modelMSub",
+          "type_long": "ghidra.program.model.block.CodeBlock",
+          "type_short": "CodeBlock",
+          "comment": "a valid Model-M subroutine block."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlock[]",
+        "type_short": "ghidra.program.model.block.CodeBlock[]",
+        "comment": "array of Model-P subroutines."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor cancels the operation."
+        }
+      ]
+    },
+    {
+      "name": "getBasicBlockModel",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#getBasicBlockModel()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.block.CodeBlockModel",
+        "type_short": "CodeBlockModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#getName()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBaseSubroutineModel",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.SubroutineBlockModel#getBaseSubroutineModel()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.block.SubroutineBlockModel",
+        "type_short": "SubroutineBlockModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allowsBlockOverlap",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#allowsBlockOverlap()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "externalsIncluded",
+      "comment": "",
+      "javadoc": "@see ghidra.program.model.block.CodeBlockModel#externalsIncluded()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

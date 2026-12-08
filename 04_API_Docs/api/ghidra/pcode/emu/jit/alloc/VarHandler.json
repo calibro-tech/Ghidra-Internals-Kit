@@ -1,0 +1,449 @@
+{
+  "name": "VarHandler",
+  "comment": "A handler that knows how to load and store variables\u0027 values from local storage.\n\nSome variables are hosted in a single JVM local of compatible type. Others, notably\nmulti-precision integers, are allocated among two or more JVM local integers. Each such integer\nis called a \"leg\" of the multi-precision integer. Other literature may call these \"digits\" (whose\nvalue is in [0, 0xffffffff]). Depending on the operator implementation, value may need to be\nloaded with alternative types or in different forms. e.g., any float operator will need to\nconvert its inputs into the appropriate float type, even if the operands were allocated as an int\ntype. Similarly, some operators are implement their multi-precision computations by invoking\nstatic methods whose parameters are , and so they will load and store the array\nforms instead of accessing the legs\u0027 locals. This interface provides generators for the various\ncircumstances. Each subclass provides the implementations for various allocations.",
+  "javadoc": "A handler that knows how to load and store variables\u0027 values from local storage.\n\u003cp\u003e\nSome variables are hosted in a single JVM local of compatible type. Others, notably\nmulti-precision integers, are allocated among two or more JVM local integers. Each such integer\nis called a \"leg\" of the multi-precision integer. Other literature may call these \"digits\" (whose\nvalue is in [0, 0xffffffff]). Depending on the operator implementation, value may need to be\nloaded with alternative types or in different forms. e.g., any float operator will need to\nconvert its inputs into the appropriate float type, even if the operands were allocated as an int\ntype. Similarly, some operators are implement their multi-precision computations by invoking\nstatic methods whose parameters are {@code int[]}, and so they will load and store the array\nforms instead of accessing the legs\u0027 locals. This interface provides generators for the various\ncircumstances. Each subclass provides the implementations for various allocations.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "nameVn",
+      "comment": "Generate a name for the variable representing the given varnode\n\nThese are for debugging purposes. When dumping generating bytecode, the declared local\nvariables and their scopes are often also dumped. This provides a human with the local\nvariable index for various varnodes.",
+      "javadoc": "Generate a name for the variable representing the given varnode\n\u003cp\u003e\nThese are for debugging purposes. When dumping generating bytecode, the declared local\nvariables and their scopes are often also dumped. This provides a human with the local\nvariable index for various varnodes.\n@param vn the varnode\n@return the name",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name"
+      },
+      "throws": []
+    },
+    {
+      "name": "vn",
+      "comment": "Get the complete varnode accessible to this handler",
+      "javadoc": "Get the complete varnode accessible to this handler\n@return the varnode",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the varnode"
+      },
+      "throws": []
+    },
+    {
+      "name": "name",
+      "comment": "Get the name for this handler\u0027s local variable, named after the varnode is represents.",
+      "javadoc": "Get the name for this handler\u0027s local variable, named after the varnode is represents.\n@return the name of the local variable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name of the local variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "type",
+      "comment": "Get the p-code type of the local variable this handler uses.",
+      "javadoc": "Get the p-code type of the local variable this handler uses.\n@return the type",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitType",
+        "type_short": "JitType",
+        "comment": "the type"
+      },
+      "throws": []
+    },
+    {
+      "name": "genLoadToStack",
+      "comment": "Emit bytecode to load the varnode\u0027s value onto the JVM stack.",
+      "javadoc": "Emit bytecode to load the varnode\u0027s value onto the JVM stack.\n@param \u003cTT\u003e the JVM type of the value to load onto the stack\n@param \u003cTJT\u003e the p-code type of the value to load onto the stack\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param type the p-code type of the value expected on the JVM stack by the proceeding bytecode\n@param ext the kind of extension to apply when adjusting from JVM size to varnode size\n@return the emitter typed with the resulting stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "type",
+          "type_long": "TJT",
+          "type_short": "TJT",
+          "comment": "the p-code type of the value expected on the JVM stack by the proceeding bytecode"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply when adjusting from JVM size to varnode size"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,TT\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "genLoadToOpnd",
+      "comment": "Emit bytecode to load the varnode\u0027s value into several locals.",
+      "javadoc": "Emit bytecode to load the varnode\u0027s value into several locals.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param type the p-code type of the value expected on the JVM stack by the proceeding bytecode\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the operand containing the locals, and the emitter typed with the incoming stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the value expected on the JVM stack by the proceeding bytecode"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.OpndEm\u003cghidra.pcode.emu.jit.analysis.JitType.MpIntJitType,N\u003e",
+        "type_short": "OpndEm",
+        "comment": "the operand containing the locals, and the emitter typed with the incoming stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "genLoadLegToStack",
+      "comment": "Emit bytecode to load one leg of a multi-precision value from the varnode onto the JVM stack.",
+      "javadoc": "Emit bytecode to load one leg of a multi-precision value from the varnode onto the JVM stack.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param type the p-code type of the complete multi-precision value\n@param leg the index of the leg to load, 0 being least significant\n@param ext the kind of extension to apply\n@return the emitter typed with the resulting stack, i.e., having the int leg pushed onto it",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the complete multi-precision value"
+        },
+        {
+          "name": "leg",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index of the leg to load, 0 being least significant"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TInt\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having the int leg pushed onto it"
+      },
+      "throws": []
+    },
+    {
+      "name": "genLoadToArray",
+      "comment": "Emit bytecode to load the varnode\u0027s value into an integer array in little-endian order,\npushing its ref onto the JVM stack.",
+      "javadoc": "Emit bytecode to load the varnode\u0027s value into an integer array in little-endian order,\npushing its ref onto the JVM stack.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param type the p-code type of the complete multi-precision value\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@param slack the number of additional, more significant, elements to allocate in the array\n@return the emitter typed with the resulting stack, i.e., having the ref pushed onto it",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the complete multi-precision value"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        },
+        {
+          "name": "slack",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of additional, more significant, elements to allocate in the array"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cint[]\u003e\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having the ref pushed onto it"
+      },
+      "throws": []
+    },
+    {
+      "name": "genLoadToBool",
+      "comment": "Emit bytecode to load the varnode\u0027s value, interpreted as a boolean, as an integer onto the\nJVM stack.",
+      "javadoc": "Emit bytecode to load the varnode\u0027s value, interpreted as a boolean, as an integer onto the\nJVM stack.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@return the emitter typed with the resulting stack, i.e., having the int boolean pushed onto\n        it",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TInt\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having the int boolean pushed onto\n        it"
+      },
+      "throws": []
+    },
+    {
+      "name": "genStoreFromStack",
+      "comment": "Emit bytecode to store a value into a variable from the JVM stack.",
+      "javadoc": "Emit bytecode to store a value into a variable from the JVM stack.\n@param \u003cFT\u003e the JVM type of the value on the stack\n@param \u003cFJT\u003e the p-code type of the value on the stack\n@param \u003cN1\u003e the tail of the incoming stack\n@param \u003cN0\u003e the incoming stack having the value to store on top\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param type the p-code type of the value on the stack\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the emitter typed with the resulting stack, i.e., having popped the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN0\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "type",
+          "type_long": "FJT",
+          "type_short": "FJT",
+          "comment": "the p-code type of the value on the stack"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN1\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having popped the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "genStoreFromOpnd",
+      "comment": "Emit bytecode to store a varnode\u0027s value from several locals.",
+      "javadoc": "Emit bytecode to store a varnode\u0027s value from several locals.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param opnd the operand whose locals contain the value to be stored\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the emitter typed with the incoming stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "opnd",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd\u003cghidra.pcode.emu.jit.analysis.JitType.MpIntJitType\u003e",
+          "type_short": "Opnd",
+          "comment": "the operand whose locals contain the value to be stored"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the incoming stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "genStoreFromArray",
+      "comment": "Emit bytecode to store a varnode\u0027s value from an array of integer legs, in little endian\norder",
+      "javadoc": "Emit bytecode to store a varnode\u0027s value from an array of integer legs, in little endian\norder\n@param \u003cN1\u003e the tail of the incoming stack\n@param \u003cN0\u003e the incoming stack having the array ref on top\n@param em the emitter typed with the incoming stack\n@param gen the code generator\n@param type the p-code type of the value on the stack\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the emitter typed with the resulting stack, i.e., having popped the array",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN0\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "gen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator\u003c?\u003e",
+          "type_short": "JitCodeGenerator",
+          "comment": "the code generator"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the value on the stack"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN1\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having popped the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "subpiece",
+      "comment": "Create a handler for a PcodeOp#SUBPIECE of a value.\n\nTo implement SubPieceOpGen, we could load the entire varnode and then\nextract the designated portion. Or, we could load only the designated portion, averting any\ncode and execution cost of loading the un-designated portions. We accomplish this by\nre-writing the subpiece op and a load of the sub-varnode.",
+      "javadoc": "Create a handler for a {@link PcodeOp#SUBPIECE} of a value.\n\u003cp\u003e\nTo implement {@link SubPieceOpGen subpiece}, we could load the entire varnode and then\nextract the designated portion. Or, we could load only the designated portion, averting any\ncode and execution cost of loading the un-designated portions. We accomplish this by\nre-writing the subpiece op and a load of the sub-varnode.\n@param endian the endianness of the emulation target\n@param byteOffset the number of least-significant bytes to remove\n@param maxByteSize the maximum size of the resulting variable. In general, a subpiece should\n           never exceed the size of the parent varnode, but if it does, this will truncate\n           that excess.\n@return the resulting subpiece handler",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "endian",
+          "type_long": "ghidra.program.model.lang.Endian",
+          "type_short": "Endian",
+          "comment": "the endianness of the emulation target"
+        },
+        {
+          "name": "byteOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of least-significant bytes to remove"
+        },
+        {
+          "name": "maxByteSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum size of the resulting variable. In general, a subpiece should\n           never exceed the size of the parent varnode, but if it does, this will truncate\n           that excess."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.VarHandler",
+        "type_short": "VarHandler",
+        "comment": "the resulting subpiece handler"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1501 @@
+{
+  "name": "DataTypeDB",
+  "comment": "Base class for data types that are Database objects.",
+  "javadoc": "Base class for data types that are Database objects.",
+  "static": false,
+  "access": "",
+  "implements": [
+    "ghidra.program.model.data.DataType"
+  ],
+  "extends": "ghidra.program.database.DbObject",
+  "fields": [
+    {
+      "name": "record",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "db.DBRecord",
+      "type_short": "DBRecord",
+      "constant_value": null
+    },
+    {
+      "name": "dataMgr",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.database.data.DataTypeManagerDB",
+      "type_short": "DataTypeManagerDB",
+      "constant_value": null
+    },
+    {
+      "name": "defaultSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.docking.settings.Settings",
+      "type_short": "Settings",
+      "constant_value": null
+    },
+    {
+      "name": "EMPTY_DEFINITIONS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.docking.settings.SettingsDefinition[]",
+      "type_short": "ghidra.docking.settings.SettingsDefinition[]",
+      "constant_value": null
+    },
+    {
+      "name": "EMPTY_TYPEDEF_DEFINITIONS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.TypeDefSettingsDefinition[]",
+      "type_short": "ghidra.program.model.data.TypeDefSettingsDefinition[]",
+      "constant_value": null
+    },
+    {
+      "name": "resolving",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "deleting",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "pointerPostResolveRequired",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.Lock",
+      "type_short": "Lock",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "category",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.Category",
+      "type_short": "Category",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dataMgr",
+          "type_long": "ghidra.program.database.data.DataTypeManagerDB",
+          "type_short": "DataTypeManagerDB",
+          "comment": ""
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteStarted",
+      "comment": "Invoked by DataTypeManagerDB when operation has started to delete this datatype.\nIn this state any invocation of other datatype changes should be ignored as reflected\nby  variable.  Once this state is changed and cannot be reverted for this \ninstance.",
+      "javadoc": "Invoked by {@link DataTypeManagerDB} when operation has started to delete this datatype.\nIn this state any invocation of other datatype changes should be ignored as reflected\nby {@code deleting} variable.  Once this state is changed and cannot be reverted for this \ninstance.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refreshName",
+      "comment": "Clears the current name so that the next invocation of #getName() will\nforce its update via #doGetName().  It is important that #doGetName()\ndoes not get invoked during a #refresh() to avoid problematic recursion during the\nrefresh caused by recursive use of #refreshIfNeeded() on the same object.\n\nNOTE: This must only be invoked while in a locked-state",
+      "javadoc": "Clears the current name so that the next invocation of {@link #getName()} will\nforce its update via {@link #doGetName()}.  It is important that {@link #doGetName()}\ndoes not get invoked during a {@link #refresh()} to avoid problematic recursion during the\nrefresh caused by recursive use of {@link #refreshIfNeeded()} on the same object.\n\u003cP\u003e\nNOTE: This must only be invoked while in a locked-state",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetName",
+      "comment": "Subclasses implement this to either read the name from the database record or compute if it\nis a derived name such as a pointer or array. Implementers can assume that the database lock\nwill be acquired when this method is called.",
+      "javadoc": "Subclasses implement this to either read the name from the database record or compute if it\nis a derived name such as a pointer or array. Implementers can assume that the database lock\nwill be acquired when this method is called.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetCategoryID",
+      "comment": "Subclasses implement this to read the category path from the database record.Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "javadoc": "Subclasses implement this to read the category path from the database record.Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetCategoryPathRecord",
+      "comment": "Subclasses implement this to update the category path ID to the database. Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "javadoc": "Subclasses implement this to update the category path ID to the database. Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "categoryID",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doSetNameRecord",
+      "comment": "Subclasses implement this to update the to the database. Implementers can assume that the\ndatabase lock will be acquired when this method is called.",
+      "javadoc": "Subclasses implement this to update the to the database. Implementers can assume that the\ndatabase lock will be acquired when this method is called.\n@param newName new data type name",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "new data type name"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSourceArchiveID",
+      "comment": "Subclasses implement this to read the source archive id from the record. Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "javadoc": "Subclasses implement this to read the source archive id from the record. Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.UniversalID",
+        "type_short": "UniversalID",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSourceArchiveID",
+      "comment": "Subclasses implement this to update the source archive id from the record. Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "javadoc": "Subclasses implement this to update the source archive id from the record. Implementers can\nassume that the database lock will be acquired when this method is called.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "ghidra.util.UniversalID",
+          "type_short": "UniversalID",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataOrganization",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataOrganization",
+        "type_short": "DataOrganization",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDeleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "completeRefresh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isNotYetDefined",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isZeroLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDisplayName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValueClass",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c?\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOldName",
+      "comment": "Get the current name without refresh. This is intended to be used for event generation when\nan old-name is needed.",
+      "javadoc": "Get the current name without refresh. This is intended to be used for event generation when\nan old-name is needed.\n@return old name",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "old name"
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetDefaultSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.docking.settings.Settings",
+        "type_short": "Settings",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.docking.settings.Settings",
+        "type_short": "Settings",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setValue",
+      "comment": "Set the data in the form of the appropriate Object for this DataType.",
+      "javadoc": "Set the data in the form of the appropriate Object for this DataType.\n@param buf the data buffer.\n@param settings the display settings for the current value.\n@param length the number of bytes to set the value from.\n@param value the new value to set object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "buf",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": "the data buffer."
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": "the display settings for the current value."
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to set the value from."
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new value to set object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSettingsDefinitions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.docking.settings.SettingsDefinition[]",
+        "type_short": "ghidra.docking.settings.SettingsDefinition[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeDefSettingsDefinitions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.TypeDefSettingsDefinition[]",
+        "type_short": "ghidra.program.model.data.TypeDefSettingsDefinition[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDeleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataTypeSizeChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataTypeAlignmentChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataTypeManager",
+        "type_short": "DataTypeManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAlignment",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPathName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkValidName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "resolve",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "postPointerResolve",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "definitionDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "handler",
+          "type_long": "ghidra.program.model.data.DataTypeConflictHandler",
+          "type_short": "DataTypeConflictHandler",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCategoryPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypePath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataTypePath",
+        "type_short": "DataTypePath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doSetName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setCategoryPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doSetCategoryPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setNameAndCategory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "updatePath",
+      "comment": "Updates the path for this datatype",
+      "javadoc": "Updates the path for this datatype\n@param dt the dataType whose path has changed.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.database.data.DataTypeDB",
+          "type_short": "DataTypeDB",
+          "comment": "the dataType whose path has changed."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifySizeChanged",
+      "comment": "Notify all parents that the size of this datatype has changed or other significant change\nthat may affect a parent containing this datatype.",
+      "javadoc": "Notify all parents that the size of this datatype has changed or other significant change\nthat may affect a parent containing this datatype.\n@param isAutoChange true if changes are in response to another datatype\u0027s change.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "isAutoChange",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if changes are in response to another datatype\u0027s change."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyAlignmentChanged",
+      "comment": "Notification that this composite data type\u0027s alignment has changed.",
+      "javadoc": "Notification that this composite data type\u0027s alignment has changed.\n@param isAutoChange true if changes are in response to another datatype\u0027s change.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "isAutoChange",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if changes are in response to another datatype\u0027s change."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyNameChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "oldName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyDeleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getParents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.program.model.data.DataType\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dependsOn",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultLabelPrefix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultAbbreviatedLabelPrefix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultLabelPrefix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "buf",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "options",
+          "type_long": "ghidra.program.model.data.DataTypeDisplayOptions",
+          "type_short": "DataTypeDisplayOptions",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultOffcutLabelPrefix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "buf",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "options",
+          "type_long": "ghidra.program.model.data.DataTypeDisplayOptions",
+          "type_short": "DataTypeDisplayOptions",
+          "comment": ""
+        },
+        {
+          "name": "offcutLength",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSourceArchive",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "archive",
+          "type_long": "ghidra.program.model.data.SourceArchive",
+          "type_short": "SourceArchive",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceArchive",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.SourceArchive",
+        "type_short": "SourceArchive",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "replaceWith",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDescription",
+      "comment": "Sets a String briefly describing this DataType. \nIf a data type that extends this class wants to allow the description to be changed, then it\nmust override this method.",
+      "javadoc": "Sets a String briefly describing this DataType. \u003cbr\u003e\nIf a data type that extends this class wants to allow the description to be changed, then it\nmust override this method.\n@param description a one-liner describing this DataType.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a one-liner describing this DataType."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setUniversalID",
+      "comment": "setUniversalID is a package level method that allows you to change a data type\u0027s universal\nID. This is only intended to be used when transforming a newly parsed data type archive so\nthat it can be used as a replacement of the archive from a previous software release.",
+      "javadoc": "setUniversalID is a package level method that allows you to change a data type\u0027s universal\nID. This is only intended to be used when transforming a newly parsed data type archive so\nthat it can be used as a replacement of the archive from a previous software release.\n@param oldUniversalID the old universal ID value that the user is already referencing with\n           their data types. This is the universal ID that we want the new data type to be\n           known by.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "oldUniversalID",
+          "type_long": "ghidra.util.UniversalID",
+          "type_short": "UniversalID",
+          "comment": "the old universal ID value that the user is already referencing with\n           their data types. This is the universal ID that we want the new data type to be\n           known by."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEncodable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.data.DataTypeEncodeException",
+          "type_short": "DataTypeEncodeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeRepresentation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "repr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.data.DataTypeEncodeException",
+          "type_short": "DataTypeEncodeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isEquivalent",
+      "comment": "Perform equivalence check while resolving the specified dataType.  If the specified conflict \nhandler under a conflict situation indicates that the existing data type (i.e., this type)\nbe used in place of the specified dataType this method will return true.",
+      "javadoc": "Perform equivalence check while resolving the specified dataType.  If the specified conflict \nhandler under a conflict situation indicates that the existing data type (i.e., this type)\nbe used in place of the specified dataType this method will return true.\n@param dataType datatype being resolved\n@param handler resolve conflict handler (if null perform normal {@link #isEquivalent(DataType)}\n@return true if the specified dataType should be considered equivalent to this datatype.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "datatype being resolved"
+        },
+        {
+          "name": "handler",
+          "type_long": "ghidra.program.model.data.DataTypeConflictHandler",
+          "type_short": "DataTypeConflictHandler",
+          "comment": "resolve conflict handler (if null perform normal #isEquivalent(DataType)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the specified dataType should be considered equivalent to this datatype."
+      },
+      "throws": []
+    },
+    {
+      "name": "isEquivalent",
+      "comment": "If possible, perform equivalence check while resolving the specified dataType if the \nexistingDataType is an instance of DataTypeDB.  Otherwise, perform a normal \nisEquivalent operation.  If the specified conflict \nhandler under a conflict situation indicates that the existing data type (i.e., this type)\nbe used in place of the specified dataType this method will return true.",
+      "javadoc": "If possible, perform equivalence check while resolving the specified dataType if the \nexistingDataType is an instance of DataTypeDB.  Otherwise, perform a normal \nisEquivalent operation.  If the specified conflict \nhandler under a conflict situation indicates that the existing data type (i.e., this type)\nbe used in place of the specified dataType this method will return true.\n@param existingDataType existing datatype\n@param otherDataType datatype being resolved\n@param handler resolve conflict handler (if null perform normal {@link #isEquivalent(DataType)}\n@return true if the specified dataType should be considered equivalent to this datatype.",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "existingDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "existing datatype"
+        },
+        {
+          "name": "otherDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "datatype being resolved"
+        },
+        {
+          "name": "handler",
+          "type_long": "ghidra.program.model.data.DataTypeConflictHandler",
+          "type_short": "DataTypeConflictHandler",
+          "comment": "resolve conflict handler (if null perform normal #isEquivalent(DataType)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the specified dataType should be considered equivalent to this datatype."
+      },
+      "throws": []
+    },
+    {
+      "name": "prependComment",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "additionalComment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "oldComment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,521 @@
+{
+  "name": "AbstractElfRelocationHandler",
+  "comment": "ElfRelocationHandler provides the base class for processor specific\nELF relocation handlers.  Implementations may only specify a public default constructor\nas they will be identified and instatiated by the ClassSearcher.  As such their\nname must end with \"ElfRelocationHandler\" (e.g., MyProc_ElfRelocationHandler).",
+  "javadoc": "\u003ccode\u003eElfRelocationHandler\u003c/code\u003e provides the base class for processor specific\nELF relocation handlers.  Implementations may only specify a public default constructor\nas they will be identified and instatiated by the {@link ClassSearcher}.  As such their\nname must end with \"ElfRelocationHandler\" (e.g., MyProc_ElfRelocationHandler).\n@param \u003cT\u003e ELF relocation type enum class\n@param \u003cC\u003e ELF relocation context class",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.app.util.bin.format.elf.relocation.ElfRelocationHandler",
+  "fields": [
+    {
+      "name": "relocationTypesMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Integer,T\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Abstract constructor for an AbstractElfRelocationHandler.",
+      "javadoc": "Abstract constructor for an {@link AbstractElfRelocationHandler}.\n@param relocationEnumClass specifies the {@link ElfRelocationType} enum which defines\nall supported relocation types for this relocation handler.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "relocationEnumClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "specifies the ElfRelocationType enum which defines\nall supported relocation types for this relocation handler."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initRelocationTypeMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "relocationEnumClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRelocationType",
+      "comment": "Get the relocation type enum object which corresponds to the specified type ID value.",
+      "javadoc": "Get the relocation type enum object which corresponds to the specified type ID value.\n@param typeId relocation type ID value\n@return relocation type enum value or null if type not found or this handler was not\nconstructed with a {@link ElfRelocationType} enum class.  The returned value may be\nsafely cast to the relocation enum class specified during handler construction.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeId",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "relocation type ID value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "relocation type enum value or null if type not found or this handler was not\nconstructed with a ElfRelocationType enum class.  The returned value may be\nsafely cast to the relocation enum class specified during handler construction."
+      },
+      "throws": []
+    },
+    {
+      "name": "relocate",
+      "comment": "Perform relocation fixup.",
+      "javadoc": "Perform relocation fixup.\n@param elfRelocationContext relocation context\n@param relocation ELF relocation\n@param relocationAddress relocation target address (fixup location)\n@return applied relocation result (conveys status and applied byte-length)\n@throws MemoryAccessException memory access failure",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "elfRelocationContext",
+          "type_long": "ghidra.app.util.bin.format.elf.relocation.ElfRelocationContext",
+          "type_short": "ElfRelocationContext",
+          "comment": "relocation context"
+        },
+        {
+          "name": "relocation",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+          "type_short": "ElfRelocation",
+          "comment": "ELF relocation"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation target address (fixup location)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.reloc.RelocationResult",
+        "type_short": "RelocationResult",
+        "comment": "applied relocation result (conveys status and applied byte-length)"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "memory access failure"
+        }
+      ]
+    },
+    {
+      "name": "relocate",
+      "comment": "Perform relocation fixup.\n\nNOTE: This method will not be invoked if elfSymbol is null and \nElfRelocationContext#processRelocation(ElfRelocation, Address) will report\nrelocation failure.\n\nNOTE: This method will not be invoked for  \u003d\u003d 0/NONE and will be marked as\nskipped.",
+      "javadoc": "Perform relocation fixup.\n\u003cbr\u003e\nNOTE: This method will not be invoked if elfSymbol is null and \n{@link ElfRelocationContext#processRelocation(ElfRelocation, Address)} will report\nrelocation failure.\n\u003cbr\u003e\nNOTE: This method will not be invoked for {@code type} \u003d\u003d 0/NONE and will be marked as\nskipped.\n@param elfRelocationContext relocation context\n@param relocation ELF relocation\n@param relocationType ELF relocation type enum value\n@param relocationAddress relocation target address (fixup location)\n@param elfSymbol relocation symbol\n@param symbolAddr elfSymbol memory address (may be null)\n@param symbolValue unadjusted elfSymbol value (0 if no symbol)\n@param symbolName elfSymbol name (may be null)\n@return applied relocation result (conveys status and applied byte-length)\n@throws MemoryAccessException memory access failure",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "elfRelocationContext",
+          "type_long": "C",
+          "type_short": "C",
+          "comment": "relocation context"
+        },
+        {
+          "name": "relocation",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+          "type_short": "ElfRelocation",
+          "comment": "ELF relocation"
+        },
+        {
+          "name": "relocationType",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "ELF relocation type enum value"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation target address (fixup location)"
+        },
+        {
+          "name": "elfSymbol",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfSymbol",
+          "type_short": "ElfSymbol",
+          "comment": "relocation symbol"
+        },
+        {
+          "name": "symbolAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "elfSymbol memory address (may be null)"
+        },
+        {
+          "name": "symbolValue",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "unadjusted elfSymbol value (0 if no symbol)"
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "elfSymbol name (may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.reloc.RelocationResult",
+        "type_short": "RelocationResult",
+        "comment": "applied relocation result (conveys status and applied byte-length)"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "memory access failure"
+        }
+      ]
+    },
+    {
+      "name": "handleUnresolvedSymbol",
+      "comment": "Check for unresolved relocation symbol.  If symbol has not been resolved the associated\nsymbol address will be null and the symbol value invalid.",
+      "javadoc": "Check for unresolved relocation symbol.  If symbol has not been resolved the associated\nsymbol address will be null and the symbol value invalid.\n@param elfRelocationContext relocation context\n@param relocation ELF relocation\n@param relocationAddress relocation target address (fixup location)\n@return true if symbol was not resolved else false if symbol was resolved",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "elfRelocationContext",
+          "type_long": "ghidra.app.util.bin.format.elf.relocation.ElfRelocationContext\u003c?\u003e",
+          "type_short": "ElfRelocationContext",
+          "comment": "relocation context"
+        },
+        {
+          "name": "relocation",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+          "type_short": "ElfRelocation",
+          "comment": "ELF relocation"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation target address (fixup location)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if symbol was not resolved else false if symbol was resolved"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRelocationTypeDetail",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "relocationType",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markAsUnsupportedCopy",
+      "comment": "Generate error log entry and bookmark at relocationAddress indicating an unspportable\nCOPY relocation.  A warning is produced for this COPY relocation failure.",
+      "javadoc": "Generate error log entry and bookmark at relocationAddress indicating an unspportable\nCOPY relocation.  A warning is produced for this COPY relocation failure.\n@param program program\n@param relocationAddress relocation address to be bookmarked\n@param relocationType relocation type\n@param symbolIndex associated symbol index within symbol table\n@param symbolName associated symbol name\n@param symbolSize number of bytes associated with symbol that failed to be copied\n@param log import log",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation address to be bookmarked"
+        },
+        {
+          "name": "relocationType",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "relocation type"
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "associated symbol name"
+        },
+        {
+          "name": "symbolIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "associated symbol index within symbol table"
+        },
+        {
+          "name": "symbolSize",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "number of bytes associated with symbol that failed to be copied"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "import log"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markAsUndefined",
+      "comment": "Generate error log entry and bookmark at relocationAddress indicating \nan unhandled relocation.",
+      "javadoc": "Generate error log entry and bookmark at relocationAddress indicating \nan unhandled relocation.\n@param program program\n@param relocationAddress relocation address to be bookmarked\n@param typeId relocation type ID value\n@param symbolIndex associated symbol index within symbol table\n@param symbolName associated symbol name\n@param log import log",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation address to be bookmarked"
+        },
+        {
+          "name": "typeId",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "relocation type ID value"
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "associated symbol name"
+        },
+        {
+          "name": "symbolIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "associated symbol index within symbol table"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "import log"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markAsUnhandled",
+      "comment": "Generate error log entry and bookmark at relocationAddress indicating \nan unhandled relocation.",
+      "javadoc": "Generate error log entry and bookmark at relocationAddress indicating \nan unhandled relocation.\n@param program program\n@param relocationAddress relocation address to be bookmarked\n@param relocationType relocation type\n@param symbolIndex associated symbol index within symbol table\n@param symbolName associated symbol name\n@param log import log",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation address to be bookmarked"
+        },
+        {
+          "name": "relocationType",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "relocation type"
+        },
+        {
+          "name": "symbolIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "associated symbol index within symbol table"
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "associated symbol name"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "import log"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markAsWarning",
+      "comment": "Generate relocation warning log entry and bookmark at relocationAddress.",
+      "javadoc": "Generate relocation warning log entry and bookmark at relocationAddress.\n@param program program\n@param relocationAddress relocation address to be bookmarked\n@param relocationType relocation type\n@param symbolName symbol name\n@param symbolIndex symbol index (-1 to ignore)\n@param msg message associated with warning\n@param log import log",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation address to be bookmarked"
+        },
+        {
+          "name": "relocationType",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "relocation type"
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "symbol name"
+        },
+        {
+          "name": "symbolIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "symbol index (-1 to ignore)"
+        },
+        {
+          "name": "msg",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "message associated with warning"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "import log"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markAsError",
+      "comment": "Generate relocation error log entry and bookmark at relocationAddress.",
+      "javadoc": "Generate relocation error log entry and bookmark at relocationAddress.\n@param program program\n@param relocationAddress relocation address to be bookmarked\n@param relocationType relocation type\n@param symbolName associated symbol name\n@param symbolIndex symbol index (-1 to ignore)\n@param msg additional error message\n@param log import log",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program"
+        },
+        {
+          "name": "relocationAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "relocation address to be bookmarked"
+        },
+        {
+          "name": "relocationType",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "relocation type"
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "associated symbol name"
+        },
+        {
+          "name": "symbolIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "symbol index (-1 to ignore)"
+        },
+        {
+          "name": "msg",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "additional error message"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "import log"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,817 @@
+{
+  "name": "ComposedPcodeEmulationCallbacks",
+  "comment": "A mechanism for broadcasting (mostly) callbacks among several receivers.\n\n\nThe two (currently) methods that do not implement a pure broadcast pattern are\n#handleMissingUserop(PcodeThread, PcodeOp, PcodeFrame, String, PcodeUseropLibrary) and\n#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason). For a\nmissing userop, it will terminate after the first delegate returns , in which case it\nalso returns . If all delegates return , then it returns .\nFor an uninitialized read, each delegate\u0027s returned \"still-uninitialized\" set is passed to the\nsubsequent delegate. The first delegate gets the set as passed into the composition. The set\nreturned by the composition is that returned by the last delegate. This terminates early when any\ndelegate returns the empty set.\n\n\nOne (currently) other method has a non-void return type:\n#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Reason).\nThe callback is broadcast as expected, and the return value is the max returned by the delegates.",
+  "javadoc": "A mechanism for broadcasting (mostly) callbacks among several receivers.\n\n\u003cp\u003e\nThe two (currently) methods that do not implement a pure broadcast pattern are\n{@link #handleMissingUserop(PcodeThread, PcodeOp, PcodeFrame, String, PcodeUseropLibrary)} and\n{@link #readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason)}. For a\nmissing userop, it will terminate after the first delegate returns {@code true}, in which case it\nalso returns {@code true}. If all delegates return {@code false}, then it returns {@code false}.\nFor an uninitialized read, each delegate\u0027s returned \"still-uninitialized\" set is passed to the\nsubsequent delegate. The first delegate gets the set as passed into the composition. The set\nreturned by the composition is that returned by the last delegate. This terminates early when any\ndelegate returns the empty set.\n\n\u003cp\u003e\nOne (currently) other method has a non-void return type:\n{@link #readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Reason)}.\nThe callback is broadcast as expected, and the return value is the max returned by the delegates.\n@param \u003cT\u003e the emulator\u0027s value domain",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.emu.PcodeEmulationCallbacks"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "delegates",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.pcode.emu.PcodeEmulationCallbacks\u003cT\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a composition of delegate callbacks",
+      "javadoc": "Construct a composition of delegate callbacks\n@param delegates the delegates",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "delegates",
+          "type_long": "ghidra.pcode.emu.PcodeEmulationCallbacks\u003cT\u003e[]",
+          "type_short": "ghidra.pcode.emu.PcodeEmulationCallbacks\u003cT\u003e[]",
+          "comment": "the delegates"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "emulatorCreated",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sharedStateCreated",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "threadCreated",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeProgram",
+        "type_short": "PcodeProgram",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeExecuteInject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterExecuteInject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeDecodeInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeExecuteInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterExecuteInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeStepOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterStepOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeLoad",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterLoad",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterBranch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handleMissingUserop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "opName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,961 @@
+{
+  "name": "DecompInterface",
+  "comment": "This is a self-contained interface to a single decompile\nprocess, suitable for an open-ended number of function\ndecompilations for a single program. The interface is\npersistent. It caches all the initialization data passed\nto it, and if the underlying decompiler process crashes,\nit automatically respawns the process and reinitializes\nit the next time it is needed.  The basic usage pattern\nis as follows\n\n  // Instantiate the interface\n  DecompInterface ifc \u003d new DecompInterface();\n  \n  // Setup any options or other initialization\n  ifc.setOptions(options); // Inform interface of global options\n  // ifc.toggleSyntaxTree(false);  // Don\u0027t produce syntax trees\n  // ifc.toggleCCode(false);       // Don\u0027t produce C code\n  // ifc.setSimplificationStyle(\"normalize\"); // Alternate analysis style\n  \n  // Setup up the actual decompiler process for a\n  // particular program, using all the above initialization\n  ifc.openProgram(program);\n  \n  // Make calls to the decompiler:\n  DecompileResults res \u003d ifc.decompileFunction(func,0,taskmonitor);\n  \n  // Check for error conditions\n  if (!res.decompileCompleted()) {\n  \tsystem.out.println(res.getErrorMessage());\n     return;\n  }\n  \n  // Make use of results\n     // Get C code\n  ClangTokenGroup tokgroup \u003d res.getCCodeMarkup();\n  ...  \n     // Get the function object/syntax tree\n  HighFunction hfunc \u003d res.getHighFunction();\n  ...\n  \n",
+  "javadoc": "This is a self-contained interface to a single decompile\nprocess, suitable for an open-ended number of function\ndecompilations for a single program. The interface is\npersistent. It caches all the initialization data passed\nto it, and if the underlying decompiler process crashes,\nit automatically respawns the process and reinitializes\nit the next time it is needed.  The basic usage pattern\nis as follows\u003cpre\u003e\n\n  // Instantiate the interface\n  DecompInterface ifc \u003d new DecompInterface();\n  \n  // Setup any options or other initialization\n  ifc.setOptions(options); // Inform interface of global options\n  // ifc.toggleSyntaxTree(false);  // Don\u0027t produce syntax trees\n  // ifc.toggleCCode(false);       // Don\u0027t produce C code\n  // ifc.setSimplificationStyle(\"normalize\"); // Alternate analysis style\n  \n  // Setup up the actual decompiler process for a\n  // particular program, using all the above initialization\n  ifc.openProgram(program);\n  \n  // Make calls to the decompiler:\n  DecompileResults res \u003d ifc.decompileFunction(func,0,taskmonitor);\n  \n  // Check for error conditions\n  if (!res.decompileCompleted()) {\n  \tsystem.out.println(res.getErrorMessage());\n     return;\n  }\n  \n  // Make use of results\n     // Get C code\n  ClangTokenGroup tokgroup \u003d res.getCCodeMarkup();\n  ...  \n     // Get the function object/syntax tree\n  HighFunction hfunc \u003d res.getHighFunction();\n  ...\n  \n\u003c/pre\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "pcodelanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "dtmanage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.PcodeDataTypeManager",
+      "type_short": "PcodeDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "errorMessage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "compilerSpec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.lang.CompilerSpec",
+      "type_short": "CompilerSpec",
+      "constant_value": null
+    },
+    {
+      "name": "decompProcess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.decompiler.DecompileProcess",
+      "type_short": "DecompileProcess",
+      "constant_value": null
+    },
+    {
+      "name": "decompCallback",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.decompiler.DecompileCallback",
+      "type_short": "DecompileCallback",
+      "constant_value": null
+    },
+    {
+      "name": "baseEncodingSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.decompiler.DecompInterface.EncodeDecodeSet",
+      "type_short": "EncodeDecodeSet",
+      "constant_value": null
+    },
+    {
+      "name": "overlayEncodingSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.decompiler.DecompInterface.EncodeDecodeSet",
+      "type_short": "EncodeDecodeSet",
+      "constant_value": null
+    },
+    {
+      "name": "stringResponse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.pcode.StringIngest",
+      "type_short": "StringIngest",
+      "constant_value": null
+    },
+    {
+      "name": "debug",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.decompiler.DecompileDebug",
+      "type_short": "DecompileDebug",
+      "constant_value": null
+    },
+    {
+      "name": "monitorListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.task.CancelledListener",
+      "type_short": "CancelledListener",
+      "constant_value": null
+    },
+    {
+      "name": "actionname",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "options",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.decompiler.DecompileOptions",
+      "type_short": "DecompileOptions",
+      "constant_value": null
+    },
+    {
+      "name": "printSyntaxTree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "printCCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "sendParamMeasures",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "jumpLoad",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "major",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "short",
+      "type_short": "short",
+      "constant_value": null
+    },
+    {
+      "name": "minor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "short",
+      "type_short": "short",
+      "constant_value": null
+    },
+    {
+      "name": "sigSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "enableDebug",
+      "comment": "Turn on debugging dump for the next decompiled\nfunction",
+      "javadoc": "Turn on debugging dump for the next decompiled\nfunction\n@param debugfile the file to enable debug dubp",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "debugfile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the file to enable debug dubp"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "debugEnabled",
+      "comment": "",
+      "javadoc": "@return true if debug has been enabled for the current/next decompilation.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if debug has been enabled for the current/next decompilation."
+      },
+      "throws": []
+    },
+    {
+      "name": "getSimplificationStyle",
+      "comment": "Return the identifier for the current simplification style",
+      "javadoc": "Return the identifier for the current simplification style\n@return the identifier as a String",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the identifier as a String"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Language",
+        "type_short": "Language",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.PcodeDataTypeManager",
+        "type_short": "PcodeDataTypeManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastMessage",
+      "comment": "Get the last message produced by the decompiler process.\nIf the message is non-null, it is probably an error\nmessage, but not always.  It is better to use the\ngetErrorMessage method off of DecompileResults.",
+      "javadoc": "Get the last message produced by the decompiler process.\nIf the message is non-null, it is probably an error\nmessage, but not always.  It is better to use the\ngetErrorMessage method off of DecompileResults.\n@return the message string or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the message string or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "isError",
+      "comment": "",
+      "javadoc": "@return true if there was an error during the last action on this interface",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there was an error during the last action on this interface"
+      },
+      "throws": []
+    },
+    {
+      "name": "fileToString",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "initializeProcess",
+      "comment": "This is the main routine for making sure that a decompiler\nprocess is active and that it is initialized properly",
+      "javadoc": "This is the main routine for making sure that a decompiler\nprocess is active and that it is initialized properly\n@throws IOException for any problems with the pipe to the decompiler process\n@throws DecompileException for errors initializing decompiler options etc.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for any problems with the pipe to the decompiler process"
+        },
+        {
+          "type_long": "ghidra.app.decompiler.DecompileException",
+          "type_short": "DecompileException",
+          "comment": "for errors initializing decompiler options etc."
+        }
+      ]
+    },
+    {
+      "name": "verifyProcess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.decompiler.DecompileException",
+          "type_short": "DecompileException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "openProgram",
+      "comment": "This call initializes a new decompiler process to do\ndecompilations for a new program. This method only\nneeds to be called once per program.  Even if the\nunderlying decompiler process crashes, the interface\nwill automatically restart and reinitialize a new\nprocess when it needs it, and the openProgram call\ndoes not need to be made again. The call can be made\nmultiple times, in which case, each call terminates\nthe process initialized the last time and starts a\nnew process",
+      "javadoc": "This call initializes a new decompiler process to do\ndecompilations for a new program. This method only\nneeds to be called once per program.  Even if the\nunderlying decompiler process crashes, the interface\nwill automatically restart and reinitialize a new\nprocess when it needs it, and the openProgram call\ndoes not need to be made again. The call can be made\nmultiple times, in which case, each call terminates\nthe process initialized the last time and starts a\nnew process\n@param prog \u003d the program on which to perform decompilations\n@return true if the decompiler process is successfully initialized",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prog",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "\u003d the program on which to perform decompilations"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the decompiler process is successfully initialized"
+      },
+      "throws": []
+    },
+    {
+      "name": "closeProgram",
+      "comment": "Shutdown any existing decompiler process and free\nresources.  The interface cannot be used again\nto perform decompilations until an openProgram call\nis made again.",
+      "javadoc": "Shutdown any existing decompiler process and free\nresources.  The interface cannot be used again\nto perform decompilations until an openProgram call\nis made again.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSimplificationStyle",
+      "comment": "This allows the application to the type of analysis\nperformed by the decompiler, by giving the name of\nan analysis class. Right now, there are a few\npredefined classes. But there soon may be support\nfor applications to define their own class and\ntailoring the decompiler\u0027s behaviour for that class.\n\nThe current predefined analysis class are:\n\n  \"decompile\" - this is the default, and performs all\n     analysis steps suitable for producing C code.\n  \"normalize\" - omits type recovery from the analysis\n     and some of the final clean-up steps involved in\n     making valid C code.  It is suitable for creating\n     normalized pcode syntax trees of the dataflow.\n  \"firstpass\" - does no analysis, but produces an\n     unmodified syntax tree of the dataflow from the\n  \"register\" - does ???.\n  \"paramid\" - does required amount of decompilation\n     followed by analysis steps that send parameter\n     measure information for parameter id analysis.\n     raw pcode.\n\n     \n\nThis property should ideally be set once before the\nopenProgram call is made, but it can be used repeatedly\nif the application needs to change analysis style in the\nmiddle of a sequence of decompiles.  Unless the style\nchanges, the method does NOT need to be called repeatedly.\nEven after a crash, the new decompiler process will\nautomatically configured with the cached style value.",
+      "javadoc": "This allows the application to the type of analysis\nperformed by the decompiler, by giving the name of\nan analysis class. Right now, there are a few\npredefined classes. But there soon may be support\nfor applications to define their own class and\ntailoring the decompiler\u0027s behaviour for that class.\n\u003cp\u003e\nThe current predefined analysis class are:\n\u003cul\u003e\n  \u003cli\u003e\"decompile\" - this is the default, and performs all\n     analysis steps suitable for producing C code.\u003c/li\u003e\n  \u003cli\u003e\"normalize\" - omits type recovery from the analysis\n     and some of the final clean-up steps involved in\n     making valid C code.  It is suitable for creating\n     normalized pcode syntax trees of the dataflow.\u003c/li\u003e\n  \u003cli\u003e\"firstpass\" - does no analysis, but produces an\n     unmodified syntax tree of the dataflow from the\u003c/li\u003e\n  \u003cli\u003e\"register\" - does ???.\u003c/li\u003e\n  \u003cli\u003e\"paramid\" - does required amount of decompilation\n     followed by analysis steps that send parameter\n     measure information for parameter id analysis.\n     raw pcode.\u003c/li\u003e\n\u003c/ul\u003e\n     \n\u003cp\u003e\nThis property should ideally be set once before the\nopenProgram call is made, but it can be used repeatedly\nif the application needs to change analysis style in the\nmiddle of a sequence of decompiles.  Unless the style\nchanges, the method does NOT need to be called repeatedly.\nEven after a crash, the new decompiler process will\nautomatically configured with the cached style value.\n@param actionstring \"decompile\"|\"normalize\"|\"register\"|\"firstpass\"|\"paramid\"\n@return true - if the decompiler process was successfully configured",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "actionstring",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "\"decompile\"|\"normalize\"|\"register\"|\"firstpass\"|\"paramid\""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true - if the decompiler process was successfully configured"
+      },
+      "throws": []
+    },
+    {
+      "name": "toggleSyntaxTree",
+      "comment": "This method toggles whether or not the decompiler\nproduces a syntax tree (via calls to decompileFunction).\nThe default is to always produce a syntax tree, but\nsome applications may only need C code.  Ideally this method should\nbe called once before the openProgram call, but it\ncan be used at any time, if the application wants\nto change before in the middle of a sequence of\ndecompiles. Unless the desired value changes, the\nmethod does NOT need to be called repeatedly. Even\nafter a decompiler process crash, the old value is\ncached and automatically sent to the new process",
+      "javadoc": "This method toggles whether or not the decompiler\nproduces a syntax tree (via calls to decompileFunction).\nThe default is to always produce a syntax tree, but\nsome applications may only need C code.  Ideally this method should\nbe called once before the openProgram call, but it\ncan be used at any time, if the application wants\nto change before in the middle of a sequence of\ndecompiles. Unless the desired value changes, the\nmethod does NOT need to be called repeatedly. Even\nafter a decompiler process crash, the old value is\ncached and automatically sent to the new process\n@param val \u003d true, to produce a syntax tree, false otherwise\n@return true if the decompiler process, accepted the change of state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "\u003d true, to produce a syntax tree, false otherwise"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the decompiler process, accepted the change of state"
+      },
+      "throws": []
+    },
+    {
+      "name": "toggleCCode",
+      "comment": "Toggle whether or not calls to the decompiler process\n(via the decompileFunction method) produce C code.\nThe default is to always compute C code, but some\napplications may only need the syntax tree or other\nfunction information. Ideally this method should\nbe called once before the openProgram call, but it\ncan be used at any time, if the application wants\nto change before in the middle of a sequence of\ndecompiles. Unless the desired value changes, the\nmethod does NOT need to be called repeatedly. Even\nafter a decompiler process crash, the old value is\ncached and automatically sent to the new process",
+      "javadoc": "Toggle whether or not calls to the decompiler process\n(via the decompileFunction method) produce C code.\nThe default is to always compute C code, but some\napplications may only need the syntax tree or other\nfunction information. Ideally this method should\nbe called once before the openProgram call, but it\ncan be used at any time, if the application wants\nto change before in the middle of a sequence of\ndecompiles. Unless the desired value changes, the\nmethod does NOT need to be called repeatedly. Even\nafter a decompiler process crash, the old value is\ncached and automatically sent to the new process\n@param val \u003d true, to produce C code, false otherwise\n@return true if the decompiler process accepted the new state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "\u003d true, to produce C code, false otherwise"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the decompiler process accepted the new state"
+      },
+      "throws": []
+    },
+    {
+      "name": "toggleParamMeasures",
+      "comment": "Toggle whether or not calls to the decompiler process\n(via the decompileFunction method) produce Parameter\nMeasures. The default is to not compute Parameter\nMeasures. Ideally this method should\nbe called once before the openProgram call, but it\ncan be used at any time, if the application wants\nto change before in the middle of a sequence of\ndecompiles. Unless the desired value changes, the\nmethod does NOT need to be called repeatedly. Even\nafter a decompiler process crash, the old value is\ncached and automatically sent to the new process",
+      "javadoc": "Toggle whether or not calls to the decompiler process\n(via the decompileFunction method) produce Parameter\nMeasures. The default is to not compute Parameter\nMeasures. Ideally this method should\nbe called once before the openProgram call, but it\ncan be used at any time, if the application wants\nto change before in the middle of a sequence of\ndecompiles. Unless the desired value changes, the\nmethod does NOT need to be called repeatedly. Even\nafter a decompiler process crash, the old value is\ncached and automatically sent to the new process\n@param val \u003d true, to produce C code, false otherwise\n@return true if the decompiler process accepted the new state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "\u003d true, to produce C code, false otherwise"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the decompiler process accepted the new state"
+      },
+      "throws": []
+    },
+    {
+      "name": "toggleJumpLoads",
+      "comment": "Toggle whether or not the decompiler process should return information about tables\nused to recover switch statements.  Most compilers implement switch statements using a\nso called \"jumptable\" of addresses or offsets.  The decompiler can frequently recover this\nand can return a description of the table",
+      "javadoc": "Toggle whether or not the decompiler process should return information about tables\nused to recover switch statements.  Most compilers implement switch statements using a\nso called \"jumptable\" of addresses or offsets.  The decompiler can frequently recover this\nand can return a description of the table\n@param val \u003d true, to have the decompiler return table info, false otherwise\n@return true if the decompiler process accepted the new state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "\u003d true, to have the decompiler return table info, false otherwise"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the decompiler process accepted the new state"
+      },
+      "throws": []
+    },
+    {
+      "name": "setOptions",
+      "comment": "Set the object controlling the list of global options\nused by the decompiler. Ideally this is called once,\nbefore the openProgram call is made. But it can be\nused at any time, if the options change in the middle\nof a sequence of decompiles.\nIf there is no change to the options, this method\ndoes NOT need to be called repeatedly.  Even after\nrecovering from decompiler process crash, the interface\nkeeps the options object around and automatically\nsends it to the new decompiler process.",
+      "javadoc": "Set the object controlling the list of global options\nused by the decompiler. Ideally this is called once,\nbefore the openProgram call is made. But it can be\nused at any time, if the options change in the middle\nof a sequence of decompiles.\nIf there is no change to the options, this method\ndoes NOT need to be called repeatedly.  Even after\nrecovering from decompiler process crash, the interface\nkeeps the options object around and automatically\nsends it to the new decompiler process.\n@param options the new (or changed) option object\n@return true if the decompiler process accepted the new options",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "options",
+          "type_long": "ghidra.app.decompiler.DecompileOptions",
+          "type_short": "DecompileOptions",
+          "comment": "the new (or changed) option object"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the decompiler process accepted the new options"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptions",
+      "comment": "Get the options currently in effect for the decompiler",
+      "javadoc": "Get the options currently in effect for the decompiler\n@return options that will be passed to the decompiler",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.decompiler.DecompileOptions",
+        "type_short": "DecompileOptions",
+        "comment": "options that will be passed to the decompiler"
+      },
+      "throws": []
+    },
+    {
+      "name": "flushCache",
+      "comment": "Tell the decompiler to clear any function and symbol\ninformation it gathered from the database.  Its a good\nidea to call this after any decompileFunction call,\nas the decompile process caches and reuses this kind\nof data, and there is no explicit method for keeping\nthe cache in sync with the data base. Currently the\nreturn value has no meaning.",
+      "javadoc": "Tell the decompiler to clear any function and symbol\ninformation it gathered from the database.  Its a good\nidea to call this after any decompileFunction call,\nas the decompile process caches and reuses this kind\nof data, and there is no explicit method for keeping\nthe cache in sync with the data base. Currently the\nreturn value has no meaning.\n@return -1",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "-1"
+      },
+      "throws": []
+    },
+    {
+      "name": "structureGraph",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ingraph",
+          "type_long": "ghidra.program.model.pcode.BlockGraph",
+          "type_short": "BlockGraph",
+          "comment": ""
+        },
+        {
+          "name": "timeoutSecs",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.BlockGraph",
+        "type_short": "BlockGraph",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "decompileFunction",
+      "comment": "Decompile function",
+      "javadoc": "Decompile function\n@param func function to be decompiled\n@param timeoutSecs if decompile does not complete in this time a null value\nwill be returned and a timeout error set.\n@param monitor optional task monitor which may be used to cancel decompile\n@return decompiled function text",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "function to be decompiled"
+        },
+        {
+          "name": "timeoutSecs",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "if decompile does not complete in this time a null value\nwill be returned and a timeout error set."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "optional task monitor which may be used to cancel decompile"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.decompiler.DecompileResults",
+        "type_short": "DecompileResults",
+        "comment": "decompiled function text"
+      },
+      "throws": []
+    },
+    {
+      "name": "stopProcess",
+      "comment": "Stop the decompile process. \n\nNOTE: Subsequent calls made from another  \nthread to this DecompInterface object may fail since the decompiler \nprocess is being yanked away.",
+      "javadoc": "Stop the decompile process. \n\nNOTE: Subsequent calls made from another  \nthread to this DecompInterface object may fail since the decompiler \nprocess is being yanked away.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resetDecompiler",
+      "comment": "Resets the native decompiler process.  Call this method when the decompiler\u0027s view\nof a program has been invalidated, such as when a new overlay space has been added.",
+      "javadoc": "Resets the native decompiler process.  Call this method when the decompiler\u0027s view\nof a program has been invalidated, such as when a new overlay space has been added.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disposeCallback",
+      "comment": "Our threaded callback",
+      "javadoc": "Our threaded callback",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCompilerSpec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.CompilerSpec",
+        "type_short": "CompilerSpec",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setupEncodeDecode",
+      "comment": "Setup the correct Encoder and Decoder to use for the decompilation.\nGenerally we use the base versions unless there is an overlay. In which case we switch\nto special translating encoders and decoders.",
+      "javadoc": "Setup the correct Encoder and Decoder to use for the decompilation.\nGenerally we use the base versions unless there is an overlay. In which case we switch\nto special translating encoders and decoders.\n@param addr is the address of the function being decompiled\n@return the set of encoders and decoders that should be used\n@throws AddressFormatException if decompilation is not supported for the (overlay) address",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the address of the function being decompiled"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.decompiler.DecompInterface.EncodeDecodeSet",
+        "type_short": "EncodeDecodeSet",
+        "comment": "the set of encoders and decoders that should be used"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.address.AddressFormatException",
+          "type_short": "AddressFormatException",
+          "comment": "if decompilation is not supported for the (overlay) address"
+        }
+      ]
+    },
+    {
+      "name": "decodeVersionNumber",
+      "comment": "Read the major/minor version numbers from the stream.",
+      "javadoc": "Read the major/minor version numbers from the stream.\n@param decoder is the stream decoder\n@throws DecoderException for problems parsing the stream or if the returned settings do not match",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "decoder",
+          "type_long": "ghidra.program.model.pcode.Decoder",
+          "type_short": "Decoder",
+          "comment": "is the stream decoder"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for problems parsing the stream or if the returned settings do not match"
+        }
+      ]
+    },
+    {
+      "name": "fillinVersionNumber",
+      "comment": "Query the decompiler process for its major/minor version numbers.\nAdditionally the decompiler returns its signature settings (which should match the\nsignatureSettings configured on this interface)",
+      "javadoc": "Query the decompiler process for its major/minor version numbers.\nAdditionally the decompiler returns its signature settings (which should match the\nsignatureSettings configured on this interface)",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMajorVersion",
+      "comment": "",
+      "javadoc": "@return the major version number of the decompiler",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "short",
+        "type_short": "short",
+        "comment": "the major version number of the decompiler"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMinorVersion",
+      "comment": "",
+      "javadoc": "@return the minor version number of the decompiler",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "short",
+        "type_short": "short",
+        "comment": "the minor version number of the decompiler"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSignatureSettings",
+      "comment": "",
+      "javadoc": "@return the signature settings of the decompiler",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the signature settings of the decompiler"
+      },
+      "throws": []
+    },
+    {
+      "name": "setSignatureSettings",
+      "comment": "Set the desired signature generation settings.",
+      "javadoc": "Set the desired signature generation settings.\n@param value is the new desired setting\n@return true if the settings took effect",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the new desired setting"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the settings took effect"
+      },
+      "throws": []
+    },
+    {
+      "name": "generateSignatures",
+      "comment": "Generate a signature, using the current signature settings, for the given function.\nThe signature is returned as a raw feature vector, SignatureResult.",
+      "javadoc": "Generate a signature, using the current signature settings, for the given function.\nThe signature is returned as a raw feature vector, {@link SignatureResult}.\n@param func is the given function\n@param keepcalllist is true if direct call addresses are collected as part of the result\n@param timeoutSecs is the maximum amount of time to spend decompiling the function\n@param monitor is the TaskMonitor\n@return the feature vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "is the given function"
+        },
+        {
+          "name": "keepcalllist",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is true if direct call addresses are collected as part of the result"
+        },
+        {
+          "name": "timeoutSecs",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum amount of time to spend decompiling the function"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "is the TaskMonitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.decompiler.signature.SignatureResult",
+        "type_short": "SignatureResult",
+        "comment": "the feature vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "debugSignatures",
+      "comment": "Generate a signature, using the current signature settings, for the given function.\nThe signature is returned as a sequence of features (feature vector). Each feature\nis returned as a separate record with additional metadata describing the information\nincorporated into it.",
+      "javadoc": "Generate a signature, using the current signature settings, for the given function.\nThe signature is returned as a sequence of features (feature vector). Each feature\nis returned as a separate record with additional metadata describing the information\nincorporated into it.\n@param func is the given function\n@param timeoutSecs is the maximum number of seconds to spend decompiling the function\n@param monitor is the TaskMonitor\n@return the array of feature descriptions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "is the given function"
+        },
+        {
+          "name": "timeoutSecs",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of seconds to spend decompiling the function"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "is the TaskMonitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.ArrayList\u003cghidra.app.decompiler.signature.DebugSignature\u003e",
+        "type_short": "ArrayList",
+        "comment": "the array of feature descriptions"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "name": "SuppressableCallback",
+  "comment": "A mechanism for preventing callback loops, stack overflows, event storms, etc.\n\n\nThis thing really is a terrible hack, but it becomes necessary when the cause of an event cannot\nbe reliably determined. In cases where the callback (lacking a cause parameter) is expected to be\ninvoked on the same stack as the method calling, this mechanism can optionally suppress that\ncallback.\n\n\nSuppression is implemented on a per-thread basis, so that suppression requests are only effective\nwhen the callback is in fact on the same stack as the request.\n\n\nA common use case is for a method to suppress any recursive calls, i.e., it is self suppressing,\ne.g.:\n\n\n\n\nThis example is very trivial, but this sort of thing can easily happen in event driven\nprogramming. Consider the case where a state change causes an update to a table selection, which\nfires the selection changed event, in turn requesting the same state change. Checking for\nequality of the requested state with the current state can resolve some cases, but such checks\nare thwarted when any two events requesting unequal state get queued on an event thread,\nresulting in unending oscillation between the requested states. A more robust solution demands we\nknow the cause(s) of events. For now, the solution is to suppress event firing whenever a state\nchange is due to receiving an event.",
+  "javadoc": "A mechanism for preventing callback loops, stack overflows, event storms, etc.\n\n\u003cp\u003e\nThis thing really is a terrible hack, but it becomes necessary when the cause of an event cannot\nbe reliably determined. In cases where the callback (lacking a cause parameter) is expected to be\ninvoked on the same stack as the method calling, this mechanism can optionally suppress that\ncallback.\n\n\u003cp\u003e\nSuppression is implemented on a per-thread basis, so that suppression requests are only effective\nwhen the callback is in fact on the same stack as the request.\n\n\u003cp\u003e\nA common use case is for a method to suppress any recursive calls, i.e., it is self suppressing,\ne.g.:\n\n\u003cpre\u003e{@code private final SuppressableCallback\u003cVoid\u003e cbDoSomething \u003d new SuppressableCallback\u003c\u003e();\n\npublic boolean doSomething() {\n\tcbDoSomething.invoke(__ -\u003e {\n\t\ttry (Suppression supp \u003d cbDoSomething.supppress(null)) {\n\t\t\t// do the thing\n\t\t\treturn doAnotherThing();\n\t\t}\n\t}, false);\n}\n\npublic boolean doAnotherThing() {\n\t// do the other thing\n\treturn doSomething();\n}\n}\u003c/pre\u003e\n\n\u003cp\u003e\nThis example is very trivial, but this sort of thing can easily happen in event driven\nprogramming. Consider the case where a state change causes an update to a table selection, which\nfires the selection changed event, in turn requesting the same state change. Checking for\nequality of the requested state with the current state can resolve some cases, but such checks\nare thwarted when any two events requesting unequal state get queued on an event thread,\nresulting in unending oscillation between the requested states. A more robust solution demands we\nknow the cause(s) of events. For now, the solution is to suppress event firing whenever a state\nchange is due to receiving an event.\n@param \u003cT\u003e the type of return value, often {@link Void}",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "stack",
+      "comment": "The stack of values from each suppression, probably just one",
+      "javadoc": "The stack of values from each suppression, probably just one",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.ThreadLocal\u003cutilities.util.SuppressableCallback.ListWithView\u003cT\u003e\u003e",
+      "type_short": "ThreadLocal",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "suppress",
+      "comment": "Suppress this callback, providing the given value as information\n\n\nThis should almost always be used in a try-with-resources block. The only exception is\nperhaps to wrap this in another AutoCloseable. The information is usually one of the\nparameters, or perhaps a n-tuple of all parameters. For many use cases,  is all\nthat is needed. The information is needed if the callback would like to make the suppression\ndecision based on that information, e.g., is this callback telling me to \"go to\" a place I\u0027m\nalready \"going to\"?",
+      "javadoc": "Suppress this callback, providing the given value as information\n\n\u003cp\u003e\nThis should almost always be used in a try-with-resources block. The only exception is\nperhaps to wrap this in another {@link AutoCloseable}. The information is usually one of the\nparameters, or perhaps a n-tuple of all parameters. For many use cases, {@code null} is all\nthat is needed. The information is needed if the callback would like to make the suppression\ndecision based on that information, e.g., is this callback telling me to \"go to\" a place I\u0027m\nalready \"going to\"?\n@param value the value\n@return a handle to the request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "utilities.util.SuppressableCallback.Suppression",
+        "type_short": "Suppression",
+        "comment": "a handle to the request"
+      },
+      "throws": []
+    },
+    {
+      "name": "invoke",
+      "comment": "Run the given callback unless it has been suppressed\n\n\nThe values on the stack of suppression requests do not matter. If there\u0027s a request, the\ncallback is suppressed.",
+      "javadoc": "Run the given callback unless it has been suppressed\n\n\u003cp\u003e\nThe values on the stack of suppression requests do not matter. If there\u0027s a request, the\ncallback is suppressed.\n@param callback the callback",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": "the callback"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invoke",
+      "comment": "Run the given callback, returning its value, unless it has been suppressed\n\n\nWorks like #invoke(Runnable), except that the callback can return a value. If the\ncallback is suppressed, a fallback value is returned instead.",
+      "javadoc": "Run the given callback, returning its value, unless it has been suppressed\n\n\u003cp\u003e\nWorks like {@link #invoke(Runnable)}, except that the callback can return a value. If the\ncallback is suppressed, a fallback value is returned instead.\n@param \u003cR\u003e the return type\n@param callback the callback\n@param fallback a fallback value in case of suppression\n@return the value from the callback, or the fallback value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "java.util.function.Supplier\u003cR\u003e",
+          "type_short": "Supplier",
+          "comment": "the callback"
+        },
+        {
+          "name": "fallback",
+          "type_long": "R",
+          "type_short": "R",
+          "comment": "a fallback value in case of suppression"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value from the callback, or the fallback value"
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeWithTop",
+      "comment": "Run the given callback with the topmost suppression value or  if not suppressed\n\n\nThe callback is always invoked, allow it to decide what actions to take (or not take) based\non the given value. Not for a , this method is useless, as the\nprovided value will always be , whether or not suppressed.",
+      "javadoc": "Run the given callback with the topmost suppression value or {@code null} if not suppressed\n\n\u003cp\u003e\nThe callback is always invoked, allow it to decide what actions to take (or not take) based\non the given value. Not for a {@code SuppressableCallback\u003cT\u003e}, this method is useless, as the\nprovided value will always be {@code null}, whether or not suppressed.\n@param callback the callback",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "java.util.function.Consumer\u003cT\u003e",
+          "type_short": "Consumer",
+          "comment": "the callback"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeWithTop",
+      "comment": "Run the given callback with the topmost value, returning its value\n\n\nThis works like #invokeWithTop(Consumer), except that the callback can return a\nvalue. Note that a fallback parameter is not taken, since the callback is always invoked. The\ncallback should implement its own fallback logic.",
+      "javadoc": "Run the given callback with the topmost value, returning its value\n\n\u003cp\u003e\nThis works like {@link #invokeWithTop(Consumer)}, except that the callback can return a\nvalue. Note that a fallback parameter is not taken, since the callback is always invoked. The\ncallback should implement its own fallback logic.\n@param \u003cR\u003e the return type\n@param callback the callback\n@return the value from the callback",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "java.util.function.Function\u003cT,R\u003e",
+          "type_short": "Function",
+          "comment": "the callback"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value from the callback"
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeWithStack",
+      "comment": "Run the given callback with the values from the stack of suppression requests\n\n\nThe callback is always invoked, allowing it to decide what actions to take (or not take)\nbased on the values present in the stack.",
+      "javadoc": "Run the given callback with the values from the stack of suppression requests\n\n\u003cp\u003e\nThe callback is always invoked, allowing it to decide what actions to take (or not take)\nbased on the values present in the stack.\n@param callback a method to receive the stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "java.util.function.Consumer\u003cjava.util.List\u003cT\u003e\u003e",
+          "type_short": "Consumer",
+          "comment": "a method to receive the stack"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeWithStack",
+      "comment": "Run the given callback with the stack, returning its value\n\n\nThis works like #invokeWithStack(Consumer), except that the callback can return a\nvalue. Note that a fallback parameter is not taken, since the callback is always invoked. The\ncallback should implement its own fallback logic.",
+      "javadoc": "Run the given callback with the stack, returning its value\n\n\u003cp\u003e\nThis works like {@link #invokeWithStack(Consumer)}, except that the callback can return a\nvalue. Note that a fallback parameter is not taken, since the callback is always invoked. The\ncallback should implement its own fallback logic.\n@param \u003cR\u003e the return type\n@param callback the callback\n@return the value from the callback",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "java.util.function.Function\u003cjava.util.List\u003cT\u003e,R\u003e",
+          "type_short": "Function",
+          "comment": "the callback"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value from the callback"
+      },
+      "throws": []
+    }
+  ]
+}

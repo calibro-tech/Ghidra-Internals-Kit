@@ -1,0 +1,764 @@
+{
+  "name": "BSimSearchPlugin",
+  "comment": "Plugin for BSim search features",
+  "javadoc": "Plugin for BSim search features",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.app.plugin.ProgramPlugin",
+  "fields": [
+    {
+      "name": "ICON",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "HELP_TOPIC",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"BSimSearchPlugin\""
+    },
+    {
+      "name": "queryServiceFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.facade.SFQueryServiceFactory",
+      "type_short": "SFQueryServiceFactory",
+      "constant_value": null
+    },
+    {
+      "name": "searchResultsProviders",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.features.bsim.gui.search.results.BSimSearchResultsProvider\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "overviewProviders",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.features.bsim.gui.overview.BSimOverviewProvider\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "serverManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.gui.BSimServerManager",
+      "type_short": "BSimServerManager",
+      "constant_value": null
+    },
+    {
+      "name": "searchService",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.gui.search.dialog.BSimSearchService",
+      "type_short": "BSimSearchService",
+      "constant_value": null
+    },
+    {
+      "name": "lastUsedServerCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.gui.search.dialog.BSimServerCache",
+      "type_short": "BSimServerCache",
+      "constant_value": null
+    },
+    {
+      "name": "lastUsedSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.gui.search.dialog.BSimSearchSettings",
+      "type_short": "BSimSearchSettings",
+      "constant_value": null
+    },
+    {
+      "name": "currentTask",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.gui.BSimSearchPlugin.AbstractProgramTask",
+      "type_short": "AbstractProgramTask",
+      "constant_value": null
+    },
+    {
+      "name": "taskListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskListener",
+      "type_short": "TaskListener",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "plugintool",
+          "type_long": "ghidra.framework.plugintool.PluginTool",
+          "type_short": "PluginTool",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createActions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doBSimSearch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "functionAddresses",
+          "type_long": "java.util.List\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "showDialog",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "functionAddresses",
+          "type_long": "java.util.List\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDecompilerOnFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "ghidra.app.plugin.core.decompile.DecompilerActionContext",
+          "type_short": "DecompilerActionContext",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canSearchFunctionsInListing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "ghidra.app.context.ListingActionContext",
+          "type_short": "ListingActionContext",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canSearchFunctionsInListing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "selection",
+          "type_long": "ghidra.program.util.ProgramSelection",
+          "type_short": "ProgramSelection",
+          "comment": ""
+        },
+        {
+          "name": "loc",
+          "type_long": "ghidra.program.util.ProgramLocation",
+          "type_short": "ProgramLocation",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasAtLeastOneFunctionInSelection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "selection",
+          "type_long": "ghidra.program.util.ProgramSelection",
+          "type_short": "ProgramSelection",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "ghidra.app.plugin.core.decompile.DecompilerActionContext",
+          "type_short": "DecompilerActionContext",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canCloseDomainObject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dObj",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "programClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "manageServers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showSearchDialog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "functions",
+          "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showOverviewDialog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectedFunctions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectedFunctions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "ghidra.app.context.ListingActionContext",
+          "type_short": "ListingActionContext",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectedFunctions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "selection",
+          "type_long": "ghidra.program.util.ProgramSelection",
+          "type_short": "ProgramSelection",
+          "comment": ""
+        },
+        {
+          "name": "location",
+          "type_long": "ghidra.program.util.ProgramLocation",
+          "type_short": "ProgramLocation",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "closeAllProviders",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOverviewFunctions",
+      "comment": "Get all non-stub functions for computing signature overview",
+      "javadoc": "Get all non-stub functions for computing signature overview\n@return set of all non-stub function symbols",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.database.symbol.FunctionSymbol\u003e",
+        "type_short": "Set",
+        "comment": "set of all non-stub function symbols"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOverviewProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "serverInfo",
+          "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+          "type_short": "BSimServerInfo",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "vectoryFactory",
+          "type_long": "generic.lsh.vector.LSHVectorFactory",
+          "type_short": "LSHVectorFactory",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.features.bsim.gui.search.dialog.BSimSearchSettings",
+          "type_short": "BSimSearchSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.gui.overview.BSimOverviewProvider",
+        "type_short": "BSimOverviewProvider",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSearchResultsProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "serverInfo",
+          "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+          "type_short": "BSimServerInfo",
+          "comment": ""
+        },
+        {
+          "name": "dbInfo",
+          "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+          "type_short": "DatabaseInformation",
+          "comment": ""
+        },
+        {
+          "name": "vectorFactory",
+          "type_long": "generic.lsh.vector.LSHVectorFactory",
+          "type_short": "LSHVectorFactory",
+          "comment": ""
+        },
+        {
+          "name": "queryInfo",
+          "type_long": "ghidra.features.bsim.query.facade.SFQueryInfo",
+          "type_short": "SFQueryInfo",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.features.bsim.gui.search.dialog.BSimSearchSettings",
+          "type_short": "BSimSearchSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.gui.search.results.BSimSearchResultsProvider",
+        "type_short": "BSimSearchResultsProvider",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getQueryService",
+      "comment": "Get an AutoCloseable SimilarFunctionQueryService instance which will\nbe connected to current BSim Server.  Caller is responsible for closing instance.",
+      "javadoc": "Get an {@link AutoCloseable} {@link SimilarFunctionQueryService} instance which will\nbe connected to current BSim Server.  Caller is responsible for closing instance.\n@param program program containing functions to be searched\n@return new {@link SimilarFunctionQueryService} instance\n@throws QueryDatabaseException if error occurs connecting to database",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program containing functions to be searched"
+        },
+        {
+          "name": "serverInfo",
+          "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+          "type_short": "BSimServerInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.facade.SimilarFunctionQueryService",
+        "type_short": "SimilarFunctionQueryService",
+        "comment": "new SimilarFunctionQueryService instance"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.facade.QueryDatabaseException",
+          "type_short": "QueryDatabaseException",
+          "comment": "if error occurs connecting to database"
+        }
+      ]
+    },
+    {
+      "name": "providerClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.features.bsim.gui.search.results.BSimSearchResultsProvider",
+          "type_short": "BSimSearchResultsProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "providerClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "overviewProvider",
+          "type_long": "ghidra.features.bsim.gui.overview.BSimOverviewProvider",
+          "type_short": "BSimOverviewProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getServerManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.gui.BSimServerManager",
+        "type_short": "BSimServerManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setQueryServiceFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.features.bsim.query.facade.SFQueryServiceFactory",
+          "type_short": "SFQueryServiceFactory",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

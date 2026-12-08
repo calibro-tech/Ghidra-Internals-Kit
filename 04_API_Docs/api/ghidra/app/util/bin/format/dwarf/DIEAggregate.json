@@ -1,0 +1,1141 @@
+{
+  "name": "DIEAggregate",
+  "comment": "DIEAggregate groups related DebugInfoEntry records together in a single interface\nfor querying attribute values.\n\nInformation about program elements are written into the .debug_info as partial snapshots\nof the element, with later follow-up records that more fully specify the program element.\n\n(For instance, a declaration-only DIE that introduces the name of a structure type\nwill be found at the beginning of a compilation unit, followed later by a DIE that\nspecifies the contents of the structure type)\n\nA DIEAggregate groups these DebugInfoEntry records under one interface so a fully\nspecified view of the program element can be presented.",
+  "javadoc": "DIEAggregate groups related {@link DebugInfoEntry} records together in a single interface\nfor querying attribute values.\n\u003cp\u003e\nInformation about program elements are written into the .debug_info as partial snapshots\nof the element, with later follow-up records that more fully specify the program element.\n\u003cp\u003e\n(For instance, a declaration-only DIE that introduces the name of a structure type\nwill be found at the beginning of a compilation unit, followed later by a DIE that\nspecifies the contents of the structure type)\n\u003cp\u003e\nA DIEAggregate groups these {@link DebugInfoEntry} records under one interface so a fully\nspecified view of the program element can be presented.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAX_FRAGMENT_COUNT",
+      "comment": "Sanity check upper limit on how many DIE records can be in a aggregate.",
+      "javadoc": "Sanity check upper limit on how many DIE records can be in a aggregate.",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "20"
+    },
+    {
+      "name": "fragments",
+      "comment": "A list of DebugInfoEntry that make up this DWARF program element, with\nthe \u0027head\u0027-most listed first, followed by earlier less specified DIEs, ending with\nthe first \u0027decl\u0027 DIE in the last element.\n\nFor example:\n[0] - head\n[1] - specification\n[2] - decl\n\nA primitive array is used instead of a java.util.List because of memory constraint issues\nand also that the set of fragments does not change after the bootstrap process in\n#createFromHead(DebugInfoEntry).",
+      "javadoc": "A list of {@link DebugInfoEntry DIEs} that make up this DWARF program element, with\nthe \u0027head\u0027-most listed first, followed by earlier less specified DIEs, ending with\nthe first \u0027decl\u0027 DIE in the last element.\n\u003cp\u003e\nFor example:\u003cp\u003e\n[0] - head\u003cbr\u003e\n[1] - specification\u003cbr\u003e\n[2] - decl\u003cbr\u003e\n\u003cp\u003e\nA primitive array is used instead of a java.util.List because of memory constraint issues\nand also that the set of fragments does not change after the bootstrap process in\n{@link #createFromHead(DebugInfoEntry) createFromHead()}.",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry[]",
+      "type_short": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry[]",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "createFromHead",
+      "comment": "Creates a DIEAggregate starting from a \u0027head\u0027 DebugInfoEntry instance.\n\nDW_AT_abstract_origin and DW_AT_specification attributes are followed to find the previous\nDebugInfoEntry instances.",
+      "javadoc": "Creates a {@link DIEAggregate} starting from a \u0027head\u0027 {@link DebugInfoEntry} instance.\n\u003cp\u003e\nDW_AT_abstract_origin and DW_AT_specification attributes are followed to find the previous\n{@link DebugInfoEntry} instances.\n@param die starting DIE record\n@return new {@link DIEAggregate} made up of the starting DIE and all DIEs that it points\nto via abstract_origin and spec attributes.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "die",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+          "type_short": "DebugInfoEntry",
+          "comment": "starting DIE record"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "new DIEAggregate made up of the starting DIE and all DIEs that it points\nto via abstract_origin and spec attributes."
+      },
+      "throws": []
+    },
+    {
+      "name": "createSkipHead",
+      "comment": "Creates a new DIEAggregate from the contents of the specified DIEA, using\nall the source\u0027s DebugInfoEntry fragments except for the head fragment\nwhich is skipped.\n\nUsed when a DIEA is composed of a head DIE with a different TAG type than the rest of\nthe DIEs.  (ie. a dw_tag_call_site - dw_tag_sub DIEA)",
+      "javadoc": "Creates a new {@link DIEAggregate} from the contents of the specified DIEA, using\nall the source\u0027s {@link DebugInfoEntry} fragments except for the head fragment\nwhich is skipped.\n\u003cp\u003e\nUsed when a DIEA is composed of a head DIE with a different TAG type than the rest of\nthe DIEs.  (ie. a dw_tag_call_site -\u0026gt; dw_tag_sub DIEA)\n@param source {@link DIEAggregate} containing fragments\n@return {@link DIEAggregate} with the fragments of the source, skipping the first",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "source",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": "DIEAggregate containing fragments"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "DIEAggregate with the fragments of the source, skipping the first"
+      },
+      "throws": []
+    },
+    {
+      "name": "createSingle",
+      "comment": "Create a DIEAggregate from a single DebugInfoEntry.\n\nMainly useful early in the DWARFCompilationUnit\u0027s bootstrapping process\nwhen it needs to read values from DIEs.",
+      "javadoc": "Create a {@link DIEAggregate} from a single {@link DebugInfoEntry DIE}.\n\u003cp\u003e\nMainly useful early in the {@link DWARFCompilationUnit}\u0027s bootstrapping process\nwhen it needs to read values from DIEs.\n@param die {@link DebugInfoEntry}\n@return {@link DIEAggregate} containing a single DIE",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "die",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+          "type_short": "DebugInfoEntry",
+          "comment": "DebugInfoEntry"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "DIEAggregate containing a single DIE"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Private ctor to force use of the static factory methods #createFromHead(DebugInfoEntry)\nand #createSingle(DebugInfoEntry).",
+      "javadoc": "Private ctor to force use of the static factory methods {@link #createFromHead(DebugInfoEntry)}\nand {@link #createSingle(DebugInfoEntry)}.\n@param fragments array of DIEs that make this aggregate",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fragments",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry[]",
+          "type_short": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry[]",
+          "comment": "array of DIEs that make this aggregate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addFragment",
+      "comment": "Used during creation process to add new DebugInfoEntry elements as they are found by\nfollowing links in the current set of DIEs.\n\nAdds the new DIE fragment to the front of the fragment array list, which is reversed\nfrom how it needs to be when this DIEA is being used.  The caller needs to\ncall #flipFragments() after the build phase to reverse the order of the\nDIE fragments list so that querying for attribute values will return the correct values.",
+      "javadoc": "Used during creation process to add new DebugInfoEntry elements as they are found by\nfollowing links in the current set of DIEs.\n\u003cp\u003e\nAdds the new DIE fragment to the front of the fragment array list, which is reversed\nfrom how it needs to be when this DIEA is being used.  The caller needs to\ncall {@link #flipFragments()} after the build phase to reverse the order of the\nDIE fragments list so that querying for attribute values will return the correct values.\n@param newDIE {@link DebugInfoEntry} to add",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "newDIE",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+          "type_short": "DebugInfoEntry",
+          "comment": "DebugInfoEntry to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "flipFragments",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFragmentCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long[]",
+        "type_short": "long[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasOffset",
+      "comment": "Returns true if any of the DebugInfoEntry that makeup this aggregate\nhave the specified offset.",
+      "javadoc": "Returns true if any of the {@link DebugInfoEntry DIEs} that makeup this aggregate\nhave the specified offset.\n@param offset DIE offset to search for\n@return true if this {@link DIEAggregate} has a fragment DIE at that offset.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "DIE offset to search for"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this DIEAggregate has a fragment DIE at that offset."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDeclOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getHexOffset",
+      "comment": "Returns #getOffset() as a hex string.",
+      "javadoc": "Returns {@link #getOffset()} as a hex string.\n@return string hex offset of the head DIE",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "string hex offset of the head DIE"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTag",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFTag",
+        "type_short": "DWARFTag",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCompilationUnit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFCompilationUnit",
+        "type_short": "DWARFCompilationUnit",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFProgram",
+        "type_short": "DWARFProgram",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDIEContainer",
+      "comment": "the program\u0027s single DIEContainer",
+      "javadoc": "{@return the program\u0027s single {@link DIEContainer}}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEContainer",
+        "type_short": "DIEContainer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastFragment",
+      "comment": "Returns the last DebugInfoEntry fragment, ie. the decl DIE.",
+      "javadoc": "Returns the last {@link DebugInfoEntry DIE} fragment, ie. the decl DIE.\n@return last DIE of this aggregate",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+        "type_short": "DebugInfoEntry",
+        "comment": "last DIE of this aggregate"
+      },
+      "throws": []
+    },
+    {
+      "name": "getHeadFragment",
+      "comment": "Returns the first DebugInfoEntry fragment, ie. the spec or abstract_origin\nDIE.",
+      "javadoc": "Returns the first {@link DebugInfoEntry DIE} fragment, ie. the spec or abstract_origin\nDIE.\n@return first DIE of this aggregate",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+        "type_short": "DebugInfoEntry",
+        "comment": "first DIE of this aggregate"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDeclParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findAncestor",
+      "comment": "Returns the first ancestor (parent, grandparent, etc) that matches the specified DIE\ntag type.",
+      "javadoc": "Returns the first ancestor (parent, grandparent, etc) that matches the specified DIE\ntag type.\n@param ancestorType {@link DWARFTag} DIE type\n@return {@link DIEAggregate} containing requested ancestor, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ancestorType",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFTag",
+          "type_short": "DWARFTag",
+          "comment": "DWARFTag DIE type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "DIEAggregate containing requested ancestor, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDepth",
+      "comment": "Returns the depth of the head fragment, where depth is defined as\nthe distance between the DIE and the root DIE of the owning compilation\nunit.\n\nThe root die would return 0, the children of the root will return 1, etc.\n\nThis value matches the nesting value shown when dumping DWARF\ninfo using \u0027readelf\u0027.",
+      "javadoc": "Returns the depth of the head fragment, where depth is defined as\nthe distance between the DIE and the root DIE of the owning compilation\nunit.\n\u003cp\u003e\nThe root die would return 0, the children of the root will return 1, etc.\n\u003cp\u003e\nThis value matches the nesting value shown when dumping DWARF\ninfo using \u0027readelf\u0027.\n@return depth of this instance, from the root of its head DIE fragment, with 0 indicating\nthat this instance was already the root of the compUnit",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "depth of this instance, from the root of its head DIE fragment, with 0 indicating\nthat this instance was already the root of the compUnit"
+      },
+      "throws": []
+    },
+    {
+      "name": "findAttributeInChildren",
+      "comment": "Return an attribute that is present in this DIEAggregate, or in any of its\ndirect children (of a specific type)",
+      "javadoc": "Return an attribute that is present in this {@link DIEAggregate}, or in any of its\ndirect children (of a specific type)\n@param \u003cT\u003e attribute value type\n@param attrId the attribute to find\n@param childTag the type of children to search\n@param clazz type of the attribute to return\n@return attribute value, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "the attribute to find"
+        },
+        {
+          "name": "childTag",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFTag",
+          "type_short": "DWARFTag",
+          "comment": "the type of children to search"
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "type of the attribute to return"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "attribute value, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findAttribute",
+      "comment": "the matching attribute, by id, or null if not found",
+      "javadoc": "{@return the matching attribute, by id, or null if not found}\n@param attrId {@link DWARFAttributeId} DW_AT_xyz",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId DW_AT_xyz"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttribute",
+        "type_short": "DWARFAttribute",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findValue",
+      "comment": "Finds a DWARFAttributeValue with a matching \nDWARFAttributeId id.\n\nReturns null if the attribute does not exist or is wrong java class type.\n\nAttributes are searched for in each fragment in this aggregate, starting with the\n\u0027head\u0027 fragment, progressing toward the \u0027decl\u0027 fragment.",
+      "javadoc": "Finds a {@link DWARFAttributeValue attribute value} with a matching \n{@link DWARFAttributeId} id.\n\u003cp\u003e\nReturns null if the attribute does not exist or is wrong java class type.\n\u003cp\u003e\nAttributes are searched for in each fragment in this aggregate, starting with the\n\u0027head\u0027 fragment, progressing toward the \u0027decl\u0027 fragment.\n@param attrId See {@link DWARFAttributeId}\n@param valueClass must be derived from {@link DWARFAttributeValue}\n@return DWARFAttributeValue or subclass as specified by the valueClass, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "See DWARFAttributeId"
+        },
+        {
+          "name": "valueClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "must be derived from DWARFAttributeValue"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "DWARFAttributeValue or subclass as specified by the valueClass, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findValue",
+      "comment": "Finds a DWARFAttributeValue with a matching\nDWARFAttributeId id.\n\nReturns null if the attribute does not exist.\n\nAttributes are searched for in each fragment in this aggregate, starting with the\n\u0027head\u0027 fragment, progressing toward the \u0027decl\u0027 fragment.",
+      "javadoc": "Finds a {@link DWARFAttributeValue attribute value} with a matching\n{@link DWARFAttributeId} id.\n\u003cp\u003e\nReturns null if the attribute does not exist.\n\u003cp\u003e\nAttributes are searched for in each fragment in this aggregate, starting with the\n\u0027head\u0027 fragment, progressing toward the \u0027decl\u0027 fragment.\n@param attrId See {@link DWARFAttributeId}\n@return DWARFAttributeValue, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "See DWARFAttributeId"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeValue",
+        "type_short": "DWARFAttributeValue",
+        "comment": "DWARFAttributeValue, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLong",
+      "comment": "Returns the value of the requested attribute, or -defaultValue- if the\nattribute is missing.",
+      "javadoc": "Returns the value of the requested attribute, or -defaultValue- if the\nattribute is missing.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return long value, or the defaultValue if attribute not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "long value, or the defaultValue if attribute not present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBool",
+      "comment": "Returns the boolean value of the requested attribute, or -defaultValue- if\nthe attribute is missing or not the correct type.",
+      "javadoc": "Returns the boolean value of the requested attribute, or -defaultValue- if\nthe attribute is missing or not the correct type.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return boolean value, or the defaultValue if attribute is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean value, or the defaultValue if attribute is not present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getString",
+      "comment": "Returns the string value of the requested attribute, or -defaultValue- if\nthe attribute is missing or not the correct type.",
+      "javadoc": "Returns the string value of the requested attribute, or -defaultValue- if\nthe attribute is missing or not the correct type.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return String value, or the defaultValue if attribute is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "String value, or the defaultValue if attribute is not present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "Returns the string value of the DWARFAttributeId#DW_AT_name attribute,\nor null if it is missing.",
+      "javadoc": "Returns the string value of the {@link DWARFAttributeId#DW_AT_name DW_AT_name} attribute,\nor null if it is missing.\n@return name of this DIE aggregate, or null if missing",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name of this DIE aggregate, or null if missing"
+      },
+      "throws": []
+    },
+    {
+      "name": "getUnsignedLong",
+      "comment": "Returns the unsigned long integer value of the requested attribute, or -defaultValue-\nif the attribute is missing.\n\nThe \u0027unsigned\u0027ness of this method refers to how the binary value is read from\nthe dwarf information (ie. a value with the high bit set is not treated as signed).\n\nThe -defaultValue- parameter can accept a negative value.",
+      "javadoc": "Returns the unsigned long integer value of the requested attribute, or -defaultValue-\nif the attribute is missing.\n\u003cp\u003e\nThe \u0027unsigned\u0027ness of this method refers to how the binary value is read from\nthe dwarf information (ie. a value with the high bit set is not treated as signed).\n\u003cp\u003e\nThe -defaultValue- parameter can accept a negative value.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return unsigned long value, or the defaultValue if attribute is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "unsigned long value, or the defaultValue if attribute is not present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRefDIE",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+        "type_short": "DebugInfoEntry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRef",
+      "comment": "Returns the DIEAggregate instance pointed to by the requested attribute,\nor null if the attribute does not exist.",
+      "javadoc": "Returns the {@link DIEAggregate diea} instance pointed to by the requested attribute,\nor null if the attribute does not exist.\n@param attrId {@link DWARFAttributeId} id\n@return {@link DIEAggregate}, or the null if attribute is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "DIEAggregate, or the null if attribute is not present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getContainingTypeRef",
+      "comment": "Returns the DIE pointed to by a DW_AT_containing_type attribute.",
+      "javadoc": "Returns the DIE pointed to by a DW_AT_containing_type attribute.\n@return DIEA pointed to by the DW_AT_containing_type attribute, or null if not present.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "DIEA pointed to by the DW_AT_containing_type attribute, or null if not present."
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeRef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceFile",
+      "comment": "Returns the name of the source file this item was declared in (DW_AT_decl_file)",
+      "javadoc": "Returns the name of the source file this item was declared in (DW_AT_decl_file)\n@return name of file this item was declared in, or null if info not available",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name of file this item was declared in, or null if info not available"
+      },
+      "throws": []
+    },
+    {
+      "name": "getChildren",
+      "comment": "Return a list of children that are of a specific DWARF type.",
+      "javadoc": "Return a list of children that are of a specific DWARF type.\n@param childTag see {@link DWARFTag DWARFTag DW_TAG_* values}\n@return List of children DIEs that match the specified tag",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "childTag",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFTag",
+          "type_short": "DWARFTag",
+          "comment": "see DWARFTag"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.dwarf.DebugInfoEntry\u003e",
+        "type_short": "List",
+        "comment": "List of children DIEs that match the specified tag"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasAttribute",
+      "comment": "Returns true if the specified attribute is present.",
+      "javadoc": "Returns true if the specified attribute is present.\n@param attrId attribute id\n@return boolean true if value is present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "attribute id"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if value is present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAbstractInstance",
+      "comment": "Return a DIEAggregate that only contains the information present in the\n\"abstract instance\" (and lower) DIEs.",
+      "javadoc": "Return a {@link DIEAggregate} that only contains the information present in the\n\"abstract instance\" (and lower) DIEs.\n@return a new {@link DIEAggregate}, or null if this DIEA was not split into a concrete and\nabstract portion",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+        "type_short": "DIEAggregate",
+        "comment": "a new DIEAggregate, or null if this DIEA was not split into a concrete and\nabstract portion"
+      },
+      "throws": []
+    },
+    {
+      "name": "parseInt",
+      "comment": "Returns the signed integer value of the requested attribute after resolving\nany DWARF expression opcodes.",
+      "javadoc": "Returns the signed integer value of the requested attribute after resolving\nany DWARF expression opcodes.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return int value, or the defaultValue if attribute is not present\n@throws IOException if error reading value or invalid value type\n@throws DWARFExpressionException if error evaluating a DWARF expression",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "int value, or the defaultValue if attribute is not present"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading value or invalid value type"
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error evaluating a DWARF expression"
+        }
+      ]
+    },
+    {
+      "name": "parseUnsignedLong",
+      "comment": "Returns the unsigned integer value of the requested attribute after resolving\nany DWARF expression opcodes.",
+      "javadoc": "Returns the unsigned integer value of the requested attribute after resolving\nany DWARF expression opcodes.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return unsigned long value, or the defaultValue if attribute is not present\n@throws IOException if error reading value or invalid value type\n@throws DWARFExpressionException if error evaluating a DWARF expression",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "unsigned long value, or the defaultValue if attribute is not present"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading value or invalid value type"
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error evaluating a DWARF expression"
+        }
+      ]
+    },
+    {
+      "name": "assertValidInt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFException",
+          "type_short": "DWARFException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "assertValidUInt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFException",
+          "type_short": "DWARFException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parseDataMemberOffset",
+      "comment": "Returns the unsigned integer value of the requested attribute after resolving\nany DWARF expression opcodes.",
+      "javadoc": "Returns the unsigned integer value of the requested attribute after resolving\nany DWARF expression opcodes.\n@param attrId {@link DWARFAttributeId} id\n@param defaultValue value to return if attribute is not present\n@return unsigned int value, or the defaultValue if attribute is not present\n@throws IOException if error reading value or invalid value type\n@throws DWARFExpressionException if error evaluating a DWARF expression",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "DWARFAttributeId id"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "value to return if attribute is not present"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "unsigned int value, or the defaultValue if attribute is not present"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error evaluating a DWARF expression"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading value or invalid value type"
+        }
+      ]
+    },
+    {
+      "name": "getLocationList",
+      "comment": "Parses a location attribute value, which can be a single expression that is valid for any\nPC, or a list of expressions that are tied to specific ranges.",
+      "javadoc": "Parses a location attribute value, which can be a single expression that is valid for any\nPC, or a list of expressions that are tied to specific ranges.\n@param attrId typically {@link DWARFAttributeId#DW_AT_location}\n@return a {@link DWARFLocationList}, never null, possibly empty\n@throws IOException if error reading data",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "typically DWARFAttributeId#DW_AT_location"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFLocationList",
+        "type_short": "DWARFLocationList",
+        "comment": "a DWARFLocationList, never null, possibly empty"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading data"
+        }
+      ]
+    },
+    {
+      "name": "getLocation",
+      "comment": "Parses a location attribute value, and returns the DWARFLocation instance that\ncovers the specified pc.",
+      "javadoc": "Parses a location attribute value, and returns the {@link DWARFLocation} instance that\ncovers the specified pc.\n@param attrId typically {@link DWARFAttributeId#DW_AT_location}\n@param pc program counter\n@return a {@link DWARFLocationList}, never null, possibly empty\n@throws IOException if error reading data",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "typically DWARFAttributeId#DW_AT_location"
+        },
+        {
+          "name": "pc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "program counter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFLocation",
+        "type_short": "DWARFLocation",
+        "comment": "a DWARFLocationList, never null, possibly empty"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading data"
+        }
+      ]
+    },
+    {
+      "name": "isDanglingDeclaration",
+      "comment": "Returns true if this DIE has a DW_AT_declaration attribute and\ndoes NOT have a matching inbound DW_AT_specification reference.",
+      "javadoc": "Returns true if this DIE has a DW_AT_declaration attribute and\ndoes NOT have a matching inbound DW_AT_specification reference.\n@return boolean true if this DIE has a DW_AT_declaration attribute and\ndoes NOT have a matching inbound DW_AT_specification reference",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if this DIE has a DW_AT_declaration attribute and\ndoes NOT have a matching inbound DW_AT_specification reference"
+      },
+      "throws": []
+    },
+    {
+      "name": "isPartialDeclaration",
+      "comment": "Returns true if this DIE has a DW_AT_declaration attribute.",
+      "javadoc": "Returns true if this DIE has a DW_AT_declaration attribute.\n@return true if this DIE has a DW_AT_declaration attribute",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this DIE has a DW_AT_declaration attribute"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRangeList",
+      "comment": "Parses a range list.",
+      "javadoc": "Parses a range list.\n@param attrId attribute eg {@link DWARFAttributeId#DW_AT_ranges}\n@return list of ranges, or null if attribute is not present\n@throws IOException if an I/O error occurs",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attrId",
+          "type_long": "ghidra.app.util.bin.format.dwarf.attribs.DWARFAttributeId",
+          "type_short": "DWARFAttributeId",
+          "comment": "attribute eg DWARFAttributeId#DW_AT_ranges"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFRangeList",
+        "type_short": "DWARFRangeList",
+        "comment": "list of ranges, or null if attribute is not present"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an I/O error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getPCRange",
+      "comment": "Return the range specified by the low_pc...high_pc attribute values.",
+      "javadoc": "Return the range specified by the low_pc...high_pc attribute values.\n@return {@link DWARFRange} containing low_pc - high_pc, or empty range if the low_pc is \nnot present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFRange",
+        "type_short": "DWARFRange",
+        "comment": "DWARFRange containing low_pc - high_pc, or empty range if the low_pc is \nnot present"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionParamList",
+      "comment": "Returns a function\u0027s parameter list, taking care to ensure that the params\nare well ordered (to avoid issues with concrete instance param ordering)",
+      "javadoc": "Returns a function\u0027s parameter list, taking care to ensure that the params\nare well ordered (to avoid issues with concrete instance param ordering)\n@return list of params for this function",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.dwarf.DIEAggregate\u003e",
+        "type_short": "List",
+        "comment": "list of params for this function"
+      },
+      "throws": []
+    },
+    {
+      "name": "findDIEInList",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dieas",
+          "type_long": "java.util.List\u003cghidra.app.util.bin.format.dwarf.DIEAggregate\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "die",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+          "type_short": "DebugInfoEntry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

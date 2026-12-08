@@ -1,0 +1,96 @@
+{
+  "name": "JitControlFlowModel",
+  "comment": "The control flow analysis for JIT-accelerated emulation.\n\nThis implements the Control Flow Analysis phase of the JitCompiler. Some rudimentary\nanalysis is performed during passage decoding  note the BlockSplitter is exported\nfor use in DecoderForOneStride. This is necessary to evaluate whether an instruction\n(especially an inject-instrumented instruction) has fall-through. Without that information, the\ndecoder cannot know whether it has reached the end of its stride. Note that the decoder records\nall the branches it encounters and includes them as metadata in the passage. Because branches\nneed to record the source and target p-code op, the decoder is well suited. Additionally, it has\nto compute these anyway, and we\u0027d rather avoid duplicative work by this analyzer.\n\nThe decoded passage contains a good deal of information, but the primary inputs at this point are\nthe ordered list of p-code ops and the branches. This model\u0027s primary responsibility is to break\nthe passage down into basic blocks at the p-code level. Even though the p-code ops have all been\nconcatenated together when constructing the passage, we know, by definition, that each stride\nwill end with an unconditional branch (or else a synthesized ExitPcodeOp. Note also that\nJitPassage#getBranches() only includes the non-fall-through branches, because these are\nall that are recorded by the decoder. Thus, it is also this model\u0027s responsibility to create the\nfall-through branches. These will occur to represent the \"false\" case of any conditional\nbranches, and to represent \"unconditional fall through.\"\n\nThe algorithm for this is fairly straightforward and has been implemented primarily in\nBlockSplitter. Most everything else in this class is data management and the types\nrepresenting the model.\n\nNOTE: It is technically possible for a userop to branch, but this analysis does not\nconsider that. Instead, the emulator will decide how to handle those. Conventionally, I\u0027d rather\na userop never perform control flow. Instead, I\u0027d rather see things like\npc \u003d my_control_op(); goto [pc];.",
+  "javadoc": "The control flow analysis for JIT-accelerated emulation.\n\u003cp\u003e\nThis implements the Control Flow Analysis phase of the {@link JitCompiler}. Some rudimentary\nanalysis is performed during passage decoding \u0026mdash; note the {@link BlockSplitter} is exported\nfor use in {@link DecoderForOneStride}. This is necessary to evaluate whether an instruction\n(especially an inject-instrumented instruction) has fall-through. Without that information, the\ndecoder cannot know whether it has reached the end of its stride. Note that the decoder records\nall the branches it encounters and includes them as metadata in the passage. Because branches\nneed to record the source and target p-code op, the decoder is well suited. Additionally, it has\nto compute these anyway, and we\u0027d rather avoid duplicative work by this analyzer.\n\u003cp\u003e\nThe decoded passage contains a good deal of information, but the primary inputs at this point are\nthe ordered list of p-code ops and the branches. This model\u0027s primary responsibility is to break\nthe passage down into basic blocks at the p-code level. Even though the p-code ops have all been\nconcatenated together when constructing the passage, we know, by definition, that each stride\nwill end with an unconditional branch (or else a synthesized {@link ExitPcodeOp}. Note also that\n{@link JitPassage#getBranches()} only includes the non-fall-through branches, because these are\nall that are recorded by the decoder. Thus, it is also this model\u0027s responsibility to create the\nfall-through branches. These will occur to represent the \"false\" case of any conditional\nbranches, and to represent \"unconditional fall through.\"\n\u003cp\u003e\nThe algorithm for this is fairly straightforward and has been implemented primarily in\n{@link BlockSplitter}. Most everything else in this class is data management and the types\nrepresenting the model.\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e It is technically possible for a userop to branch, but this analysis does not\nconsider that. Instead, the emulator will decide how to handle those. Conventionally, I\u0027d rather\na userop \u003cem\u003enever\u003c/em\u003e perform control flow. Instead, I\u0027d rather see things like\n\u003ccode\u003epc \u003d my_control_op(); goto [pc];\u003c/code\u003e.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "passage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.JitPassage",
+      "type_short": "JitPassage",
+      "constant_value": null
+    },
+    {
+      "name": "blocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.SequencedMap\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+      "type_short": "SequencedMap",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the control flow model.\n\nAnalysis is performed as part of constructing the model.",
+      "javadoc": "Construct the control flow model.\n\u003cp\u003e\nAnalysis is performed as part of constructing the model.\n@param context the analysis context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "analyze",
+      "comment": "Perform the analysis.",
+      "javadoc": "Perform the analysis.\n@return the resulting blocks, keyed by {@link JitBlock#first()}",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.SequencedMap\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+        "type_short": "SequencedMap",
+        "comment": "the resulting blocks, keyed by JitBlock#first()"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBlocks",
+      "comment": "Get the basic blocks",
+      "javadoc": "Get the basic blocks\n@return the collection of blocks",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of blocks"
+      },
+      "throws": []
+    },
+    {
+      "name": "dumpResult",
+      "comment": "For diagnostics: Dump the results to stderr",
+      "javadoc": "For diagnostics: Dump the results to stderr\n@see Diag#PRINT_CFM",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

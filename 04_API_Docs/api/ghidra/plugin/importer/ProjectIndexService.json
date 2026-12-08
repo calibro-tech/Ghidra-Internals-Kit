@@ -1,0 +1,414 @@
+{
+  "name": "ProjectIndexService",
+  "comment": "An in-memory index of FSRL-to-domainfiles.",
+  "javadoc": "An in-memory index of FSRL-to-domainfiles.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.framework.model.DomainFolderChangeListener",
+    "java.lang.AutoCloseable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DUMMY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.plugin.importer.ProjectIndexService",
+      "type_short": "ProjectIndexService",
+      "constant_value": null
+    },
+    {
+      "name": "instances",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.framework.model.ProjectLocator,ghidra.plugin.importer.ProjectIndexService\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "project",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.model.Project",
+      "type_short": "Project",
+      "constant_value": null
+    },
+    {
+      "name": "indexes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.plugin.importer.ProjectIndexService.IndexInfo\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "indexThread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Thread",
+      "type_short": "Thread",
+      "constant_value": null
+    },
+    {
+      "name": "indexListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.datastruct.ListenerSet\u003cghidra.plugin.importer.ProjectIndexService.ProjectIndexListener\u003e",
+      "type_short": "ListenerSet",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getIndexFor",
+      "comment": "Returns an index for a Project.  Instances returned by this method should not be \n#close() by the caller.",
+      "javadoc": "Returns an index for a Project.  Instances returned by this method should not be \n{@link #close() closed} by the caller.\n@param project {@link Project} to get index for, or {@code null} for a DUMMY placeholder\n@return {@link ProjectIndexService} instance, never null",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "project",
+          "type_long": "ghidra.framework.model.Project",
+          "type_short": "Project",
+          "comment": "Project to get index for, or  for a DUMMY placeholder"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.plugin.importer.ProjectIndexService",
+        "type_short": "ProjectIndexService",
+        "comment": "ProjectIndexService instance, never null"
+      },
+      "throws": []
+    },
+    {
+      "name": "projectClosed",
+      "comment": "Notify the index instance management that a Project has been closed.  Users of this service\nneed to do this because notification of Project closure is only available to GUI Plugin\nclasses.",
+      "javadoc": "Notify the index instance management that a Project has been closed.  Users of this service\nneed to do this because notification of Project closure is only available to GUI Plugin\nclasses.\n@param project {@link Project} that was closed",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "project",
+          "type_long": "ghidra.framework.model.Project",
+          "type_short": "Project",
+          "comment": "Project that was closed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "project",
+          "type_long": "ghidra.framework.model.Project",
+          "type_short": "Project",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addIndexListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.plugin.importer.ProjectIndexService.ProjectIndexListener",
+          "type_short": "ProjectIndexListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeIndexListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.plugin.importer.ProjectIndexService.ProjectIndexListener",
+          "type_short": "ProjectIndexListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "domainFileAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "domainFileRemoved",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fileID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "indexProject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "projectData",
+          "type_long": "ghidra.framework.model.ProjectData",
+          "type_short": "ProjectData",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMD5",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": ""
+        },
+        {
+          "name": "metadata",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFSRL",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": ""
+        },
+        {
+          "name": "metadata",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lookupFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "keyType",
+          "type_long": "ghidra.plugin.importer.ProjectIndexService.IndexType",
+          "type_short": "IndexType",
+          "comment": ""
+        },
+        {
+          "name": "keyValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.framework.model.DomainFile\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findFirstByFSRL",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "indexFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

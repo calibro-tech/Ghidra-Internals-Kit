@@ -1,0 +1,205 @@
+{
+  "name": "AsyncDebouncer",
+  "comment": "A debouncer for asynchronous events\n\n\nA debouncer has an input \"contact\" event and produces an output \"settled\" once sufficient time\nhas passed since the last contact event. The goal is to prevent the needless frequent firing of\nasynchronous events if the next event is going to negate the current one. The idea is that a\nseries of events, each negating the previous, can be fired within relative temporal proximity.\nWithout a debouncer, event processing time may be wasted. By passing the events through a\ndebouncer configured with a time window that contains all the events, only the final event in the\ncluster will be processed. The cost of doing this is a waiting period, so event processing may be\nless responsive, but will also be less frantic.",
+  "javadoc": "A debouncer for asynchronous events\n\n\u003cP\u003e\nA debouncer has an input \"contact\" event and produces an output \"settled\" once sufficient time\nhas passed since the last contact event. The goal is to prevent the needless frequent firing of\nasynchronous events if the next event is going to negate the current one. The idea is that a\nseries of events, each negating the previous, can be fired within relative temporal proximity.\nWithout a debouncer, event processing time may be wasted. By passing the events through a\ndebouncer configured with a time window that contains all the events, only the final event in the\ncluster will be processed. The cost of doing this is a waiting period, so event processing may be\nless responsive, but will also be less frantic.\n@param \u003cT\u003e the value type",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "timer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.async.AsyncTimer",
+      "type_short": "AsyncTimer",
+      "constant_value": null
+    },
+    {
+      "name": "windowMillis",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "listeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.List\u003cjava.util.function.Consumer\u003cT\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "settledPromise",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+      "type_short": "CompletableFuture",
+      "constant_value": null
+    },
+    {
+      "name": "lastContact",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "T",
+      "type_short": "T",
+      "constant_value": null
+    },
+    {
+      "name": "alarm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+      "type_short": "CompletableFuture",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new debouncer",
+      "javadoc": "Construct a new debouncer\n@param timer the timer to use for delay\n@param windowMillis the timing window of changes to ignore",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "timer",
+          "type_long": "ghidra.async.AsyncTimer",
+          "type_short": "AsyncTimer",
+          "comment": "the timer to use for delay"
+        },
+        {
+          "name": "windowMillis",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the timing window of changes to ignore"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addListener",
+      "comment": "Add a listener for the settled event",
+      "javadoc": "Add a listener for the settled event\n@param listener the listener",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "java.util.function.Consumer\u003cT\u003e",
+          "type_short": "Consumer",
+          "comment": "the listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeListener",
+      "comment": "Remove a listener from the settled event",
+      "javadoc": "Remove a listener from the settled event\n@param listener the listener",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "java.util.function.Consumer\u003cT\u003e",
+          "type_short": "Consumer",
+          "comment": "the listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSettled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "contact",
+      "comment": "Send a contact event\n\n\nThis sets or resets the timer for the event window. The settled event will fire with the\ngiven value after this waiting period, unless another contact event occurs first.",
+      "javadoc": "Send a contact event\n\n\u003cP\u003e\nThis sets or resets the timer for the event window. The settled event will fire with the\ngiven value after this waiting period, unless another contact event occurs first.\n@param val the new value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the new value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "settled",
+      "comment": "Receive the next settled event\n\n\nThe returned future completes after all registered listeners have been invoked.",
+      "javadoc": "Receive the next settled event\n\n\u003cp\u003e\nThe returned future completes \u003cem\u003eafter\u003c/em\u003e all registered listeners have been invoked.\n@return a future which completes with the value of the next settled event",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes with the value of the next settled event"
+      },
+      "throws": []
+    },
+    {
+      "name": "stable",
+      "comment": "Wait for the debouncer to be stable\n\n\nIf the debouncer has not received a contact event within the event window, it\u0027s considered\nstable, and this returns a completed future with the value of the last received contact\nevent. Otherwise, the returned future completes on the next settled event, as in\n#settled().",
+      "javadoc": "Wait for the debouncer to be stable\n\n\u003cp\u003e\nIf the debouncer has not received a contact event within the event window, it\u0027s considered\nstable, and this returns a completed future with the value of the last received contact\nevent. Otherwise, the returned future completes on the next settled event, as in\n{@link #settled()}.\n@return a future which completes, perhaps immediately, when the debouncer is stable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes, perhaps immediately, when the debouncer is stable"
+      },
+      "throws": []
+    }
+  ]
+}

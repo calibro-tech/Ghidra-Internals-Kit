@@ -1,0 +1,256 @@
+{
+  "name": "ActionContext",
+  "comment": "ActionContext is an interface used by DockingActionIfs that contains tool and\nplugin state information that allows an action to operate. Actions can use the context to get the\ninformation it needs to perform its intended purpose. Context is also used to determine if\nan action should be enabled, should be added to a popup menu, or if it is even valid for the \ncurrent context.\n\n\nThe concept of an action being valid or invalid is critical to how the action system works. The\nreason is that actions can get their context from two different sources. The first\nsource of action context is the current active (focused) ComponentProvider. This is\nalways the preferred source of context for an action. However, if that context is not valid\nfor an action, the action has the option of specifying that it works on default context. In this\ncase, the tool will use the action\u0027s declared context type to see if anyone has registered a\ndefault  provider for that type. If so, the action will be given that context \nto work on instead of the active context.\n\n\nWhenever the user moves the focus around by clicking on different components or locations in \nthe tool, all actions are given the opportunity to change their enablement state. The tool \ncalls each action\u0027s DockingActionIf#isEnabledForContext(ActionContext) method\nwith the new active context (or default context as explained above).  Thus, toolbar \nbuttons and menu items will enable and disable as the user interacts with the system.\n\n\nWhen the user executes an action, the current context will be passed to the \nDockingActionIf, again using a possible default context if the active context isn\u0027t valid\nfor that action.  Ultimately, context serves to manage actions and to \nallow plugins to share state with actions without them being directly coupled together.\n\n\nComponentProviders can choose to return ActionContext objects in their \nComponentProvider#getActionContext(MouseEvent) methods.  Generally, ComponentProviders \nhave two ways to use this class. They can either create an DefaultActionContext instance\nand pass in a contextObject that will be useful to its actions or, subclass the ActionContext\nobject to include specific methods to provide the information that actions will require. If \nactions want to work with default context, then they must declare a action context type that is\nmore specific than just ActionContext.\n\n\nThe generic data that all instances of ActionContxt provide is as follows:\n\n\n\tprovider - the component provider to which this context belongs; the provider that\n                       contains the component that is the source of the user action.  This value\n                       is client-defined, typically at construction time.\n \n\tcontextObject - client-defined data object.  This allows clients to save any \n                            information desired to be used when the action is performed.\n \n\tsourceObject - when checking enablement, this is the item that was clicked or \n                           activated; when performing an action this is either the active\n                           object or the component that was clicked.  This value may change\n                           between the check for  \n                           DockingActionIf#isEnabledForContext(ActionContext)\n                           and DockingActionIf#actionPerformed(ActionContext).\n \n sourceComponent - this value is the component that is the source of the current \n                              context.  Whereas the sourceObject is the actual\n                              clicked item, this value is the focused/active component and \n                              will not change between  \n                              DockingActionIf#isEnabledForContext(ActionContext)\n                           \t and DockingActionIf#actionPerformed(ActionContext).\n                              This value is set by the framework.\n \n contextProvider - the ActionContextProvider that created the context.  This\n                              will be null in the case that a default context was created.  When\n                              not null this will typically be a ComponentProvider or a\n                              DialogComponentProvider.  This value is set by the \n                              framework.\n                               \n\tmouseEvent - the mouse event that triggered the action; null if the action was\n                         triggered by a key binding.\n \n\n\nTypically, component providers will define more specific types of ActionContext where they \ncan include any additional information that an action might need to work with that component.",
+  "javadoc": "ActionContext is an interface used by {@link DockingActionIf}s that contains tool and\nplugin state information that allows an action to operate. Actions can use the context to get the\ninformation it needs to perform its intended purpose. Context is also used to determine if\nan action should be enabled, should be added to a popup menu, or if it is even valid for the \ncurrent context.\n\n\u003cP\u003e\nThe concept of an action being valid or invalid is critical to how the action system works. The\nreason is that actions can get their context from two different sources. The first\nsource of action context is the current active (focused) {@link ComponentProvider}. This is\nalways the preferred source of context for an action. However, if that context is not valid\nfor an action, the action has the option of specifying that it works on default context. In this\ncase, the tool will use the action\u0027s declared context type to see if anyone has registered a\ndefault  provider for that type. If so, the action will be given that context \nto work on instead of the active context.\n\n\u003cP\u003e\nWhenever the user moves the focus around by clicking on different components or locations in \nthe tool, all actions are given the opportunity to change their enablement state. The tool \ncalls each action\u0027s {@link DockingActionIf#isEnabledForContext(ActionContext)} method\nwith the new active context (or default context as explained above).  Thus, toolbar \nbuttons and menu items will enable and disable as the user interacts with the system.\n\n\u003cP\u003e\nWhen the user executes an action, the current context will be passed to the \n{@link DockingActionIf}, again using a possible default context if the active context isn\u0027t valid\nfor that action.  Ultimately, context serves to manage actions and to \nallow plugins to share state with actions without them being directly coupled together.\n\n\u003cP\u003e\n{@link ComponentProvider}s can choose to return ActionContext objects in their \n{@link ComponentProvider#getActionContext(MouseEvent)} methods.  Generally, ComponentProviders \nhave two ways to use this class. They can either create an {@link DefaultActionContext} instance\nand pass in a contextObject that will be useful to its actions or, subclass the ActionContext\nobject to include specific methods to provide the information that actions will require. If \nactions want to work with default context, then they must declare a action context type that is\nmore specific than just ActionContext.\n\n\u003cP\u003e\nThe generic data that all instances of ActionContxt provide is as follows:\n\n\u003cul\u003e\n\t\u003cli\u003e\u003cb\u003eprovider\u003c/b\u003e - the component provider to which this context belongs; the provider that\n                       contains the component that is the source of the user action.  This value\n                       is client-defined, typically at construction time.\n \u003c/li\u003e\n\t\u003cli\u003e\u003cb\u003econtextObject\u003c/b\u003e - client-defined data object.  This allows clients to save any \n                            information desired to be used when the action is performed.\n \u003c/li\u003e\n\t\u003cli\u003e\u003cb\u003esourceObject\u003c/b\u003e - when checking enablement, this is the item that was clicked or \n                           activated; when performing an action this is either the active\n                           object or the component that was clicked.  This value may change\n                           between the check for  \n                           {@link DockingActionIf#isEnabledForContext(ActionContext) enablement}\n                           and {@link DockingActionIf#actionPerformed(ActionContext) execution}.\n \u003c/li\u003e\n \u003cli\u003e\u003cb\u003esourceComponent\u003c/b\u003e - this value is the component that is the source of the current \n                              context.  Whereas the \u003ccode\u003esourceObject\u003c/code\u003e is the actual\n                              clicked item, this value is the focused/active component and \n                              will not change between  \n                              {@link DockingActionIf#isEnabledForContext(ActionContext) enablement}\n                           \t and {@link DockingActionIf#actionPerformed(ActionContext) execution}.\n                              This value is set by the framework.\n \u003c/li\u003e\n \u003cli\u003e\u003cb\u003econtextProvider\u003c/b\u003e - the {@link ActionContextProvider} that created the context.  This\n                              will be null in the case that a default context was created.  When\n                              not null this will typically be a {@link ComponentProvider} or a\n                              {@link DialogComponentProvider}.  This value is set by the \n                              framework.\n \u003c/li\u003e                              \n\t\u003cli\u003e\u003cb\u003emouseEvent\u003c/b\u003e - the mouse event that triggered the action; null if the action was\n                         triggered by a key binding.\n \u003c/li\u003e\n\u003c/ul\u003e\n\u003cP\u003e\nTypically, component providers will define more specific types of ActionContext where they \ncan include any additional information that an action might need to work with that component.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "getComponentProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.ComponentProvider",
+        "type_short": "ComponentProvider",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContextObject",
+      "comment": "Returns the object that was included by the ComponentProvider when this context was created.",
+      "javadoc": "Returns the object that was included by the ComponentProvider when this context was created.\n@return the object that was included by the ComponentProvider when this context was created.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": "the object that was included by the ComponentProvider when this context was created."
+      },
+      "throws": []
+    },
+    {
+      "name": "setContextObject",
+      "comment": "Sets the context object for this context.  This can be any object of the creator\u0027s \nchoosing that can be provided for later retrieval.",
+      "javadoc": "Sets the context object for this context.  This can be any object of the creator\u0027s \nchoosing that can be provided for later retrieval.\n@param contextObject Sets the context object for this context.\n@return this context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "contextObject",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "Sets the context object for this context."
+        }
+      ],
+      "return": {
+        "type_long": "docking.ActionContext",
+        "type_short": "ActionContext",
+        "comment": "this context"
+      },
+      "throws": []
+    },
+    {
+      "name": "setEventClickModifiers",
+      "comment": "Sets the modifiers for this event that were present when the item was clicked on.",
+      "javadoc": "Sets the modifiers for this event that were present when the item was clicked on.\n@param modifiers bit-masked int, see {@link ActionEvent#getModifiers()} or\n{@link MouseEvent#getModifiersEx()}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "modifiers",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "bit-masked int, see ActionEvent#getModifiers() or\nMouseEvent#getModifiersEx()"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEventClickModifiers",
+      "comment": "Returns the click modifiers for this event.\n\nOnly present for some mouse assisted events, e.g. clicking on a toolbar button or choosing\na menu item in a popup menu.",
+      "javadoc": "Returns the click modifiers for this event.\n\u003cp\u003e\nOnly present for some mouse assisted events, e.g. clicking on a toolbar button or choosing\na menu item in a popup menu.\n@return bit-masked int, see {@link InputEvent#SHIFT_MASK}, etc",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "bit-masked int, see InputEvent#SHIFT_MASK, etc"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasAnyEventClickModifiers",
+      "comment": "Tests the click modifiers for this event to see if they contain any bit from the\nspecified modifiersMask parameter.",
+      "javadoc": "Tests the click modifiers for this event to see if they contain any bit from the\nspecified modifiersMask parameter.\n@param modifiersMask bitmask to test\n@return boolean true if any bit in the eventClickModifiers matches the mask",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "modifiersMask",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "bitmask to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if any bit in the eventClickModifiers matches the mask"
+      },
+      "throws": []
+    },
+    {
+      "name": "setSourceObject",
+      "comment": "Sets the sourceObject for this ActionContext.  This method is used internally by the \nframework. ComponentProvider and action developers should only use this method for testing.",
+      "javadoc": "Sets the sourceObject for this ActionContext.  This method is used internally by the \nframework. ComponentProvider and action developers should only use this method for testing.\n@param sourceObject the source object\n@return this context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceObject",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the source object"
+        }
+      ],
+      "return": {
+        "type_long": "docking.ActionContext",
+        "type_short": "ActionContext",
+        "comment": "this context"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceObject",
+      "comment": "Returns the sourceObject from the actionEvent that triggered this context to be generated.\nThe value returned will typically be the clicked component for mouse events and the focused\ncomponent for key binding events.",
+      "javadoc": "Returns the sourceObject from the actionEvent that triggered this context to be generated.\nThe value returned will typically be the clicked component for mouse events and the focused\ncomponent for key binding events.\n@return the sourceObject; may be null.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": "the sourceObject; may be null."
+      },
+      "throws": []
+    },
+    {
+      "name": "setContextProvider",
+      "comment": "Sets the context provider for this ActionContext.  This method is used internally by the \nframework.",
+      "javadoc": "Sets the context provider for this ActionContext.  This method is used internally by the \nframework.\n@param provider the context provider\n@return this context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "docking.action.ActionContextProvider",
+          "type_short": "ActionContextProvider",
+          "comment": "the context provider"
+        }
+      ],
+      "return": {
+        "type_long": "docking.ActionContext",
+        "type_short": "ActionContext",
+        "comment": "this context"
+      },
+      "throws": []
+    },
+    {
+      "name": "getContextProvider",
+      "comment": "Returns the context provider used to create this context.  May be null.",
+      "javadoc": "Returns the context provider used to create this context.  May be null.\n@return the context provider",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.action.ActionContextProvider",
+        "type_short": "ActionContextProvider",
+        "comment": "the context provider"
+      },
+      "throws": []
+    },
+    {
+      "name": "setMouseEvent",
+      "comment": "Updates the context\u0027s mouse event.  Contexts that are based upon key events will have no \nmouse event.   This method is really for the framework to use.  Client calls to this \nmethod will be overridden by the framework when menu items are clicked.",
+      "javadoc": "Updates the context\u0027s mouse event.  Contexts that are based upon key events will have no \nmouse event.   This method is really for the framework to use.  Client calls to this \nmethod will be overridden by the framework when menu items are clicked.\n@param e the event that triggered this context.\n@return this context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.awt.event.MouseEvent",
+          "type_short": "MouseEvent",
+          "comment": "the event that triggered this context."
+        }
+      ],
+      "return": {
+        "type_long": "docking.ActionContext",
+        "type_short": "ActionContext",
+        "comment": "this context"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMouseEvent",
+      "comment": "Returns the context\u0027s mouse event.  Contexts that are based upon key events will have no \nmouse event.",
+      "javadoc": "Returns the context\u0027s mouse event.  Contexts that are based upon key events will have no \nmouse event.\n@return the mouse event that triggered this context; null implies a key event-based context",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.event.MouseEvent",
+        "type_short": "MouseEvent",
+        "comment": "the mouse event that triggered this context; null implies a key event-based context"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceComponent",
+      "comment": "Returns the component that is the target of this context.   This value should not change\nwhether the context is triggered by a key binding or mouse event.",
+      "javadoc": "Returns the component that is the target of this context.   This value should not change\nwhether the context is triggered by a key binding or mouse event.\n@return the component; may be null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.Component",
+        "type_short": "Component",
+        "comment": "the component; may be null"
+      },
+      "throws": []
+    },
+    {
+      "name": "setSourceComponent",
+      "comment": "Sets the source component for this ActionContext.",
+      "javadoc": "Sets the source component for this ActionContext.\n@param sourceComponent the source component\n@return this context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceComponent",
+          "type_long": "java.awt.Component",
+          "type_short": "Component",
+          "comment": "the source component"
+        }
+      ],
+      "return": {
+        "type_long": "docking.ActionContext",
+        "type_short": "ActionContext",
+        "comment": "this context"
+      },
+      "throws": []
+    }
+  ]
+}

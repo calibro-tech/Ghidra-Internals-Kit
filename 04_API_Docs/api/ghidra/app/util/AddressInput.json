@@ -1,0 +1,934 @@
+{
+  "name": "AddressInput",
+  "comment": "Input field for entering address or address expression.  Handles multiple address\nspaces and supports both hex and decimal number modes for evaluating numbers.",
+  "javadoc": "Input field for entering address or address expression.  Handles multiple address\nspaces and supports both hex and decimal number modes for evaluating numbers.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "docking.widgets.table.FocusableEditor"
+  ],
+  "extends": "javax.swing.JPanel",
+  "fields": [
+    {
+      "name": "ALL_MEMORY_SPACES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.util.function.Predicate\u003cghidra.program.model.address.AddressSpace\u003e",
+      "type_short": "Predicate",
+      "constant_value": null
+    },
+    {
+      "name": "LOADED_MEMORY_SPACES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.util.function.Predicate\u003cghidra.program.model.address.AddressSpace\u003e",
+      "type_short": "Predicate",
+      "constant_value": null
+    },
+    {
+      "name": "textField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.textfield.integer.MultiFormatTextField",
+      "type_short": "MultiFormatTextField",
+      "constant_value": null
+    },
+    {
+      "name": "addressSpaceField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.AddressInput.AddressSpaceField",
+      "type_short": "AddressSpaceField",
+      "constant_value": null
+    },
+    {
+      "name": "addressEvaluator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.program.util.AddressEvaluator",
+      "type_short": "AddressEvaluator",
+      "constant_value": null
+    },
+    {
+      "name": "addressSpaceFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Predicate\u003cghidra.program.model.address.AddressSpace\u003e",
+      "type_short": "Predicate",
+      "constant_value": null
+    },
+    {
+      "name": "addressChangedConsumer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Consumer\u003cghidra.program.model.address.Address\u003e",
+      "type_short": "Consumer",
+      "constant_value": null
+    },
+    {
+      "name": "addressErrorConsumer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Consumer\u003cjava.lang.String\u003e",
+      "type_short": "Consumer",
+      "constant_value": null
+    },
+    {
+      "name": "comboAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "assumeHex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "notificationsEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "ADDRESS_SPACE_SORT_COMPARATOR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Comparator\u003cghidra.program.model.address.AddressSpace\u003e",
+      "type_short": "Comparator",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressInput field with no specified program or address.",
+      "javadoc": "Constructs an AddressInput field with no specified program or address.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressInput field with a consumer to be called when the address field\u0027s\nvalue changes.",
+      "javadoc": "Constructs an AddressInput field with a consumer to be called when the address field\u0027s\nvalue changes.\n@param addressChangedConsumer the consumer to be called when the value in the address field \nchanges",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addressChangedConsumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer to be called when the value in the address field \nchanges"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressInput field and initialized with a program.",
+      "javadoc": "Constructs an AddressInput field and initialized with a program.\n@param program the program used to evaluate the entered address expression.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program used to evaluate the entered address expression."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressInput field and initialized with an address factory.",
+      "javadoc": "Constructs an AddressInput field and initialized with an address factory.\n@param factory the address factory used to evaluate the entered address expression.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.program.model.address.AddressFactory",
+          "type_short": "AddressFactory",
+          "comment": "the address factory used to evaluate the entered address expression."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressInput field with a consumer to be notified when the address field\nchanges and initialized with a program.",
+      "javadoc": "Constructs an AddressInput field with a consumer to be notified when the address field\nchanges and initialized with a program.\n@param program the program used to evaluate the entered address expression.\n@param addressChangedConsumer the consumer to be called when the value in the address field\nchanges",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program used to evaluate the entered address expression."
+        },
+        {
+          "name": "addressChangedConsumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer to be called when the value in the address field\nchanges"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressInput field with a consumer to be notified when the address field\nchanges and initialized with an address factory.",
+      "javadoc": "Constructs an AddressInput field with a consumer to be notified when the address field\nchanges and initialized with an address factory.\n@param factory the address factory used to evaluate the entered address expression.\n@param addressChangedConsumer the consumer to be called when the value in the address field\nchanges",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.program.model.address.AddressFactory",
+          "type_short": "AddressFactory",
+          "comment": "the address factory used to evaluate the entered address expression."
+        },
+        {
+          "name": "addressChangedConsumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer to be called when the value in the address field\nchanges"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "factory",
+          "type_long": "ghidra.program.model.address.AddressFactory",
+          "type_short": "AddressFactory",
+          "comment": ""
+        },
+        {
+          "name": "addressChangedConsumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressSpaceFilter",
+      "comment": "Sets a filter predicate to determine which address spaces should be selectable by the user.\nIf after filtering only one space is remaining, the address space portion of the address\ninput field will not be shown.",
+      "javadoc": "Sets a filter predicate to determine which address spaces should be selectable by the user.\nIf after filtering only one space is remaining, the address space portion of the address\ninput field will not be shown.\n@param spaceFilter the predicate for filtering selectable address spaces.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "spaceFilter",
+          "type_long": "java.util.function.Predicate\u003cghidra.program.model.address.AddressSpace\u003e",
+          "type_short": "Predicate",
+          "comment": "the predicate for filtering selectable address spaces."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setText",
+      "comment": "Sets the text in the expression input textfield.",
+      "javadoc": "Sets the text in the expression input textfield.\n@param text the text to initialize the input textfield",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the text to initialize the input textfield"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setComponentBorders",
+      "comment": "Used to set the internal borders for use in specialized use cases such as a table field\neditor.",
+      "javadoc": "Used to set the internal borders for use in specialized use cases such as a table field\neditor.\n@param border the border to use for the internal components that make up this input field",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "border",
+          "type_long": "javax.swing.border.Border",
+          "type_short": "Border",
+          "comment": "the border to use for the internal components that make up this input field"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAssumeHex",
+      "comment": "Sets the hex/decimal mode for this field. When in hex mode, all numbers are assumed to be\nhexadecimal values. When in decimal mode, all numbers are assumed to be decimal numbers \nunless prefixed with \"0x\".",
+      "javadoc": "Sets the hex/decimal mode for this field. When in hex mode, all numbers are assumed to be\nhexadecimal values. When in decimal mode, all numbers are assumed to be decimal numbers \nunless prefixed with \"0x\".\n@param hexMode true to assume numbers are hexadecimal.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "hexMode",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to assume numbers are hexadecimal."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddress",
+      "comment": "Set the field to display the given address",
+      "javadoc": "Set the field to display the given address\n@param address the new address to display",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the new address to display"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressSpace",
+      "comment": "Sets the selected AddressSpace to the given space.",
+      "javadoc": "Sets the selected AddressSpace to the given space.\n@param addressSpace the address space to set selected",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addressSpace",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space to set selected"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressWithExceptions",
+      "comment": "Returns the address in the field or null if the address can\u0027t\nbe parsed.",
+      "javadoc": "Returns the address in the field or null if the address can\u0027t\nbe parsed.\n@return The address for the current value in the text field\n@throws ExpressionException if expression can not be evaluated to a valid address.\n@throws NullPointerException if AddressFactory has not been set.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "The address for the current value in the text field"
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": "if expression can not be evaluated to a valid address."
+        }
+      ]
+    },
+    {
+      "name": "getAddress",
+      "comment": "Gets the current address the field evaluates to or null if the text does not evaluate to \na valid, unique address.",
+      "javadoc": "Gets the current address the field evaluates to or null if the text does not evaluate to \na valid, unique address.\n@return the current address the field evaluates to or null if the text does not evaluate to \na valid unique address.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the current address the field evaluates to or null if the text does not evaluate to \na valid unique address."
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSpace",
+      "comment": "Returns the address space selected in the combobox the default address space if the\ncomboBox is not being shown.",
+      "javadoc": "Returns the address space selected in the combobox the default address space if the\ncomboBox is not being shown.\n@return the selected address space, or the default address space if no combo added, or\nnull if no program is set.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the selected address space, or the default address space if no combo added, or\nnull if no program is set."
+      },
+      "throws": []
+    },
+    {
+      "name": "hasInput",
+      "comment": "Returns true if the Address input field contains text.\nThe getAddress() method will return null if text is not\na valid address.",
+      "javadoc": "Returns true if the Address input field contains text.\nThe getAddress() method will return null if text is not\na valid address.\n@return true if the address field is not blank",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the address field is not blank"
+      },
+      "throws": []
+    },
+    {
+      "name": "getText",
+      "comment": "Returns the text in this field.",
+      "javadoc": "Returns the text in this field.\n@return the text in this field",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the text in this field"
+      },
+      "throws": []
+    },
+    {
+      "name": "setProgram",
+      "comment": "Set the program to be used to parse addresses and expressions and also\nto determine the list of valid address spaces. Only loaded memory spaces\nwill be allowed (see AddressSpace#isLoadedMemorySpace()).",
+      "javadoc": "Set the program to be used to parse addresses and expressions and also\nto determine the list of valid address spaces. Only loaded memory spaces\nwill be allowed (see {@link AddressSpace#isLoadedMemorySpace()}).\n@param program the program to use to resolve address expressions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program to use to resolve address expressions"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setProgram",
+      "comment": "Sets the program and the address space filter at the same time. This avoid some weird \nintermediate results if the are set separately.",
+      "javadoc": "Sets the program and the address space filter at the same time. This avoid some weird \nintermediate results if the are set separately.\n@param program the program to use to parse addresses and expressions.\n@param addessSpaceFilter the predicate to determine which address spaces are user selectable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program to use to parse addresses and expressions."
+        },
+        {
+          "name": "addessSpaceFilter",
+          "type_long": "java.util.function.Predicate\u003cghidra.program.model.address.AddressSpace\u003e",
+          "type_short": "Predicate",
+          "comment": "the predicate to determine which address spaces are user selectable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressFactory",
+      "comment": "Legacy method for setting the address factory to be used to parse address. Should only be\nused when a program is not readily available.",
+      "javadoc": "Legacy method for setting the address factory to be used to parse address. Should only be\nused when a program is not readily available.\n@param factory the address factory to be used to parse addresses.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.program.model.address.AddressFactory",
+          "type_short": "AddressFactory",
+          "comment": "the address factory to be used to parse addresses."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressErrorConsumer",
+      "comment": "Sets a consumer to be notified when the address input field changes, but can\u0027t be parsed\ninto a valid address.",
+      "javadoc": "Sets a consumer to be notified when the address input field changes, but can\u0027t be parsed\ninto a valid address.\n@param addressErrorConsumer the consumer to be notified for bad address input",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addressErrorConsumer",
+          "type_long": "java.util.function.Consumer\u003cjava.lang.String\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer to be notified for bad address input"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "Clear the offset part of the address field.",
+      "javadoc": "Clear the offset part of the address field.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "select",
+      "comment": "Select the text field that is the offset.",
+      "javadoc": "Select the text field that is the offset.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "simulateAddressChanged",
+      "comment": "Set the address space and offset.\nNOTE: Unlike #setAddress(Address) this method is intended for test use only \nand mimics user input with address changed notification",
+      "javadoc": "Set the address space and offset.\nNOTE: Unlike {@link #setAddress(Address)} this method is intended for test use only \nand mimics user input with address changed notification\n@param addr the address value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsAddressSpaces",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressSpaceEditable",
+      "comment": "Set the address space (if it is shown) such that it is not editable.\nIf the combo box is shown for multiple address spaces, then\nthe combo box is replaced with a fixed uneditable text field that shows\nthe currently selected address space.",
+      "javadoc": "Set the address space (if it is shown) such that it is not editable.\nIf the combo box is shown for multiple address spaces, then\nthe combo box is replaced with a fixed uneditable text field that shows\nthe currently selected address space.\n@param state false means that the combo box should not be editable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "false means that the combo box should not be editable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addActionListener",
+      "comment": "Add an action listener that will be notified anytime the user presses the\nreturn key while in the text field.",
+      "javadoc": "Add an action listener that will be notified anytime the user presses the\nreturn key while in the text field.\n@param listener the action listener to be notified.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "java.awt.event.ActionListener",
+          "type_short": "ActionListener",
+          "comment": "the action listener to be notified."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeActionListener",
+      "comment": "Removes the action listener from the list to be notified.",
+      "javadoc": "Removes the action listener from the list to be notified.\n@param listener the listener to be removed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "java.awt.event.ActionListener",
+          "type_short": "ActionListener",
+          "comment": "the listener to be removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAccessibleName",
+      "comment": "Sets the accessible name for this address input field.",
+      "javadoc": "Sets the accessible name for this address input field.\n@param name the accessible name for this address field",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the accessible name for this address field"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setEditable",
+      "comment": "Set the text field to be editable or not.",
+      "javadoc": "Set the text field to be editable or not.\n@param b true if the address input field can be edited",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the address input field can be edited"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEditable",
+      "comment": "Returns true if the address input field is editable.",
+      "javadoc": "Returns true if the address input field is editable.\n@return true if the address input field is editable.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the address input field is editable."
+      },
+      "throws": []
+    },
+    {
+      "name": "focusEditor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "requestFocus",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildComponent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hexModeChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "format",
+          "type_long": "docking.widgets.textfield.integer.IntegerFormat",
+          "type_short": "IntegerFormat",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeLeadingZeros",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addressString",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateAddressSpaceCombo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addRemoveAdressSpaceField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyAddressChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

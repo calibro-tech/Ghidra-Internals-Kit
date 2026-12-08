@@ -1,0 +1,1209 @@
+{
+  "name": "StandAloneDataTypeManager",
+  "comment": "Basic implementation of the DataTypeManger interface",
+  "javadoc": "Basic implementation of the DataTypeManger interface",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.io.Closeable"
+  ],
+  "extends": "ghidra.program.database.data.DataTypeManagerDB",
+  "fields": [
+    {
+      "name": "LANGUAGE_VERSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Language Version\""
+    },
+    {
+      "name": "LANGUAGE_ID",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Language ID\""
+    },
+    {
+      "name": "COMPILER_SPEC_ID",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Compiler Spec ID\""
+    },
+    {
+      "name": "NUM_UNDOS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "50"
+    },
+    {
+      "name": "undoList",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.LinkedList\u003cjava.lang.String\u003e",
+      "type_short": "LinkedList",
+      "constant_value": null
+    },
+    {
+      "name": "redoList",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.LinkedList\u003cjava.lang.String\u003e",
+      "type_short": "LinkedList",
+      "constant_value": null
+    },
+    {
+      "name": "transactionCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "transaction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Long",
+      "type_short": "Long",
+      "constant_value": null
+    },
+    {
+      "name": "commitTransaction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "transactionName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "isImmutable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "languageUpgradeTranslator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.util.LanguageTranslator",
+      "type_short": "LanguageTranslator",
+      "constant_value": null
+    },
+    {
+      "name": "programArchitectureSummary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "warning",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.StandAloneDataTypeManager.ArchiveWarning",
+      "type_short": "ArchiveWarning",
+      "constant_value": null
+    },
+    {
+      "name": "warningDetail",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Exception",
+      "type_short": "Exception",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for new temporary data-type manager using the default DataOrganization.\nNote that this manager does not support the save or saveAs operation.",
+      "javadoc": "Constructor for new temporary data-type manager using the default DataOrganization.\nNote that this manager does not support the save or saveAs operation.\n@param rootName Name of the root category.\n@throws RuntimeIOException if database error occurs during creation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "Name of the root category."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.model.RuntimeIOException",
+          "type_short": "RuntimeIOException",
+          "comment": "if database error occurs during creation"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for new temporary data-type manager using a specified DataOrganization.\nNote that this manager does not support the save or saveAs operation.",
+      "javadoc": "Constructor for new temporary data-type manager using a specified DataOrganization.\nNote that this manager does not support the save or saveAs operation.\n@param rootName Name of the root category.\n@param dataOrganzation applicable data organization\n@throws RuntimeIOException if database error occurs during creation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "Name of the root category."
+        },
+        {
+          "name": "dataOrganzation",
+          "type_long": "ghidra.program.model.data.DataOrganization",
+          "type_short": "DataOrganization",
+          "comment": "applicable data organization"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.model.RuntimeIOException",
+          "type_short": "RuntimeIOException",
+          "comment": "if database error occurs during creation"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for a data-type manager backed by a packed database file.\nWhen opening for UPDATE an automatic upgrade will be performed if required.\n\nNOTE: #logWarning() should be invoked immediately after \ninstantiating a StandAloneDataTypeManager for an existing database after \n#getName() and #getPath() can be invoked safely.  In addition, it \nmay be appropriate to use #getWarning() prior to use.",
+      "javadoc": "Constructor for a data-type manager backed by a packed database file.\nWhen opening for UPDATE an automatic upgrade will be performed if required.\n\u003cp\u003e\n\u003cB\u003eNOTE:\u003c/B\u003e {@link #logWarning()} should be invoked immediately after \ninstantiating a {@link StandAloneDataTypeManager} for an existing database after \n{@link #getName()} and {@link #getPath()} can be invoked safely.  In addition, it \nmay be appropriate to use {@link #getWarning() check for warnings} prior to use.\n@param packedDbfile packed datatype archive file (i.e., *.gdt resource).\n@param openMode open mode CREATE, READ_ONLY or UPDATE\n@param monitor the progress monitor\n@throws IOException a low-level IO error.  This exception may also be thrown\nwhen a version error occurs (cause is VersionException).\n@throws CancelledException if task cancelled",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "packedDbfile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "packed datatype archive file (i.e., *.gdt resource)."
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "open mode CREATE, READ_ONLY or UPDATE"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "a low-level IO error.  This exception may also be thrown\nwhen a version error occurs (cause is VersionException)."
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for a data-type manager using a specified DBHandle.\n\nNOTE: #logWarning() should be invoked immediately after \ninstantiating a StandAloneDataTypeManager for an existing database after \n#getName() and #getPath() can be invoked safely.  In addition, it \nmay be appropriate to use #getWarning() prior to use.",
+      "javadoc": "Constructor for a data-type manager using a specified DBHandle.\n\u003cbr\u003e\n\u003cB\u003eNOTE:\u003c/B\u003e {@link #logWarning()} should be invoked immediately after \ninstantiating a {@link StandAloneDataTypeManager} for an existing database after \n{@link #getName()} and {@link #getPath()} can be invoked safely.  In addition, it \nmay be appropriate to use {@link #getWarning() check for warnings} prior to use.\n@param handle open database  handle\n@param openMode open mode CREATE, READ_ONLY or UPDATE\n@param errHandler the database I/O error handler\n@param lock the program synchronization lock\n@param monitor the progress monitor\n@throws CancelledException if task cancelled\n@throws VersionException if the database does not match the expected version.\n@throws IOException if a database I/O error occurs.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "handle",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "open database  handle"
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "open mode CREATE, READ_ONLY or UPDATE"
+        },
+        {
+          "name": "errHandler",
+          "type_long": "db.util.ErrorHandler",
+          "type_short": "ErrorHandler",
+          "comment": "the database I/O error handler"
+        },
+        {
+          "name": "lock",
+          "type_long": "ghidra.util.Lock",
+          "type_short": "Lock",
+          "comment": "the program synchronization lock"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if the database does not match the expected version."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O error occurs."
+        }
+      ]
+    },
+    {
+      "name": "setImmutable",
+      "comment": "Set instance as immutable by disabling use of transactions.  Attempts to start a transaction\nwill result in a TerminatedTransactionException.",
+      "javadoc": "Set instance as immutable by disabling use of transactions.  Attempts to start a transaction\nwill result in a {@link TerminatedTransactionException}.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getWarning",
+      "comment": "Get the ArchiveWarning which may have occured immediately following \ninstatiation of this StandAloneDataTypeManager.  ArchiveWarning#NONE\nwill be returned if not warning condition.",
+      "javadoc": "Get the {@link ArchiveWarning} which may have occured immediately following \ninstatiation of this {@link StandAloneDataTypeManager}.  {@link ArchiveWarning#NONE}\nwill be returned if not warning condition.\n@return warning type.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.StandAloneDataTypeManager.ArchiveWarning",
+        "type_short": "ArchiveWarning",
+        "comment": "warning type."
+      },
+      "throws": []
+    },
+    {
+      "name": "getWarningDetail",
+      "comment": "Get the detail exception associated with ArchiveWarning#LANGUAGE_NOT_FOUND or\nArchiveWarning#COMPILER_SPEC_NOT_FOUND warning (see #getWarning())\nimmediately following instatiation of this StandAloneDataTypeManager.",
+      "javadoc": "Get the detail exception associated with {@link ArchiveWarning#LANGUAGE_NOT_FOUND} or\n{@link ArchiveWarning#COMPILER_SPEC_NOT_FOUND} warning (see {@link #getWarning()})\nimmediately following instatiation of this {@link StandAloneDataTypeManager}.\n@return warning detail exception or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Exception",
+        "type_short": "Exception",
+        "comment": "warning detail exception or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getWarningMessage",
+      "comment": "Get a suitable warning message.  See #getWarning() for type and its severity level\nArchiveWarning#level().",
+      "javadoc": "Get a suitable warning message.  See {@link #getWarning()} for type and its severity level\n{@link ArchiveWarning#level()}.\n@param includeDetails if false simple message returned, otherwise more details are included.\n@return warning message or null if {@link #getWarning()} is {@link ArchiveWarning#NONE}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "includeDetails",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if false simple message returned, otherwise more details are included."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "warning message or null if #getWarning() is ArchiveWarning#NONE."
+      },
+      "throws": []
+    },
+    {
+      "name": "logWarning",
+      "comment": "Due to the supression of error and warning conditions during instantiation this method should\nbe invoked at the end of instatiation when #getName() and #getPath() are\nready to be invoked safely.  Logging will be performed via Msg.",
+      "javadoc": "Due to the supression of error and warning conditions during instantiation this method should\nbe invoked at the end of instatiation when {@link #getName()} and {@link #getPath()} are\nready to be invoked safely.  Logging will be performed via {@link Msg}.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initializeOtherAdapters",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "handleDataOrganizationChange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.lang.LanguageVersionException",
+          "type_short": "LanguageVersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getProgramArchitectureSummary",
+      "comment": "Get the program architecture information which has been associated with this \ndatatype manager.  If #getProgramArchitecture() returns null this method\nmay still return information if the program architecture was set on an archive \nand either #isProgramArchitectureMissing() or \n#isProgramArchitectureUpgradeRequired() returns true.",
+      "javadoc": "Get the program architecture information which has been associated with this \ndatatype manager.  If {@link #getProgramArchitecture()} returns null this method\nmay still return information if the program architecture was set on an archive \nand either {@link #isProgramArchitectureMissing()} or \n{@link #isProgramArchitectureUpgradeRequired()} returns true.\n@return program architecture summary if it has been set",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "program architecture summary if it has been set"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteAllProgramArchitectureData",
+      "comment": "Delete all program architecture related data in response to an\narchitecture change when all related data should be removed.",
+      "javadoc": "Delete all program architecture related data in response to an\narchitecture change when all related data should be removed.\n@throws IOException if IO error occurs\n@throws CancelledException if task cancelled",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        }
+      ]
+    },
+    {
+      "name": "createProgramArchitectureData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "programArchitecture",
+          "type_long": "ghidra.program.model.lang.ProgramArchitecture",
+          "type_short": "ProgramArchitecture",
+          "comment": ""
+        },
+        {
+          "name": "variableStorageMgr",
+          "type_long": "ghidra.program.database.symbol.VariableStorageManagerDB",
+          "type_short": "VariableStorageManagerDB",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.symbol.VariableStorageManagerDB",
+        "type_short": "VariableStorageManagerDB",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isProgramArchitectureUpgradeRequired",
+      "comment": "Indicates that an program architecture upgrade is required in order\nto constitute associated data.  If true, the associated archive\nmust be open for update to allow the upgrade to complete, or a new\nprogram architecture may be set/cleared if such an operation is supported.",
+      "javadoc": "Indicates that an program architecture upgrade is required in order\nto constitute associated data.  If true, the associated archive\nmust be open for update to allow the upgrade to complete, or a new\nprogram architecture may be set/cleared if such an operation is supported.\n@return true if a program architecture upgrade is required, else false",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a program architecture upgrade is required, else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isProgramArchitectureMissing",
+      "comment": "Indicates that a failure occured establishing the program architecture \nfor the associated archive.",
+      "javadoc": "Indicates that a failure occured establishing the program architecture \nfor the associated archive.\n@return true if a failure occured establishing the program architecture",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a failure occured establishing the program architecture"
+      },
+      "throws": []
+    },
+    {
+      "name": "clearProgramArchitecture",
+      "comment": "Clear the program architecture setting and all architecture-specific data from this archive.\nArchive will revert to using the default DataOrganization.\nArchive must be open for update for this method to be used.",
+      "javadoc": "Clear the program architecture setting and all architecture-specific data from this archive.\nArchive will revert to using the default {@link DataOrganization}.\nArchive must be open for update for this method to be used.\n@param monitor task monitor\n@throws CancelledException if task cancelled.  If thrown, this data type manager is no longer \nstable and should be closed without saving.\n@throws IOException if IO error occurs\n@throws LockException failure if exclusive access is required\n@throws UnsupportedOperationException if architecture change is not permitted by \nimplementation (e.g., {@link BuiltInDataTypeManager}).",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled.  If thrown, this data type manager is no longer \nstable and should be closed without saving."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        },
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "failure if exclusive access is required"
+        }
+      ]
+    },
+    {
+      "name": "setProgramArchitecture",
+      "comment": "Establish the program architecture for this datatype manager.  The current setting can be \ndetermined from #getProgramArchitecture().  Archive must be open for update for \nthis method to be used.",
+      "javadoc": "Establish the program architecture for this datatype manager.  The current setting can be \ndetermined from {@link #getProgramArchitecture()}.  Archive must be open for update for \nthis method to be used.\n@param language language\n@param compilerSpecId compiler specification ID defined by the language.\n@param updateOption indicates how variable storage data should be transitioned.  If {@link #isProgramArchitectureMissing()}\nis true and {@link LanguageUpdateOption#TRANSLATE} specified, the translator will be based on whatever language version can \nbe found.  In this situation it may be best to force a  {@link LanguageUpdateOption#CLEAR}.\n@param monitor task monitor (cancel not permitted to avoid corrupt state)\n@throws CompilerSpecNotFoundException if invalid compilerSpecId specified for language\n@throws LanguageNotFoundException if current language is not found (if required for data transition)\n@throws IOException if IO error occurs\n@throws CancelledException if task cancelled.  If thrown, this data type manager is no longer \nstable and should be closed without saving.\n@throws LockException failure if exclusive access is required\n@throws UnsupportedOperationException if architecture change is not permitted\n@throws IncompatibleLanguageException if translation requested but not possible due to incompatible language architectures",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "language"
+        },
+        {
+          "name": "compilerSpecId",
+          "type_long": "ghidra.program.model.lang.CompilerSpecID",
+          "type_short": "CompilerSpecID",
+          "comment": "compiler specification ID defined by the language."
+        },
+        {
+          "name": "updateOption",
+          "type_long": "ghidra.program.model.data.StandAloneDataTypeManager.LanguageUpdateOption",
+          "type_short": "LanguageUpdateOption",
+          "comment": "indicates how variable storage data should be transitioned.  If #isProgramArchitectureMissing()\nis true and LanguageUpdateOption#TRANSLATE specified, the translator will be based on whatever language version can \nbe found.  In this situation it may be best to force a  LanguageUpdateOption#CLEAR."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor (cancel not permitted to avoid corrupt state)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.lang.CompilerSpecNotFoundException",
+          "type_short": "CompilerSpecNotFoundException",
+          "comment": "if invalid compilerSpecId specified for language"
+        },
+        {
+          "type_long": "ghidra.program.model.lang.LanguageNotFoundException",
+          "type_short": "LanguageNotFoundException",
+          "comment": "if current language is not found (if required for data transition)"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled.  If thrown, this data type manager is no longer \nstable and should be closed without saving."
+        },
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "failure if exclusive access is required"
+        },
+        {
+          "type_long": "javax.help.UnsupportedOperationException",
+          "type_short": "UnsupportedOperationException",
+          "comment": "if architecture change is not permitted"
+        },
+        {
+          "type_long": "ghidra.program.model.listing.IncompatibleLanguageException",
+          "type_short": "IncompatibleLanguageException",
+          "comment": "if translation requested but not possible due to incompatible language architectures"
+        }
+      ]
+    },
+    {
+      "name": "setProgramArchitecture",
+      "comment": "Set the architecture-specific details associated with a new datatype manager.\nThis method is intended to be used during instantiation of derived implementations.",
+      "javadoc": "Set the architecture-specific details associated with a new datatype manager.\nThis method is intended to be used during instantiation of derived implementations.\n@param programArchitecture program architecture details (required)\n@param variableStorageMgr variable storage manager.  Must be null.\n@param store if true database update will occur and datatypes will be updated if\nany change to the data organization is detected (a stored copy may be used to\ndetect this condition).  This should never be passed as true if opened read-only.\nIf true and no variable storage is specified it will be created.\n@param monitor task monitor\n@throws IOException if IO error occurs\n@throws CancelledException if task cancelled\n@throws UnsupportedOperationException if language was previously set",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "programArchitecture",
+          "type_long": "ghidra.program.model.lang.ProgramArchitecture",
+          "type_short": "ProgramArchitecture",
+          "comment": "program architecture details (required)"
+        },
+        {
+          "name": "variableStorageMgr",
+          "type_long": "ghidra.program.database.symbol.VariableStorageManager",
+          "type_short": "VariableStorageManager",
+          "comment": "variable storage manager.  Must be null."
+        },
+        {
+          "name": "store",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true database update will occur and datatypes will be updated if\nany change to the data organization is detected (a stored copy may be used to\ndetect this condition).  This should never be passed as true if opened read-only.\nIf true and no variable storage is specified it will be created."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        }
+      ]
+    },
+    {
+      "name": "isArchitectureChangeAllowed",
+      "comment": "Determine if a program architecture change is permitted",
+      "javadoc": "Determine if a program architecture change is permitted\n@return true if change allowed else false if disallowed",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if change allowed else false if disallowed"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "initTransactionState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "openTransaction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.Transaction",
+        "type_short": "Transaction",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalStateException",
+          "type_short": "IllegalStateException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "startTransaction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTransactionCount",
+      "comment": "Get the number of active datatype manager transactions",
+      "javadoc": "Get the number of active datatype manager transactions\n@return number of active datatype manager transactions",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "number of active datatype manager transactions"
+      },
+      "throws": []
+    },
+    {
+      "name": "endTransaction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "transactionID",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "commit",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "undo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "redo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearUndo",
+      "comment": "Clear undo/redo stack.\n\nNOTE: It is important that this always be invoked following any save operation that \ncompacts the checkpoints within the database BufferMgr.",
+      "javadoc": "Clear undo/redo stack.\n\u003cbr\u003e\nNOTE: It is important that this always be invoked following any save operation that \ncompacts the checkpoints within the database {@link BufferMgr}.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canRedo",
+      "comment": "Determine if there is a transaction previously undone (see #undo()) that can be \nredone (see #redo()).",
+      "javadoc": "Determine if there is a transaction previously undone (see {@link #undo()}) that can be \nredone (see {@link #redo()}).\n@return true if there is a transaction previously undone that can be redone, else false",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there is a transaction previously undone that can be redone, else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "canUndo",
+      "comment": "Determine if there is a previous transaction that can be reverted/undone (see #undo()).",
+      "javadoc": "Determine if there is a previous transaction that can be reverted/undone (see {@link #undo()}).\n@return true if there is a previous transaction that can be reverted/undone, else false.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there is a previous transaction that can be reverted/undone, else false."
+      },
+      "throws": []
+    },
+    {
+      "name": "getRedoName",
+      "comment": "Get the transaction name that is available for #redo() (see #canRedo()).",
+      "javadoc": "Get the transaction name that is available for {@link #redo()} (see {@link #canRedo()}).\n@return transaction name that is available for {@link #redo()} or empty String.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "transaction name that is available for #redo() or empty String."
+      },
+      "throws": []
+    },
+    {
+      "name": "getUndoName",
+      "comment": "Get the transaction name that is available for #undo() (see #canUndo()).",
+      "javadoc": "Get the transaction name that is available for {@link #undo()} (see {@link #canUndo()}).\n@return transaction name that is available for {@link #undo()} or empty String.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "transaction name that is available for #undo() or empty String."
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllUndoNames",
+      "comment": "Get all transaction names that are available within the #undo() stack.",
+      "javadoc": "Get all transaction names that are available within the {@link #undo()} stack.\n@return all transaction names that are available within the {@link #undo()} stack.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "all transaction names that are available within the #undo() stack."
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllRedoNames",
+      "comment": "Get all transaction names that are available within the #redo() stack.",
+      "javadoc": "Get all transaction names that are available within the {@link #redo()} stack.\n@return all transaction names that are available within the {@link #redo()} stack.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "all transaction names that are available within the #redo() stack."
+      },
+      "throws": []
+    },
+    {
+      "name": "flushEvents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "replaceDataTypesUsed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dataTypeReplacementMap",
+          "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.Long\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteDataTypesUsed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "deletedIds",
+          "type_long": "java.util.Set\u003cjava.lang.Long\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "finalize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomainFileID",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPath",
+      "comment": "Get the path name associated with the storage of this stand alone\ndatatype manager.",
+      "javadoc": "Get the path name associated with the storage of this stand alone\ndatatype manager.\n@return path name or null if not applicable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "path name or null if not applicable"
+      },
+      "throws": []
+    },
+    {
+      "name": "getType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.ArchiveType",
+        "type_short": "ArchiveType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearCustomStorageUse",
+      "comment": "Update custom storage for function definitions to be unassigned.",
+      "javadoc": "Update custom storage for function definitions to be unassigned.\n@param monitor task monitor\n@throws CancelledException if task cancelled",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        }
+      ]
+    }
+  ]
+}

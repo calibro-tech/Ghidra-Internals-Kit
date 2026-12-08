@@ -1,0 +1,176 @@
+{
+  "name": "DBFieldCodec",
+  "comment": "A codec for encoding alternative data types\n\n\nThe database framework supports limited types of fields, each capable for storing a specific\nJava data type. A simple codec is provided for \"encoding\" each of the supported types into\nits corresponding db.Field type. For other types, additional custom codecs must be\nimplemented. Custom codecs must be explicitly selected using the\nDBAnnotatedField#codec() attribute.\n\n\nNOTE: When changing the implementation of a codec, keep in mind whether or not it\nimplies a change to the schema of tables that use the codec. If it does, their schema\nversions, i.e., DBAnnotatedObjectInfo#version() should be incremented and\nconsiderations made for supporting upgrades.\n\n\nIn some cases, the codec may require context information from the containing object. This is\nfacilitated via the OT type parameter. If no additional context is required,\nDBAnnotatedObject is sufficient. If context is required, then additional interfaces\ncan be required via type intersection:\n\n\npublic interface MyContext {\n\t// ...\n}\n\npublic interface ContextProvider {\n\tMyContext getContext();\n}\n\npublic static class MyDBFieldCodecOT extends DBAnnotatedObject  ContextProvider extends\n\t\tAbstractDBFieldCodecMyType, OT, BinaryField {\n\n\tpublic MyDBFieldCodec(ClassOT objectType, Field field, int column) {\n\t\tsuper(MyType.class, objectType, BinaryField.class, field, column);\n\t}\n\n\tOverride\n\tprotected void doStore(OT obj, DBRecord record) {\n\t\tMyContext ctx \u003d obj.getContext();\n\t\t// ...\n\t}\n\t// ...\n}\n\n\n\nNote that this implementation uses AbstractDBFieldCodec, which is highly recommended.\nWhether or not the abstract codec is used, the constructor must have the signature\n, which are the containing object\u0027s actual type, the field of\nthe Java class whose values to encode, and the record column number into which to store those\nencoded values. The type variables VT and FT of the codec indicate it can\nencode values of type  into a byte array for storage into a\nBinaryField. See ByteDBFieldCodec for the simplest example with actual\nencoding and decoding implementations. To use the example codec in an object:\n\n\nDBAnnotatedObjectInfo(version \u003d 1)\npublic static class SomeObject extends DBAnnotatedObject implements ContextProvider {\n\tstatic final String MY_COLUMN_NAME \u003d \"My\";\n\n\tDBAnnotatedColumn(MY_COLUMN_NAME)\n\tstatic DBObjectColumn MY_COLUMN;\n\n\tDBAnnotatedField(column \u003d MY_COLUMN_NAME, codec \u003d MyDBFieldCodec.class)\n\tprivate MyType my;\n\n\t// ...\n\n\tOverride\n\tpublic MyContext getContext() {\n\t\t// ...\n\t}\n}\n\n\n\nNotice that  must implement . This restriction is\nchecked at runtime when the object store is created, but a compile-time annotation processor\ncan check this restriction sooner. This has been implemented, at least in part, in the\n project. It is recommended that at most one additional interface\nis required in by OT. If multiple contexts are required, consider declaring an\ninterface that extends the multiple required interfaces. Alternatively, consider a new\ninterface that provides one composite context.",
+  "javadoc": "A codec for encoding alternative data types\n\n\u003cp\u003e\nThe database framework supports limited types of fields, each capable for storing a specific\nJava data type. A simple codec is provided for \"encoding\" each of the supported types into\nits corresponding {@link db.Field} type. For other types, additional custom codecs must be\nimplemented. Custom codecs must be explicitly selected using the\n{@link DBAnnotatedField#codec()} attribute.\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e When changing the implementation of a codec, keep in mind whether or not it\nimplies a change to the schema of tables that use the codec. If it does, their schema\nversions, i.e., {@link DBAnnotatedObjectInfo#version()} should be incremented and\nconsiderations made for supporting upgrades.\n\n\u003cp\u003e\nIn some cases, the codec may require context information from the containing object. This is\nfacilitated via the {@link OT} type parameter. If no additional context is required,\n{@link DBAnnotatedObject} is sufficient. If context is required, then additional interfaces\ncan be required via type intersection:\n\n\u003cpre\u003e\npublic interface MyContext {\n\t// ...\n}\n\npublic interface ContextProvider {\n\tMyContext getContext();\n}\n\npublic static class MyDBFieldCodec\u0026lt;OT extends DBAnnotatedObject \u0026amp; ContextProvider\u0026gt; extends\n\t\tAbstractDBFieldCodec\u0026lt;MyType, OT, BinaryField\u0026gt; {\n\n\tpublic MyDBFieldCodec(Class\u0026lt;OT\u0026gt; objectType, Field field, int column) {\n\t\tsuper(MyType.class, objectType, BinaryField.class, field, column);\n\t}\n\n\t\u0026#64;Override\n\tprotected void doStore(OT obj, DBRecord record) {\n\t\tMyContext ctx \u003d obj.getContext();\n\t\t// ...\n\t}\n\t// ...\n}\n\u003c/pre\u003e\n\n\u003cp\u003e\nNote that this implementation uses {@link AbstractDBFieldCodec}, which is highly recommended.\nWhether or not the abstract codec is used, the constructor must have the signature\n{@code (Class\u003cOT\u003e, Field, int)}, which are the containing object\u0027s actual type, the field of\nthe Java class whose values to encode, and the record column number into which to store those\nencoded values. The type variables {@link VT} and {@link FT} of the codec indicate it can\nencode values of type {@code MyType} into a byte array for storage into a\n{@link BinaryField}. See {@link ByteDBFieldCodec} for the simplest example with actual\nencoding and decoding implementations. To use the example codec in an object:\n\n\u003cpre\u003e\n\u0026#64;DBAnnotatedObjectInfo(version \u003d 1)\npublic static class SomeObject extends DBAnnotatedObject implements ContextProvider {\n\tstatic final String MY_COLUMN_NAME \u003d \"My\";\n\n\t\u0026#64;DBAnnotatedColumn(MY_COLUMN_NAME)\n\tstatic DBObjectColumn MY_COLUMN;\n\n\t\u0026#64;DBAnnotatedField(column \u003d MY_COLUMN_NAME, codec \u003d MyDBFieldCodec.class)\n\tprivate MyType my;\n\n\t// ...\n\n\t\u0026#64;Override\n\tpublic MyContext getContext() {\n\t\t// ...\n\t}\n}\n\u003c/pre\u003e\n\n\u003cp\u003e\nNotice that {@code SomeObject} must implement {@code ContextProvider}. This restriction is\nchecked at runtime when the object store is created, but a compile-time annotation processor\ncan check this restriction sooner. This has been implemented, at least in part, in the\n{@code AnnotationProcessor} project. It is recommended that at most one additional interface\nis required in by {@link OT}. If multiple contexts are required, consider declaring an\ninterface that extends the multiple required interfaces. Alternatively, consider a new\ninterface that provides one composite context.\n@param \u003cVT\u003e the type of the value encoded, i.e., the object field\u0027s Java type\n@param \u003cOT\u003e the upper bound on objects containing the field\n@param \u003cFT\u003e the type of the database field into which the value is encoded",
+  "static": true,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "store",
+      "comment": "Encode the field from the given object into the given record",
+      "javadoc": "Encode the field from the given object into the given record\n@param obj the source object\n@param record the destination record",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "OT",
+          "type_short": "OT",
+          "comment": "the source object"
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "the destination record"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "store",
+      "comment": "Encode the given field value into the given field",
+      "javadoc": "Encode the given field value into the given field\n@param value the value\n@param f the field",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "VT",
+          "type_short": "VT",
+          "comment": "the value"
+        },
+        {
+          "name": "f",
+          "type_long": "FT",
+          "type_short": "FT",
+          "comment": "the field"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "load",
+      "comment": "Decode the field from the given record into the given object",
+      "javadoc": "Decode the field from the given record into the given object\n@param obj the destination object\n@param record the source record",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "OT",
+          "type_short": "OT",
+          "comment": "the destination object"
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "the source record"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValueType",
+      "comment": "Get the type of values encoded and decoded",
+      "javadoc": "Get the type of values encoded and decoded\n@return the value type",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cVT\u003e",
+        "type_short": "Class",
+        "comment": "the value type"
+      },
+      "throws": []
+    },
+    {
+      "name": "getObjectType",
+      "comment": "Get the upper bound on objects with fields using this codec",
+      "javadoc": "Get the upper bound on objects with fields using this codec\n@return the upper bound",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cOT\u003e",
+        "type_short": "Class",
+        "comment": "the upper bound"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFieldType",
+      "comment": "Get the type of field storing the values",
+      "javadoc": "Get the type of field storing the values\n@return the field type",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cFT\u003e",
+        "type_short": "Class",
+        "comment": "the field type"
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeField",
+      "comment": "Encode the given value into a new field",
+      "javadoc": "Encode the given value into a new field\n@param value the value\n@return the field with the encoded value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "VT",
+          "type_short": "VT",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "FT",
+        "type_short": "FT",
+        "comment": "the field with the encoded value"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValue",
+      "comment": "Get the value from the object",
+      "javadoc": "Get the value from the object\n@param obj the source object\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "OT",
+          "type_short": "OT",
+          "comment": "the source object"
+        }
+      ],
+      "return": {
+        "type_long": "VT",
+        "type_short": "VT",
+        "comment": "the value"
+      },
+      "throws": []
+    }
+  ]
+}

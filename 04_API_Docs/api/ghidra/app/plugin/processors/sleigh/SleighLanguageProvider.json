@@ -1,0 +1,425 @@
+{
+  "name": "SleighLanguageProvider",
+  "comment": "Searches resources for spec files and provides LanguageDescriptions for these\nspecifications",
+  "javadoc": "Searches resources for spec files and provides LanguageDescriptions for these\nspecifications",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.lang.LanguageProvider"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "instance",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguageProvider",
+      "type_short": "SleighLanguageProvider",
+      "constant_value": null
+    },
+    {
+      "name": "LANGUAGE_LOCK_TIMEOUT_PROPNAME",
+      "comment": "Property that can be set as a jvm startup option to control the sla lock timeout duration.\n\nSee #LANGUAGE_LOCK_TIMEOUT.",
+      "javadoc": "Property that can be set as a jvm startup option to control the sla lock timeout duration.\n\u003cp\u003e\nSee {@link #LANGUAGE_LOCK_TIMEOUT}.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra.app.plugin.processors.sleigh.SleighLanguageProvider.LANGUAGE_LOCK_TIMEOUT_MS\""
+    },
+    {
+      "name": "languages",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.lang.LanguageID,ghidra.app.plugin.processors.sleigh.SleighLanguageProvider.LanguageRec\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "failureCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "LANGUAGE_LOCK_TIMEOUT",
+      "comment": "Timeout used when trying to acquire the sla file lock.  (Default: 60 seconds)\n \nThe sla lock is acquired and held during .sla file checking and writing (compiling).\nCurrently parsing the sla xml is done after releasing the lock.\n\nIf a Ghidra process is trying to fetch a sleigh language, which requires acquiring the lock \non a sla file, and it times out before succeeding, the caller will get a \nLanguageNotFoundException exception.\n\nThis timeout should be long enough to allow the process that has the lock to finish\ncompiling and writing the slaspec so that the waiting process does not give up too quickly\nand give an error to the user.\n\nSee #LANGUAGE_LOCK_TIMEOUT_PROPNAME.",
+      "javadoc": "Timeout used when trying to acquire the sla file lock.  (Default: 60 seconds)\n\u003cp\u003e \nThe sla lock is acquired and held during .sla file checking and writing (compiling).\nCurrently parsing the sla xml is done after releasing the lock.\n\u003cp\u003e\nIf a Ghidra process is trying to fetch a sleigh language, which requires acquiring the lock \non a sla file, and it times out before succeeding, the caller will get a \n{@link LanguageNotFoundException} exception.\n\u003cp\u003e\nThis timeout should be long enough to allow the process that has the lock to finish\ncompiling and writing the slaspec so that the waiting process does not give up too quickly\nand give an error to the user.\n\nSee {@link #LANGUAGE_LOCK_TIMEOUT_PROPNAME}.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.time.Duration",
+      "type_short": "Duration",
+      "constant_value": null
+    },
+    {
+      "name": "DEFAULT_LOCK_TIMEOUT_SECS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "60"
+    }
+  ],
+  "methods": [
+    {
+      "name": "getSleighLanguageProvider",
+      "comment": "Returns a singleton instance of a SleighLanguageProvider.",
+      "javadoc": "Returns a singleton instance of a {@link SleighLanguageProvider}.\n@return singleton {@link SleighLanguageProvider}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguageProvider",
+        "type_short": "SleighLanguageProvider",
+        "comment": "singleton SleighLanguageProvider"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct sleigh language provider (singleton use)",
+      "javadoc": "Construct sleigh language provider (singleton use)",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct language provider (intended for test use only)",
+      "javadoc": "Construct language provider (intended for test use only)\n@param ldefsFile language definitions file\n@throws SAXException if parse error occurs\n@throws IOException if IO error occurs",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "ldefsFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "language definitions file"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "if parse error occurs"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "createLanguages",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createLanguages",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "hadLoadFailure",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLanguageLoaded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "languageId",
+          "type_long": "ghidra.program.model.lang.LanguageID",
+          "type_short": "LanguageID",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "languageId",
+          "type_long": "ghidra.program.model.lang.LanguageID",
+          "type_short": "LanguageID",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+        "type_short": "SleighLanguage",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.lang.LanguageNotFoundException",
+          "type_short": "LanguageNotFoundException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getLanguageDescription",
+      "comment": "Returns the SleighLanguageDescription of the specified language",
+      "javadoc": "Returns the {@link SleighLanguageDescription language description} of the specified language\n@param languageId {@link LanguageID}\n@return {@link SleighLanguageDescription}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "languageId",
+          "type_long": "ghidra.program.model.lang.LanguageID",
+          "type_short": "LanguageID",
+          "comment": "LanguageID"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguageDescription",
+        "type_short": "SleighLanguageDescription",
+        "comment": "SleighLanguageDescription"
+      },
+      "throws": []
+    },
+    {
+      "name": "unloadLanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "languageId",
+          "type_long": "ghidra.program.model.lang.LanguageID",
+          "type_short": "LanguageID",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguageDescriptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.LanguageDescription[]",
+        "type_short": "ghidra.program.model.lang.LanguageDescription[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createLanguageDescriptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "specFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "read",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": ""
+        },
+        {
+          "name": "parentDirectory",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        },
+        {
+          "name": "ldefs",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguageLockTimeout",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.time.Duration",
+        "type_short": "Duration",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "throwingErrorHandler",
+      "comment": "Creates a SAX ErrorHandler that re-throws the exceptions, ignores the warning",
+      "javadoc": "Creates a SAX ErrorHandler that re-throws the exceptions, ignores the warning\n@return new {@link ErrorHandler}",
+      "static": true,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "org.xml.sax.ErrorHandler",
+        "type_short": "ErrorHandler",
+        "comment": "new ErrorHandler"
+      },
+      "throws": []
+    },
+    {
+      "name": "loggingErrorHandler",
+      "comment": "Creates a SAX ErrorHandler that logs the exceptions",
+      "javadoc": "Creates a SAX ErrorHandler that logs the exceptions\n@param specFile the input file\n@return new {@link ErrorHandler}",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "specFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the input file"
+        }
+      ],
+      "return": {
+        "type_long": "org.xml.sax.ErrorHandler",
+        "type_short": "ErrorHandler",
+        "comment": "new ErrorHandler"
+      },
+      "throws": []
+    }
+  ]
+}

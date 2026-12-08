@@ -1,0 +1,177 @@
+{
+  "name": "PcodeUseropLibraryFactory",
+  "comment": "A discoverable factory for creating a pluggable userop library, automatically picked up by the\ndefault emulator.\n\n\nThe factory must have a public default constructor.",
+  "javadoc": "A discoverable factory for creating a pluggable userop library, automatically picked up by the\ndefault emulator.\n\n\u003cp\u003e\nThe factory must have a public default constructor.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.util.classfinder.ExtensionPoint"
+  ],
+  "fields": [
+    {
+      "name": "DEFAULT_ORDER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "100"
+    },
+    {
+      "name": "KEY_USEROP_LIBS",
+      "comment": "The property key for useropLib ids in pspec files",
+      "javadoc": "The property key for useropLib ids in pspec files",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"useropLibs\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "createUseropLibraryFromId",
+      "comment": "Create the userop library as identified for the given language and arithmetic\n\n\nWhile not strictly enforced by the framework, some care should be taken to ensure the library\nis prepared to handle the given language, since it may only expect those whose pspec files\nidentify it. The library (or its factory) may throw an exception, or otherwise exhibit\nundefined behavior, if it cannot find the resources, e.g., a specific named register, that it\nexpects.\n\n\nThe given arithmetic must also be compatible with both the library and the language. In\nparticular, the language and arithmetic must agree in endianness. (The default emulator\nshould already ensure this is the case.) The library must also understand the type of the\narithmetic, i.e., the type of values in the emulator. If either is not the case the emulator\nmay exhibit undefined behavior. (The default emulator does not guarantee type\ncompatibility.) Ideally, such incompatibilities are checked and reported by the userop\nlibrary as early as possible, e.g., in the library\u0027s constructor.\n\n\nIf the given id cannot be found, an empty library (PcodeUseropLibrary#nil()) is\nreturned and a warning logged. If multiple factories have the given id (this is considered a\nbug), then a warning is logged and a factory is selected non-deterministically.",
+      "javadoc": "Create the userop library as identified for the given language and arithmetic\n\n\u003cp\u003e\nWhile not strictly enforced by the framework, some care should be taken to ensure the library\nis prepared to handle the given language, since it may only expect those whose pspec files\nidentify it. The library (or its factory) may throw an exception, or otherwise exhibit\nundefined behavior, if it cannot find the resources, e.g., a specific named register, that it\nexpects.\n\n\u003cp\u003e\nThe given arithmetic must also be compatible with both the library and the language. In\nparticular, the language and arithmetic must agree in endianness. (The default emulator\nshould already ensure this is the case.) The library must also understand the type of the\narithmetic, i.e., the type of values in the emulator. If either is not the case the emulator\nmay exhibit undefined behavior. (The default emulator does \u003cem\u003enot\u003c/em\u003e guarantee type\ncompatibility.) Ideally, such incompatibilities are checked and reported by the userop\nlibrary as early as possible, e.g., in the library\u0027s constructor.\n\n\u003cp\u003e\nIf the given id cannot be found, an empty library ({@link PcodeUseropLibrary#nil()}) is\nreturned and a warning logged. If multiple factories have the given id (this is considered a\nbug), then a warning is logged and a factory is selected non-deterministically.\n@param \u003cT\u003e the type of values in the emulator\u0027s state\n@param id the id of the userop library\n@param language the language\n@param arithmetic the arithmetic\n@return the userop library",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id of the userop library"
+        },
+        {
+          "name": "language",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "the language"
+        },
+        {
+          "name": "arithmetic",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+          "type_short": "PcodeArithmetic",
+          "comment": "the arithmetic"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": "the userop library"
+      },
+      "throws": []
+    },
+    {
+      "name": "createUseropLibraryForLanguage",
+      "comment": "Create the userop library for the given language\n\n\nThis composes all of the libraries named in the language\u0027s pspec file in the\n property. That property is a comma-separated list of the\nUseropLibrary#id() to compose. The composition also includes libraries marked as\nUseropLibrary#includeAlways. Once all included libraries are identified, they are\nsorted by UseropLibrary#order() and composed, overriding duplicate userops.\n\n\nSee the caveats in\n#createUseropLibraryFromId(String, SleighLanguage, PcodeArithmetic) regarding\nagreement between language and arithmetic.",
+      "javadoc": "Create the userop library for the given language\n\n\u003cp\u003e\nThis composes all of the libraries named in the language\u0027s pspec file in the\n{@value #KEY_USEROP_LIBS} property. That property is a comma-separated list of the\n{@link UseropLibrary#id() ids} to compose. The composition also includes libraries marked as\n{@link UseropLibrary#includeAlways}. Once all included libraries are identified, they are\nsorted by {@link UseropLibrary#order()} and composed, overriding duplicate userops.\n\n\u003cp\u003e\nSee the caveats in\n{@link #createUseropLibraryFromId(String, SleighLanguage, PcodeArithmetic)} regarding\nagreement between language and arithmetic.\n@param \u003cT\u003e the type of values in the emulator\u0027s state\n@param language the language\n@param arithmetic the arithmetic\n@return the userop library",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "the language"
+        },
+        {
+          "name": "arithmetic",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+          "type_short": "PcodeArithmetic",
+          "comment": "the arithmetic"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": "the userop library"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAnnotation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibraryFactory.UseropLibrary",
+        "type_short": "UseropLibrary",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getId",
+      "comment": "Get the id of this factory\n\nThis gets UseropLibrary#id() from the annotation. You should not override this\nfunction without a good reason.",
+      "javadoc": "Get the id of this factory\n\u003cp\u003e\nThis gets {@link UseropLibrary#id()} from the annotation. You should not override this\nfunction without a good reason.\n@return the id",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the id"
+      },
+      "throws": []
+    },
+    {
+      "name": "isIncludeAlways",
+      "comment": "Check if this factory\u0027s library should always be included.\n\nThis gets UseropLibrary#includeAlways() from the annotation. You should not override\nthis function without a good reason.",
+      "javadoc": "Check if this factory\u0027s library should always be included.\n\u003cp\u003e\nThis gets {@link UseropLibrary#includeAlways()} from the annotation. You should not override\nthis function without a good reason.\n@return true if always included",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if always included"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrder",
+      "comment": "Get the override order of this library.\n\nThis gets UseropLibrary#order() from the annotation. You should not override this\nfunction without a good reason.",
+      "javadoc": "Get the override order of this library.\n\u003cp\u003e\nThis gets {@link UseropLibrary#order()} from the annotation. You should not override this\nfunction without a good reason.\n@return the order",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the order"
+      },
+      "throws": []
+    },
+    {
+      "name": "create",
+      "comment": "Create the userop library",
+      "javadoc": "Create the userop library\n@param \u003cT\u003e the type of values in the emulator\n@param language the language of the emulator\n@param arithmetic the arithmetic of the emulator\n@return the userop library",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "the language of the emulator"
+        },
+        {
+          "name": "arithmetic",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+          "type_short": "PcodeArithmetic",
+          "comment": "the arithmetic of the emulator"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": "the userop library"
+      },
+      "throws": []
+    }
+  ]
+}

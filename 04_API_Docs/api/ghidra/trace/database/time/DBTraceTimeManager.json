@@ -1,0 +1,597 @@
+{
+  "name": "DBTraceTimeManager",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.time.TraceTimeManager",
+    "ghidra.trace.database.DBTraceManager"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.concurrent.locks.ReadWriteLock",
+      "type_short": "ReadWriteLock",
+      "constant_value": null
+    },
+    {
+      "name": "trace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.DBTrace",
+      "type_short": "DBTrace",
+      "constant_value": null
+    },
+    {
+      "name": "threadManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.thread.DBTraceThreadManager",
+      "type_short": "DBTraceThreadManager",
+      "constant_value": null
+    },
+    {
+      "name": "snapshotStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cghidra.trace.database.time.DBTraceSnapshot\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "snapshotsBySchedule",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cjava.lang.String,ghidra.trace.database.time.DBTraceSnapshot\u003e",
+      "type_short": "DBCachedObjectIndex",
+      "constant_value": null
+    },
+    {
+      "name": "forkStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cghidra.trace.database.time.DBTraceTimeManager.DBTraceFork\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "forksBySnap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cjava.lang.Long,ghidra.trace.database.time.DBTraceTimeManager.DBTraceFork\u003e",
+      "type_short": "DBCachedObjectIndex",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "lock",
+          "type_long": "java.util.concurrent.locks.ReadWriteLock",
+          "type_short": "ReadWriteLock",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.database.DBTrace",
+          "type_short": "DBTrace",
+          "comment": ""
+        },
+        {
+          "name": "threadManager",
+          "type_long": "ghidra.trace.database.thread.DBTraceThreadManager",
+          "type_short": "DBTraceThreadManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "dbError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "all",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifySnapshotAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+          "type_short": "DBTraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifySnapshotChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+          "type_short": "DBTraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifySnapshotDeleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+          "type_short": "DBTraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSnapshot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+        "type_short": "DBTraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+        "type_short": "DBTraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostRecentSnapshot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+        "type_short": "DBTraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostRecentFork",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshotsWithSchedule",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.time.TraceSnapshot\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findScratchSnapshot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetValidSnapshotBySchedule",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "version",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+        "type_short": "DBTraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFindNearest",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": ""
+        },
+        {
+          "name": "version",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+        "type_short": "DBTraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSnapshotWithNearestPrefix",
+      "comment": "",
+      "javadoc": "{@inheritDoc}\n@implNote Because the index is lexicographic, we have to hack a bit. Consider that 20 would\n          come before 3 in the index. That said, all the steps leading up to the last would\n          have to be equal for it to be a prefix, so I don\u0027t think any weird lexicographic\n          stuff comes into play except in the final step.\n@implNote Even if the index were numeric, we have to worry about non-related schedules\n          appearing between related ones, e.g., {@code 0:t0-2, 0:t0-3;t1-1}, when searching\n          for {@code 0:t0-4}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllSnapshots",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.database.time.DBTraceSnapshot\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshots",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fromSnap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "fromInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "toSnap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "toInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.database.time.DBTraceSnapshot\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxSnap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshotCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteSnapshot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.database.time.DBTraceSnapshot",
+          "type_short": "DBTraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setTimeRadix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "radix",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule.TimeRadix",
+          "type_short": "TimeRadix",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTimeRadix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.time.schedule.TraceSchedule.TimeRadix",
+        "type_short": "TimeRadix",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1672 @@
+{
+  "name": "LocalFileSystem",
+  "comment": "LocalFileSystem provides access to FolderItem\u0027s which\nexist within a File-based directory structure.  Although FolderItem\ncaching is highly recommended, it is not provided by this implementation\nand should be provided by an encompassing set of folder/file objects.\n\nA LocalFileSystem may optionally support version control of its\nFolderItem\u0027s.  When versioned, FolderItem\u0027s must be checked-out\nto create new versions.  When not versioned, the check-out mechanism\nis not used.\n\nFileSystemListener\u0027s will only be notified of changes made by the\nassociated LocalFileSystem instance.  For this reason, it is important\nthat proper measures are taken to prevent concurrent modification of the\nunderlying files/directories by another instance or by any other\nmeans.",
+  "javadoc": "\u003ccode\u003eLocalFileSystem\u003c/code\u003e provides access to FolderItem\u0027s which\nexist within a File-based directory structure.  Although FolderItem\ncaching is highly recommended, it is not provided by this implementation\nand should be provided by an encompassing set of folder/file objects.\n\u003cp\u003e\nA LocalFileSystem may optionally support version control of its\nFolderItem\u0027s.  When versioned, FolderItem\u0027s must be checked-out\nto create new versions.  When not versioned, the check-out mechanism\nis not used.\n\u003cp\u003e\nFileSystemListener\u0027s will only be notified of changes made by the\nassociated LocalFileSystem instance.  For this reason, it is important\nthat proper measures are taken to prevent concurrent modification of the\nunderlying files/directories by another instance or by any other\nmeans.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.framework.store.FileSystem"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "log",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "org.apache.logging.log4j.Logger",
+      "type_short": "Logger",
+      "constant_value": null
+    },
+    {
+      "name": "HIDDEN_DIR_PREFIX_CHAR",
+      "comment": "Hidden directory name prefix.\nShould only be prepended to an escaped base-name.",
+      "javadoc": "Hidden directory name prefix.\nShould only be prepended to an escaped base-name.\n@see #escapeHiddenDirPrefixChars(String)",
+      "static": true,
+      "access": "public",
+      "type_long": "char",
+      "type_short": "char",
+      "constant_value": "~"
+    },
+    {
+      "name": "HIDDEN_DIR_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "HIDDEN_ITEM_PREFIX",
+      "comment": "Hidden item name prefix.",
+      "javadoc": "Hidden item name prefix.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".ghidra.\""
+    },
+    {
+      "name": "INVALID_FILENAME_CHARS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"/\\\u0027`\"*:\u003c\u003e?|\""
+    },
+    {
+      "name": "PROPERTY_EXT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".prp\""
+    },
+    {
+      "name": "refreshRequired",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "disposed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "root",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.io.File",
+      "type_short": "File",
+      "constant_value": null
+    },
+    {
+      "name": "isVersioned",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "readOnly",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "eventManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.framework.store.FileSystemEventManager",
+      "type_short": "FileSystemEventManager",
+      "constant_value": null
+    },
+    {
+      "name": "repositoryLogger",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.store.local.RepositoryLogger",
+      "type_short": "RepositoryLogger",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getLocalFileSystem",
+      "comment": "Construct a local filesystem for existing data",
+      "javadoc": "Construct a local filesystem for existing data\n@param rootPath filesystem root directory (the directory must exist and must not have any \ncontents if {@code create} is true)\n@param create true if creating new filesystem from the empty directory at rootPath\n@param isVersioned true if creating a versioned filesystem\n@param readOnly true if file system is read-only (ignored if {@code create} is true).\n@param enableAsyncronousDispatching true if async event dispatching should be performed\n@return local filesystem\n@throws FileNotFoundException if specified rootPath does not exist\n@throws IOException if error occurs while reading/writing index files",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "filesystem root directory (the directory must exist and must not have any \ncontents if  is true)"
+        },
+        {
+          "name": "create",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if creating new filesystem from the empty directory at rootPath"
+        },
+        {
+          "name": "isVersioned",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if creating a versioned filesystem"
+        },
+        {
+          "name": "readOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if file system is read-only (ignored if  is true)."
+        },
+        {
+          "name": "enableAsyncronousDispatching",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if async event dispatching should be performed"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFileSystem",
+        "type_short": "LocalFileSystem",
+        "comment": "local filesystem"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error occurs while reading/writing index files"
+        }
+      ]
+    },
+    {
+      "name": "getUserName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasAnyHiddenFiles",
+      "comment": "Returns true if any file found within dir whose name starts\nwith \u0027~\u0027 character (e.g., ~index.dat, etc)",
+      "javadoc": "Returns true if any file found within dir whose name starts\nwith \u0027~\u0027 character (e.g., ~index.dat, etc)\n@param dir directory to inspect\n@return true if any hidden file found with \u0027~\u0027 prefix",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "directory to inspect"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if any hidden file found with \u0027~\u0027 prefix"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor.",
+      "javadoc": "Constructor.\n@param rootPath root path directory.\n@param isVersioned if true item versioning will be enabled.\n@param readOnly if true modifications within this file-system will not be allowed\nand result in an ReadOnlyException\n@param enableAsyncronousDispatching if true a separate dispatch thread will be used\nto notify listeners.  If false, blocking notification will be performed.\n@throws FileNotFoundException if specified rootPath does not exist",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "rootPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "root path directory."
+        },
+        {
+          "name": "isVersioned",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true item versioning will be enabled."
+        },
+        {
+          "name": "readOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true modifications within this file-system will not be allowed\nand result in an ReadOnlyException"
+        },
+        {
+          "name": "enableAsyncronousDispatching",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true a separate dispatch thread will be used\nto notify listeners.  If false, blocking notification will be performed."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.FileNotFoundException",
+          "type_short": "FileNotFoundException",
+          "comment": "if specified rootPath does not exist"
+        }
+      ]
+    },
+    {
+      "name": "cleanupAfterConstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for an empty read-only file-system.",
+      "javadoc": "Constructor for an empty read-only file-system.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "cleanupTemporaryFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAssociatedRepositoryLogger",
+      "comment": "Associate file system with a specific repository logger",
+      "javadoc": "Associate file system with a specific repository logger\n@param repositoryLogger repository logger (may be null)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "repositoryLogger",
+          "type_long": "ghidra.framework.store.local.RepositoryLogger",
+          "type_short": "RepositoryLogger",
+          "comment": "repository logger (may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "log",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "item",
+          "type_long": "ghidra.framework.store.local.LocalFolderItem",
+          "type_short": "LocalFolderItem",
+          "comment": ""
+        },
+        {
+          "name": "msg",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "user",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setValidationRequired",
+      "comment": "If set, the state of folder item resources will be continually refreshed.\nThis is required if multiple instances exist for a single item.  The default is\ndisabled.   This feature should be enabled for testing only since it may have a\nsignificant performance impact.  This does not provide locking which may be\nrequired for a shared environment (e.g., checkin locking is only managed by a\nsingle instance).",
+      "javadoc": "If set, the state of folder item resources will be continually refreshed.\nThis is required if multiple instances exist for a single item.  The default is\ndisabled.   This feature should be enabled for testing only since it may have a\nsignificant performance impact.  This does not provide locking which may be\nrequired for a shared environment (e.g., checkin locking is only managed by a\nsingle instance).",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isRefreshRequired",
+      "comment": "",
+      "javadoc": "@return true if folder item resources must be refreshed.\n@see #setValidationRequired()",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if folder item resources must be refreshed."
+      },
+      "throws": []
+    },
+    {
+      "name": "isVersioned",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isOnline",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isReadOnly",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findItemStorage",
+      "comment": "Find an existing storage location",
+      "javadoc": "Find an existing storage location\n@param folderPath folder path of item\n@param itemName item name\n@return storage location.  A non-null value does not guarantee that the associated\nitem actually exists.\n@throws FileNotFoundException if existing storage allocation not found",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder path of item"
+        },
+        {
+          "name": "itemName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "item name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFileSystem.ItemStorage",
+        "type_short": "ItemStorage",
+        "comment": "storage location.  A non-null value does not guarantee that the associated\nitem actually exists."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.FileNotFoundException",
+          "type_short": "FileNotFoundException",
+          "comment": "if existing storage allocation not found"
+        }
+      ]
+    },
+    {
+      "name": "allocateItemStorage",
+      "comment": "Allocate a new storage location",
+      "javadoc": "Allocate a new storage location\n@param folderPath folder path of item\n@param itemName item name\n@return storage location\n@throws DuplicateFileException if item path has previously been allocated\n@throws IOException if invalid path/item name specified\n@throws InvalidNameException if folderPath or itemName contains invalid characters",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder path of item"
+        },
+        {
+          "name": "itemName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "item name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFileSystem.ItemStorage",
+        "type_short": "ItemStorage",
+        "comment": "storage location"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if invalid path/item name specified"
+        },
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if folderPath or itemName contains invalid characters"
+        }
+      ]
+    },
+    {
+      "name": "deallocateItemStorage",
+      "comment": "Deallocate item storage",
+      "javadoc": "Deallocate item storage\n@param folderPath folder path of item\n@param itemName item name\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder path of item"
+        },
+        {
+          "name": "itemName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "item name"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getItemNames",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "includeHiddenFiles",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String[]",
+        "type_short": "java.lang.String[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getItemNames",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String[]",
+        "type_short": "java.lang.String[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getItem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFolderItem",
+        "type_short": "LocalFolderItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "fileIdChanged",
+      "comment": "Notification that FileID has been changed within propertyFile",
+      "javadoc": "Notification that FileID has been changed within propertyFile\n@param propertyFile item property file\n@param oldFileId old FileId\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "propertyFile",
+          "type_long": "ghidra.framework.store.local.ItemPropertyFile",
+          "type_short": "ItemPropertyFile",
+          "comment": "item property file"
+        },
+        {
+          "name": "oldFileId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "old FileId"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getItem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fileID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFolderItem",
+        "type_short": "LocalFolderItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.lang.UnsupportedOperationException",
+          "type_short": "UnsupportedOperationException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getItems",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFolderItem[]",
+        "type_short": "ghidra.framework.store.local.LocalFolderItem[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isSupportedItemType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderItem",
+          "type_long": "ghidra.framework.store.FolderItem",
+          "type_short": "FolderItem",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fileID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "bufferFile",
+          "type_long": "db.buffers.BufferFile",
+          "type_short": "BufferFile",
+          "comment": ""
+        },
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "contentType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "resetDatabaseId",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "user",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalDatabaseItem",
+        "type_short": "LocalDatabaseItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createTemporaryDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fileID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "bufferFile",
+          "type_long": "db.buffers.BufferFile",
+          "type_short": "BufferFile",
+          "comment": ""
+        },
+        {
+          "name": "contentType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "resetDatabaseId",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalDatabaseItem",
+        "type_short": "LocalDatabaseItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fileID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "contentType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "bufferSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "user",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "projectPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.buffers.LocalManagedBufferFile",
+        "type_short": "LocalManagedBufferFile",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createDataFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "istream",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": ""
+        },
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "contentType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalDataFileItem",
+        "type_short": "LocalDataFileItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createTextDataItem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fileID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "contentType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "textData",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "user",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalTextDataItem",
+        "type_short": "LocalTextDataItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "packedFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "user",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalDatabaseItem",
+        "type_short": "LocalDatabaseItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "moveItem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "newFolderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "folderExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fileExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addFileSystemListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.store.FileSystemListener",
+          "type_short": "FileSystemListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeFileSystemListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.store.FileSystemListener",
+          "type_short": "FileSystemListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getListener",
+      "comment": "Returns file system listener.",
+      "javadoc": "Returns file system listener.\n@return file system listener or null",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.store.FileSystemListener",
+        "type_short": "FileSystemListener",
+        "comment": "file system listener or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxNameLength",
+      "comment": "",
+      "javadoc": "@return the maximum name length permitted for folders or items.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the maximum name length permitted for folders or items."
+      },
+      "throws": []
+    },
+    {
+      "name": "testValidName",
+      "comment": "Validate a folder/item name or path.",
+      "javadoc": "Validate a folder/item name or path.\n@param name folder or item name\n@param isPath if true name represents full path\n@throws InvalidNameException if name is invalid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder or item name"
+        },
+        {
+          "name": "isPath",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true name represents full path"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is invalid"
+        }
+      ]
+    },
+    {
+      "name": "isValidNameCharacter",
+      "comment": "",
+      "javadoc": "@param c character to check\n@return true if c is a valid character within the FileSystem.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "char",
+          "type_short": "char",
+          "comment": "character to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if c is a valid character within the FileSystem."
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteEmptyVersionedFolders",
+      "comment": "Remove the directory which corresponds to the specified folder path if it is empty.\nIf folder directory is removed, this method is invoked recursively for parent folder\npath which may also be removed if it is empty.\nThis method is intended for use with a versioned file system\nwhich only retains folders if they contain one or more items or sub-folders.",
+      "javadoc": "Remove the directory which corresponds to the specified folder path if it is empty.\nIf folder directory is removed, this method is invoked recursively for parent folder\npath which may also be removed if it is empty.\nThis method is intended for use with a versioned file system\nwhich only retains folders if they contain one or more items or sub-folders.\n@param folderPath folder path",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder path"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "itemDeleted",
+      "comment": "Notify the filesystem that the property file and associated data files for\nan item have been removed from the filesystem.",
+      "javadoc": "Notify the filesystem that the property file and associated data files for\nan item have been removed from the filesystem.\n@param folderPath folder path of item\n@param itemName item name\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder path of item"
+        },
+        {
+          "name": "itemName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "item name"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getPath",
+      "comment": "Returns the full path for a named folder or item within a parent folder",
+      "javadoc": "Returns the full path for a named folder or item within a parent folder\n@param parentPath full parent path\n@param name child folder or item name\n@return pathname",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "full parent path"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "child folder or item name"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "pathname"
+      },
+      "throws": []
+    },
+    {
+      "name": "getParentPath",
+      "comment": "Returns the full parent path for a specific folder or item path",
+      "javadoc": "Returns the full parent path for a specific folder or item path\n@param path full path of folder or item\n@return parent path or null if \"/\" path was specified",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "full path of folder or item"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "parent path or null if \"/\" path was specified"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "Returns the name for a specific folder or item path",
+      "javadoc": "Returns the name for a specific folder or item path\n@param path full path of folder or item\n@return parent path or null if \"/\" path was specified",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "full path of folder or item"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "parent path or null if \"/\" path was specified"
+      },
+      "throws": []
+    },
+    {
+      "name": "isShared",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkDisposed",
+      "comment": "Check to see if file-system has been disposed.",
+      "javadoc": "Check to see if file-system has been disposed.\n@throws IOException if file-system has been disposed",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if file-system has been disposed"
+        }
+      ]
+    },
+    {
+      "name": "migrationInProgress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isHiddenDirName",
+      "comment": "Determines if the specified storage directory name corresponds to a \nhidden directory (includes both system and application hidden directories).",
+      "javadoc": "Determines if the specified storage directory name corresponds to a \nhidden directory (includes both system and application hidden directories).\n@param name directory name as it appears on storage file system.\n@return true if name is a hidden name, else false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "directory name as it appears on storage file system."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if name is a hidden name, else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "escapeHiddenDirPrefixChars",
+      "comment": "Escape hidden prefix chars in name",
+      "javadoc": "Escape hidden prefix chars in name\n@param name name to be escaped\n@return escaped name",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name to be escaped"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "escaped name"
+      },
+      "throws": []
+    },
+    {
+      "name": "unescapeHiddenDirPrefixChars",
+      "comment": "Unescape a non-hidden directory name",
+      "javadoc": "Unescape a non-hidden directory name\n@param name name to be unescaped\n@return unescaped name or null if name is a hidden name",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name to be unescaped"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "unescaped name or null if name is a hidden name"
+      },
+      "throws": []
+    },
+    {
+      "name": "countHiddenDirPrefixChars",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

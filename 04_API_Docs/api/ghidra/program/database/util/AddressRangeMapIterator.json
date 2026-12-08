@@ -1,0 +1,356 @@
+{
+  "name": "AddressRangeMapIterator",
+  "comment": "An iterator over ranges that have a defined values in the AddressRangeMapDB\n\nNOTE: this iterator is complicated by the fact that there can exist a record that represents\nan address range that \"wraps around\" from the max address to the 0 address, where this record\nactually represents two address ranges. This is cause by changing the image base which shifts\nall records up or down. That shift can cause a record to have a wrapping range where the start\naddress is larger than the end address. If such a record exists, it is found during construction\nand the lower address range is extracted from the record and is stored as a special \"start range\"\nthat should be emitted before any other ranges in that space. The upper range of a wrapping\nrecord will be handled more naturally during the iteration process. When a wrapping record is\nencountered during the normal iteration, only the upper range is used and it will be in the\ncorrect address range ordering.",
+  "javadoc": "An iterator over ranges that have a defined values in the AddressRangeMapDB\n\u003cP\u003e\nNOTE: this iterator is complicated by the fact that there can exist a record that represents\nan address range that \"wraps around\" from the max address to the 0 address, where this record\nactually represents two address ranges. This is cause by changing the image base which shifts\nall records up or down. That shift can cause a record to have a wrapping range where the start\naddress is larger than the end address. If such a record exists, it is found during construction\nand the lower address range is extracted from the record and is stored as a special \"start range\"\nthat should be emitted before any other ranges in that space. The upper range of a wrapping\nrecord will be handled more naturally during the iteration process. When a wrapping record is\nencountered during the normal iteration, only the upper range is used and it will be in the\ncorrect address range ordering.",
+  "static": false,
+  "access": "",
+  "implements": [
+    "ghidra.program.model.address.AddressRangeIterator"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "rangeMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.util.AddressRangeMapDB",
+      "type_short": "AddressRangeMapDB",
+      "constant_value": null
+    },
+    {
+      "name": "addressMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.map.AddressMap",
+      "type_short": "AddressMap",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.Lock",
+      "type_short": "Lock",
+      "constant_value": null
+    },
+    {
+      "name": "expectedModCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "nextRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.DBRecord",
+      "type_short": "DBRecord",
+      "constant_value": null
+    },
+    {
+      "name": "recordIterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.RecordIterator",
+      "type_short": "RecordIterator",
+      "constant_value": null
+    },
+    {
+      "name": "startRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressRange",
+      "type_short": "AddressRange",
+      "constant_value": null
+    },
+    {
+      "name": "iteratorStart",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "iteratorEnd",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressRangeIterator over all ranges that have a defined value",
+      "javadoc": "Constructs an AddressRangeIterator over all ranges that have a defined value\n@param rangeMap the AddressRangeMapDB to iterate over\n@throws IOException if a database I/O exception occurs",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "rangeMap",
+          "type_long": "ghidra.program.database.util.AddressRangeMapDB",
+          "type_short": "AddressRangeMapDB",
+          "comment": "the AddressRangeMapDB to iterate over"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O exception occurs"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressRangeIterator over all ranges greater than the given start address\nthat have a defined value. If start is in the middle of a defined range, the first\nrange will be truncated to start with the given start address.",
+      "javadoc": "Constructs an AddressRangeIterator over all ranges greater than the given start address\nthat have a defined value. If start is in the middle of a defined range, the first\nrange will be truncated to start with the given start address.\n@param rangeMap the AddressRangeMapDB to iterate over\n@param start the address where the iterator should start\n@throws IOException if a database I/O exception occurs",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "rangeMap",
+          "type_long": "ghidra.program.database.util.AddressRangeMapDB",
+          "type_short": "AddressRangeMapDB",
+          "comment": "the AddressRangeMapDB to iterate over"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address where the iterator should start"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O exception occurs"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an AddressRangeIterator over all ranges between the given start address and the\ngiven end address that have a defined value. If start is in the middle of a defined range,\nthe first range returned will truncated to start with the given start address. \nIf the endAddress is in the middle of a defined range, the last range will be truncated to\nend with the given end address",
+      "javadoc": "Constructs an AddressRangeIterator over all ranges between the given start address and the\ngiven end address that have a defined value. If start is in the middle of a defined range,\nthe first range returned will truncated to start with the given start address. \nIf the endAddress is in the middle of a defined range, the last range will be truncated to\nend with the given end address\n@param rangeMap the AddressRangeMapDB to iterate over\n@param start the address where the iterator should start\n@param end the address where the iterator should end\n@throws IOException if a database I/O exception occurs",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "rangeMap",
+          "type_long": "ghidra.program.database.util.AddressRangeMapDB",
+          "type_short": "AddressRangeMapDB",
+          "comment": "the AddressRangeMapDB to iterate over"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address where the iterator should start"
+        },
+        {
+          "name": "end",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address where the iterator should end"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O exception occurs"
+        }
+      ]
+    },
+    {
+      "name": "iterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Iterator\u003cghidra.program.model.address.AddressRange\u003e",
+        "type_short": "Iterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasNext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "next",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressRange",
+      "comment": "Computes an address range for the given record. If a wrapping record (a record whose start\naddress is greater than its end address, so it really represents two ranges) is encountered,\nit only returns the high range. The low range is specially found in the constructor and \nreturned before any other ranges in that same address space are returned.",
+      "javadoc": "Computes an address range for the given record. If a wrapping record (a record whose start\naddress is greater than its end address, so it really represents two ranges) is encountered,\nit only returns the high range. The low range is specially found in the constructor and \nreturned before any other ranges in that same address space are returned.\n@param record the record to convert to an address range\n@return the address range represented by the given record",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "the record to convert to an address range"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": "the address range represented by the given record"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasSameSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address1",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "address2",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkForStartRangeFromWrappingAddressRecord",
+      "comment": "Look for a start range that needs to be issued before any other ranges in the default\nspace.\n \nBecause of a changed image base, it is possible that a single record can represent\nmultiple ranges, as described in the class header. This is the code that will look for that\ncase and correct the ordering.",
+      "javadoc": "Look for a start range that needs to be issued before any other ranges in the default\nspace.\n\u003cP\u003e \nBecause of a changed image base, it is possible that a single record can represent\nmultiple ranges, as described in the class header. This is the code that will look for that\ncase and correct the ordering.\n@return the start range that needs to be issued before any other ranges in this space.\n@throws IOException if a database I/O error occurs",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": "the start range that needs to be issued before any other ranges in this space."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getIteratorEnd",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "end",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trimRange",
+      "comment": "Make sure the range is within the iterator\u0027s given start and end range. This really only\nmatters for the first and last range returned by the iterator, but it hard to know when\nthe given range is the first or last, just trim all returned ranges.",
+      "javadoc": "Make sure the range is within the iterator\u0027s given start and end range. This really only\nmatters for the first and last range returned by the iterator, but it hard to know when\nthe given range is the first or last, just trim all returned ranges.\n@param range the range to be trimmed\n@return the trimmed address range",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range to be trimmed"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": "the trimmed address range"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1090 @@
+{
+  "name": "StructureRecoveryPlugin",
+  "comment": "Plugin for recovering structure layouts across programs.",
+  "javadoc": "Plugin for recovering structure layouts across programs.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.framework.options.OptionsChangeListener"
+  ],
+  "extends": "ghidra.app.plugin.ProgramPlugin",
+  "fields": [
+    {
+      "name": "TAG_STRUCTURE_USE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Tag structure use\""
+    },
+    {
+      "name": "MATCH_FUNCTIONS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Match functions\""
+    },
+    {
+      "name": "REGENERATE_STRUCT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Generate structure\""
+    },
+    {
+      "name": "COMPARE_STRUCTURES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Compare new structure\""
+    },
+    {
+      "name": "FUNCTIONS_MAP_BKMKS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Function matches: map to bookmarks\""
+    },
+    {
+      "name": "FUNCTIONS_BKMKS_MAP",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Function matches: bookmarks to map\""
+    },
+    {
+      "name": "FUNCTIONS_BKMKS_DEL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Function matches: remove bookmarks\""
+    },
+    {
+      "name": "USES_MAP_BKMKS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Structure uses: map to bookmarks\""
+    },
+    {
+      "name": "USES_BKMKS_MAP",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Structure uses: bookmarks to map\""
+    },
+    {
+      "name": "USES_BKMKS_DEL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Structure uses: remove bookmarks\""
+    },
+    {
+      "name": "HELP_LOCATION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"StructureRecovery\""
+    },
+    {
+      "name": "DEFAULT_STRUCTURE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Structure to recover\""
+    },
+    {
+      "name": "ADD_STRUCTURE_USE_BKMKS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Add structure-use bookmarks\""
+    },
+    {
+      "name": "ADD_FUNCTION_MATCH_BKMKS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Add function-match bookmarks\""
+    },
+    {
+      "name": "SELF_SIGNIFICANCE_BOUND",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Self-significance bound\""
+    },
+    {
+      "name": "MATCH_SIMILARITY_LOWER_BOUND",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Match-similarity lower bound\""
+    },
+    {
+      "name": "MATCH_SIMILARITY_UPPER_BOUND",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Match-similarity upper bound\""
+    },
+    {
+      "name": "MATCH_CONFIDENCE_LOWER_BOUND",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Match-confidence lower bound\""
+    },
+    {
+      "name": "MIN_CONFIDENCE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Min confidence\""
+    },
+    {
+      "name": "MAX_OFFSET",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Max structure offset\""
+    },
+    {
+      "name": "EXCLUDED_OFFSETS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Excluded offsets (CSV hex values)\""
+    },
+    {
+      "name": "MATCH_ON",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Match on\""
+    },
+    {
+      "name": "targetProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "functionMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,java.util.Set\u003cghidra.program.model.listing.Function\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "confidence",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,java.lang.Float\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "currentFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Function",
+      "type_short": "Function",
+      "constant_value": null
+    },
+    {
+      "name": "consoleService",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.services.ConsoleService",
+      "type_short": "ConsoleService",
+      "constant_value": null
+    },
+    {
+      "name": "targetDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.Structure",
+      "type_short": "Structure",
+      "constant_value": null
+    },
+    {
+      "name": "offsets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "names",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "srcFunctionsToMatch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.program.model.listing.Function\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "srcFunctionsByField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.util.Set\u003cghidra.program.model.listing.Function\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "srcAddressesByField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.address.AddressSet\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "options",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.options.ToolOptions",
+      "type_short": "ToolOptions",
+      "constant_value": null
+    },
+    {
+      "name": "tagAction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.action.DockingAction",
+      "type_short": "DockingAction",
+      "constant_value": null
+    },
+    {
+      "name": "regenerateAction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.action.DockingAction",
+      "type_short": "DockingAction",
+      "constant_value": null
+    },
+    {
+      "name": "compareAction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.action.DockingAction",
+      "type_short": "DockingAction",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "tool",
+          "type_long": "ghidra.framework.plugintool.PluginTool",
+          "type_short": "PluginTool",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCurrentFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Function",
+        "type_short": "Function",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "programActivated",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "programClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createActions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "optionsChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "options",
+          "type_long": "ghidra.framework.options.ToolOptions",
+          "type_short": "ToolOptions",
+          "comment": ""
+        },
+        {
+          "name": "optionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.bean.opteditor.OptionsVetoException",
+          "type_short": "OptionsVetoException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getCurrentProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processEvent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "event",
+          "type_long": "ghidra.framework.plugintool.PluginEvent",
+          "type_short": "PluginEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadTargetProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "generateFunctionMapBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "regenerateFunctionMapFromBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "wipeFunctionMapBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generateUsesMapBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "regenerateUsesMapFromBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "wipeUsesMapBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "compareStructures",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFieldNames",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,java.util.Set\u003cghidra.program.model.listing.Function\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFunctionMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "map",
+          "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,java.util.Set\u003cghidra.program.model.listing.Function\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionsByField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.util.Set\u003cghidra.program.model.listing.Function\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFunctionsByField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "functionsByField",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.util.Set\u003cghidra.program.model.listing.Function\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressesByField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.address.AddressSet\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressesByField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "toAddressSet",
+          "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.address.AddressSet\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionsToMatch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.model.listing.Function\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFunctionsToMatch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "srcFunctionsToMatch",
+          "type_long": "java.util.Set\u003cghidra.program.model.listing.Function\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTargetDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConsole",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.services.ConsoleService",
+        "type_short": "ConsoleService",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTargetProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultStructureName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptionStructUseBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptionFnMatchBookmarks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelfSiginificanceBound",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMatchSimilarityLowerBound",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMatchSimilarityUpperBound",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMatchConfidenceLowerBound",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMinConfidence",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExcludedOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cjava.lang.Long\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptionSoloMatchesOnly",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.gui.structs.StructureRecoveryPlugin.FunctionMatchOption",
+        "type_short": "FunctionMatchOption",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

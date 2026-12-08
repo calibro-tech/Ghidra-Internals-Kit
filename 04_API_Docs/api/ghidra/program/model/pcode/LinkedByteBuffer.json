@@ -1,0 +1,377 @@
+{
+  "name": "LinkedByteBuffer",
+  "comment": "A byte buffer that is stored as a linked list of pages.  Each page holds BUFFER_SIZE bytes.\nA Position object acts as an iterator over the whole buffer.  The buffer can be populated\nfrom a stream, either all at once or \"as needed\" when a Position object iterates past\nthe current cached set of bytes.",
+  "javadoc": "A byte buffer that is stored as a linked list of pages.  Each page holds BUFFER_SIZE bytes.\nA Position object acts as an iterator over the whole buffer.  The buffer can be populated\nfrom a stream, either all at once or \"as needed\" when a Position object iterates past\nthe current cached set of bytes.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "BUFFER_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1024"
+    },
+    {
+      "name": "initialBuffer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.ArrayIter",
+      "type_short": "ArrayIter",
+      "constant_value": null
+    },
+    {
+      "name": "byteCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "maxCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "currentBuffer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.ArrayIter",
+      "type_short": "ArrayIter",
+      "constant_value": null
+    },
+    {
+      "name": "currentPos",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "padValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "asNeededStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.InputStream",
+      "type_short": "InputStream",
+      "constant_value": null
+    },
+    {
+      "name": "description",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "pad",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "desc",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "Close the \"as needed\" stream, if configure.",
+      "javadoc": "Close the \"as needed\" stream, if configure.\n@throws IOException for problems closing the stream",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for problems closing the stream"
+        }
+      ]
+    },
+    {
+      "name": "ingestStreamAsNeeded",
+      "comment": "Set up this buffer so that it reads in pages as needed.  The initial page is read\nimmediately.  Additional pages are read via readNextPage() through the Position methods.",
+      "javadoc": "Set up this buffer so that it reads in pages as needed.  The initial page is read\nimmediately.  Additional pages are read via readNextPage() through the Position methods.\n@param stream is the stream to read from\n@param start will hold the initial buffer\n@throws IOException for problems reading data from the stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "stream",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "is the stream to read from"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.Position",
+          "type_short": "Position",
+          "comment": "will hold the initial buffer"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for problems reading data from the stream"
+        }
+      ]
+    },
+    {
+      "name": "ingestStreamToNextTerminator",
+      "comment": "Ingest stream up to the first 0 byte or until maxCount bytes is reached.\nStore the bytes on the heap in BUFFER_SIZE chunks.",
+      "javadoc": "Ingest stream up to the first 0 byte or until maxCount bytes is reached.\nStore the bytes on the heap in BUFFER_SIZE chunks.\n@param stream is the input\n@throws IOException for errors reading from the stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "stream",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "is the input"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors reading from the stream"
+        }
+      ]
+    },
+    {
+      "name": "readPage",
+      "comment": "Read a page of data into the given buffer.  The buffer must already be allocated and\nwill be entirely filled, unless end-of-stream is reached.  The number of bytes\nactually read into the buffer is returned.",
+      "javadoc": "Read a page of data into the given buffer.  The buffer must already be allocated and\nwill be entirely filled, unless end-of-stream is reached.  The number of bytes\nactually read into the buffer is returned.\n@param stream is the stream\n@param buffer is the allocated buffer\n@return the number of bytes read\n@throws IOException for problems reading from the stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "stream",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "is the stream"
+        },
+        {
+          "name": "buffer",
+          "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.ArrayIter",
+          "type_short": "ArrayIter",
+          "comment": "is the allocated buffer"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of bytes read"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for problems reading from the stream"
+        }
+      ]
+    },
+    {
+      "name": "ingestStream",
+      "comment": "Read the stream until the end of stream is encountered or until maxCount bytes is reached.\nStore the bytes on the heap in BUFFER_SIZE chunks.",
+      "javadoc": "Read the stream until the end of stream is encountered or until maxCount bytes is reached.\nStore the bytes on the heap in BUFFER_SIZE chunks.\n@param stream is the input\n@throws IOException for errors reading from the stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "stream",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "is the input"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors reading from the stream"
+        }
+      ]
+    },
+    {
+      "name": "ingestBytes",
+      "comment": "Ingest bytes directly from a byte array.\nIf these bytes would cause the total number of bytes ingested to exceed\nthe maximum (maxCount) bytes set for this buffer, an exception is thrown.\nThis can be called multiple times to read in different chunks.",
+      "javadoc": "Ingest bytes directly from a byte array.\nIf these bytes would cause the total number of bytes ingested to exceed\nthe maximum (maxCount) bytes set for this buffer, an exception is thrown.\nThis can be called multiple times to read in different chunks.\n@param byteArray is the array of bytes\n@param off is the index of the first byte to ingest\n@param sz is the number of bytes to ingest\n@throws IOException if the max number of bytes to ingest is exceeded",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "byteArray",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "is the array of bytes"
+        },
+        {
+          "name": "off",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the first byte to ingest"
+        },
+        {
+          "name": "sz",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the number of bytes to ingest"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the max number of bytes to ingest is exceeded"
+        }
+      ]
+    },
+    {
+      "name": "pad",
+      "comment": "Add the padValue to the end of the buffer",
+      "javadoc": "Add the padValue to the end of the buffer",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStartPosition",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "position",
+          "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.Position",
+          "type_short": "Position",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readNextPage",
+      "comment": "Read the next page of data.  The new ArrayIter is added to the linked list, its\nbyte buffer is allocated, and data is read into the buffer.\nIf the end of stream is reached, padding is added.",
+      "javadoc": "Read the next page of data.  The new ArrayIter is added to the linked list, its\nbyte buffer is allocated, and data is read into the buffer.\nIf the end of stream is reached, padding is added.\n@param buffer is the ArrayIter currently at the end of the linked list\n@return the newly allocated ArrayIter\n@throws DecoderException if there are errors reading from the stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "buffer",
+          "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.ArrayIter",
+          "type_short": "ArrayIter",
+          "comment": "is the ArrayIter currently at the end of the linked list"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.LinkedByteBuffer.ArrayIter",
+        "type_short": "ArrayIter",
+        "comment": "the newly allocated ArrayIter"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if there are errors reading from the stream"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,446 @@
+{
+  "name": "JitPassage",
+  "comment": "A selection of instructions decoded from an emulation target, the generated p-code ops, and\nassociated metadata.\n\nNote that the generated p-code ops include those injected by the emulator\u0027s client using\nPcodeMachine#inject(Address, String) and PcodeThread#inject(Address, String),\nwhich also includes breakpoints, i.e, PcodeMachine#addBreakpoint(Address, String).",
+  "javadoc": "A selection of instructions decoded from an emulation target, the generated p-code ops, and\nassociated metadata.\n\u003cp\u003e\nNote that the generated p-code ops include those injected by the emulator\u0027s client using\n{@link PcodeMachine#inject(Address, String)} and {@link PcodeThread#inject(Address, String)},\nwhich also includes breakpoints, i.e, {@link PcodeMachine#addBreakpoint(Address, String)}.\n@see JitPassageDecoder Passage decoding",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.exec.PcodeProgram",
+  "fields": [
+    {
+      "name": "instructions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.model.listing.Instruction\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "entry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+      "type_short": "AddrCtx",
+      "constant_value": null
+    },
+    {
+      "name": "decodeLibrary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003c?\u003e",
+      "type_short": "PcodeUseropLibrary",
+      "constant_value": null
+    },
+    {
+      "name": "branches",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.PBranch\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "entries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.AddrCtx\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "folded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.JitPassage.Operand,byte[]\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "contextreg",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "defaultContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.util.ProgramContextImpl",
+      "type_short": "ProgramContextImpl",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "hasFallthrough",
+      "comment": "Check if a given p-code op could fall through\n\nConditional branches and non-branching ops are the only ones that can fall through. Note that\nfor JIT purposes, a PcodeOp#CALL op does not fall through! For\ndecompilation, it hints that it\u0027s branching to a subroutine that usually returns\nback to the caller, but the JIT compiler does not take that hint. 1) There\u0027s no guarantee it\nwill actually return. 2) Even if it did, it would be via a PcodeOp#RETURN, which is\nan indirect branch. An indirect branch is not sufficient to join two strides in the\nsame passage. Thus, we have little to gain by falling through a call, and the more likely\noutcome is the JIT and/or ASM library will eliminate the code following the call.",
+      "javadoc": "Check if a given p-code op could fall through\n\u003cp\u003e\nConditional branches and non-branching ops are the only ones that can fall through. Note that\nfor JIT purposes, a {@link PcodeOp#CALL CALL} op \u003cem\u003edoes not\u003c/em\u003e fall through! For\ndecompilation, it hints that it\u0027s branching to a subroutine that \u003cem\u003eusually\u003c/em\u003e returns\nback to the caller, but the JIT compiler does not take that hint. 1) There\u0027s no guarantee it\nwill actually return. 2) Even if it did, it would be via a {@link PcodeOp#RETURN}, which is\nan \u003cem\u003eindirect\u003c/em\u003e branch. An indirect branch is not sufficient to join two strides in the\nsame passage. Thus, we have little to gain by falling through a call, and the more likely\noutcome is the JIT and/or ASM library will eliminate the code following the call.\n@param op the op to consider\n@return true if the op does or could fall through",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op to consider"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the op does or could fall through"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInCtx",
+      "comment": "Derive the decode context value from the given instruction context",
+      "javadoc": "Derive the decode context value from the given instruction context\n@param insCtx the context\n@return the input decode context from the instruction whose context was given",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "insCtx",
+          "type_long": "ghidra.program.model.lang.InstructionContext",
+          "type_short": "InstructionContext",
+          "comment": "the context"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": "the input decode context from the instruction whose context was given"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInCtx",
+      "comment": "Derive the decode context value from the given instruction",
+      "javadoc": "Derive the decode context value from the given instruction\n@param instruction the instruction\n@return the input decode context from the instruction",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": "the instruction"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": "the input decode context from the instruction"
+      },
+      "throws": []
+    },
+    {
+      "name": "decodeError",
+      "comment": "Create an instruction to indicate a decode error\n\n\nThe resulting instruction will produce a single DecodeErrorPcodeOp. The translator\nwill generate code that throws a DecodePcodeExecutionException should execution reach\nit.",
+      "javadoc": "Create an instruction to indicate a decode error\n\n\u003cp\u003e\nThe resulting instruction will produce a single {@link DecodeErrorPcodeOp}. The translator\nwill generate code that throws a {@link DecodePcodeExecutionException} should execution reach\nit.\n@param language the emulation target language\n@param address the address where decode was attempted\n@param ctx the input decode context\n@param message a message for the {@link DecodePcodeExecutionException}\n@return the new \"instruction\"",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "the emulation target language"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address where decode was attempted"
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the input decode context"
+        },
+        {
+          "name": "message",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a message for the DecodePcodeExecutionException"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.DecodeErrorInstruction",
+        "type_short": "DecodeErrorInstruction",
+        "comment": "the new \"instruction\""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new passage",
+      "javadoc": "Construct a new passage\n@param language the translation source language, i.e., the emulation target language. See\n           {@link #getLanguage()}\n@param entry see {@link #getEntry()}\n@param code the p-code ops, grouped by stride. Within each stride, they are ordered as\n           decoded and produced by their instructions. The strides are sorted by seed, with\n           precedence to the decode context value. See {@link #getInstructions()}. See\n           {@link #getCode()}.\n@param decodeLibrary see {@link #getDecodeLibrary()}\n@param instructions see {@link #getInstructions()}\n@param branches see {@link #getBranches()}\n@param entries see {@link #getOpEntry(PcodeOp)}\n@param folded see {@link #getFoldedOperand(PcodeOp, int)}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "the translation source language, i.e., the emulation target language. See\n           #getLanguage()"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "see #getEntry()"
+        },
+        {
+          "name": "code",
+          "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+          "type_short": "List",
+          "comment": "the p-code ops, grouped by stride. Within each stride, they are ordered as\n           decoded and produced by their instructions. The strides are sorted by seed, with\n           precedence to the decode context value. See #getInstructions(). See\n           #getCode()."
+        },
+        {
+          "name": "decodeLibrary",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003c?\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "see #getDecodeLibrary()"
+        },
+        {
+          "name": "instructions",
+          "type_long": "java.util.List\u003cghidra.program.model.listing.Instruction\u003e",
+          "type_short": "List",
+          "comment": "see #getInstructions()"
+        },
+        {
+          "name": "branches",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.PBranch\u003e",
+          "type_short": "Map",
+          "comment": "see #getBranches()"
+        },
+        {
+          "name": "entries",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.AddrCtx\u003e",
+          "type_short": "Map",
+          "comment": "see #getOpEntry(PcodeOp)"
+        },
+        {
+          "name": "folded",
+          "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.JitPassage.Operand,byte[]\u003e",
+          "type_short": "Map",
+          "comment": "see #getFoldedOperand(PcodeOp, int)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstructions",
+      "comment": "Get all of the instructions in the passage.\n\nThese are grouped by stride. Within each stride, the instructions are listed in decode order.\nThe strides are ordered by seed address-context pair, with context value taking precedence.",
+      "javadoc": "Get all of the instructions in the passage.\n\u003cp\u003e\nThese are grouped by stride. Within each stride, the instructions are listed in decode order.\nThe strides are ordered by seed address-context pair, with context value taking precedence.\n@return the list of instructions",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.listing.Instruction\u003e",
+        "type_short": "List",
+        "comment": "the list of instructions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCode",
+      "comment": "\n\nConventionally, the first instruction of the program is the entry. Note this might\nnot be the initial seed. If the decoded passage contains a branch to an address\npreceding the seed, and a stride results from it, then that stride\u0027s p-code will occur\nearlier in the list. This is not a problem. The code generator will export many entry points,\nand the seed must be among them. \"Entering\" at that seed is achieved using a switch table at\nthe start of the generated bytecode.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nConventionally, the first instruction of the program is the entry. Note this might\n\u003cem\u003enot\u003c/em\u003e be the initial seed. If the decoded passage contains a branch to an address\npreceding the seed, and a stride results from it, then that stride\u0027s p-code will occur\nearlier in the list. This is not a problem. The code generator will export many entry points,\nand the seed must be among them. \"Entering\" at that seed is achieved using a switch table at\nthe start of the generated bytecode.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEntry",
+      "comment": "Get the initial seed of this passage.\n\nThis is informational only. It should be used in naming things and/or in diagnostics.",
+      "javadoc": "Get the initial seed of this passage.\n\u003cp\u003e\nThis is informational only. It should be used in naming things and/or in diagnostics.\n@return the address-context pair",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+        "type_short": "AddrCtx",
+        "comment": "the address-context pair"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDecodeLibrary",
+      "comment": "Get the userop library that was used during decode of the passage\n\nThis often wraps the emulator\u0027s userop library. Downstream components, namely the\nJitDataFlowModel, will need this when translating PcodeOp#CALLOTHER to\nuserops.",
+      "javadoc": "Get the userop library that was used during decode of the passage\n\u003cp\u003e\nThis often wraps the emulator\u0027s userop library. Downstream components, namely the\n{@link JitDataFlowModel}, will need this when translating {@link PcodeOp#CALLOTHER calls} to\nuserops.\n@return the library",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003c?\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": "the library"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBranches",
+      "comment": "Get all of the (non-fall-through) branches in the passage",
+      "javadoc": "Get all of the (non-fall-through) branches in the passage\n@return the branches, keyed by {@link Branch#from()}.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.PBranch\u003e",
+        "type_short": "Map",
+        "comment": "the branches, keyed by Branch#from()."
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "format",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "numberOps",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOpEntry",
+      "comment": "Check if a given p-code op is the first of an instruction.\n\nNOTE: If an instruction is at an address with an inject, then the first op produced by\nthe inject is considered the \"entry\" to the instruction. This is to ensure that any control\nflow to the injected address executes the injected code, not just the instruction\u0027s code.",
+      "javadoc": "Check if a given p-code op is the first of an instruction.\n\u003cp\u003e\n\u003cb\u003eNOTE\u003c/b\u003e: If an instruction is at an address with an inject, then the first op produced by\nthe inject is considered the \"entry\" to the instruction. This is to ensure that any control\nflow to the injected address executes the injected code, not just the instruction\u0027s code.\n@param op the op to check.\n@return the address-context pair that generated the op, if it is the first there, or\n        {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op to check."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+        "type_short": "AddrCtx",
+        "comment": "the address-context pair that generated the op, if it is the first there, or\n        "
+      },
+      "throws": []
+    },
+    {
+      "name": "getFoldedOperand",
+      "comment": "Check if a given p-code op\u0027s operand was folded to a constant",
+      "javadoc": "Check if a given p-code op\u0027s operand was folded to a constant\n@param op the p-code op\n@param opIdx the operand idx, inputs indexed 0-up, -1 to indicate output\n@return non-null constant value, if it was folded",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op"
+        },
+        {
+          "name": "opIdx",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the operand idx, inputs indexed 0-up, -1 to indicate output"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "non-null constant value, if it was folded"
+      },
+      "throws": []
+    },
+    {
+      "name": "allFoldedOperands",
+      "comment": "the map of all folded operands (TESTING ONLY)",
+      "javadoc": "{@return the map of all folded operands (TESTING ONLY)}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.JitPassage.Operand,byte[]\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getErrorMessage",
+      "comment": "If the given p-code op is known to cause an error, e.g., an unimplemented instruction, get\nthe error message.",
+      "javadoc": "If the given p-code op is known to cause an error, e.g., an unimplemented instruction, get\nthe error message.\n@param op the p-code op causing the error\n@return the message for the error caused",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op causing the error"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the message for the error caused"
+      },
+      "throws": []
+    }
+  ]
+}

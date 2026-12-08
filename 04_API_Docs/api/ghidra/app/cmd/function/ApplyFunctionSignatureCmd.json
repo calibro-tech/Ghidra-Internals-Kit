@@ -1,0 +1,644 @@
+{
+  "name": "ApplyFunctionSignatureCmd",
+  "comment": "Command to create apply a function signature at an address.\n\nFunction signature changes are applied using \nFunction#updateFunction(String, Variable, List, FunctionUpdateType, boolean, SourceType)\nwith an update type of FunctionUpdateType#DYNAMIC_STORAGE_FORMAL_PARAMS.",
+  "javadoc": "Command to create apply a function signature at an address.\n\n{@link Function} signature changes are applied using \n{@link Function#updateFunction(String, Variable, List, FunctionUpdateType, boolean, SourceType)}\nwith an update type of {@link FunctionUpdateType#DYNAMIC_STORAGE_FORMAL_PARAMS}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.framework.cmd.BackgroundCommand",
+  "fields": [
+    {
+      "name": "entryPt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "source",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.symbol.SourceType",
+      "type_short": "SourceType",
+      "constant_value": null
+    },
+    {
+      "name": "functionRenameOption",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.cmd.function.FunctionRenameOption",
+      "type_short": "FunctionRenameOption",
+      "constant_value": null
+    },
+    {
+      "name": "preserveCallingConvention",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "applyEmptyComposites",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "conflictHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.DataTypeConflictHandler",
+      "type_short": "DataTypeConflictHandler",
+      "constant_value": null
+    },
+    {
+      "name": "signature",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.FunctionSignature",
+      "type_short": "FunctionSignature",
+      "constant_value": null
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for applying a signature to an existing function.\n\nOnly a function with a default name will be renamed to the function signature\u0027s name\n(see FunctionRenameOption#RENAME_IF_DEFAULT).\n\nAll datatypes will be resolved using the \nDataTypeConflictHandler#DEFAULT_HANDLER.",
+      "javadoc": "Constructs a new command for applying a signature to an existing function.\n\u003cbr\u003e\nOnly a function with a default name will be renamed to the function signature\u0027s name\n(see {@link FunctionRenameOption#RENAME_IF_DEFAULT}).\n\u003cbr\u003e\nAll datatypes will be resolved using the \n{@link DataTypeConflictHandler#DEFAULT_HANDLER default conflict handler}.\n@param entry entry point address for the function to be created.\n@param signature function signature to apply\n@param source the source of this function signature",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point address for the function to be created."
+        },
+        {
+          "name": "signature",
+          "type_long": "ghidra.program.model.listing.FunctionSignature",
+          "type_short": "FunctionSignature",
+          "comment": "function signature to apply"
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this function signature"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for applying a signature to an existing function.\n\nAll datatypes will be resolved using the \nDataTypeConflictHandler#DEFAULT_HANDLER.",
+      "javadoc": "Constructs a new command for applying a signature to an existing function.\n\u003cbr\u003e\nAll datatypes will be resolved using the \n{@link DataTypeConflictHandler#DEFAULT_HANDLER default conflict handler}.\n@param entry entry point address for the function to be created.\n@param signature function signature to apply\n@param source the source of this function signature\n@param preserveCallingConvention if true the function calling convention will not be changed\n@param functionRenameOption controls renaming of the function using the name from the \n                      specified function signature.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point address for the function to be created."
+        },
+        {
+          "name": "signature",
+          "type_long": "ghidra.program.model.listing.FunctionSignature",
+          "type_short": "FunctionSignature",
+          "comment": "function signature to apply"
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this function signature"
+        },
+        {
+          "name": "preserveCallingConvention",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true the function calling convention will not be changed"
+        },
+        {
+          "name": "functionRenameOption",
+          "type_long": "ghidra.app.cmd.function.FunctionRenameOption",
+          "type_short": "FunctionRenameOption",
+          "comment": "controls renaming of the function using the name from the \n                      specified function signature."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for applying a signature to an existing function.",
+      "javadoc": "Constructs a new command for applying a signature to an existing function.\n@param entry entry point address for the function to be created.\n@param signature function signature to apply\n@param source the source of this function signature\n@param preserveCallingConvention if true the function calling convention will not be changed\n@param applyEmptyComposites If true, applied composites will be resolved without their\n                       respective components if the type does not already exist in the \n                       destination datatype manager.  If false, normal type resolution \n                       will occur.\n@param conflictHandler conflict handler to be used when applying datatypes to the\n                       destination program.  If this value is not null or \n                       {@link DataTypeConflictHandler#DEFAULT_HANDLER} the datatypes will be \n                       resolved prior to updating the destinationFunction.  This handler\n                       will provide some control over how applied datatype are handled when \n                       they conflict with existing datatypes. \n                       See {@link DataTypeConflictHandler} which provides some predefined\n                       handlers.\n@param functionRenameOption controls renaming of the function using the name from the \n                       specified function signature.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point address for the function to be created."
+        },
+        {
+          "name": "signature",
+          "type_long": "ghidra.program.model.listing.FunctionSignature",
+          "type_short": "FunctionSignature",
+          "comment": "function signature to apply"
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this function signature"
+        },
+        {
+          "name": "preserveCallingConvention",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true the function calling convention will not be changed"
+        },
+        {
+          "name": "applyEmptyComposites",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "If true, applied composites will be resolved without their\n                       respective components if the type does not already exist in the \n                       destination datatype manager.  If false, normal type resolution \n                       will occur."
+        },
+        {
+          "name": "conflictHandler",
+          "type_long": "ghidra.program.model.data.DataTypeConflictHandler",
+          "type_short": "DataTypeConflictHandler",
+          "comment": "conflict handler to be used when applying datatypes to the\n                       destination program.  If this value is not null or \n                       DataTypeConflictHandler#DEFAULT_HANDLER the datatypes will be \n                       resolved prior to updating the destinationFunction.  This handler\n                       will provide some control over how applied datatype are handled when \n                       they conflict with existing datatypes. \n                       See DataTypeConflictHandler which provides some predefined\n                       handlers."
+        },
+        {
+          "name": "functionRenameOption",
+          "type_long": "ghidra.app.cmd.function.FunctionRenameOption",
+          "type_short": "FunctionRenameOption",
+          "comment": "controls renaming of the function using the name from the \n                       specified function signature."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "prepareDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "destinationDtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "dtCleaner",
+          "type_long": "ghidra.program.util.DataTypeCleaner",
+          "type_short": "DataTypeCleaner",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSignature",
+      "comment": "Sets a function\u0027s signature in the program using the command details.",
+      "javadoc": "Sets a function\u0027s signature in the program using the command details.\n@param func the function",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "the function"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createParameters",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "compilerSpec",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": ""
+        },
+        {
+          "name": "conventionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "args",
+          "type_long": "ghidra.program.model.data.ParameterDefinition[]",
+          "type_short": "ghidra.program.model.data.ParameterDefinition[]",
+          "comment": ""
+        },
+        {
+          "name": "returnParam",
+          "type_long": "ghidra.program.model.listing.Parameter",
+          "type_short": "Parameter",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.listing.Parameter\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "adjustParameterNamesToAvoidConflicts",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbolTable",
+          "type_long": "ghidra.program.model.symbol.SymbolTable",
+          "type_short": "SymbolTable",
+          "comment": ""
+        },
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "params",
+          "type_long": "java.util.List\u003cghidra.program.model.listing.Parameter\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getIndexOfFirstParameter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "conventionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "args",
+          "type_long": "ghidra.program.model.data.ParameterDefinition[]",
+          "type_short": "ghidra.program.model.data.ParameterDefinition[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCallingConvention",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "compilerSpec",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateStackPurgeSize",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "",
+      "javadoc": "@param function function to be renamed\n@param name function name to be applied\n@throws InvalidInputException if invalid name is specified or a duplicate name occurs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "function to be renamed"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "function name to be applied"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": "if invalid name is specified or a duplicate name occurs"
+        }
+      ]
+    },
+    {
+      "name": "settleCDataType",
+      "comment": "The C language assumes array datatypes are passed simply as pointers (by reference) even though\nother datatypes are passed by value.  This routine converts the datatype to the appropriate pointer\nin situations where we need to get at the exact type being passed by \"value\"",
+      "javadoc": "The C language assumes array datatypes are passed simply as pointers (by reference) even though\nother datatypes are passed by value.  This routine converts the datatype to the appropriate pointer\nin situations where we need to get at the exact type being passed by \"value\"\n@param dt the type\n@param dtm the data type manager\n@return the updated type",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type"
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "the data type manager"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "the updated type"
+      },
+      "throws": []
+    },
+    {
+      "name": "getUniqueParameterName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbolTable",
+          "type_long": "ghidra.program.model.symbol.SymbolTable",
+          "type_short": "SymbolTable",
+          "comment": ""
+        },
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeCodeSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUniqueName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbolTable",
+          "type_long": "ghidra.program.model.symbol.SymbolTable",
+          "type_short": "SymbolTable",
+          "comment": ""
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        },
+        {
+          "name": "baseName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

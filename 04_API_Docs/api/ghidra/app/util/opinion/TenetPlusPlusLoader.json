@@ -1,0 +1,836 @@
+{
+  "name": "TenetPlusPlusLoader",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.app.util.opinion.Loader"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "TRACE_SUFFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".trace\""
+    },
+    {
+      "name": "TENET_SUFFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".tenet\""
+    },
+    {
+      "name": "SUFFIXES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "TID_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "REG_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "MEM_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "MODULE_LOAD_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "MODULE_UNLOAD_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "ERROR_THRESHOLD",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "10"
+    },
+    {
+      "name": "DOMAIN_FILE_OPTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Program to associate trace file with\""
+    },
+    {
+      "name": "TENET_PLUS_PLUS_CTX_XML",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"\u003ccontext\u003e\n    \u003cschema name\u003d\u0027TenetPlusPlusSession\u0027 canonical\u003d\u0027yes\u0027\u003e\n\t    \u003cinterface name\u003d\u0027Aggregate\u0027/\u003e\n        \u003cinterface name\u003d\u0027Process\u0027/\u003e\n        \u003cattribute name\u003d\u0027Threads\u0027 schema\u003d\u0027ThreadContainer\u0027 /\u003e\n\t\t\u003cattribute name\u003d\u0027Memory\u0027 schema\u003d\u0027Memory\u0027/\u003e\n\t\t\u003cattribute name\u003d\u0027Breakpoints\u0027 schema\u003d\u0027BreakpointContainer\u0027/\u003e\n        \u003cattribute name\u003d\u0027Modules\u0027 schema\u003d\u0027ModuleContainer\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027ThreadContainer\u0027 canonical\u003d\u0027yes\u0027\u003e\n        \u003celement schema\u003d\u0027Thread\u0027 /\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Thread\u0027\u003e\n\t    \u003cinterface name\u003d\u0027Aggregate\u0027/\u003e\n        \u003cinterface name\u003d\u0027Thread\u0027/\u003e\n\t    \u003cinterface name\u003d\u0027ExecutionStateful\u0027/\u003e\n\t\t\u003cattribute name\u003d\u0027Stack\u0027 schema\u003d\u0027Stack\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Stack\u0027 canonical\u003d\u0027yes\u0027\u003e\n        \u003cinterface name\u003d\u0027Stack\u0027/\u003e\n        \u003cinterface name\u003d\u0027Aggregate\u0027/\u003e\n        \u003celement schema\u003d\u0027Frame\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Frame\u0027\u003e\n        \u003cinterface name\u003d\u0027Aggregate\u0027/\u003e\n        \u003cinterface name\u003d\u0027StackFrame\u0027/\u003e\n        \u003cattribute name\u003d\u0027Registers\u0027 schema\u003d\u0027RegisterContainer\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027RegisterContainer\u0027\u003e\n        \u003cinterface name\u003d\u0027RegisterContainer\u0027/\u003e\n        \u003celement schema\u003d\u0027Register\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Register\u0027\u003e\n        \u003cinterface name\u003d\u0027Register\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Memory\u0027 canonical\u003d\u0027yes\u0027\u003e\n        \u003cinterface name\u003d\u0027Memory\u0027/\u003e\n        \u003celement schema\u003d\u0027MemoryRegion\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027MemoryRegion\u0027\u003e\n        \u003cinterface name\u003d\u0027MemoryRegion\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027ModuleContainer\u0027 canonical\u003d\u0027yes\u0027\u003e\n        \u003celement schema\u003d\u0027Module\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Module\u0027\u003e\n        \u003cinterface name\u003d\u0027Module\u0027/\u003e\n        \u003cattribute name\u003d\u0027Sections\u0027 schema\u003d\u0027SectionContainer\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027SectionContainer\u0027 canonical\u003d\u0027yes\u0027\u003e\n        \u003celement schema\u003d\u0027Section\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Section\u0027\u003e\n        \u003cinterface name\u003d\u0027Section\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027BreakpointContainer\u0027 canonical\u003d\u0027yes\u0027\u003e\n        \u003celement schema\u003d\u0027Breakpoint\u0027/\u003e\n    \u003c/schema\u003e\n    \u003cschema name\u003d\u0027Breakpoint\u0027\u003e\n        \u003cinterface name\u003d\u0027BreakpointSpec\u0027/\u003e\n        \u003cinterface name\u003d\u0027BreakpointLocation\u0027/\u003e\n    \u003c/schema\u003e\n\u003c/context\u003e\n\""
+    },
+    {
+      "name": "SCHEMA_CTX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.trace.model.target.schema.SchemaContext",
+      "type_short": "SchemaContext",
+      "constant_value": null
+    },
+    {
+      "name": "TENET_PLUS_PLUS_SESSION_SCHEMA",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.trace.model.target.schema.TraceObjectSchema",
+      "type_short": "TraceObjectSchema",
+      "constant_value": null
+    },
+    {
+      "name": "STORE_REGS_AS_ATTRS_OPTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "storeRegsAsAttrs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "ADD_ALL_MEM_REFS_OPTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "addAllMemRefs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "defaultSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSpace",
+      "type_short": "AddressSpace",
+      "constant_value": null
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isTenetPlusPlusFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addModuleEventsToSnap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "java.lang.Long",
+          "type_short": "Long",
+          "comment": ""
+        },
+        {
+          "name": "load",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.TenetPlusPlusLoader.ModuleEvent\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "unload",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.TenetPlusPlusLoader.ModuleEvent\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "addr",
+      "comment": "Create an address in the processor\u0027s default space.",
+      "javadoc": "Create an address in the processor\u0027s default space.\n@param offset the byte offset\n@return the address",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the byte offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSupportedLoadSpecs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.app.util.opinion.LoadSpec\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDefaultOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        },
+        {
+          "name": "loadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": ""
+        },
+        {
+          "name": "domainObject",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": ""
+        },
+        {
+          "name": "loadIntoProgram",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "mirrorFsLayout",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.Option\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.opinion.LoaderTier",
+        "type_short": "LoaderTier",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTierPriority",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "load",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.opinion.LoadResults\u003c? extends ghidra.framework.model.DomainObject\u003e",
+        "type_short": "LoadResults",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.opinion.LoadException",
+          "type_short": "LoadException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "loadInto",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.opinion.LoadException",
+          "type_short": "LoadException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "loadTrace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.Trace",
+        "type_short": "Trace",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.lang.LanguageNotFoundException",
+          "type_short": "LanguageNotFoundException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parseMemoryOperations",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "curIp",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "lineNumber",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "numLines",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parseModuleEvents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "load",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.TenetPlusPlusLoader.ModuleEvent\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "unload",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.TenetPlusPlusLoader.ModuleEvent\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseRegisterOperations",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": ""
+        },
+        {
+          "name": "traceThread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "curIp",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "lineNumber",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "numLines",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "rng",
+      "comment": "Create an address range in the processor\u0027s default space.",
+      "javadoc": "Create an address range in the processor\u0027s default space.\n@param min the minimum byte offset\n@param max the maximum (inclusive) byte offset\n@return the range",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "min",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the minimum byte offset"
+        },
+        {
+          "name": "max",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the maximum (inclusive) byte offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": "the range"
+      },
+      "throws": []
+    },
+    {
+      "name": "toAddr",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addressString",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "validateOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        },
+        {
+          "name": "loadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": ""
+        },
+        {
+          "name": "options",
+          "type_long": "java.util.List\u003cghidra.app.util.Option\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

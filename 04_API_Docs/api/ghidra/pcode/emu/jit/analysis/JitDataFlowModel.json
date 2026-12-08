@@ -1,0 +1,569 @@
+{
+  "name": "JitDataFlowModel",
+  "comment": "The data flow analysis for JIT-accelerated emulation.\n\nThis implements the Data Flow Analysis phase of the JitCompiler. The result is a use-def\ngraph. The graph follows Static Single Assignment (SSA) form, in that each definition of a\nvariable, even if it\u0027s at the same address as a previous definition, is given a unique\nidentifier. The graph is bipartite with JitOp on one side and JitVal\non the other. Please node the distinction between a varnode and a variable in\nthis context. A varnode refers to the address and size in the machine\u0027s state. For\nbetter or for worse, this is often referred to as a \"variable\" in other contexts. A\nvariable in the SSA sense is a unique \"instance\" of a varnode with precisely one\ndefinition. Consider the following x86 assembly:\n\n\nMOV RAX, qword ptr [...]\nADD RAX, RDX\nMOV qword ptr [...], RAX\n\n\nIgnoring RAM, there are two varnodes at play, named for the registers they represent: \nand . However, there are three variables. The first is an instance of ,\ndefined by the first  instruction. The second is an instance of , which is\nimplicitly defined as an input to the passage. The third is another instance of ,\ndefined by the  instruction. These could be given unique names\n1, in, and 2, respectively.\nThus, the  instruction uses 1 and in, to\ndefine 2. The last  instruction uses 2. If\nwe plot each instruction and variable in a graph, drawing edges for each use and definition, we\nget a use-def graph.\n\nOur analysis produces a use-def graph for the passage\u0027s p-code (not instructions) in two steps:\nFirst, we analyze each basic block independently. There are a lot of nuts and bolts in the\nimplementation, but the analysis is achieved by straightforward interpretation of each block\u0027s\np-code ops. Second, we connect the blocks\u0027 use-def graphs together using phi nodes where\nappropriate, according to the control flow.\n\nIntra-block analysis\n\nFor each block, we create a p-code interpreter consisting of a JitDataFlowState and\nJitDataFlowExecutor. Both are given this model\u0027s JitDataFlowArithmetic, which\npopulates the use-def graph. We then feed the block\u0027s p-code into the executor. The block gets a\nfresh JitDataFlowState, so that its result has no dependency on the interpretation of any\nother block, except in the numbering of variable identifiers; those must be unique across the\nmodel.\n\nDuring interpretation, varnode accesses generate value nodes. When a constant varnode is\naccessed, it simply creates a JitConstVal. When an op produces an output, it generates a\nJitOutVar and places it into the interpreter\u0027s JitDataFlowState for its\nvarnode. When a varnode is read, the interpreter examines its state for the last definition. If\none is found, the variable is returned, its use noted, and nothing new is generated. Otherwise, a\nJitMissingVar is generated. Note that the interpreter does not track memory variables in\nits state, because the JIT translator does not seek to optimize these. At run time, such accesses\nwill affect the emulator\u0027s state immediately. Registers and Sleigh uniques, on the other hand,\nare allocated as JVM locals, so we must know how they are used and defined. Direct memory\naccesses generate JitDirectMemoryVar and JitMemoryOutVar. Indirect memory\naccesses are denoted by the JitLoadOp and JitStoreOp op nodes, not as\nvariables. There is a dummy JitIndirectMemoryVar singleton, so that the state can return\nsomething when the memory address is not fixed.\n\nInter-block analysis\n\nUp to this point, each block\u0027s use-def sub-graph is disconnected from the others\u0027. We define each\nJitMissingVar variable generated during block interpretation as a JitPhiOp op. A phi op is said to belong to the block that generated the missing variable. We seek\noptions for the phi op by examining the block\u0027s inward flows. For each source block, we check the\nmost recent definition of the sought varnode. If one is present, the option is added to the phi\nop. Otherwise, we create an option by generating another phi op and taking its output. The new\nphi op belongs to the source block, and we recurse to seek its options. If a cycle is\nencountered, or we encounter a block with no inward flows, we do not recurse. An\nJitInputVar variable is generated whenever we encounter a passage entry, indicating\nthe variable could be defined outside the passage.\n\nNote that the resulting phi ops may not adhere precisely to the formal definition of phi\nnode. A phi op may have only one option. The recursive part of the option seeking algorithm\ngenerates chains of phi ops such that an option must come from an immediately upstream block,\neven if that block does not offer a direct definition. This may produce long chains when a\nvarnode use is several block flows removed from a possible definition. We had considered\nsimplifying/removing single-option phi ops afterward, but we found it too onerous, and the output\nbytecode is not improved. We do not generate bytecode for phi ops; they are synthetic and only\nused for analysis.",
+  "javadoc": "The data flow analysis for JIT-accelerated emulation.\n\u003cp\u003e\nThis implements the Data Flow Analysis phase of the {@link JitCompiler}. The result is a use-def\ngraph. The graph follows Static Single Assignment (SSA) form, in that each definition of a\nvariable, even if it\u0027s at the same address as a previous definition, is given a unique\nidentifier. The graph is bipartite with {@link JitOp ops} on one side and {@link JitVal values}\non the other. Please node the distinction between a \u003cem\u003evarnode\u003c/em\u003e and a \u003cem\u003evariable\u003c/em\u003e in\nthis context. A \u003cem\u003evarnode\u003c/em\u003e refers to the address and size in the machine\u0027s state. For\nbetter or for worse, this is often referred to as a \"variable\" in other contexts. A\n\u003cem\u003evariable\u003c/em\u003e in the SSA sense is a unique \"instance\" of a varnode with precisely one\n\u003cem\u003edefinition\u003c/em\u003e. Consider the following x86 assembly:\n\n\u003cpre\u003e\nMOV RAX, qword ptr [...]\nADD RAX, RDX\nMOV qword ptr [...], RAX\n\u003c/pre\u003e\n\u003cp\u003e\nIgnoring RAM, there are two varnodes at play, named for the registers they represent: {@code RAX}\nand {@code RDX}. However, there are three variables. The first is an instance of {@code RAX},\ndefined by the first {@code MOV} instruction. The second is an instance of {@code RDX}, which is\nimplicitly defined as an input to the passage. The third is another instance of {@code RAX},\ndefined by the {@code ADD} instruction. These could be given unique names\n{@code RAX}\u003csub\u003e1\u003c/sub\u003e, {@code RDX}\u003csub\u003ein\u003c/sub\u003e, and {@code RAX}\u003csub\u003e2\u003c/sub\u003e, respectively.\nThus, the {@code ADD} instruction uses {@code RAX}\u003csub\u003e1\u003c/sub\u003e and {@code RDX}\u003csub\u003ein\u003c/sub\u003e, to\ndefine {@code RAX}\u003csub\u003e2\u003c/sub\u003e. The last {@code MOV} instruction uses {@code RAX}\u003csub\u003e2\u003c/sub\u003e. If\nwe plot each instruction and variable in a graph, drawing edges for each use and definition, we\nget a use-def graph.\n\u003cp\u003e\nOur analysis produces a use-def graph for the passage\u0027s p-code (not instructions) in two steps:\nFirst, we analyze each basic block independently. There are a lot of nuts and bolts in the\nimplementation, but the analysis is achieved by straightforward interpretation of each block\u0027s\np-code ops. Second, we connect the blocks\u0027 use-def graphs together using phi nodes where\nappropriate, according to the control flow.\n\n\u003ch2\u003eIntra-block analysis\u003c/h2\u003e\n\u003cp\u003e\nFor each block, we create a p-code interpreter consisting of a {@link JitDataFlowState} and\n{@link JitDataFlowExecutor}. Both are given this model\u0027s {@link JitDataFlowArithmetic}, which\npopulates the use-def graph. We then feed the block\u0027s p-code into the executor. The block gets a\nfresh {@link JitDataFlowState}, so that its result has no dependency on the interpretation of any\nother block, except in the numbering of variable identifiers; those must be unique across the\nmodel.\n\u003cp\u003e\nDuring interpretation, varnode accesses generate value nodes. When a constant varnode is\naccessed, it simply creates a {@link JitConstVal}. When an op produces an output, it generates a\n{@link JitOutVar} and places it into the interpreter\u0027s {@link JitDataFlowState state} for its\nvarnode. When a varnode is read, the interpreter examines its state for the last definition. If\none is found, the variable is returned, its use noted, and nothing new is generated. Otherwise, a\n{@link JitMissingVar} is generated. Note that the interpreter does not track memory variables in\nits state, because the JIT translator does not seek to optimize these. At run time, such accesses\nwill affect the emulator\u0027s state immediately. Registers and Sleigh uniques, on the other hand,\nare allocated as JVM locals, so we must know how they are used and defined. Direct memory\naccesses generate {@link JitDirectMemoryVar} and {@link JitMemoryOutVar}. Indirect memory\naccesses are denoted by the {@link JitLoadOp load} and {@link JitStoreOp store} op nodes, not as\nvariables. There is a dummy {@link JitIndirectMemoryVar} singleton, so that the state can return\nsomething when the memory address is not fixed.\n\n\u003ch2\u003eInter-block analysis\u003c/h2\u003e\n\u003cp\u003e\nUp to this point, each block\u0027s use-def sub-graph is disconnected from the others\u0027. We define each\n{@link JitMissingVar missing} variable generated during block interpretation as a {@link JitPhiOp phi} op. A phi op is said to belong to the block that generated the missing variable. We seek\noptions for the phi op by examining the block\u0027s inward flows. For each source block, we check the\nmost recent definition of the sought varnode. If one is present, the option is added to the phi\nop. Otherwise, we create an option by generating another phi op and taking its output. The new\nphi op belongs to the source block, and we recurse to seek its options. If a cycle is\nencountered, or we encounter a block with no inward flows, we do not recurse. An\n{@link JitInputVar input} variable is generated whenever we encounter a passage entry, indicating\nthe variable could be defined outside the passage.\n\u003cp\u003e\nNote that the resulting phi ops may not adhere precisely to the formal definition of \u003cem\u003ephi\nnode\u003c/em\u003e. A phi op may have only one option. The recursive part of the option seeking algorithm\ngenerates chains of phi ops such that an option must come from an immediately upstream block,\neven if that block does not offer a direct definition. This may produce long chains when a\nvarnode use is several block flows removed from a possible definition. We had considered\nsimplifying/removing single-option phi ops afterward, but we found it too onerous, and the output\nbytecode is not improved. We do not generate bytecode for phi ops; they are synthetic and only\nused for analysis.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+      "type_short": "JitAnalysisContext",
+      "constant_value": null
+    },
+    {
+      "name": "cfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+      "type_short": "JitControlFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "passage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.JitPassage",
+      "type_short": "JitPassage",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "arithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowArithmetic",
+      "type_short": "JitDataFlowArithmetic",
+      "constant_value": null
+    },
+    {
+      "name": "library",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowUseropLibrary",
+      "type_short": "JitDataFlowUseropLibrary",
+      "constant_value": null
+    },
+    {
+      "name": "nextVarId",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "phiNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.pcode.emu.jit.op.JitPhiOp\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "synthNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.pcode.emu.jit.op.JitSyntheticOp\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "ops",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.op.JitOp\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "analyzers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock,ghidra.pcode.emu.jit.analysis.JitDataFlowBlockAnalyzer\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "phiQueue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.SequencedSet\u003cghidra.pcode.emu.jit.op.JitPhiOp\u003e",
+      "type_short": "SequencedSet",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the data flow model.\n\nAnalysis is performed as part of constructing the model.",
+      "javadoc": "Construct the data flow model.\n\u003cp\u003e\nAnalysis is performed as part of constructing the model.\n@param context the analysis context\n@param cfm the control flow model",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        },
+        {
+          "name": "cfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+          "type_short": "JitControlFlowModel",
+          "comment": "the control flow model"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArithmetic",
+      "comment": "Get the model\u0027s arithmetic that places p-code ops into the use-def graph",
+      "javadoc": "Get the model\u0027s arithmetic that places p-code ops into the use-def graph\n@return the arithmetic",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowArithmetic",
+        "type_short": "JitDataFlowArithmetic",
+        "comment": "the arithmetic"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLibrary",
+      "comment": "Get a wrapper library that places userop calls into the use-def graph",
+      "javadoc": "Get a wrapper library that places userop calls into the use-def graph\n@return the library",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowUseropLibrary",
+        "type_short": "JitDataFlowUseropLibrary",
+        "comment": "the library"
+      },
+      "throws": []
+    },
+    {
+      "name": "phiNodes",
+      "comment": "Get all the phi nodes in the use-def graph.",
+      "javadoc": "Get all the phi nodes in the use-def graph.\n@return the list of phi nodes",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.op.JitPhiOp\u003e",
+        "type_short": "List",
+        "comment": "the list of phi nodes"
+      },
+      "throws": []
+    },
+    {
+      "name": "synthNodes",
+      "comment": "Get all the synthetic op nodes in the use-def graph.",
+      "javadoc": "Get all the synthetic op nodes in the use-def graph.\n@return the list of synthetic op nodes",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.op.JitSyntheticOp\u003e",
+        "type_short": "List",
+        "comment": "the list of synthetic op nodes"
+      },
+      "throws": []
+    },
+    {
+      "name": "nextVarId",
+      "comment": "Generate a unique variable identifier",
+      "javadoc": "Generate a unique variable identifier\n@return the generated identifier",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the generated identifier"
+      },
+      "throws": []
+    },
+    {
+      "name": "generateOutVar",
+      "comment": "Generate a new op output variable for eventual placement in the use-def graph",
+      "javadoc": "Generate a new op output variable for eventual placement in the use-def graph\n@param out the varnode describing the corresponding {@link PcodeOp}\u0027s\n           {@link PcodeOp#getOutput() output}.\n@return the generated variable\n@see JitDataFlowModel",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "out",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode describing the corresponding PcodeOp\u0027s\n           PcodeOp#getOutput()."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitOutVar",
+        "type_short": "JitOutVar",
+        "comment": "the generated variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "generateDirectMemoryVar",
+      "comment": "Generate a variable representing a direct memory access",
+      "javadoc": "Generate a variable representing a direct memory access\n@param vn the varnode, which ought to be neither register nor unique\n@return the variable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode, which ought to be neither register nor unique"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitDirectMemoryVar",
+        "type_short": "JitDirectMemoryVar",
+        "comment": "the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "generateIndirectMemoryVar",
+      "comment": "Generate a variable representing an indirect memory access",
+      "javadoc": "Generate a variable representing an indirect memory access\n@param space the address space containing the variable, which out to be neither register nor\n           unique\n@param offset another variable describing the (dynamic) offset of the variable in the given\n           space\n@param size the number of bytes in the variable\n@param quantize true if the offset should be quantized (as in\n           {@link PcodeExecutorState#getVar(AddressSpace, Object, int, boolean, Reason) getVar}).\n@return the variable\n@see JitIndirectMemoryVar\n@see JitLoadOp\n@see JitStoreOp\n@implNote because the load and store ops already encode these details (except maybe\n          {@code quantize}), this just returns a dummy instance.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space containing the variable, which out to be neither register nor\n           unique"
+        },
+        {
+          "name": "offset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "another variable describing the (dynamic) offset of the variable in the given\n           space"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes in the variable"
+        },
+        {
+          "name": "quantize",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the offset should be quantized (as in\n           PcodeExecutorState#getVar(AddressSpace, Object, int, boolean, Reason))."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitIndirectMemoryVar",
+        "type_short": "JitIndirectMemoryVar",
+        "comment": "the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyOp",
+      "comment": "Add the given JitOp to the use-def graph",
+      "javadoc": "Add the given {@link JitOp} to the use-def graph\n@param \u003cT\u003e the type of the node\n@param op the op\n@return the same op\n@see JitDataFlowModel",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the same op"
+      },
+      "throws": []
+    },
+    {
+      "name": "getJitOp",
+      "comment": "Get the use-def op node for the given p-code op\n\nNOTE: When used in testing, if the passage is manufactured from a PcodeProgram, the\ndecoder will re-write the p-code ops as DecodedPcodeOps. Be sure to pass an op to\nthis method that comes from the resulting JitPassage, not the original program, or\nelse this method will certainly return .",
+      "javadoc": "Get the use-def op node for the given p-code op\n\u003cp\u003e\nNOTE: When used in testing, if the passage is manufactured from a {@link PcodeProgram}, the\ndecoder will re-write the p-code ops as {@link DecodedPcodeOp}s. Be sure to pass an op to\nthis method that comes from the resulting {@link JitPassage}, not the original program, or\nelse this method will certainly return {@code null}.\n@param op the p-code op from the source passage\n@return the node from the use-def graph, if present, or {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op from the source passage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.op.JitOp",
+        "type_short": "JitOp",
+        "comment": "the node from the use-def graph, if present, or "
+      },
+      "throws": []
+    },
+    {
+      "name": "allOps",
+      "comment": "all the op nodes, whether from a p-code op or synthesized.",
+      "javadoc": "{@return all the op nodes, whether from a p-code op or synthesized.}\n@see JitDataFlowModel",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003cghidra.pcode.emu.jit.op.JitOp\u003e",
+        "type_short": "Stream",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allValues",
+      "comment": "Get all values (and variables) in the use-def graph",
+      "javadoc": "Get all values (and variables) in the use-def graph\n@return the set of values",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "Set",
+        "comment": "the set of values"
+      },
+      "throws": []
+    },
+    {
+      "name": "idOfVal",
+      "comment": "Get the sort key of a given value. Variables get their ID, constants get -2.",
+      "javadoc": "Get the sort key of a given value. Variables get their ID, constants get -2.\n@param v the value\n@return the sort key",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the sort key"
+      },
+      "throws": []
+    },
+    {
+      "name": "allValuesSorted",
+      "comment": "Same as #allValues(), but sorted by ID with constants at the top",
+      "javadoc": "Same as {@link #allValues()}, but sorted by ID with constants at the top\n@return the list of values",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "List",
+        "comment": "the list of values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrCreateAnalyzer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowBlockAnalyzer",
+        "type_short": "JitDataFlowBlockAnalyzer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAnalyzer",
+      "comment": "Get the per-block data flow analyzer for the given basic block",
+      "javadoc": "Get the per-block data flow analyzer for the given basic block\n@param block the block\n@return the analyzer",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowBlockAnalyzer",
+        "type_short": "JitDataFlowBlockAnalyzer",
+        "comment": "the analyzer"
+      },
+      "throws": []
+    },
+    {
+      "name": "analyze",
+      "comment": "Construct the use-def graph",
+      "javadoc": "Construct the use-def graph\n@implNote Just visit the blocks in any order. Use input placeholders and glue them together\n          afterward.\n          \u003cp\u003e\n          I considered unrolling each loop at least once to avoid certain multi-equals stuff.\n          I don\u0027t think that\u0027ll be necessary. If we pre-load the registers into local\n          variables, then we\u0027ll always be reading and writing to those locals, so no worries\n          about multi-equals.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "analyzeInterblock",
+      "comment": "Perform the inter-block analysis.\n\nThis is called by #analyze() after intra-block analysis.",
+      "javadoc": "Perform the inter-block analysis.\n\u003cp\u003e\nThis is called by {@link #analyze()} after intra-block analysis.\n@implNote This may be called a second time by the {@link JitOpUseModel}, since a variable\u0027s\n          definition may be several block flows removed from its retirement, which counts as\n          a use.\n@see JitVarScopeModel\n@see JitOpUseModel",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "phis",
+          "type_long": "java.util.Collection\u003cghidra.pcode.emu.jit.op.JitPhiOp\u003e",
+          "type_short": "Collection",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOutput",
+      "comment": "For testing: Get the value(s) in (or intersecting) the given register defined by the given\nblock",
+      "javadoc": "For testing: Get the value(s) in (or intersecting) the given register defined by the given\nblock\n@param block the block whose p-code to consider\n@param register the register to examine\n@return the list of values (usually variables)",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block whose p-code to consider"
+        },
+        {
+          "name": "register",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": "the register to examine"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "List",
+        "comment": "the list of values (usually variables)"
+      },
+      "throws": []
+    },
+    {
+      "name": "dumpResult",
+      "comment": "For diagnostics: Dump the analysis result to stderr",
+      "javadoc": "For diagnostics: Dump the analysis result to stderr\n@see Diag#PRINT_DFM",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dumpSynth",
+      "comment": "For diagnostics: Dump the synthetic ops to stderr",
+      "javadoc": "For diagnostics: Dump the synthetic ops to stderr\n@see Diag#PRINT_SYNTH",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "exportGraphviz",
+      "comment": "Generate a graphviz .dot file to visualize the use-def graph.\n\nWARNING: This is an internal diagnostic that is only as complete as it needed to be.",
+      "javadoc": "Generate a graphviz .dot file to visualize the use-def graph.\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e This is an internal diagnostic that is only as complete as it needed to be.\n@param file the output file",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the output file"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

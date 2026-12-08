@@ -1,0 +1,420 @@
+{
+  "name": "ProgramMemorySearcher",
+  "comment": "Class for efficiently searching for one or more patterns in memory. Patterns used by this \nclass can be any class that implements BytePattern, so clients are free to create\ntheir own custom pattern classes.\n\nNote: this searcher searches each memory block individually. It intentionally does not find\npatterns that span memory blocks (even if the memory blocks are adjacent). If you want patterns\nto span memory blocks, you can use the MemorySearcher class, which is not block\noriented.",
+  "javadoc": "Class for efficiently searching for one or more patterns in memory. Patterns used by this \nclass can be any class that implements {@link BytePattern}, so clients are free to create\ntheir own custom pattern classes.\n\u003cP\u003e\nNote: this searcher searches each memory block individually. It intentionally does not find\npatterns that span memory blocks (even if the memory blocks are adjacent). If you want patterns\nto span memory blocks, you can use the {@link MemorySearcher} class, which is not block\noriented.\n@param \u003cT\u003e The specific pattern class type",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "BUF_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4096"
+    },
+    {
+      "name": "patternSearcher",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.BulkPatternSearcher\u003cT\u003e",
+      "type_short": "BulkPatternSearcher",
+      "constant_value": null
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "maxPatternLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "pre",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.AddressableByteSequence",
+      "type_short": "AddressableByteSequence",
+      "constant_value": null
+    },
+    {
+      "name": "main",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.AddressableByteSequence",
+      "type_short": "AddressableByteSequence",
+      "constant_value": null
+    },
+    {
+      "name": "post",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.AddressableByteSequence",
+      "type_short": "AddressableByteSequence",
+      "constant_value": null
+    },
+    {
+      "name": "intermediateResults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param name the name of the searcher. (Used by the task monitor messages)\n@param program The program whose memory is to be searched\n@param patterns the list of pattern objects to search for",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the searcher. (Used by the task monitor messages)"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The program whose memory is to be searched"
+        },
+        {
+          "name": "patterns",
+          "type_long": "java.util.List\u003cT\u003e",
+          "type_short": "List",
+          "comment": "the list of pattern objects to search for"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param name the name of the searcher. (Used by the task monitor messages)\n@param program The program whose memory is to be searched\n@param patternSearcher the pre-constructed pattern searcher which is state-less and be\nreused, saving the time of building the state machine for the patterns.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the searcher. (Used by the task monitor messages)"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The program whose memory is to be searched"
+        },
+        {
+          "name": "patternSearcher",
+          "type_long": "ghidra.util.bytesearch.BulkPatternSearcher\u003cT\u003e",
+          "type_short": "BulkPatternSearcher",
+          "comment": "the pre-constructed pattern searcher which is state-less and be\nreused, saving the time of building the state machine for the patterns."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "searchAll",
+      "comment": "Searches all initialized memory in the program for the patterns given to this searcher.",
+      "javadoc": "Searches all initialized memory in the program for the patterns given to this searcher.\n@param consumer the consumer to be called back when a match is found\n@param monitor the task monitor for reporting progress and allowing for cancellation\n@throws CancelledException thrown if the search is cancelled via the task monitor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.util.bytesearch.AddressMatch\u003cT\u003e\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer to be called back when a match is found"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor for reporting progress and allowing for cancellation"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "thrown if the search is cancelled via the task monitor"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "comment": "Searches the given address set within initialized memory for the patterns given to this\nsearcher.",
+      "javadoc": "Searches the given address set within initialized memory for the patterns given to this\nsearcher.\n@param addresses The address within the program to search. This address set will be further\nrestricted to initialized program memory\n@param consumer the consumer to be called back when a match is found\n@param monitor the task monitor for reporting progress and allowing for cancellation\n@throws CancelledException thrown if the search is cancelled via the task monitor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addresses",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "The address within the program to search. This address set will be further\nrestricted to initialized program memory"
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.util.bytesearch.AddressMatch\u003cT\u003e\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer to be called back when a match is found"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor for reporting progress and allowing for cancellation"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "thrown if the search is cancelled via the task monitor"
+        }
+      ]
+    },
+    {
+      "name": "searchBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": ""
+        },
+        {
+          "name": "addresses",
+          "type_long": "ghidra.program.model.address.AddressSet",
+          "type_short": "AddressSet",
+          "comment": ""
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.util.bytesearch.AddressMatch\u003cT\u003e\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "searchRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.util.bytesearch.AddressMatch\u003cT\u003e\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "performSearch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cghidra.util.bytesearch.AddressMatch\u003cT\u003e\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "rotateBuffers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "populatePreSequenceForLookBehindPatterns",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "populatePostSequenceForPatternCompletion",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

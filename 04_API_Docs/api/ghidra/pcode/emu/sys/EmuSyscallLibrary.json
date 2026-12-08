@@ -1,0 +1,220 @@
+{
+  "name": "EmuSyscallLibrary",
+  "comment": "A library of system calls\n\nA system call library is a collection of p-code executable routines, invoked by a system call\ndispatcher. That dispatcher is represented by\n#emu_syscall(PcodeExecutor, PcodeUseropLibrary, PcodeOp, Varnode), and is exported as a\nSleigh userop. If this interface is \"mixed in\" with AnnotatedPcodeUseropLibrary, that\nuserop is automatically included in the userop library. The simplest means of implementing a\nsyscall library is probably via AnnotatedEmuSyscallUseropLibrary. It implements this\ninterface and extends AnnotatedPcodeUseropLibrary. In addition, it provides its own\nannotation system for exporting userops as system calls.",
+  "javadoc": "A library of system calls\n\u003cp\u003e\nA system call library is a collection of p-code executable routines, invoked by a system call\ndispatcher. That dispatcher is represented by\n{@link #emu_syscall(PcodeExecutor, PcodeUseropLibrary, PcodeOp, Varnode)}, and is exported as a\nSleigh userop. If this interface is \"mixed in\" with {@link AnnotatedPcodeUseropLibrary}, that\nuserop is automatically included in the userop library. The simplest means of implementing a\nsyscall library is probably via {@link AnnotatedEmuSyscallUseropLibrary}. It implements this\ninterface and extends {@link AnnotatedPcodeUseropLibrary}. In addition, it provides its own\nannotation system for exporting userops as system calls.\n@param \u003cT\u003e the type of data processed by the system calls, typically {@code byte[]}",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.exec.PcodeUseropLibrary"
+  ],
+  "fields": [
+    {
+      "name": "SYSCALL_SPACE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"syscall\""
+    },
+    {
+      "name": "SYSCALL_CONVENTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"syscall\""
+    },
+    {
+      "name": "FALLBACK_EMU_SYSCALL",
+      "comment": "The Sleigh code to defer to run-time system call resolution",
+      "javadoc": "The Sleigh code to defer to run-time system call resolution",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.pcode.exec.SleighPcodeUseropDefinition",
+      "type_short": "SleighPcodeUseropDefinition",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "loadSyscallNumberMap",
+      "comment": "Derive a syscall number to name map from the specification in a given file.",
+      "javadoc": "Derive a syscall number to name map from the specification in a given file.\n@param dataFileName the file name to be found in a modules data directory\n@return the map\n@throws IOException if the file could not be read",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataFileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the file name to be found in a modules data directory"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "the map"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the file could not be read"
+        }
+      ]
+    },
+    {
+      "name": "loadSyscallFunctionMap",
+      "comment": "Scrape functions from the given program\u0027s \"syscall\" space.",
+      "javadoc": "Scrape functions from the given program\u0027s \"syscall\" space.\n@param program the program\n@return a map of syscall number to function",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.program.model.listing.Function\u003e",
+        "type_short": "Map",
+        "comment": "a map of syscall number to function"
+      },
+      "throws": []
+    },
+    {
+      "name": "loadSyscallNumberMap",
+      "comment": "Derive a syscall number to name map by scraping functions in the program\u0027s \"syscall\" space.",
+      "javadoc": "Derive a syscall number to name map by scraping functions in the program\u0027s \"syscall\" space.\n@param program the program, likely analyzed for system calls already\n@return the map",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program, likely analyzed for system calls already"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "the map"
+      },
+      "throws": []
+    },
+    {
+      "name": "loadSyscallConventionMap",
+      "comment": "Derive a syscall number to calling convention map by scraping functions in the program\u0027s\n\"syscall\" space.",
+      "javadoc": "Derive a syscall number to calling convention map by scraping functions in the program\u0027s\n\"syscall\" space.\n@param program the program whose \"syscall\" space to scrape\n@return the map of syscall number to calling convention",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program whose \"syscall\" space to scrape"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.program.model.lang.PrototypeModel\u003e",
+        "type_short": "Map",
+        "comment": "the map of syscall number to calling convention"
+      },
+      "throws": []
+    },
+    {
+      "name": "emu_rt_syscall",
+      "comment": "A Java-callback implementation of \"emu_syscall\" that reads the syscall number and dispatches\nto the appropriate system call implementation at run time.\n\nThis is the normal behavior for the interpretation-based p-code emulator anyway. However, for\nan execution engine that attempts to resolve system calls \"just in time,\" it may be necessary\nto explicitly defer to this implementation to prevent any further attempt to resolve the\nsystem call, when it becomes impossible to do so.",
+      "javadoc": "A Java-callback implementation of \"emu_syscall\" that reads the syscall number and dispatches\nto the appropriate system call implementation at run time.\n\u003cp\u003e\nThis is the normal behavior for the interpretation-based p-code emulator anyway. However, for\nan execution engine that attempts to resolve system calls \"just in time,\" it may be necessary\nto explicitly defer to this implementation to prevent any further attempt to resolve the\nsystem call, when it becomes impossible to do so.\n@param executor the executor\n@param library the p-code userop library (often including exported system calls)\n@param syscallNumber the system call number",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "executor",
+          "type_long": "ghidra.pcode.exec.PcodeExecutor\u003cT\u003e",
+          "type_short": "PcodeExecutor",
+          "comment": "the executor"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the p-code userop library (often including exported system calls)"
+        },
+        {
+          "name": "syscallNumber",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the system call number"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "emu_syscall",
+      "comment": "The entry point for executing a system call on the given executor\n\nThe executor\u0027s state must already be prepared according to the relevant system calling\nconventions. The extended or composed library must provide the \"syscall\" and/or other\nrelevant userops defined in the Sleigh. That \"syscall\" userop should invoke this userop,\npassing the system call number then place the result where it belongs according to the target\nABI.",
+      "javadoc": "The entry point for executing a system call on the given executor\n\u003cp\u003e\nThe executor\u0027s state must already be prepared according to the relevant system calling\nconventions. The extended or composed library must provide the \"syscall\" and/or other\nrelevant userops defined in the Sleigh. That \"syscall\" userop should invoke this userop,\npassing the system call number then place the result where it belongs according to the target\nABI.\n@param executor the executor\n@param library the library\n@param op the callother userop\n@param syscallNumber the varnode containing the syscall number\n@implNote At run time, the logic here will do exactly as it says. For the\n          interpretation-based emulator, nothing special happens. We read the system call\n          number and defer to {@link #emu_rt_syscall}, which looks it up and executes it. The\n          try-catch for {@link ConcretionError} appears totally useless.\n          \u003cp\u003e\n          For the JIT-accelerated emulator, things are more interesting. Because\n          {@link PcodeUserop#canInline()} is set here, we receive this callback during the\n          decode phase of the translation. We read the system call number and defer to\n          {@link #emu_rt_syscall} as before. (Note that {@link PcodeUserop#canInline()} being\n          false does not prevent us from invoking it from Java, even though the engine is\n          currently trying to inline us.) The try-catch thus protects the attempt to\n          concretize the syscall number. During decode, {@code T :\u003d }{@link MaskedBytes}, so\n          if the syscall turns out to be a constant (which it often does), then we can\n          dispatch it at decode time. That syscall (or at least the logic that reads\n          arguments and stores the result) can thus be inlined. If concretization fails, then\n          we fall back to invoking {#emu_rt_syscall} at run time.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "executor",
+          "type_long": "ghidra.pcode.exec.PcodeExecutor\u003cT\u003e",
+          "type_short": "PcodeExecutor",
+          "comment": "the executor"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the callother userop"
+        },
+        {
+          "name": "syscallNumber",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode containing the syscall number"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSyscalls",
+      "comment": "Get the map of syscalls by number\n\nNote this method will be invoked for every interpreted syscall, so it should be a simple\naccessor. Any computations needed to create the map should be done ahead of time.",
+      "javadoc": "Get the map of syscalls by number\n\u003cp\u003e\nNote this method will be invoked for every interpreted syscall, so it should be a simple\naccessor. Any computations needed to create the map should be done ahead of time.\n@return the system call map",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.pcode.emu.sys.EmuSyscallLibrary.EmuSyscallDefinition\u003cT\u003e\u003e",
+        "type_short": "Map",
+        "comment": "the system call map"
+      },
+      "throws": []
+    }
+  ]
+}

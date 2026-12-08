@@ -1,0 +1,1393 @@
+{
+  "name": "DataTypeUtilities",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "cPrimitiveNameMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.data.DataType\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "cTypedefBuiltInNameRemap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.data.DataType\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "BASE_DATATYPE_CONFLICT_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "DATATYPE_POINTER_ARRAY_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "NAMESPACE_PATH_INDEX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "PARENT_NAMESPACE_PATH_INDEX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "DATATYPE_CATEGORY_PATH_LENGTH_COMPARATOR",
+      "comment": "Compare datatype category path lengths for sorting shortest path first.\nTie-breaker based on path name sort.\nRationale is to provide some deterministic datatype selection behavior and\nto allow duplicates within a hierarchical organization to prefer the short\npath to reduce bad namespace matches.",
+      "javadoc": "Compare datatype category path lengths for sorting shortest path first.\nTie-breaker based on path name sort.\nRationale is to provide some deterministic datatype selection behavior and\nto allow duplicates within a hierarchical organization to prefer the short\npath to reduce bad namespace matches.",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Comparator\u003cghidra.program.model.data.DataType\u003e",
+      "type_short": "Comparator",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypedefReplacement",
+      "comment": "Get a BuiltIn TypeDef replacement, if one exists, for the specified fabricated \ntypedef.  It is important that the supplied typedef has the correct target \nDataTypeManager and associated DataOrganization so that a proper replacement \nverification may be performed.\n\nThis method is intended to be used by parsers prior to resolving or applying a fabricated\nfixed-length typedef to allow a portable implementation to be used in its place.  If one\nexists, this ensures that its size will not change when moving between different architectures.",
+      "javadoc": "Get a BuiltIn {@link TypeDef} replacement, if one exists, for the specified fabricated \ntypedef.  It is important that the supplied typedef has the correct target \n{@link DataTypeManager} and associated {@link DataOrganization} so that a proper replacement \nverification may be performed.\n\u003cp\u003e\nThis method is intended to be used by parsers prior to resolving or applying a fabricated\nfixed-length typedef to allow a portable implementation to be used in its place.  If one\nexists, this ensures that its size will not change when moving between different architectures.\n@param typedef {@link TypeDef} data type to consider for replacement\n@param enforceSizeMatch if true, size of replacement must match specified typedef\n@return replacement data type or the original typedef if a replacement was not found\n@throws IllegalArgumentException if typedef was not constructed or cloned for a specific\ndata type manager.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "typedef",
+          "type_long": "ghidra.program.model.data.TypeDef",
+          "type_short": "TypeDef",
+          "comment": "TypeDef data type to consider for replacement"
+        },
+        {
+          "name": "enforceSizeMatch",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, size of replacement must match specified typedef"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "replacement data type or the original typedef if a replacement was not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValidReplacement",
+      "comment": "Get valid typedef replacement",
+      "javadoc": "Get valid typedef replacement\n@param typedef typedef to be replaced (should not reference another typedef)\n@param enforceSizeMatch if true size of replacement must match specified typedef\n@param dtm data type manager\n@return replacement data type or the null if a replacement was not found",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "typedef",
+          "type_long": "ghidra.program.model.data.TypeDef",
+          "type_short": "TypeDef",
+          "comment": "typedef to be replaced (should not reference another typedef)"
+        },
+        {
+          "name": "enforceSizeMatch",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true size of replacement must match specified typedef"
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "data type manager"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "replacement data type or the null if a replacement was not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getContainedDataTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.program.model.data.DataType\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDirectContainedDatatypes",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.DataType\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSecondPartOfFirst",
+      "comment": "Check to see if the second data type is the same as the first data type or is part of it.\n\nNote: pointers to the second data type are references and therefore are not considered to be\npart of the first and won\u0027t cause true to be returned. If you pass a pointer to this method\nfor the first or second parameter, it will return false.",
+      "javadoc": "Check to see if the second data type is the same as the first data type or is part of it.\n\u003cbr\u003e\nNote: pointers to the second data type are references and therefore are not considered to be\npart of the first and won\u0027t cause true to be returned. If you pass a pointer to this method\nfor the first or second parameter, it will return false.\n@param firstDataType the data type whose components or base type should be checked to see if\n           the second data type is part of it.\n@param secondDataType the data type to be checked for in the first data type.\n@return true if the second data type is the first data type or is part of it.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "firstDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the data type whose components or base type should be checked to see if\n           the second data type is part of it."
+        },
+        {
+          "name": "secondDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the data type to be checked for in the first data type."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the second data type is the first data type or is part of it."
+      },
+      "throws": []
+    },
+    {
+      "name": "checkAncestry",
+      "comment": "This method throws an exception if the indicated component data type is an ancestor of\nthe specified dataType (i.e., the specified component data type has a component or\nsub-component containing the specified dataType).",
+      "javadoc": "This method throws an exception if the indicated component data type is an ancestor of\nthe specified dataType (i.e., the specified component data type has a component or\nsub-component containing the specified dataType).\n@param dataType the data type\n@param componentDataType component data type\n@throws DataTypeDependencyException if ancestry check fails",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the data type"
+        },
+        {
+          "name": "componentDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "component data type"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.data.DataTypeDependencyException",
+          "type_short": "DataTypeDependencyException",
+          "comment": "if ancestry check fails"
+        }
+      ]
+    },
+    {
+      "name": "checkValidReplacement",
+      "comment": "Check if the specified replacement data type pair is invalid.",
+      "javadoc": "Check if the specified replacement data type pair is invalid.\n@param replacedDt existing data type being replaced\n@param replacementDt replacement data type\n@throws IllegalArgumentException if an invalid replaced/replacement data type pair is specified.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "replacedDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "existing data type being replaced"
+        },
+        {
+          "name": "replacementDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "replacement data type"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if an invalid replaced/replacement data type pair is specified."
+        }
+      ]
+    },
+    {
+      "name": "checkValidReplacementDataType",
+      "comment": "Validate the replacement data type.  Certain data types are not permitted\nto participate in a replacement including a FactoryDataType, Dynamic or\nBitFieldDataType.",
+      "javadoc": "Validate the replacement data type.  Certain data types are not permitted\nto participate in a replacement including a {@link FactoryDataType}, {@link Dynamic} or\n{@link BitFieldDataType}.\n@param dataType data type to be checked\n@throws IllegalArgumentException if an invalid datatype is specified.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "data type to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkForInvalidFunctionDefinitionReplacement",
+      "comment": "Determine if the replacement data type pair represents an invalid function definition \nreplacement.",
+      "javadoc": "Determine if the replacement data type pair represents an invalid function definition \nreplacement.\n@param replacedDt replaced data type to be replaced\n@param replacementDt new replacement data type\n@throws IllegalArgumentException if an invalid replaced/replacement data type pair is specified.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "replacedDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "replaced data type to be replaced"
+        },
+        {
+          "name": "replacementDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "new replacement data type"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if an invalid replaced/replacement data type pair is specified."
+        }
+      ]
+    },
+    {
+      "name": "isSameDataType",
+      "comment": "Returns true if the two dataTypes have the same sourceArchive and the same UniversalID",
+      "javadoc": "Returns true if the two dataTypes have the same sourceArchive and the same UniversalID\n@param dataType1 first data type\n@param dataType2 second data type\n@return true if types correspond to the same type from a source archive",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType1",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "first data type"
+        },
+        {
+          "name": "dataType2",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "second data type"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if types correspond to the same type from a source archive"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSameOrEquivalentDataType",
+      "comment": "Returns true if two dataTypes have the same sourceArchive and the same UniversalID OR are\nequivalent",
+      "javadoc": "Returns true if two dataTypes have the same sourceArchive and the same UniversalID OR are\nequivalent\n@param dataType1 first data type (if invoked by DB object or manager, this argument must\n           correspond to the DataTypeDB).\n@param dataType2 second data type\n@return true if types correspond to the same type from a source archive or they are\n        equivelent, otherwise false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType1",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "first data type (if invoked by DB object or manager, this argument must\n           correspond to the DataTypeDB)."
+        },
+        {
+          "name": "dataType2",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "second data type"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if types correspond to the same type from a source archive or they are\n        equivelent, otherwise false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSameKindDataType",
+      "comment": "Determine if two dataTypes are the same kind of datatype without considering naming or\ncomponent makeup.  The use of Typedefs is ignored and stripped away for comparison.\nThis method also ignores details about most built-in types, pointers and arrays\n(e.g., number of elements or size).  Implementations of the following abstract classes\nwill be treated as the same kind as another datatype which extends the same abstract\nclass:\n\nAbstractIntegerDataType\nAbstractFloatDataType\nAbstractStringDataType\n\n Other uses of BuiltInDataType must match the specific implementation class.",
+      "javadoc": "Determine if two dataTypes are the same kind of datatype without considering naming or\ncomponent makeup.  The use of Typedefs is ignored and stripped away for comparison.\nThis method also ignores details about most built-in types, pointers and arrays\n(e.g., number of elements or size).  Implementations of the following abstract classes\nwill be treated as the same kind as another datatype which extends the same abstract\nclass:\n\u003cul\u003e\n\u003cli\u003e{@link AbstractIntegerDataType}\u003c/li\u003e\n\u003cli\u003e{@link AbstractFloatDataType}\u003c/li\u003e\n\u003cli\u003e{@link AbstractStringDataType}\u003c/li\u003e\n\u003c/ul\u003e\n Other uses of {@link BuiltInDataType} must match the specific implementation class.\n@param dataType1 first data type\n@param dataType2 second data type\n@return true if the two dataTypes are the same basic kind else false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType1",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "first data type"
+        },
+        {
+          "name": "dataType2",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "second data type"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the two dataTypes are the same basic kind else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSameKindBuiltInDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataType1",
+          "type_long": "ghidra.program.model.data.BuiltInDataType",
+          "type_short": "BuiltInDataType",
+          "comment": ""
+        },
+        {
+          "name": "dataType2",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBaseDataType",
+      "comment": "Get the base data type for the specified data type stripping away pointers and arrays only. A\nnull will be returned for a default pointer.",
+      "javadoc": "Get the base data type for the specified data type stripping away pointers and arrays only. A\nnull will be returned for a default pointer.\n@param dt the data type whose base data type is to be determined.\n@return the base data type (may be null for default pointer).",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the data type whose base data type is to be determined."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "the base data type (may be null for default pointer)."
+      },
+      "throws": []
+    },
+    {
+      "name": "getArrayBaseDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArrayBaseElementLength",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArrayElementLengthForDynamic",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArrayDimensions",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        },
+        {
+          "name": "showBaseSizeForDynamics",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDisplayName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        },
+        {
+          "name": "showBaseSizeForDynamics",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMnemonic",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "arrayDt",
+          "type_long": "ghidra.program.model.data.Array",
+          "type_short": "Array",
+          "comment": ""
+        },
+        {
+          "name": "showBaseSizeForDynamics",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeCategoryPath",
+      "comment": "Create a data type category path derived from the specified namespace and rooted from the\nspecified baseCategory",
+      "javadoc": "Create a data type category path derived from the specified namespace and rooted from the\nspecified baseCategory\n@param baseCategory category path from which to root the namespace-base path\n@param namespace the namespace\n@return namespace derived category path",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "baseCategory",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": "category path from which to root the namespace-base path"
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "the namespace"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": "namespace derived category path"
+      },
+      "throws": []
+    },
+    {
+      "name": "findExistingClassStruct",
+      "comment": "Find the structure data type which corresponds to the specified class namespace\nwithin the specified data type manager.\nThe structure must utilize a namespace-based category path, however,\nthe match criteria can be fuzzy and relies primarily on the full class namespace.\nA properly named class structure must reside within a category whose trailing\npath either matches the class namespace or the class-parent\u0027s namespace.\nPreference is given to it residing within the class-parent\u0027s namespace.",
+      "javadoc": "Find the structure data type which corresponds to the specified class namespace\nwithin the specified data type manager.\nThe structure must utilize a namespace-based category path, however,\nthe match criteria can be fuzzy and relies primarily on the full class namespace.\nA properly named class structure must reside within a category whose trailing\npath either matches the class namespace or the class-parent\u0027s namespace.\nPreference is given to it residing within the class-parent\u0027s namespace.\n@param dataTypeManager data type manager which should be searched.\n@param classNamespace class namespace\n@return existing structure which resides within matching category.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "data type manager which should be searched."
+        },
+        {
+          "name": "classNamespace",
+          "type_long": "ghidra.program.model.listing.GhidraClass",
+          "type_short": "GhidraClass",
+          "comment": "class namespace"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": "existing structure which resides within matching category."
+      },
+      "throws": []
+    },
+    {
+      "name": "findDataType",
+      "comment": "Attempt to find the data type whose dtName and specified namespace match a stored data type\nwithin the specified dataTypeManager. The first match which satisfies the category path\nrequirement will be returned.  If a non-root namespace is specified the datatype\u0027s trailing\ncategory path must match the specified namespace path.",
+      "javadoc": "Attempt to find the data type whose dtName and specified namespace match a stored data type\nwithin the specified dataTypeManager. The first match which satisfies the category path\nrequirement will be returned.  If a non-root namespace is specified the datatype\u0027s trailing\ncategory path must match the specified namespace path.\n@param dataTypeManager data type manager\n@param namespace namespace associated with dtName (null indicates no namespace constraint)\n@param dtName name of data type\n@param classConstraint optional data type interface constraint (e.g., Structure), or null\n@return best matching data type",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "data type manager"
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "namespace associated with dtName (null indicates no namespace constraint)"
+        },
+        {
+          "name": "dtName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of data type"
+        },
+        {
+          "name": "classConstraint",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "optional data type interface constraint (e.g., Structure), or null"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "best matching data type"
+      },
+      "throws": []
+    },
+    {
+      "name": "findNamespaceQualifiedDataType",
+      "comment": "Attempt to find the data type whose dtNameWithNamespace match a stored data type within the\nspecified dataTypeManager. The namespace will be used in checking data type parent categories.\nNOTE: name parsing assumes :: namespace delimiter which can be thrown off if name includes\ntemplate information which could contain namespaces (see SymbolPathParser#parse(String)).",
+      "javadoc": "Attempt to find the data type whose dtNameWithNamespace match a stored data type within the\nspecified dataTypeManager. The namespace will be used in checking data type parent categories.\nNOTE: name parsing assumes :: namespace delimiter which can be thrown off if name includes\ntemplate information which could contain namespaces (see {@link SymbolPathParser#parse(String)}).\n@param dataTypeManager data type manager\n@param dtNameWithNamespace name of data type qualified with namespace (e.g.,\n           ns1::ns2::dtname)\n@param classConstraint optional data type interface constraint (e.g., Structure), or null\n@return best matching data type",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "data type manager"
+        },
+        {
+          "name": "dtNameWithNamespace",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of data type qualified with namespace (e.g.,\n           ns1::ns2::dtname)"
+        },
+        {
+          "name": "classConstraint",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "optional data type interface constraint (e.g., Structure), or null"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "best matching data type"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCPrimitiveDataType",
+      "comment": "Return the appropriate datatype for a given C primitive datatype name.",
+      "javadoc": "Return the appropriate datatype for a given C primitive datatype name.\n@param dataTypeName the datatype name (e.g. \"unsigned int\", \"long long\")\n@return the appropriate datatype for a given C primitive datatype name.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the datatype name (e.g. \"unsigned int\", \"long long\")"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "the appropriate datatype for a given C primitive datatype name."
+      },
+      "throws": []
+    },
+    {
+      "name": "getRelativeCategoryPaths",
+      "comment": "Get relative/partial category paths which corresponds to a specified namespace.\nAny Library namespace will be ignored and treated like the global namespace\nwhen generating a related category path. An empty string will be returned for the\nglobal namespace.",
+      "javadoc": "Get relative/partial category paths which corresponds to a specified namespace.\nAny {@link Library} namespace will be ignored and treated like the global namespace\nwhen generating a related category path. An empty string will be returned for the\nglobal namespace.\n@param namespace data type namespace\n@return partial two-element array with category path for namespace [NAMESPACE_PATH_INDEX]\nand parent-namespace [PARENT_NAMESPACE_PATH_INDEX].\nA null is returned if namespace is null or the root/global namespace.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "data type namespace"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String[]",
+        "type_short": "java.lang.String[]",
+        "comment": "partial two-element array with category path for namespace [NAMESPACE_PATH_INDEX]\nand parent-namespace [PARENT_NAMESPACE_PATH_INDEX].\nA null is returned if namespace is null or the root/global namespace."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCategoryMatchType",
+      "comment": "Namespace category matcher.  Only those datatypes contained within a catgeory\nwhose trailing category path matches the specified namespacePath will be considered\na possible match.  If the namespacePath is empty array all category paths will\nbe considered a match with preference given to the root category.",
+      "javadoc": "Namespace category matcher.  Only those datatypes contained within a catgeory\nwhose trailing category path matches the specified namespacePath will be considered\na possible match.  If the namespacePath is empty array all category paths will\nbe considered a match with preference given to the root category.\n@param categoryPath datatype category path\n@param namespacePath namespace path\n@return {@link CategoryMatchType#PREFERRED} if namespace match found, {@link CategoryMatchType#SECONDARY}\nif no namespace constraint specified else {@link CategoryMatchType#NONE} if namespace constraint not\nsatisfied.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "categoryPath",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": "datatype category path"
+        },
+        {
+          "name": "namespacePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "namespace path"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.data.DataTypeUtilities.CategoryMatchType",
+        "type_short": "CategoryMatchType",
+        "comment": "CategoryMatchType#PREFERRED if namespace match found, CategoryMatchType#SECONDARY\nif no namespace constraint specified else CategoryMatchType#NONE if namespace constraint not\nsatisfied."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCategoryMatchType",
+      "comment": "Namespace category matcher.",
+      "javadoc": "Namespace category matcher.\n@param categoryPath datatype category path\n@param namespacePaths namespace paths constraint or null for no namespace.  This value should\nbe obtained from the {@link #getRelativeCategoryPaths(Namespace)} method.\n@param parentNamespacePreferred if true matching on parent namespace is\nenabled and preferred over match on actual namespace.  This is used for\nclass structure searching.\n@return {@link CategoryMatchType#PREFERRED} is returned if parentNamespacePreferred is true\nand category path matches on parent-namespace or parentNamespacePreferred is false\nand category path matches on namespace.  {@link CategoryMatchType#SECONDARY} is returned\nif parentNamespacePreferred is true and category path matches on namespace.  Otherwise\n{@link CategoryMatchType#NONE} is returned.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "categoryPath",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": "datatype category path"
+        },
+        {
+          "name": "namespacePaths",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": "namespace paths constraint or null for no namespace.  This value should\nbe obtained from the #getRelativeCategoryPaths(Namespace) method."
+        },
+        {
+          "name": "parentNamespacePreferred",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true matching on parent namespace is\nenabled and preferred over match on actual namespace.  This is used for\nclass structure searching."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.data.DataTypeUtilities.CategoryMatchType",
+        "type_short": "CategoryMatchType",
+        "comment": "CategoryMatchType#PREFERRED is returned if parentNamespacePreferred is true\nand category path matches on parent-namespace or parentNamespacePreferred is false\nand category path matches on namespace.  CategoryMatchType#SECONDARY is returned\nif parentNamespacePreferred is true and category path matches on namespace.  Otherwise\nCategoryMatchType#NONE is returned."
+      },
+      "throws": []
+    },
+    {
+      "name": "getPreferredRootNamespaceCategoryPath",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAssignableDataType",
+      "comment": "Get the specified datatype by full path and return only if its type corresponds to class\nconstraint if specified.",
+      "javadoc": "Get the specified datatype by full path and return only if its type corresponds to class\nconstraint if specified.\n@param \u003cT\u003e A standard interface which extends {@link DataType} (e.g., {@link Structure}).\n@param dataTypeManager datatype manager to query\n@param rootPath root category path\n@param namespacePath an optional namespace path to be checked under rootPath.\nIf null or empty the rootPath will be checked for dtName.\n@param dtName datatype name\n@param classConstraint datatype class constraint (optional, may be null)\n@return datatype which corresponds to specified path or null if not found",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "datatype manager to query"
+        },
+        {
+          "name": "rootPath",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": "root category path"
+        },
+        {
+          "name": "namespacePath",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": "an optional namespace path to be checked under rootPath.\nIf null or empty the rootPath will be checked for dtName."
+        },
+        {
+          "name": "dtName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "datatype name"
+        },
+        {
+          "name": "classConstraint",
+          "type_long": "java.lang.Class\u003c? extends ghidra.program.model.data.DataType\u003e",
+          "type_short": "Class",
+          "comment": "datatype class constraint (optional, may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "datatype which corresponds to specified path or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAssignableDataType",
+      "comment": "Get the specified datatype by name and category and return only if its type\ncorresponds to an class constraint if specified.",
+      "javadoc": "Get the specified datatype by name and category and return only if its type\ncorresponds to an class constraint if specified.\n@param \u003cT\u003e A standard interface which extends {@link DataType} (e.g., {@link Structure}).\n@param category datatype category to query\n@param dtName datatype name\n@param classConstraint datatype class constraint (optional, may be null)\n@return datatype which corresponds to specified path or null if not found",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "category",
+          "type_long": "ghidra.program.model.data.Category",
+          "type_short": "Category",
+          "comment": "datatype category to query"
+        },
+        {
+          "name": "dtName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "datatype name"
+        },
+        {
+          "name": "classConstraint",
+          "type_long": "java.lang.Class\u003c? extends ghidra.program.model.data.DataType\u003e",
+          "type_short": "Class",
+          "comment": "datatype class constraint (optional, may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "datatype which corresponds to specified path or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findPreferredDataType",
+      "comment": "Perform a preferred category namespace qualified datatype search using\ncategory path supplied by Program#getPreferredRootNamespaceCategoryPath().\nAny Library namespace will be ignored and treated like the global namespace\nwhen generating a related category path.  This method only applies to\nProgramBasedDataTypeManager and will always return null for other\ndatatype managers.",
+      "javadoc": "Perform a preferred category namespace qualified datatype search using\ncategory path supplied by {@link Program#getPreferredRootNamespaceCategoryPath()}.\nAny {@link Library} namespace will be ignored and treated like the global namespace\nwhen generating a related category path.  This method only applies to\n{@link ProgramBasedDataTypeManager} and will always return null for other\ndatatype managers.\n@param dataTypeManager datatype manager\n@param namespace namespace constraint or null for no namespace.\n@param dtName datatype name\n@param classConstraint type of datatype by its interface class (e.g., {@link Structure}).\n@param parentNamespacePreferred if true matching on parent namespace is \nenabled and preferred over match on actual namespace.  This is relevant for\nclass structure searching.\n@return preferred datatype match if found",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "datatype manager"
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "namespace constraint or null for no namespace."
+        },
+        {
+          "name": "dtName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "datatype name"
+        },
+        {
+          "name": "classConstraint",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "type of datatype by its interface class (e.g., Structure)."
+        },
+        {
+          "name": "parentNamespacePreferred",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true matching on parent namespace is \nenabled and preferred over match on actual namespace.  This is relevant for\nclass structure searching."
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "preferred datatype match if found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findDataType",
+      "comment": "Perform a namespace qualified datatype search.",
+      "javadoc": "Perform a namespace qualified datatype search.\n@param dataTypeManager datatype manager\n@param dtName datatype name\n@param classConstraint type of datatype by its interface class (e.g., {@link Structure}).\n@param categoryMatcher responsible for evaluating the category path\nfor a possible match with a namespace constraint.\n@return The first {@link CategoryMatchType#PREFERRED} match will be\nreturned if found.  If none are {@link CategoryMatchType#PREFERRED}, the first\n{@link CategoryMatchType#SECONDARY} match will be returned.  Otherwise null is returned.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "datatype manager"
+        },
+        {
+          "name": "dtName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "datatype name"
+        },
+        {
+          "name": "classConstraint",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "type of datatype by its interface class (e.g., Structure)."
+        },
+        {
+          "name": "categoryMatcher",
+          "type_long": "ghidra.program.database.data.DataTypeUtilities.NamespaceMatcher",
+          "type_short": "NamespaceMatcher",
+          "comment": "responsible for evaluating the category path\nfor a possible match with a namespace constraint."
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "The first CategoryMatchType#PREFERRED match will be\nreturned if found.  If none are CategoryMatchType#PREFERRED, the first\nCategoryMatchType#SECONDARY match will be returned.  Otherwise null is returned."
+      },
+      "throws": []
+    },
+    {
+      "name": "canHaveConflictName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPointerArrayDecorations",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dataTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNameWithoutConflict",
+      "comment": "Get the name of a data type with all conflict naming patterns removed.",
+      "javadoc": "Get the name of a data type with all conflict naming patterns removed.\n@param dataType data type\n@param includeCategoryPath if true, the category path will be included with the\nreturned name (e.g., /mypath/mydt) and any occurance of a forward slash within individual\npath components, including the data type name, will be escaped (e.g., {@code \"\\/\"}).\n@return name with optional category path included",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "data type"
+        },
+        {
+          "name": "includeCategoryPath",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the category path will be included with the\nreturned name (e.g., /mypath/mydt) and any occurance of a forward slash within individual\npath components, including the data type name, will be escaped (e.g., )."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name with optional category path included"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNameWithoutConflict",
+      "comment": "Get the name of a data type with all conflict naming patterns removed.",
+      "javadoc": "Get the name of a data type with all conflict naming patterns removed.\n@param dataTypeName data type name with optional category path included\n@return name with optional category path included",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "data type name with optional category path included"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name with optional category path included"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNameWithoutConflict",
+      "comment": "Get a datatype\u0027s name without conflict suffix.",
+      "javadoc": "Get a datatype\u0027s name without conflict suffix.\n@param dt datatype (pointer and array permitted)\n@return datatype\u0027s name without conflict suffix",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "datatype (pointer and array permitted)"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "datatype\u0027s name without conflict suffix"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBaseConflictValue",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "baseDataTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConflictValue",
+      "comment": "Get the conflict value string associated with a conflict datatype name.",
+      "javadoc": "Get the conflict value string associated with a conflict datatype name.\n@param dataType datatype to be checked\n@return conflict value:\n\u003col\u003e\n\u003cli\u003e-1: when type does not have a conflict name,\u003c/li\u003e\n\u003cli\u003e0: when conflict name does not have a number (i.e., {@code .conflict}), or\u003c/li\u003e\n\u003cli\u003ea positive value which corresponds to the conflict number in the name\n    (e.g., returns 2 for {@code .conflict2}).\u003c/li\u003e\n\u003c/ol\u003e",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "datatype to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "conflict value:\n\n-1: when type does not have a conflict name,\n0: when conflict name does not have a number (i.e., ), or\na positive value which corresponds to the conflict number in the name\n    (e.g., returns 2 for ).\n"
+      },
+      "throws": []
+    },
+    {
+      "name": "getConflictValue",
+      "comment": "Get the conflict value associated with a conflict datatype name.",
+      "javadoc": "Get the conflict value associated with a conflict datatype name.\n@param dataTypeName datatype name to be checked\n@return conflict value:\n\u003col\u003e\n\u003cli\u003e-1: when name is not have a conflict name,\u003c/li\u003e\n\u003cli\u003e0: when conflict name does not have a number (i.e., {@code .conflict}), or\u003c/li\u003e\n\u003cli\u003ea positive value which corresponds to the conflict number in the name\n    (e.g., returns 2 for {@code .conflict2}).\u003c/li\u003e\n\u003c/ol\u003e",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "datatype name to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "conflict value:\n\n-1: when name is not have a conflict name,\n0: when conflict name does not have a number (i.e., ), or\na positive value which corresponds to the conflict number in the name\n    (e.g., returns 2 for ).\n"
+      },
+      "throws": []
+    },
+    {
+      "name": "isConflictDataTypeName",
+      "comment": "Determine if the specified data type name is a conflict name.",
+      "javadoc": "Determine if the specified data type name is a conflict name.\n@param dataTypeName datatype name\n@return true if data type name is a conflict name.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "datatype name"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if data type name is a conflict name."
+      },
+      "throws": []
+    },
+    {
+      "name": "isConflictDataType",
+      "comment": "Determine if the specified data type has a conflict name.",
+      "javadoc": "Determine if the specified data type has a conflict name.\n@param dt datatype (pointer and array permitted)\n@return true if data type has a conflict name.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "datatype (pointer and array permitted)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if data type has a conflict name."
+      },
+      "throws": []
+    },
+    {
+      "name": "equalsIgnoreConflict",
+      "comment": "Compares two data type name strings to determine if they are equivalent names, ignoring\nconflict patterns present.",
+      "javadoc": "Compares two data type name strings to determine if they are equivalent names, ignoring\nconflict patterns present.\n@param name1 the first name\n@param name2 the second name\n@return true if the names are equivalent when conflict suffixes are ignored.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name1",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the first name"
+        },
+        {
+          "name": "name2",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the second name"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the names are equivalent when conflict suffixes are ignored."
+      },
+      "throws": []
+    },
+    {
+      "name": "supportsMerge",
+      "comment": "Returns true if there is a DataTypeMerger that can handle the given datatype. Currently, only structures\nunions, and enums are supported.",
+      "javadoc": "Returns true if there is a {@link DataTypeMerger} that can handle the given datatype. Currently, only structures\nunions, and enums are supported.\n@param dataType the dataType to check\n@return true if there is support for merging that dataType",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the dataType to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there is support for merging that dataType"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMerger",
+      "comment": "Convenience method for getting the appropriate datatype merger or throwing an exception\nif the two datatypes are not eligible to be merged.",
+      "javadoc": "Convenience method for getting the appropriate datatype merger or throwing an exception\nif the two datatypes are not eligible to be merged.\n@param dt1 the first datatype to be merged\n@param dt2 the second datatype to be merged\n@return A merger to be used to merge the two data types.\n@throws DataTypeMergeException if the two datatypes are not the same type or their type\nis not supported for merging",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt1",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the first datatype to be merged"
+        },
+        {
+          "name": "dt2",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the second datatype to be merged"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.data.merge.DataTypeMerger\u003c?\u003e",
+        "type_short": "DataTypeMerger",
+        "comment": "A merger to be used to merge the two data types."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.database.data.merge.DataTypeMergeException",
+          "type_short": "DataTypeMergeException",
+          "comment": "if the two datatypes are not the same type or their type\nis not supported for merging"
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "mergeToDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "selectedDt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.database.data.merge.DataTypeMergeException",
+          "type_short": "DataTypeMergeException",
+          "comment": ""
+        }
+      ]
+    }
+  ]
+}

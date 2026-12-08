@@ -1,0 +1,61 @@
+{
+  "name": "Pty",
+  "comment": "A pseudo-terminal\n\n\nA pseudo-terminal is essentially a two way pipe where one end acts as the parent, and the other\nacts as the child. The process opening the pseudo-terminal is given a handle to both ends. The\nchild end is generally given to a subprocess, possibly designating the pty as the controlling tty\nof a new session. This scheme is how, for example, an SSH daemon starts a new login shell. The\nshell is given the child end, and the parent end is presented to the SSH client.\n\n\nThis is more powerful than controlling a process via standard in and standard out. 1) Some\nprograms detect whether or not stdin/out/err refer to the controlling tty. For example, a program\nshould avoid prompting for passwords unless stdin is the controlling tty. Using a pty can provide\na controlling tty that is not necessarily controlled by a user. 2) Terminals have other\nproperties and can, e.g., send signals to the foreground process group (job) by sending special\ncharacters. Normal characters are passed to the child, but special characters may be interpreted\nby the terminal\u0027s line discipline. A rather common case is to send Ctrl-C (character\n003). Using stdin, the subprocess simply reads 003. With a properly-configured pty and session,\nthe subprocess is interrupted (sent SIGINT) instead.\n\n\nThis class opens a pseudo-terminal and presents both ends as individual handles. The parent end\nsimply provides an input and output stream. These are typical byte-oriented streams, except that\nthe data passes through the pty, subject to interpretation by the OS kernel. On Linux, this means\nthe pty will apply the configured line discipline. Consult the host OS documentation for special\ncharacter sequences.\n\n\nThe child end also provides the input and output streams, but it is uncommon to use them from the\nsame process. More likely, subprocess is launched in a new session, configuring the child as the\ncontrolling terminal. Thus, the child handle provides methods for obtaining the child pty file\nname and/or spawning a new session. Once spawned, the parent end is used to control the session.\n\n\nExample:\n\n\nPty pty \u003d factory.openpty();\npty.getChild().session(\"bash\");\n\nPrintWriter writer \u003d new PrintWriter(pty.getParent().getOutputStream());\nwriter.println(\"echo test\");\nBufferedReader reader \u003d\n\tnew BufferedReader(new InputStreamReader(pty.getParent().getInputStream()));\nSystem.out.println(reader.readLine());\nSystem.out.println(reader.readLine());\n\npty.close();\n",
+  "javadoc": "A pseudo-terminal\n\n\u003cp\u003e\nA pseudo-terminal is essentially a two way pipe where one end acts as the parent, and the other\nacts as the child. The process opening the pseudo-terminal is given a handle to both ends. The\nchild end is generally given to a subprocess, possibly designating the pty as the controlling tty\nof a new session. This scheme is how, for example, an SSH daemon starts a new login shell. The\nshell is given the child end, and the parent end is presented to the SSH client.\n\n\u003cp\u003e\nThis is more powerful than controlling a process via standard in and standard out. 1) Some\nprograms detect whether or not stdin/out/err refer to the controlling tty. For example, a program\nshould avoid prompting for passwords unless stdin is the controlling tty. Using a pty can provide\na controlling tty that is not necessarily controlled by a user. 2) Terminals have other\nproperties and can, e.g., send signals to the foreground process group (job) by sending special\ncharacters. Normal characters are passed to the child, but special characters may be interpreted\nby the terminal\u0027s \u003cem\u003eline discipline\u003c/em\u003e. A rather common case is to send Ctrl-C (character\n003). Using stdin, the subprocess simply reads 003. With a properly-configured pty and session,\nthe subprocess is interrupted (sent SIGINT) instead.\n\n\u003cp\u003e\nThis class opens a pseudo-terminal and presents both ends as individual handles. The parent end\nsimply provides an input and output stream. These are typical byte-oriented streams, except that\nthe data passes through the pty, subject to interpretation by the OS kernel. On Linux, this means\nthe pty will apply the configured line discipline. Consult the host OS documentation for special\ncharacter sequences.\n\n\u003cp\u003e\nThe child end also provides the input and output streams, but it is uncommon to use them from the\nsame process. More likely, subprocess is launched in a new session, configuring the child as the\ncontrolling terminal. Thus, the child handle provides methods for obtaining the child pty file\nname and/or spawning a new session. Once spawned, the parent end is used to control the session.\n\n\u003cp\u003e\nExample:\n\n\u003cpre\u003e\nPty pty \u003d factory.openpty();\npty.getChild().session(\"bash\");\n\nPrintWriter writer \u003d new PrintWriter(pty.getParent().getOutputStream());\nwriter.println(\"echo test\");\nBufferedReader reader \u003d\n\tnew BufferedReader(new InputStreamReader(pty.getParent().getInputStream()));\nSystem.out.println(reader.readLine());\nSystem.out.println(reader.readLine());\n\npty.close();\n\u003c/pre\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.lang.AutoCloseable"
+  ],
+  "fields": [],
+  "methods": [
+    {
+      "name": "getParent",
+      "comment": "Get a handle to the parent side of the pty",
+      "javadoc": "Get a handle to the parent side of the pty\n@return the parent handle",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pty.PtyParent",
+        "type_short": "PtyParent",
+        "comment": "the parent handle"
+      },
+      "throws": []
+    },
+    {
+      "name": "getChild",
+      "comment": "Get a handle to the child side of the pty",
+      "javadoc": "Get a handle to the child side of the pty\n@return the child handle",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pty.PtyChild",
+        "type_short": "PtyChild",
+        "comment": "the child handle"
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "Closes both ends of the pty\n\n\nThis only closes this process\u0027s handles to the pty. For the parent end, this should be the\nonly process with a handle. The child end may be opened by any number of other processes.\nMore than likely, however, those processes will terminate once the parent end is closed,\nsince reads or writes on the child will produce EOF or an error.",
+      "javadoc": "Closes both ends of the pty\n\n\u003cp\u003e\nThis only closes this process\u0027s handles to the pty. For the parent end, this should be the\nonly process with a handle. The child end may be opened by any number of other processes.\nMore than likely, however, those processes will terminate once the parent end is closed,\nsince reads or writes on the child will produce EOF or an error.\n@throws IOException if an I/O error occurs",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an I/O error occurs"
+        }
+      ]
+    }
+  ]
+}

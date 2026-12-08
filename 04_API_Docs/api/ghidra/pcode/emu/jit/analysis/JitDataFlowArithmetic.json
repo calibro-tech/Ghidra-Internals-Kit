@@ -1,0 +1,880 @@
+{
+  "name": "JitDataFlowArithmetic",
+  "comment": "A p-code arithmetic for interpreting p-code and constructing a use-def graph\n\nThis is used for intra-block data flow analysis. We leverage the same API as is used for concrete\np-code interpretation, but we use it for an abstraction. The type of the interpretation is\nJitVal, which can consist of constants and variables in the use-def graph. The\narithmetic must be provided to the JitDataFlowExecutor. The intra-block portions of the\nuse-def graph are populated as each block is interpreted by the executor.\n\nThe general strategy for each of the arithmetic operations is to 1) generate the output SSA\nvariable for the op, 2) generate the op node for the generated output and given inputs, 3) enter\nthe op into the use-def graph as the definition of its output, 4) record the inputs and used by\nthe new op, and finally 5) return the generated output.\n\nThere should only need to be one of these per data flow model, not per block.",
+  "javadoc": "A p-code arithmetic for interpreting p-code and constructing a use-def graph\n\u003cp\u003e\nThis is used for intra-block data flow analysis. We leverage the same API as is used for concrete\np-code interpretation, but we use it for an abstraction. The type of the interpretation is\n{@code T:\u003d}{@link JitVal}, which can consist of constants and variables in the use-def graph. The\narithmetic must be provided to the {@link JitDataFlowExecutor}. The intra-block portions of the\nuse-def graph are populated as each block is interpreted by the executor.\n\u003cp\u003e\nThe general strategy for each of the arithmetic operations is to 1) generate the output SSA\nvariable for the op, 2) generate the op node for the generated output and given inputs, 3) enter\nthe op into the use-def graph as the definition of its output, 4) record the inputs and used by\nthe new op, and finally 5) return the generated output.\n\u003cp\u003e\nThere should only need to be one of these per data flow model, not per block.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.exec.PcodeArithmetic"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "OB_SUBPIECE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.pcode.opbehavior.OpBehaviorSubpiece",
+      "type_short": "OpBehaviorSubpiece",
+      "constant_value": null
+    },
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "endian",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Endian",
+      "type_short": "Endian",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the arithmetic",
+      "javadoc": "Construct the arithmetic\n@param context the analysis context\n@param dfm the owning data flow model",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the owning data flow model"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomain",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEndian",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Endian",
+        "type_short": "Endian",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "truncVnFromRight",
+      "comment": "Remove the given number of bytes from the higher-offset end of the varnode",
+      "javadoc": "Remove the given number of bytes from the higher-offset end of the varnode\n@param vn the varnode\n@param amt the number of bytes to remove\n@return the resulting varnode",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        },
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to remove"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the resulting varnode"
+      },
+      "throws": []
+    },
+    {
+      "name": "truncFromRight",
+      "comment": "Remove  bytes from the right of the varnode.\n\n\"Right\" is considered with respect to the machine endianness. If it is little endian, then\nthe byte are shaved from the left of the value. This should be used when getting\nvalues from the state to remove pieces from off-cut values. It should be applied before the\npieces are ordered according to machine endianness.",
+      "javadoc": "Remove {@code amt} bytes from the right of the \u003cem\u003evarnode\u003c/em\u003e.\n\u003cp\u003e\n\"Right\" is considered with respect to the machine endianness. If it is little endian, then\nthe byte are shaved from the \u003cem\u003eleft\u003c/em\u003e of the value. This should be used when getting\nvalues from the state to remove pieces from off-cut values. It should be applied before the\npieces are ordered according to machine endianness.\n@param in1Vn the varnode representing the input\n@param amt the number of bytes to remove\n@param in1 the input (really a value read from the state)\n@return the resulting value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "in1Vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode representing the input"
+        },
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to remove"
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input (really a value read from the state)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the resulting value"
+      },
+      "throws": []
+    },
+    {
+      "name": "truncVnFromLeft",
+      "comment": "Remove the given number of bytes from the lower-offset end of the varnode",
+      "javadoc": "Remove the given number of bytes from the lower-offset end of the varnode\n@param vn the varnode\n@param amt the number of bytes to remove\n@return the resulting varnode",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        },
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to remove"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the resulting varnode"
+      },
+      "throws": []
+    },
+    {
+      "name": "truncFromLeft",
+      "comment": "Remove  bytes from the left of the varnode.\n\n\"Left\" is considered with respect to the machine endianness. If it is little endian, then the\nbyte are shaved from the right of the value. This should be used when getting values\nfrom the state to remove pieces from off-cut values. It should be applied before the pieces\nare ordered according to machine endianness.",
+      "javadoc": "Remove {@code amt} bytes from the left of the \u003cem\u003evarnode\u003c/em\u003e.\n\u003cp\u003e\n\"Left\" is considered with respect to the machine endianness. If it is little endian, then the\nbyte are shaved from the \u003cem\u003eright\u003c/em\u003e of the value. This should be used when getting values\nfrom the state to remove pieces from off-cut values. It should be applied before the pieces\nare ordered according to machine endianness.\n@param in1Vn the varnode representing the input\n@param amt the number of bytes to remove\n@param in1 the input (really a value read from the state)\n@return the resulting value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "in1Vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode representing the input"
+        },
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to remove"
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input (really a value read from the state)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the resulting value"
+      },
+      "throws": []
+    },
+    {
+      "name": "removeOffsetFromRight",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parts",
+          "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeFromLeftToSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parts",
+          "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trySimplifiedSubPiece",
+      "comment": "Try to produce a simplified JitSynthSubPieceOp or JitCatenateOp\n\nThis takes an input, subpiece offset, and output variable. If the input variable is the\nresult of another subpiece, the result can be a single simplified subpiece. Similarly, if the\ninput is the result of a catenation, then the result can be a simplified catenation, or\npossibly subpiece.\n\nIf either of these situations applies, and simplification is possible, this returns a\nnon-null result, and that result is added to the use-def graph specifying the given output\nvariable as the simplified output. Otherwise, the result is null and the caller should create\na new subpiece op.",
+      "javadoc": "Try to produce a simplified {@link JitSynthSubPieceOp} or {@link JitCatenateOp}\n\u003cp\u003e\nThis takes an input, subpiece offset, and output variable. If the input variable is the\nresult of another subpiece, the result can be a single simplified subpiece. Similarly, if the\ninput is the result of a catenation, then the result can be a simplified catenation, or\npossibly subpiece.\n\u003cp\u003e\nIf either of these situations applies, and simplification is possible, this returns a\nnon-null result, and that result is added to the use-def graph specifying the given output\nvariable as the simplified output. Otherwise, the result is null and the caller should create\na new subpiece op.\n@param out the output variable\n@param offset the subpiece offset (number of bytes shifted right)\n@param v the input value\n@return the output variable, as the result of the simplified sub-graph.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "out",
+          "type_long": "ghidra.pcode.emu.jit.var.JitOutVar",
+          "type_short": "JitOutVar",
+          "comment": "the output variable"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the subpiece offset (number of bytes shifted right)"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the output variable, as the result of the simplified sub-graph."
+      },
+      "throws": []
+    },
+    {
+      "name": "subpiece",
+      "comment": "Construct the result of taking the subpiece\n\nIf the input is another subpiece or a catenation, the result may be simplified. In\nparticular, the subpiece of a catenation may be a smaller catenation. No matter the case, the\ngiven output variable is made the output of the subpiece result, and the use-def graph is\nupdated accordingly.",
+      "javadoc": "Construct the result of taking the subpiece\n\u003cp\u003e\nIf the input is another subpiece or a catenation, the result may be simplified. In\nparticular, the subpiece of a catenation may be a smaller catenation. No matter the case, the\ngiven output variable is made the output of the subpiece result, and the use-def graph is\nupdated accordingly.\n@param outVn the output variable\n@param offset the subpiece offset (number of bytes shifted right)\n@param v the input value\n@return the output variable, as the result of the simplified sub-graph",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "outVn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the output variable"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the subpiece offset (number of bytes shifted right)"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the output variable, as the result of the simplified sub-graph"
+      },
+      "throws": []
+    },
+    {
+      "name": "subPieceVn",
+      "comment": "Compute the varnode representing a JitSubPieceOp of the given varnode",
+      "javadoc": "Compute the varnode representing a {@link JitSubPieceOp subpiece} of the given varnode\n@param endian the endianness of the emulation target\n@param whole the whole varnode\n@param offset the number of least-significant bytes to remove\n@param size the size of the subpiece (maximum, since truncation may occur)\n@return the resulting subpiece.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "endian",
+          "type_long": "ghidra.program.model.lang.Endian",
+          "type_short": "Endian",
+          "comment": "the endianness of the emulation target"
+        },
+        {
+          "name": "whole",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the whole varnode"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of least-significant bytes to remove"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the subpiece (maximum, since truncation may occur)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the resulting subpiece."
+      },
+      "throws": []
+    },
+    {
+      "name": "shaveFromRight",
+      "comment": "Remove  bytes from the right of the value.\n\nThe value is unaffected by the machine endianness, except to designate the output varnode.",
+      "javadoc": "Remove {@code amt} bytes from the right of the value.\n\u003cp\u003e\nThe value is unaffected by the machine endianness, except to designate the output varnode.\n@param amt the number of bytes to remove\n@param in1 the input\n@return the output",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to remove"
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the output"
+      },
+      "throws": []
+    },
+    {
+      "name": "shaveFromLeft",
+      "comment": "Remove  bytes from the left of the value.\n\nThe value is unaffected by the machine endianness, except to designate the output varnode.",
+      "javadoc": "Remove {@code amt} bytes from the left of the value.\n\u003cp\u003e\nThe value is unaffected by the machine endianness, except to designate the output varnode.\n@param amt the number of bytes to remove\n@param in1 the input\n@return the output",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to remove"
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the output"
+      },
+      "throws": []
+    },
+    {
+      "name": "subpiece",
+      "comment": "Compute the subpiece of a value.\n\nThe result is added to the use-def graph. The output varnode is computed from the input\nvarnode and the subpiece parameters. This is used to handle variable retrieval when an access\nonly include parts of a value previously written. Consider the x86 assembly:\n\n\nMOV RAX, qword ptr [...]\nMOV dword ptr [...], EAX\n\n\nThe second line reads , which consists of only the lower part of .\nThus, we synthesize a subpiece op. These are distinct from an actual PcodeOp#SUBPIECE\nop, since we sometimes needs to filter out synthetic ops.",
+      "javadoc": "Compute the subpiece of a value.\n\u003cp\u003e\nThe result is added to the use-def graph. The output varnode is computed from the input\nvarnode and the subpiece parameters. This is used to handle variable retrieval when an access\nonly include parts of a value previously written. Consider the x86 assembly:\n\n\u003cpre\u003e\nMOV RAX, qword ptr [...]\nMOV dword ptr [...], EAX\n\u003c/pre\u003e\n\u003cp\u003e\nThe second line reads {@code EAX}, which consists of only the lower part of {@code RAX}.\nThus, we synthesize a subpiece op. These are distinct from an actual {@link PcodeOp#SUBPIECE}\nop, since we sometimes needs to filter out synthetic ops.\n@param size the size of the output variable in bytes\n@param offset the subpiece offset (number of bytes shifted right)\n@param v the input value\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the input value"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the subpiece offset (number of bytes shifted right)"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the output variable in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "catenate",
+      "comment": "Construct the catenation of the given values to form the given output varnode.\n\nThe result is added to the use-def graph. This is used to handle variable retrieval when the\npattern of accesses indicates catenation. Consider the x86 assembly:\n\n\nMOV AH, byte ptr [...]\nMOV AL, byte ptr [...]\nMOV word ptr [...], AX\n\n\nOn the third line, the value in  is the catenation of whatever values were written\ninto  and . Thus, we synthesize a catenation op node in the use-def\ngraph.",
+      "javadoc": "Construct the catenation of the given values to form the given output varnode.\n\u003cp\u003e\nThe result is added to the use-def graph. This is used to handle variable retrieval when the\npattern of accesses indicates catenation. Consider the x86 assembly:\n\n\u003cpre\u003e\nMOV AH, byte ptr [...]\nMOV AL, byte ptr [...]\nMOV word ptr [...], AX\n\u003c/pre\u003e\n\u003cp\u003e\nOn the third line, the value in {@code AX} is the catenation of whatever values were written\ninto {@code AH} and {@code AL}. Thus, we synthesize a catenation op node in the use-def\ngraph.\n@param outVn the output varnode\n@param parts the list of values to catenate, ordered by machine endianness\n@return the output value\n@see MiniDFState#getDefinitions(AddressSpace, long, int)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "outVn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the output varnode"
+        },
+        {
+          "name": "parts",
+          "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "List",
+          "comment": "the list of values to catenate, ordered by machine endianness"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "unaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "opcode",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "sizeout",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "sizein1",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "binaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "in2",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "binaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "opcode",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "sizeout",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "sizein1",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "in1",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "sizein2",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "in2",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "modBeforeStore",
+      "comment": "\n\nWe override this to record the JitStoreOp op into the use-def graph. As\n\"output\" we just return . The executor will call\nJitDataFlowState#setVar(AddressSpace, JitVal, int, boolean, JitVal), but the\nstate will just ignore it, because it will be an indirect memory write.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nWe override this to record the {@link JitStoreOp store} op into the use-def graph. As\n\"output\" we just return {@code inValue}. The executor will call\n{@link JitDataFlowState#setVar(AddressSpace, JitVal, int, boolean, JitVal) setVal}, but the\nstate will just ignore it, because it will be an indirect memory write.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "inOffset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "inValue",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "modBeforeStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sizeinOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "inOffset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "sizeinValue",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "inValue",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "modAfterLoad",
+      "comment": "\n\nWe override this to record the JitLoadOp op into the use-def graph. For our\n, the JitDataFlowState will have just returned the\nJitIndirectMemoryVar#INSTANCE variable definition. We must not \"use\"\nthis. Instead, we must take our other parameters to construct the load op and return its\noutput.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nWe override this to record the {@link JitLoadOp load} op into the use-def graph. For our\n{@code inValue}, the {@link JitDataFlowState state} will have just returned the\n{@link JitIndirectMemoryVar#INSTANCE dummy indirect} variable definition. We must not \"use\"\nthis. Instead, we must take our other parameters to construct the load op and return its\noutput.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "inOffset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "inValue",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "modAfterLoad",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sizeinOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "inOffset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "sizeinValue",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "inValue",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toConcrete",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sizeOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

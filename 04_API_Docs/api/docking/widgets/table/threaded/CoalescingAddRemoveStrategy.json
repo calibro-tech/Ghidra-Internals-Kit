@@ -1,0 +1,274 @@
+{
+  "name": "CoalescingAddRemoveStrategy",
+  "comment": "The ThreadedTableModel does not correctly function with data that can change outside of \nthe table.  For example, if a table uses db objects as row objects, these db objects can be \nchanged by the user and by analysis while table has already been loaded.   The problem with this \nis that the table\u0027s sort can be broken when new items are to be added, removed or re-inserted, \nas this process requires a binary search, which will be broken if the criteria used to sort the \ndata has changed.   Effectively, a row object change can break the binary search if that item \nstays in a previously sorted position, but has updated data that would put the symbol in a new \nposition if sorted again.  For example, if the table is sorted on name and the name of an item \nchanges, then future uses of the binary search will be broken while that item is still in the \nposition that matches its old name.\n\nThis issue has been around for quite some time.  To completely fix this issue, each row object\nof the table would need to be immutable, at least on the sort criteria.   We could fix this in \nthe future if the *mostly correct* sorting behavior is not good enough.  For now, the\nclient can trigger a re-sort (e.g., by opening and closing the table) to fix the slightly \nout-of-sort data.\n\nThe likelihood of the sort being inconsistent now relates directly to how many changed items are \nin the table at the time of an insert.   The more changed items, the higher the chance of a \nstale/misplaced item being used during a binary search, thus producing an invalid insert \nposition.  \n\nThis strategy is setup to mitigate the number of invalid items in the table at the time the \ninserts are applied.   The basic workflow of this algorithm is:\n\n1) condense the add / remove requests to remove duplicate efforts\n2) process all removes first\n   --all pure removes\n   --all removes as part of a re-insert\n3) process all items that failed to remove due to the sort data changing\n4) process all adds (this step will fail if the data contains mis-sorted items)\n   --all adds as part of a re-insert\n   --all pure adds\n\n\nStep 3, processing failed removals, is done to avoid a brute force lookup at each removal \nrequest.   \n\nThis strategy allows for the use of client proxy objects.   The proxy objects should be coded \nsuch that the  and  methods will match those methods of the \ndata\u0027s real objects.  These proxy objects allow clients to search for an item without having a\nreference to the actual item.  In this sense, the proxy object is equal to the existing row\nobject in the table model, but is not the same instance as the row object.",
+  "javadoc": "The {@link ThreadedTableModel} does not correctly function with data that can change outside of \nthe table.  For example, if a table uses db objects as row objects, these db objects can be \nchanged by the user and by analysis while table has already been loaded.   The problem with this \nis that the table\u0027s sort can be broken when new items are to be added, removed or re-inserted, \nas this process requires a binary search, which will be broken if the criteria used to sort the \ndata has changed.   Effectively, a row object change can break the binary search if that item \nstays in a previously sorted position, but has updated data that would put the symbol in a new \nposition if sorted again.  For example, if the table is sorted on name and the name of an item \nchanges, then future uses of the binary search will be broken while that item is still in the \nposition that matches its old name.\n\u003cp\u003e\nThis issue has been around for quite some time.  To completely fix this issue, each row object\nof the table would need to be immutable, at least on the sort criteria.   We could fix this in \nthe future if the *mostly correct* sorting behavior is not good enough.  For now, the\nclient can trigger a re-sort (e.g., by opening and closing the table) to fix the slightly \nout-of-sort data.\n\u003cp\u003e\nThe likelihood of the sort being inconsistent now relates directly to how many changed items are \nin the table at the time of an insert.   The more changed items, the higher the chance of a \nstale/misplaced item being used during a binary search, thus producing an invalid insert \nposition.  \n\u003cp\u003e\nThis strategy is setup to mitigate the number of invalid items in the table at the time the \ninserts are applied.   The basic workflow of this algorithm is:\n\u003cpre\u003e\n1) condense the add / remove requests to remove duplicate efforts\n2) process all removes first\n   --all pure removes\n   --all removes as part of a re-insert\n3) process all items that failed to remove due to the sort data changing\n4) process all adds (this step will fail if the data contains mis-sorted items)\n   --all adds as part of a re-insert\n   --all pure adds\n\u003c/pre\u003e\n\nStep 3, processing failed removals, is done to avoid a brute force lookup at each removal \nrequest.   \n\n\u003cP\u003eThis strategy allows for the use of client proxy objects.   The proxy objects should be coded \nsuch that the {@code hashCode()} and {@code equals()} methods will match those methods of the \ndata\u0027s real objects.  These proxy objects allow clients to search for an item without having a\nreference to the actual item.  In this sense, the proxy object is equal to the existing row\nobject in the table model, but is not the \u003cb\u003esame\u003c/b\u003e instance as the row object.\n@param \u003cT\u003e the row type",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "docking.widgets.table.threaded.TableAddRemoveStrategy"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "process",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addRemoveList",
+          "type_long": "java.util.List\u003cdocking.widgets.table.AddRemoveListItem\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "tableData",
+          "type_long": "docking.widgets.table.threaded.TableData\u003cT\u003e",
+          "type_short": "TableData",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "coalesceAddRemoveItems",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addRemoveList",
+          "type_long": "java.util.List\u003cdocking.widgets.table.AddRemoveListItem\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cdocking.widgets.table.AddRemoveListItem\u003cT\u003e\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashAllTableData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "tableData",
+          "type_long": "docking.widgets.table.threaded.TableData\u003cT\u003e",
+          "type_short": "TableData",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cT,T\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "handleAdd",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "item",
+          "type_long": "docking.widgets.table.AddRemoveListItem\u003cT\u003e",
+          "type_short": "AddRemoveListItem",
+          "comment": ""
+        },
+        {
+          "name": "map",
+          "type_long": "java.util.Map\u003cT,docking.widgets.table.AddRemoveListItem\u003cT\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handleRemove",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "item",
+          "type_long": "docking.widgets.table.AddRemoveListItem\u003cT\u003e",
+          "type_short": "AddRemoveListItem",
+          "comment": ""
+        },
+        {
+          "name": "map",
+          "type_long": "java.util.Map\u003cT,docking.widgets.table.AddRemoveListItem\u003cT\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handleChange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "item",
+          "type_long": "docking.widgets.table.AddRemoveListItem\u003cT\u003e",
+          "type_short": "AddRemoveListItem",
+          "comment": ""
+        },
+        {
+          "name": "map",
+          "type_long": "java.util.Map\u003cT,docking.widgets.table.AddRemoveListItem\u003cT\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "remove",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "tableData",
+          "type_long": "docking.widgets.table.threaded.TableData\u003cT\u003e",
+          "type_short": "TableData",
+          "comment": ""
+        },
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "failedToRemove",
+          "type_long": "java.util.Set\u003cT\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expungeLostItems",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "toRemove",
+          "type_long": "java.util.Set\u003cT\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "java.util.List\u003cT\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "sortContext",
+          "type_long": "docking.widgets.table.TableSortingContext\u003cT\u003e",
+          "type_short": "TableSortingContext",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cT\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

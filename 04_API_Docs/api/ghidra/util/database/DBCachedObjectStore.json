@@ -1,0 +1,894 @@
+{
+  "name": "DBCachedObjectStore",
+  "comment": "An object store backed by a db.Table\n\n\nEssentially, this provides object-based accessed to records in the table via DAOs. See\nDBAnnotatedObject for further documentation including an example object definition. The\nstore keeps a cache of objects using DbCache. See\nDBCachedObjectStoreFactory for documentation describing how to create a store, including\nfor the example object definition.\n\n\nThe store provides views for locating, iterating, and retrieving its objects in a variety of\nfashions. This includes the primary key (object id), or any indexed column (see\nDBAnnotatedField#indexed()). These views generally implement an interface from Java\u0027s\nCollections API, providing for familiar semantics. A notable exception is that none of the\ninterfaces support mutation, aside from deletion. The store is populated only via the\n#create() methods.",
+  "javadoc": "An object store backed by a {@link db.Table}\n\n\u003cp\u003e\nEssentially, this provides object-based accessed to records in the table via DAOs. See\n{@link DBAnnotatedObject} for further documentation including an example object definition. The\nstore keeps a cache of objects using {@link DbCache}. See\n{@link DBCachedObjectStoreFactory} for documentation describing how to create a store, including\nfor the example object definition.\n\n\u003cp\u003e\nThe store provides views for locating, iterating, and retrieving its objects in a variety of\nfashions. This includes the primary key (object id), or any indexed column (see\n{@link DBAnnotatedField#indexed()}). These views generally implement an interface from Java\u0027s\nCollections API, providing for familiar semantics. A notable exception is that none of the\ninterfaces support mutation, aside from deletion. The store is populated only via the\n{@link #create()} methods.\n@param \u003cT\u003e the type of objects stored",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "db.util.ErrorHandler"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "KEY_COMPARATOR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Comparator\u003c? super java.lang.Long\u003e",
+      "type_short": "Comparator",
+      "constant_value": null
+    },
+    {
+      "name": "keys",
+      "comment": "The implementation of BoundedStuff to facilitate the implementation of\nMap#keySet().\n\n\nBecause tables let us navigate keys directly, we use the key as the raw component here\ninstead of the full record.",
+      "javadoc": "The implementation of {@link BoundedStuff} to facilitate the implementation of\n{@link Map#keySet()}.\n\n\u003cp\u003e\nBecause tables let us navigate keys directly, we use the key as the raw component here\ninstead of the full record.",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cT\u003e.BoundedStuff\u003cjava.lang.Long,java.lang.Long\u003e",
+      "type_short": "BoundedStuff",
+      "constant_value": null
+    },
+    {
+      "name": "objects",
+      "comment": "The implementation of BoundedStuff to facilitate the implementation of\nMap#values().",
+      "javadoc": "The implementation of {@link BoundedStuff} to facilitate the implementation of\n{@link Map#values()}.",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cT\u003e.BoundedStuff\u003cT,db.DBRecord\u003e",
+      "type_short": "BoundedStuff",
+      "constant_value": null
+    },
+    {
+      "name": "entries",
+      "comment": "The implementation of BoundedStuff to facilitate the implementation of\nMap#entrySet().",
+      "javadoc": "The implementation of {@link BoundedStuff} to facilitate the implementation of\n{@link Map#entrySet()}.",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cT\u003e.BoundedStuff\u003cjava.util.Map.Entry\u003cjava.lang.Long,T\u003e,db.DBRecord\u003e",
+      "type_short": "BoundedStuff",
+      "constant_value": null
+    },
+    {
+      "name": "adapter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.util.database.DBCachedDomainObjectAdapter",
+      "type_short": "DBCachedDomainObjectAdapter",
+      "constant_value": null
+    },
+    {
+      "name": "dbh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "db.DBHandle",
+      "type_short": "DBHandle",
+      "constant_value": null
+    },
+    {
+      "name": "cache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.program.database.DbCache\u003cT\u003e",
+      "type_short": "DbCache",
+      "constant_value": null
+    },
+    {
+      "name": "objectType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Class\u003cT\u003e",
+      "type_short": "Class",
+      "constant_value": null
+    },
+    {
+      "name": "factory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.database.DBAnnotatedObjectFactory\u003cT\u003e",
+      "type_short": "DBAnnotatedObjectFactory",
+      "constant_value": null
+    },
+    {
+      "name": "tableName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "schema",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.Schema",
+      "type_short": "Schema",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.locks.ReadWriteLock",
+      "type_short": "ReadWriteLock",
+      "constant_value": null
+    },
+    {
+      "name": "asForwardMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStoreMap\u003cT\u003e",
+      "type_short": "DBCachedObjectStoreMap",
+      "constant_value": null
+    },
+    {
+      "name": "asForwardKeySet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStoreKeySet",
+      "type_short": "DBCachedObjectStoreKeySet",
+      "constant_value": null
+    },
+    {
+      "name": "asForwardValueCollection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStoreValueCollection\u003cT\u003e",
+      "type_short": "DBCachedObjectStoreValueCollection",
+      "constant_value": null
+    },
+    {
+      "name": "asForwardEntrySet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStoreEntrySet\u003cT\u003e",
+      "type_short": "DBCachedObjectStoreEntrySet",
+      "constant_value": null
+    },
+    {
+      "name": "codecs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.List\u003cghidra.util.database.DBCachedObjectStoreFactory.DBFieldCodec\u003c?,T,?\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "table",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "db.Table",
+      "type_short": "Table",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a store\n\n\nUsers should instead construct stores using\nDBCachedObjectStoreFactory#getOrCreateCachedStore(String, Class, DBAnnotatedObjectFactory, boolean).",
+      "javadoc": "Construct a store\n\n\u003cp\u003e\nUsers should instead construct stores using\n{@link DBCachedObjectStoreFactory#getOrCreateCachedStore(String, Class, DBAnnotatedObjectFactory, boolean)}.\n@param adapter the domain object backed by the same database as this store\n@param objectType the type of objects stored\n@param factory the factory creating this store\n@param table the table backing this store",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "adapter",
+          "type_long": "ghidra.util.database.DBCachedDomainObjectAdapter",
+          "type_short": "DBCachedDomainObjectAdapter",
+          "comment": "the domain object backed by the same database as this store"
+        },
+        {
+          "name": "objectType",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the type of objects stored"
+        },
+        {
+          "name": "factory",
+          "type_long": "ghidra.util.database.DBAnnotatedObjectFactory\u003cT\u003e",
+          "type_short": "DBAnnotatedObjectFactory",
+          "comment": "the factory creating this store"
+        },
+        {
+          "name": "table",
+          "type_long": "db.Table",
+          "type_short": "Table",
+          "comment": "the table backing this store"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRecordCount",
+      "comment": "Get the number of objects (records) in this store",
+      "javadoc": "Get the number of objects (records) in this store\n@return the record count",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the record count"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxKey",
+      "comment": "Get the maximum key which has ever existed in this store\n\n\nNote, the returned key may not actually be present",
+      "javadoc": "Get the maximum key which has ever existed in this store\n\n\u003cp\u003e\nNote, the returned key may not actually be present\n@return the maximum, or null if the store is unused",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": "the maximum, or null if the store is unused"
+      },
+      "throws": []
+    },
+    {
+      "name": "getKeyCount",
+      "comment": "Count the number of keys in a given range.\n\n\nThis implementation is not very efficient. It must visit at least every record in the range.",
+      "javadoc": "Count the number of keys in a given range.\n\n\u003cp\u003e\nThis implementation is not very efficient. It must visit at least every record in the range.\n@param keySpan the range of keys\n@return the count of records whose keys fall within the range",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "keySpan",
+          "type_long": "ghidra.util.database.KeySpan",
+          "type_short": "KeySpan",
+          "comment": "the range of keys"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the count of records whose keys fall within the range"
+      },
+      "throws": []
+    },
+    {
+      "name": "getKeysExist",
+      "comment": "Check if any keys exist within the given range.\n\n\nThis implementation is more efficient than using #getKeyCount(KeySpan) and comparing\nto 0, since there\u0027s no need to visit more than one record in the range.",
+      "javadoc": "Check if any keys exist within the given range.\n\n\u003cp\u003e\nThis implementation is more efficient than using {@link #getKeyCount(KeySpan)} and comparing\nto 0, since there\u0027s no need to visit more than one record in the range.\n@param keySpan the range of keys\n@return true if at least one record has a key within the range",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "keySpan",
+          "type_long": "ghidra.util.database.KeySpan",
+          "type_short": "KeySpan",
+          "comment": "the range of keys"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if at least one record has a key within the range"
+      },
+      "throws": []
+    },
+    {
+      "name": "containsKey",
+      "comment": "Check if an object with the given key exists in the store\n\n\nUsing this is preferred to #getObjectAt(long) and checking for null, if that object\ndoes not actually need to be retrieved.",
+      "javadoc": "Check if an object with the given key exists in the store\n\n\u003cp\u003e\nUsing this is preferred to {@link #getObjectAt(long)} and checking for null, if that object\ndoes not actually need to be retrieved.\n@param key the key\n@return true if it exists",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if it exists"
+      },
+      "throws": []
+    },
+    {
+      "name": "contains",
+      "comment": "Check if the given object exists in the store\n\n\nNo matter the definition of T#equals(Object), this requires the identical object to\nbe present.",
+      "javadoc": "Check if the given object exists in the store\n\n\u003cp\u003e\nNo matter the definition of {@link T#equals(Object)}, this requires the identical object to\nbe present.\n@param obj the object\n@return ",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the object"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doCreate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "create",
+      "comment": "Create a new object with the given key.\n\n\nIf the key already exists in the table, the existing record is overwritten.",
+      "javadoc": "Create a new object with the given key.\n\n\u003cp\u003e\nIf the key already exists in the table, the existing record is overwritten.\n@param key the key for the new object\n@return the new object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key for the new object"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the new object"
+      },
+      "throws": []
+    },
+    {
+      "name": "create",
+      "comment": "Create a new object with the next available key.",
+      "javadoc": "Create a new object with the next available key.\n@return the new object",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the new object"
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnByName",
+      "comment": "Get the column number given a column name",
+      "javadoc": "Get the column number given a column name\n@param name the name\n@return the number (0-up index) for the column\n@throws NoSuchElementException if no column with the given name exists",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number (0-up index) for the column"
+      },
+      "throws": []
+    },
+    {
+      "name": "getIndex",
+      "comment": "Get the table index for the given column number",
+      "javadoc": "Get the table index for the given column number\n@param \u003cK\u003e the type of the object field for the indexed column\n@param fieldClass the class specifying {@link K}\n@param columnIndex the column number\n@return the index\n@throws IllegalArgumentException if the column has a different type than {@link K}",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "fieldClass",
+          "type_long": "java.lang.Class\u003cK\u003e",
+          "type_short": "Class",
+          "comment": "the class specifying K"
+        },
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the column number"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getIndex",
+      "comment": "Get the index for a given column\n\n\nSee DBCachedObjectStoreFactory for an example that includes use of an index",
+      "javadoc": "Get the index for a given column\n\n\u003cp\u003e\nSee {@link DBCachedObjectStoreFactory} for an example that includes use of an index\n@param \u003cK\u003e the type of the object field for the indexed column\n@param fieldClass the class specifying {@link K}\n@param column the indexed column\n@return the index\n@throws IllegalArgumentException if the column has a different type than {@link K}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fieldClass",
+          "type_long": "java.lang.Class\u003cK\u003e",
+          "type_short": "Class",
+          "comment": "the class specifying K"
+        },
+        {
+          "name": "column",
+          "type_long": "ghidra.util.database.DBObjectColumn",
+          "type_short": "DBObjectColumn",
+          "comment": "the indexed column"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getIndex",
+      "comment": "Get the index for a given column by name\n\n\nSee DBCachedObjectStoreFactory for an example that includes use of an index",
+      "javadoc": "Get the index for a given column by name\n\n\u003cp\u003e\nSee {@link DBCachedObjectStoreFactory} for an example that includes use of an index\n@param \u003cK\u003e the type of the object field for the indexed column\n@param fieldClass the class specifying {@link K}\n@param columnName the name of the indexed column\n@return the index\n@throws IllegalArgumentException if the given column is not indexed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fieldClass",
+          "type_long": "java.lang.Class\u003cK\u003e",
+          "type_short": "Class",
+          "comment": "the class specifying K"
+        },
+        {
+          "name": "columnName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the indexed column"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the index"
+      },
+      "throws": []
+    },
+    {
+      "name": "delete",
+      "comment": "Delete the given object",
+      "javadoc": "Delete the given object\n@param obj the object\n@return true if the object was removed, false for no effect",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the object"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the object was removed, false for no effect"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteKey",
+      "comment": "Delete the object with the given key",
+      "javadoc": "Delete the object with the given key\n@param key the key\n@return true if the key was removed, false for no effect",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "true if the key was removed, false for no effect"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteAll",
+      "comment": "Clear the entire table",
+      "javadoc": "Clear the entire table",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteKeys",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "keySpan",
+          "type_long": "ghidra.util.database.KeySpan",
+          "type_short": "KeySpan",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "safe",
+      "comment": "Invoke the given supplier with a lock, directing IOExceptions to the domain object\nadapter",
+      "javadoc": "Invoke the given supplier with a lock, directing {@link IOException}s to the domain object\nadapter\n@param \u003cU\u003e the type of the result\n@param l the lock to hold during invocation\n@param supplier the supplier to invoke\n@return the result",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "java.util.concurrent.locks.Lock",
+          "type_short": "Lock",
+          "comment": "the lock to hold during invocation"
+        },
+        {
+          "name": "supplier",
+          "type_long": "ghidra.util.database.DBCachedObjectStore.SupplierAllowsIOException\u003cU\u003e",
+          "type_short": "SupplierAllowsIOException",
+          "comment": "the supplier to invoke"
+        }
+      ],
+      "return": {
+        "type_long": "U",
+        "type_short": "U",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "getObjectAt",
+      "comment": "Get the object having the given key",
+      "javadoc": "Get the object having the given key\n@param key the key\n@return the object, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the object, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "keyComparator",
+      "comment": "Get the key comparator",
+      "javadoc": "Get the key comparator\n@implNote this is probably vestigial, left from when we attempted to allow customization of\n          the primary key. This currently just gives the natural ordering of longs.\n@return the comparator",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Comparator\u003c? super java.lang.Long\u003e",
+        "type_short": "Comparator",
+        "comment": "the comparator"
+      },
+      "throws": []
+    },
+    {
+      "name": "asMap",
+      "comment": "Provides access to the store as a NavigableMap.",
+      "javadoc": "Provides access to the store as a {@link NavigableMap}.\n@return the map",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectStoreMap\u003cT\u003e",
+        "type_short": "DBCachedObjectStoreMap",
+        "comment": "the map"
+      },
+      "throws": []
+    },
+    {
+      "name": "findOneObject",
+      "comment": "Search a column index for a single object having the given value",
+      "javadoc": "Search a column index for a single object having the given value\n@param columnIndex the indexed column\u0027s number\n@param field a field holding the value to seek\n@return the object, if found, or null\n@throws IOException if there\u0027s an issue reading the table\n@throws IllegalStateException if the object is not unique",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the indexed column\u0027s number"
+        },
+        {
+          "name": "field",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "a field holding the value to seek"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the object, if found, or null"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an issue reading the table"
+        }
+      ]
+    },
+    {
+      "name": "findObjects",
+      "comment": "Search a column index for all objects having the given value",
+      "javadoc": "Search a column index for all objects having the given value\n@param columnIndex the indexed column\u0027s number\n@param field a field holding the value to seek\n@return the collection of objects found, possibly empty but never null\n@throws IOException if there\u0027s an issue reading the table",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the indexed column\u0027s number"
+        },
+        {
+          "name": "field",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "a field holding the value to seek"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectStoreFoundKeysValueCollection\u003cT\u003e",
+        "type_short": "DBCachedObjectStoreFoundKeysValueCollection",
+        "comment": "the collection of objects found, possibly empty but never null"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an issue reading the table"
+        }
+      ]
+    },
+    {
+      "name": "iterator",
+      "comment": "Search a column index and iterate over objects having the given value",
+      "javadoc": "Search a column index and iterate over objects having the given value\n@param columnIndex the indexed column\u0027s number\n@param fieldSpan required: the range to consider\n@param direction the direction of iteration\n@return the iterator, possibly empty but never null\n@throws IOException if there\u0027s an issue reading the table",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the indexed column\u0027s number"
+        },
+        {
+          "name": "fieldSpan",
+          "type_long": "ghidra.util.database.FieldSpan",
+          "type_short": "FieldSpan",
+          "comment": "required: the range to consider"
+        },
+        {
+          "name": "direction",
+          "type_long": "ghidra.util.database.DirectedIterator.Direction",
+          "type_short": "Direction",
+          "comment": "the direction of iteration"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cT\u003e",
+        "type_short": "Iterator",
+        "comment": "the iterator, possibly empty but never null"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an issue reading the table"
+        }
+      ]
+    },
+    {
+      "name": "isCached",
+      "comment": "For testing: check if the given key is in the cache",
+      "javadoc": "For testing: check if the given key is in the cache\n@param key the key\n@return true if cached",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if cached"
+      },
+      "throws": []
+    },
+    {
+      "name": "readLock",
+      "comment": "Get the read lock",
+      "javadoc": "Get the read lock\n@return the lock",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.locks.Lock",
+        "type_short": "Lock",
+        "comment": "the lock"
+      },
+      "throws": []
+    },
+    {
+      "name": "writeLock",
+      "comment": "Get the write lock",
+      "javadoc": "Get the write lock\n@return the lock",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.locks.Lock",
+        "type_short": "Lock",
+        "comment": "the lock"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLock",
+      "comment": "Get the read-write lock",
+      "javadoc": "Get the read-write lock\n@return the lock",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.locks.ReadWriteLock",
+        "type_short": "ReadWriteLock",
+        "comment": "the lock"
+      },
+      "throws": []
+    },
+    {
+      "name": "dbError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "Display useful information about this cached store\n\n\nPlease avoid calling this except for debugging.",
+      "javadoc": "Display useful information about this cached store\n\n\u003cp\u003e\nPlease avoid calling this except for debugging.\n@return a string representation of the store\u0027s cache",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a string representation of the store\u0027s cache"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTableName",
+      "comment": "Get the name of the table backing this store",
+      "javadoc": "Get the name of the table backing this store\n@return the name",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name"
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "Invalidate this store\u0027s cache\n\n\nThis should be called whenever the table may have changed in a way not caused by the store\nitself, e.g., whenever DBHandle#undo() is called.",
+      "javadoc": "Invalidate this store\u0027s cache\n\n\u003cp\u003e\nThis should be called whenever the table may have changed in a way not caused by the store\nitself, e.g., whenever {@link DBHandle#undo()} is called.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

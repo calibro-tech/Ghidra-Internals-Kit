@@ -1,0 +1,771 @@
+{
+  "name": "DecoderExecutor",
+  "comment": "The p-code interpreter used during passage decode\n\nAside from branches, this interpreter simply logs each op, so that they get collected into the\ngreater stride and passage. It does \"rewrite\" the ops, so that we can easily recover the input\ncontext, especially when the op is emitted from a user inject. For branches, this interpreter\ncreates the appropriate Branch records and notifies the passage decoder of new seeds.\n\nThis executor also implements the DisassemblerContext to track context changes, namely\nuses of . This is kept in #futCtx. TODO: Should #futCtx\nbe moved into the passage decoder to ensure it persists for more than a single instruction? I\u0027m\nnot sure whether or not that is already taken care of by the Disassembler.\n\nSome ops requiring special attention:\n\nPcodeOp#CALLOTHER - in case we\u0027re able to inline a p-code userop. Note that\nif we inline the userop, we still retain the  op, because internal jumps may\ntarget it. It is easier to leave it in the books and JitNopOp it out later than to\ntry to substitute the first inlined op. Worse, if the inlined userop emits no p-code,\nsubstitution would get especially difficult.\nPcodeOp#UNIMPLEMENTED - because that will require us to create an\nErrBranch record. All other ops must still be added to the decoded passage, but not (yet)\ninterpreted.\n",
+  "javadoc": "The p-code interpreter used during passage decode\n\u003cp\u003e\nAside from branches, this interpreter simply logs each op, so that they get collected into the\ngreater stride and passage. It does \"rewrite\" the ops, so that we can easily recover the input\ncontext, especially when the op is emitted from a user inject. For branches, this interpreter\ncreates the appropriate {@link Branch} records and notifies the passage decoder of new seeds.\n\u003cp\u003e\nThis executor also implements the {@link DisassemblerContext} to track context changes, namely\nuses of {@code globalset}. This is kept in {@link #futCtx}. \u003cb\u003eTODO\u003c/b\u003e: Should {@link #futCtx}\nbe moved into the passage decoder to ensure it persists for more than a single instruction? I\u0027m\nnot sure whether or not that is already taken care of by the {@link Disassembler}.\n\u003cp\u003e\nSome ops requiring special attention:\n\u003cul\u003e\n\u003cli\u003e{@link PcodeOp#CALLOTHER callother} - in case we\u0027re able to inline a p-code userop. Note that\nif we inline the userop, we still retain the {@code callother} op, because internal jumps may\ntarget it. It is easier to leave it in the books and {@link JitNopOp nop} it out later than to\ntry to substitute the first inlined op. Worse, if the inlined userop emits no p-code,\nsubstitution would get especially difficult.\u003c/li\u003e\n\u003cli\u003e{@link PcodeOp#UNIMPLEMENTED unimplemented} - because that will require us to create an\n{@link ErrBranch} record. All other ops must still be added to the decoded passage, but not (yet)\ninterpreted.\u003c/li\u003e\n\u003c/ul\u003e\n@implNote I had considered using a {@link JitDataFlowState} here, but that\u0027s Not a Good Idea,\n          because a stride is not generally a \u003cem\u003ebasic block\u003c/em\u003e. A \"stride\" is just a\n          contiguous run of instructions with fall-through. If there is a jump into the middle of\n          it, any value analysis (e.g., constant folding) would be meaningless. Were we to put\n          this in there, the temptation may be to have userop libraries attempt constant\n          resolution, esp., for syscall numbers. While that may work, if only because syscall\n          numbers are conventionally set in the same basic block as the invocation, there\u0027s no\n          guarantee that\u0027s the case. And there may be other use cases where this is totally\n          wrong. Instead, we should use as barren an executor here as possible. We do incorporate\n          injects here, because they may affect control flow, which the decoder must consider.\n@implNote \u003cb\u003eWARNING\u003c/b\u003e: This executor has no {@link PcodeExecutorState state} object. Care must\n          be taken to ensure we override any method that assumes we have one, and that we don\u0027t\n          invoke any method from the superclass that assumes we have one.",
+  "static": false,
+  "access": "",
+  "implements": [
+    "ghidra.program.model.lang.DisassemblerContextAdapter",
+    "ghidra.pcode.emu.jit.decode.CanDecode"
+  ],
+  "extends": "ghidra.pcode.emu.jit.folding.FoldingExecutor",
+  "fields": [
+    {
+      "name": "stride",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOneStride",
+      "type_short": "DecoderForOneStride",
+      "constant_value": null
+    },
+    {
+      "name": "at",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+      "type_short": "AddrCtx",
+      "constant_value": null
+    },
+    {
+      "name": "instruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.PseudoInstruction",
+      "type_short": "PseudoInstruction",
+      "constant_value": null
+    },
+    {
+      "name": "termNopsPerFrame",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.exec.PcodeFrame,ghidra.pcode.emu.jit.JitPassage.NopPcodeOp\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "flow",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.RegisterValue",
+      "type_short": "RegisterValue",
+      "constant_value": null
+    },
+    {
+      "name": "futCtx",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.address.Address,ghidra.program.model.lang.RegisterValue\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "opsForThisStep",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "branchesForThisStep",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.pcode.emu.jit.JitPassage.SBranch\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the interpreter",
+      "javadoc": "Construct the interpreter\n@param stride the stride being decoded\n@param at the address and contextreg value of the instruction\n@param state the constant-folding state\n@param instruction the instruction, or {@code null}",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "stride",
+          "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOneStride",
+          "type_short": "DecoderForOneStride",
+          "comment": "the stride being decoded"
+        },
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address and contextreg value of the instruction"
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.emu.jit.folding.FoldedState",
+          "type_short": "FoldedState",
+          "comment": "the constant-folding state"
+        },
+        {
+          "name": "instruction",
+          "type_long": "ghidra.app.util.PseudoInstruction",
+          "type_short": "PseudoInstruction",
+          "comment": "the instruction, or "
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the interpreter without an instruction\n\nThis initializes the interpreter without an instruction. The decoder must set the instruction\nvia #setInstruction(PseudoInstruction) as soon as it becomes available, either 1)\nbecause the step resulted in a simple instruction, or 2) because a user inject caused the\ninstruction to be decoded.",
+      "javadoc": "Construct the interpreter without an instruction\n\u003cp\u003e\nThis initializes the interpreter without an instruction. The decoder must set the instruction\nvia {@link #setInstruction(PseudoInstruction)} as soon as it becomes available, either 1)\nbecause the step resulted in a simple instruction, or 2) because a user inject caused the\ninstruction to be decoded.\n@param stride the stride being decoded\n@param at the address and contextreg value of the instruction\n@param state the constant-folding state",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "stride",
+          "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOneStride",
+          "type_short": "DecoderForOneStride",
+          "comment": "the stride being decoded"
+        },
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address and contextreg value of the instruction"
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.emu.jit.folding.FoldedState",
+          "type_short": "FoldedState",
+          "comment": "the constant-folding state"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "rewriteOp",
+      "comment": "Re-write the given op as a DecodedPcodeOp with the given address/contextreg value\n\nIf the given op is already a DecodedPcodeOp, i.e., a DecodeErrorPcodeOp or\nNopPcodeOp, just return the same op without re-writing.",
+      "javadoc": "Re-write the given op as a {@link DecodedPcodeOp} with the given address/contextreg value\n\u003cp\u003e\nIf the given op is already a {@link DecodedPcodeOp}, i.e., a {@link DecodeErrorPcodeOp} or\n{@link NopPcodeOp}, just return the same op without re-writing.\n@param op the original p-code op\n@return the equivalent op, re-written",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the original p-code op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.DecodedPcodeOp",
+        "type_short": "DecodedPcodeOp",
+        "comment": "the equivalent op, re-written"
+      },
+      "throws": []
+    },
+    {
+      "name": "rewriteOps",
+      "comment": "Apply #rewriteOp(PcodeOp) over a list",
+      "javadoc": "Apply {@link #rewriteOp(PcodeOp)} over a list\n@param ops the ops\n@return the equivalent ops, re-written",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "ops",
+          "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+          "type_short": "List",
+          "comment": "the ops"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+        "type_short": "List",
+        "comment": "the equivalent ops, re-written"
+      },
+      "throws": []
+    },
+    {
+      "name": "setInstruction",
+      "comment": "Set the current instruction.\n\nThis also pre-computes the resulting \"flow\" context from the given instruction. That is, the\ninput context for the next decode instruction, not accounting for . It is\ncomputed by taking the given instruction\u0027s input context and resetting non-flowing bits to\nthe language\u0027s defaults. When a branch is encountered or fall through is considered, we\naccount for  and derive the target context for the target address.",
+      "javadoc": "Set the current instruction.\n\u003cp\u003e\nThis also pre-computes the resulting \"flow\" context from the given instruction. That is, the\ninput context for the next decode instruction, not accounting for {@code globalset}. It is\ncomputed by taking the given instruction\u0027s input context and resetting non-flowing bits to\nthe language\u0027s defaults. When a branch is encountered or fall through is considered, we\naccount for {@code globalset} and derive the target context for the target address.\n@param instruction the instruction",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "instruction",
+          "type_long": "ghidra.app.util.PseudoInstruction",
+          "type_short": "PseudoInstruction",
+          "comment": "the instruction"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "decodeInstruction",
+      "comment": "Decode the instruction this executor is meant to interpret\n\nThis can be delayed if there is a user inject at the target address. In that case, this may\nbe invoked by DecoderUseropLibrary#emu_exec_decoded or\nDecoderUseropLibrary#emu_skip_decoded.",
+      "javadoc": "Decode the instruction this executor is meant to interpret\n\u003cp\u003e\nThis can be delayed if there is a user inject at the target address. In that case, this may\nbe invoked by {@link DecoderUseropLibrary#emu_exec_decoded} or\n{@link DecoderUseropLibrary#emu_skip_decoded}.\n@return the decoded instruction, which may be a {@link DecodeErrorInstruction}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.PseudoInstruction",
+        "type_short": "PseudoInstruction",
+        "comment": "the decoded instruction, which may be a DecodeErrorInstruction"
+      },
+      "throws": []
+    },
+    {
+      "name": "processContextChanges",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "begin",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "code",
+          "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "userops",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropSymbolMap",
+          "type_short": "PcodeUseropSymbolMap",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeFrame",
+        "type_short": "PcodeFrame",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "finish",
+      "comment": "",
+      "javadoc": "{@inheritDoc}\n@implNote We check here if a \"terminal nop\" was necessary. Any jump to (should never be past)\n          the end of the program will require one. Instead of trying to figure out what the\n          op following this instruction is, so the jumps can target it, we add a special nop,\n          and the jump is made to target it. Once we reach the end of the p-code program\n          proper, we have to add that nop.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cghidra.pcode.emu.jit.folding.MaskedBytes\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stepOp",
+      "comment": "\n\nWe interpret all the ops here, as we hope to fold constants for simplification purposes, esp.\nfor re-writing PcodeOp#BRANCHIND and PcodeOp#CALLIND ops.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nWe interpret all the ops here, as we hope to fold constants for simplification purposes, esp.\nfor re-writing {@link PcodeOp#BRANCHIND} and {@link PcodeOp#CALLIND} ops.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cghidra.pcode.emu.jit.folding.MaskedBytes\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeConditionalBranch",
+      "comment": "\n\nWe interpret this the same as an unconditional branch, because at this point, we need only\ncollect branch targets to seed additional strides.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nWe interpret this the same as an unconditional branch, because at this point, we need only\ncollect branch targets to seed additional strides.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToOffset",
+      "comment": "\n\nWe override this to prevent an attempt to write PC to the #getState(), which is\n.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nWe override this to prevent an attempt to write PC to the {@link #getState() state}, which is\n{@code null}.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "ghidra.pcode.emu.jit.folding.MaskedBytes",
+          "type_short": "MaskedBytes",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToAddress",
+      "comment": "\n\nThis creates an ExtBranch record and collects it for this instruction step. The\nrecord will first be used to check for fall through. Then, the passage decoder is notified,\nwhich either adds it to the seed queue or converts it to an IntBranch record.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis creates an {@link ExtBranch} record and collects it for this instruction step. The\nrecord will first be used to check for fall through. Then, the passage decoder is notified,\nwhich either adds it to the seed queue or converts it to an {@link IntBranch} record.\n@see #checkFallthroughAndAccumulate(PcodeProgram)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchInternal",
+      "comment": "\n\nThis creates an IntBranch record and collects it for this instruction step. The\nrecord will first be used to check for fall through. Then, the passage decoder is notified,\nwhich collects the records for later passage-wide control flow analysis.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis creates an {@link IntBranch} record and collects it for this instruction step. The\nrecord will first be used to check for fall through. Then, the passage decoder is notified,\nwhich collects the records for later passage-wide control flow analysis.\n@see #checkFallthroughAndAccumulate(PcodeProgram)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "relative",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doExecuteIndirectBranch",
+      "comment": "\n\nThis creates an IndBranch record and collects it for this instruction step. The\nrecord will first be used to check for fall through. Then, the passage decoder is notified,\nwhich collects the records for later passage-wide control flow analysis. The superclass only\ndelegates here if it wasn\u0027t able to fold the indirect branch to a direct one.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis creates an {@link IndBranch} record and collects it for this instruction step. The\nrecord will first be used to check for fall through. Then, the passage decoder is notified,\nwhich collects the records for later passage-wide control flow analysis. The superclass only\ndelegates here if it wasn\u0027t able to fold the indirect branch to a direct one.\n@see #checkFallthroughAndAccumulate(PcodeProgram)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "badOp",
+      "comment": "\n\nThis create an ErrBranch record and collects it for this instruction step. The record\nwill first be used to check for fall through. Then, the passage decoder is notified, which\ncollects the records to later passage-wide control flow analysis. In most (all?) cases, this\nis the only op emitted by the instruction (decode error, unimplemented instruction), and so\nthere is certainly no fall through.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis create an {@link ErrBranch} record and collects it for this instruction step. The record\nwill first be used to check for fall through. Then, the passage decoder is notified, which\ncollects the records to later passage-wide control flow analysis. In most (all?) cases, this\nis the only op emitted by the instruction (decode error, unimplemented instruction), and so\nthere is certainly no fall through.\n@see #checkFallthroughAndAccumulate(PcodeProgram)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "onMissingUseropDef",
+      "comment": "\n\nThis create an ErrBranch record and collects it for this instruction step. The record\nwill first be used to check for fall through. Then, the passage decoder is notified, which\ncollects the records to later passage-wide control flow analysis. In contrast to\n#badOp(PcodeOp), an instruction that calls a missing userop may still have fall\nthrough.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis create an {@link ErrBranch} record and collects it for this instruction step. The record\nwill first be used to check for fall through. Then, the passage decoder is notified, which\ncollects the records to later passage-wide control flow analysis. In contrast to\n{@link #badOp(PcodeOp)}, an instruction that calls a missing userop may still have fall\nthrough.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "opName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cghidra.pcode.emu.jit.folding.MaskedBytes\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFutureRegisterValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "takeTargetContext",
+      "comment": "Derive the contextreg value at the given target address (branch or fall through).\n\nAn instruction\u0027s constructors may use  to place context changes at specific\naddresses. Those changes are collected by\n#setFutureRegisterValue(Address, RegisterValue) through some chain of method\ninvocations started by #setInstruction(PseudoInstruction). When the interpreter\nencounters a branch op, that op will specify the target address. We must also derive the\ncontext for that branch. This is the pre-computed \"flow\" context, but now accounting for\n at the target address.",
+      "javadoc": "Derive the contextreg value at the given target address (branch or fall through).\n\u003cp\u003e\nAn instruction\u0027s constructors may use {@code globalset} to place context changes at specific\naddresses. Those changes are collected by\n{@link #setFutureRegisterValue(Address, RegisterValue)} through some chain of method\ninvocations started by {@link #setInstruction(PseudoInstruction)}. When the interpreter\nencounters a branch op, that op will specify the target address. We must also derive the\ncontext for that branch. This is the pre-computed \"flow\" context, but now accounting for\n{@code globalset} at the target address.\n@param target the target address\n@return the target address and contextreg value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the target address"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+        "type_short": "AddrCtx",
+        "comment": "the target address and contextreg value"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkFallthroughAndAccumulate",
+      "comment": "After p-code interpretation, check if the instruction has fall through, notify the stride\ndecoder of the instruction\u0027s ops, and notify the passage of the instruction\u0027s branches.\n\nTo determine whether there\u0027s fall through, this performs a miniature control flow analysis on\njust this step\u0027s p-code ops. This is required because a user inject can be very complex, and\nneed not obey all of the usual control flow checks imposed by the Sleigh semantic compiler.\nIn particular Instruction#hasFallthrough() is not sufficient, for at least two\nreasons: 1) The aforementioned user inject possibilities, 2) We do not consider a\nPcodeOp#CALL or PcodeOp#CALLIND as having fall through.\n\nTo use control flow analysis as a means of checking for fall through, we append a special\n\"probe\" ExitPcodeOp along with an ExtBranch record to AddrCtx#NOWHERE. The probe thus serves the secondary purpose of preventing any complaints from the\nanalyzer about unterminated control flow. We then perform the analysis, borrowing\nBlockSplitter from JitControlFlowModel. In practice, this seems fast enough.\nBecause the splitter keeps the blocks in the original order, the first op will certainly be\nin the first block, and the probe op will certainly be in the last block. We perform a simple\nreachability test between the two. The step has fall through if and only if a path is found.",
+      "javadoc": "After p-code interpretation, check if the instruction has fall through, notify the stride\ndecoder of the instruction\u0027s ops, and notify the passage of the instruction\u0027s branches.\n\u003cp\u003e\nTo determine whether there\u0027s fall through, this performs a miniature control flow analysis on\njust this step\u0027s p-code ops. This is required because a user inject can be very complex, and\nneed not obey all of the usual control flow checks imposed by the Sleigh semantic compiler.\nIn particular {@link Instruction#hasFallthrough()} is not sufficient, for at least two\nreasons: 1) The aforementioned user inject possibilities, 2) We do not consider a\n{@link PcodeOp#CALL call} or {@link PcodeOp#CALLIND callind} as having fall through.\n\u003cp\u003e\nTo use control flow analysis as a means of checking for fall through, we append a special\n\"probe\" {@link ExitPcodeOp} along with an {@link ExtBranch} record to {@link AddrCtx#NOWHERE nowhere}. The probe thus serves the secondary purpose of preventing any complaints from the\nanalyzer about unterminated control flow. We then perform the analysis, borrowing\n{@link BlockSplitter} from {@link JitControlFlowModel}. In practice, this seems fast enough.\nBecause the splitter keeps the blocks in the original order, the first op will certainly be\nin the first block, and the probe op will certainly be in the last block. We perform a simple\nreachability test between the two. The step has fall through if and only if a path is found.\n@param from the instruction\u0027s or inject\u0027s p-code\n@return the reachability of the fall-through flow",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": "the instruction\u0027s or inject\u0027s p-code"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.CtxReach",
+        "type_short": "CtxReach",
+        "comment": "the reachability of the fall-through flow"
+      },
+      "throws": []
+    },
+    {
+      "name": "blockModifiesContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "collectCtxReach",
+      "comment": "The reachability test mentioned in #checkFallthroughAndAccumulate(PcodeProgram)\n\nCollects the reachability of blocks reachable from  into the given mutable map.\nThe value indicates whether or not context modifications can occur along the paths to the\nblock (key). If a block is not in the map, it is not reachable.\n\nContext-modifying userops are all considered hazards, but we shouldn\u0027t abort until after the\ninstruction. If the exit is reachable without passing through a context modification, then\nwe\u0027re good to proceed. Otherwise, no. Additionally, we\u0027re going to check all branches, direct\nor indirect, to see if they are reachable without context modification. If they are, then we\ntreat them as usual. If not, then they will be treated as indirect, and we\u0027ll neglect to\n\"retire\" the context, because presumably, the userop will already have caused that retirement\nand modified it in place.\n\nIf one branch is reachable by multiple paths where some require context modification and some\ndo not, we\u0027ll keep a local variable at runtime to track whether a context-modifying userop\nhas actually been executed. We\u0027ll generate code to check this variable at the branch site and\ntreat it as a hazard if it is set.",
+      "javadoc": "The reachability test mentioned in {@link #checkFallthroughAndAccumulate(PcodeProgram)}\n\u003cp\u003e\nCollects the reachability of blocks reachable from {@code cur} into the given mutable map.\nThe value indicates whether or not context modifications can occur along the paths to the\nblock (key). If a block is not in the map, it is not reachable.\n\u003cp\u003e\nContext-modifying userops are all considered hazards, but we shouldn\u0027t abort until after the\ninstruction. If the exit is reachable without passing through a context modification, then\nwe\u0027re good to proceed. Otherwise, no. Additionally, we\u0027re going to check all branches, direct\nor indirect, to see if they are reachable without context modification. If they are, then we\ntreat them as usual. If not, then they will be treated as indirect, and we\u0027ll neglect to\n\"retire\" the context, because presumably, the userop will already have caused that retirement\nand modified it in place.\n\u003cp\u003e\nIf one branch is reachable by multiple paths where some require context modification and some\ndo not, we\u0027ll keep a local variable at runtime to track whether a context-modifying userop\nhas actually been executed. We\u0027ll generate code to check this variable at the branch site and\ntreat it as a hazard if it is set.\n@param into a mutable map for collecting reachable blocks\n@param cur the source block, or an intermediate during recursion\n@param the computed reachability of the source block. Use {@link CtxReach#WITHOUT_CTXMOD} for\n           the seed.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "into",
+          "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock,ghidra.pcode.emu.jit.JitPassage.CtxReach\u003e",
+          "type_short": "Map",
+          "comment": "a mutable map for collecting reachable blocks"
+        },
+        {
+          "name": "cur",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the source block, or an intermediate during recursion"
+        },
+        {
+          "name": "how",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.CtxReach",
+          "type_short": "CtxReach",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAdvancedAddress",
+      "comment": "Compute the fall-through address\n\nThis computes the \"next\" address whether or not the instruction actually has fall through.\nThe caller should check for fall through first.",
+      "javadoc": "Compute the fall-through address\n\u003cp\u003e\nThis computes the \"next\" address whether or not the instruction actually has fall through.\nThe caller should check for fall through first.\n@return the next address\n@implNote If no instruction was actually decoded during this step, and the decoder is asking\n          about fall through, then the user very likely made an error in specifying an\n          inject\u0027s control flow, in which case the counter will not advance. To get this same\n          effect, we just return the current address. The decoder and/or translator ought to\n          recognize this and ensure the resulting infinite loop can be interrupted.\n@see PcodeMachine#inject(Address, String)",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the next address"
+      },
+      "throws": []
+    },
+    {
+      "name": "addInstruction",
+      "comment": "Notify the stride of an instruction\n\nFor addresses without injects, every decoded instruction ought to be included in the stride.\nFor an address with an inject, a decoded instruction should only be included if it is\nactually interpreted, i.e., its ops are included.",
+      "javadoc": "Notify the stride of an instruction\n\u003cp\u003e\nFor addresses without injects, every decoded instruction ought to be included in the stride.\nFor an address with an inject, a decoded instruction should only be included if it is\nactually interpreted, i.e., its ops are included.\n@param instruction the decoded instruction",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "instruction",
+          "type_long": "ghidra.app.util.PseudoInstruction",
+          "type_short": "PseudoInstruction",
+          "comment": "the decoded instruction"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recordInline",
+      "comment": "Notify the passage of an inlined userop",
+      "javadoc": "Notify the passage of an inlined userop\n@param op the {@link PcodeOp#CALLOTHER} op\n@param replacement the replacement ops",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the PcodeOp#CALLOTHER op"
+        },
+        {
+          "name": "replacement",
+          "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+          "type_short": "List",
+          "comment": "the replacement ops"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

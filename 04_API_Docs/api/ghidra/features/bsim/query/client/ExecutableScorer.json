@@ -1,0 +1,757 @@
+{
+  "name": "ExecutableScorer",
+  "comment": "Class for accumulating a matrix of scores between pairs of executables\nExecutableRecords are registered with addExecutable. Scoring is accumulated\nby repeatedly providing clusters of functions to scoreCluster.",
+  "javadoc": "Class for accumulating a matrix of scores between pairs of executables\nExecutableRecords are registered with addExecutable. Scoring is accumulated\nby repeatedly providing clusters of functions to scoreCluster.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "executableSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+      "type_short": "DescriptionManager",
+      "constant_value": null
+    },
+    {
+      "name": "index2ExeMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Integer,ghidra.features.bsim.query.description.ExecutableRecord\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "score",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "float[][]",
+      "type_short": "float[][]",
+      "constant_value": null
+    },
+    {
+      "name": "simThreshold",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "double",
+      "type_short": "double",
+      "constant_value": null
+    },
+    {
+      "name": "sigThreshold",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "double",
+      "type_short": "double",
+      "constant_value": null
+    },
+    {
+      "name": "singleExe",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+      "type_short": "ExecutableRecord",
+      "constant_value": null
+    },
+    {
+      "name": "singleExeXref",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSimThreshold",
+      "comment": "",
+      "javadoc": "@return the similarity threshold associated with these scores\n   OR -1.0 if no threshold has been set",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": "the similarity threshold associated with these scores\n   OR -1.0 if no threshold has been set"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSigThreshold",
+      "comment": "",
+      "javadoc": "@return the significance threshold associated with these scores",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": "the significance threshold associated with these scores"
+      },
+      "throws": []
+    },
+    {
+      "name": "setSingleExecutable",
+      "comment": "Set a single executable as focus to enable the single parameter getScore(int)",
+      "javadoc": "Set a single executable as focus to enable the single parameter getScore(int)\n@param md5 is the 32-character md5 hash of the executable single out\n@throws LSHException if we can\u0027t find the executable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the 32-character md5 hash of the executable single out"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if we can\u0027t find the executable"
+        }
+      ]
+    },
+    {
+      "name": "countSelfScores",
+      "comment": "",
+      "javadoc": "@return number of executable self-significance scores are (will be) available",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "number of executable self-significance scores are (will be) available"
+      },
+      "throws": []
+    },
+    {
+      "name": "resetStorage",
+      "comment": "Clear any persistent storage for self-significance scores, and establish new thresholds",
+      "javadoc": "Clear any persistent storage for self-significance scores, and establish new thresholds\n@param simThresh is the new similarity threshold\n@param sigThresh is the new significance threshold\n@throws LSHException if there\u0027s a problem clearing storage",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "simThresh",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the new similarity threshold"
+        },
+        {
+          "name": "sigThresh",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the new significance threshold"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s a problem clearing storage"
+        }
+      ]
+    },
+    {
+      "name": "numExecutables",
+      "comment": "",
+      "javadoc": "@return the number of executables being compared",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of executables being compared"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSingularExecutable",
+      "comment": "",
+      "javadoc": "@return ExecutableRecord being singled out for comparison",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "ExecutableRecord being singled out for comparison"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSingularSelfScore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecutable",
+      "comment": "Retrieve a specific ExecutableRecord by md5",
+      "javadoc": "Retrieve a specific ExecutableRecord by md5\n@param md5 is the MD5 string\n@return the matching ExecutableRecord\n@throws LSHException if the ExecutableRecord isn\u0027t present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the MD5 string"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the matching ExecutableRecord"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the ExecutableRecord isn\u0027t present"
+        }
+      ]
+    },
+    {
+      "name": "getExecutable",
+      "comment": "Get the index-th executable. NOTE: The first index is 1",
+      "javadoc": "Get the index-th executable. NOTE: The first index is 1\n@param index of the executable to retrieve\n@return the ExecutableRecord describing the executable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "of the executable to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the ExecutableRecord describing the executable"
+      },
+      "throws": []
+    },
+    {
+      "name": "transferSettings",
+      "comment": "Save off information about database settings to inform later queries",
+      "javadoc": "Save off information about database settings to inform later queries\n@param info is the information object returned by the database",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "info",
+          "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+          "type_short": "DatabaseInformation",
+          "comment": "is the information object returned by the database"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addExecutable",
+      "comment": "Register an executable for the scoring matrix",
+      "javadoc": "Register an executable for the scoring matrix\n@param exeRecord is the ExecutableRecord to register\n@throws LSHException if the executable was already registered\n  with different metadata",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the ExecutableRecord to register"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the executable was already registered\n  with different metadata"
+        }
+      ]
+    },
+    {
+      "name": "populateExecutableIndex",
+      "comment": "Assuming all executables have been registered, establish index values\nfor all executables to facilitate accessing the scoring matrix",
+      "javadoc": "Assuming all executables have been registered, establish index values\nfor all executables to facilitate accessing the scoring matrix",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "labelAndFilter",
+      "comment": "For every executable in the container -manage-, if the executable\nmatches up with a registered executable, set its xref index to match\nthe registered executables xref index, otherwise set it to zero\nto indicate the executable should be filtered",
+      "javadoc": "For every executable in the container -manage-, if the executable\nmatches up with a registered executable, set its xref index to match\nthe registered executables xref index, otherwise set it to zero\nto indicate the executable should be filtered\n@param manage is the container of ExecutableRecords to label",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "manage",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container of ExecutableRecords to label"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initializeScores",
+      "comment": "Initialize the scoring matrix with zero. The matrix size\nis the number of executables registered with addExecutable()",
+      "javadoc": "Initialize the scoring matrix with zero. The matrix size\nis the number of executables registered with addExecutable()",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "scorePair",
+      "comment": "Given a pair of score contributing functions that have been\nfully filtered, add the score into the matrix",
+      "javadoc": "Given a pair of score contributing functions that have been\nfully filtered, add the score into the matrix\n@param pair is the pair of functions",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "pair",
+          "type_long": "ghidra.features.bsim.query.client.ExecutableScorer.FunctionPair",
+          "type_short": "FunctionPair",
+          "comment": "is the pair of functions"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getScore",
+      "comment": "Return the similarity score between two executables",
+      "javadoc": "Return the similarity score between two executables\n@param a is the index matching getXrefIndex() of the first executable\n@param b is the index matching getXrefIndex() of the second executable\n@return the similarity score",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index matching getXrefIndex() of the first executable"
+        },
+        {
+          "name": "b",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index matching getXrefIndex() of the second executable"
+        }
+      ],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": "the similarity score"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelfScore",
+      "comment": "Retrieve the similarity score of an executable with itself",
+      "javadoc": "Retrieve the similarity score of an executable with itself\n@param a is the index of the executable\n@return its self-similarity score\n@throws LSHException if the score is not accessible",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the executable"
+        }
+      ],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": "its self-similarity score"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the score is not accessible"
+        }
+      ]
+    },
+    {
+      "name": "commitSelfScore",
+      "comment": "Commit the singled out executables self-significance score to permanent storage",
+      "javadoc": "Commit the singled out executables self-significance score to permanent storage\n@throws LSHException if there\u0027s a problem writing, or the operation isn\u0027t supported",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s a problem writing, or the operation isn\u0027t supported"
+        }
+      ]
+    },
+    {
+      "name": "commitSelfScore",
+      "comment": "Commit a self-significance score for a specific executable to permanent storage",
+      "javadoc": "Commit a self-significance score for a specific executable to permanent storage\n@param md5 is the 32-character md5 hash of the executable\n@param selfScore is the self-significance score\n@throws LSHException if there\u0027s a problem writing, or the operation isn\u0027t supported",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the 32-character md5 hash of the executable"
+        },
+        {
+          "name": "selfScore",
+          "type_long": "float",
+          "type_short": "float",
+          "comment": "is the self-significance score"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s a problem writing, or the operation isn\u0027t supported"
+        }
+      ]
+    },
+    {
+      "name": "getScore",
+      "comment": "Get score of executable (as compared to our singled out executable)",
+      "javadoc": "Get score of executable (as compared to our singled out executable)\n@param a is the index of the executable\n@return the score",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the executable"
+        }
+      ],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": "the score"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNormalizedScore",
+      "comment": "Computes a score comparing two executables, normalized between 0.0 and 1.0,\nindicating the percentage of functional similarity between the two.\n1.0 means \"identical\" 0.0 means completely \"dissimilar\"",
+      "javadoc": "Computes a score comparing two executables, normalized between 0.0 and 1.0,\nindicating the percentage of functional similarity between the two.\n1.0 means \"identical\" 0.0 means completely \"dissimilar\"\n@param a is the index of the first executable\n@param b is the index of the second executable\n@param useLibrary is true if the score measures percent \"containment\"\n         of the smaller executable in the larger.\n@return the normalized score\n@throws LSHException if the self-scores for either executable are not available",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the first executable"
+        },
+        {
+          "name": "b",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the second executable"
+        },
+        {
+          "name": "useLibrary",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is true if the score measures percent \"containment\"\n         of the smaller executable in the larger."
+        }
+      ],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": "the normalized score"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the self-scores for either executable are not available"
+        }
+      ]
+    },
+    {
+      "name": "getNormalizedScore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "useLibrary",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "pairFunctions",
+      "comment": "Generate all pairs of functions for any function associated with a list of vectors\nFor each pair of functions generate the FunctionPair object with corresponding\nsimilarity and significance.  This is inherently quadratic, but we try to be efficient.\nDuplicate vector pairs are only compared once and the similarity cached,\nand each function pair is generated only once, ie.  (funcA,funcB)  but not (funcB,funcA)",
+      "javadoc": "Generate all pairs of functions for any function associated with a list of vectors\nFor each pair of functions generate the FunctionPair object with corresponding\nsimilarity and significance.  This is inherently quadratic, but we try to be efficient.\nDuplicate vector pairs are only compared once and the similarity cached,\nand each function pair is generated only once, ie.  (funcA,funcB)  but not (funcB,funcA)\n@param vectorFactory provides weights for significance scores\n@param vec2func is the list of FunctionDescription sets associated with each vector\n@param vectors is the list of vectors\n@param hitcount is the cumulative total of functions\n@param pairThreshold is the maximum number of pairs that can be produced\n@return the array of FunctionPairs or null if pairThreshold is exceeded",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "vectorFactory",
+          "type_long": "generic.lsh.vector.LSHVectorFactory",
+          "type_short": "LSHVectorFactory",
+          "comment": "provides weights for significance scores"
+        },
+        {
+          "name": "vec2func",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.DescriptionManager\u003e",
+          "type_short": "List",
+          "comment": "is the list of FunctionDescription sets associated with each vector"
+        },
+        {
+          "name": "vectors",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "List",
+          "comment": "is the list of vectors"
+        },
+        {
+          "name": "hitcount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the cumulative total of functions"
+        },
+        {
+          "name": "pairThreshold",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of pairs that can be produced"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.features.bsim.query.client.ExecutableScorer.FunctionPair\u003e",
+        "type_short": "List",
+        "comment": "the array of FunctionPairs or null if pairThreshold is exceeded"
+      },
+      "throws": []
+    },
+    {
+      "name": "scoreAcrossExecutablePair",
+      "comment": "For function pairs between the same two executables, do the final filtering\nto create symmetric score contributions and accumulate the contributions in the matrix",
+      "javadoc": "For function pairs between the same two executables, do the final filtering\nto create symmetric score contributions and accumulate the contributions in the matrix\n@param pairs is the full list of pairs in the cluster\n@param i is the first function pair sharing this pair of executables\n@param j is the last(+1) function pair sharing this pair of executables",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "pairs",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.client.ExecutableScorer.FunctionPair\u003e",
+          "type_short": "List",
+          "comment": "is the full list of pairs in the cluster"
+        },
+        {
+          "name": "i",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the first function pair sharing this pair of executables"
+        },
+        {
+          "name": "j",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the last(+1) function pair sharing this pair of executables"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkPreliminaryPairThreshold",
+      "comment": "Make check if we are going to have too many pairs.\nThis is preliminary because we haven\u0027t yet fetched the functions",
+      "javadoc": "Make check if we are going to have too many pairs.\nThis is preliminary because we haven\u0027t yet fetched the functions\n@param hitcount is the total number of pairs to fetch\n@param pairThreshold is the maximum number of pairs allowed\n@return true if the pair threshold is not exceeded",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "hitcount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the total number of pairs to fetch"
+        },
+        {
+          "name": "pairThreshold",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of pairs allowed"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the pair threshold is not exceeded"
+      },
+      "throws": []
+    },
+    {
+      "name": "scoreCluster",
+      "comment": "Given a cluster of vectors, the set of functions associated with each vector,\na similarity threshold, and total number of functions in the cluster,\nlet each pair of function contribute to the score matrix",
+      "javadoc": "Given a cluster of vectors, the set of functions associated with each vector,\na similarity threshold, and total number of functions in the cluster,\nlet each pair of function contribute to the score matrix\n@param vectorFactory is a factory for computing significance scores\n@param vec2Functions is the list of sets of functions\n@param vectors is the list of vectors\n@param hitcount is the number of functions in the cluster\n@param pairThreshold is maximum number of pairs allowed\n@return true if the number of pairs was not exceeded",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "vectorFactory",
+          "type_long": "generic.lsh.vector.LSHVectorFactory",
+          "type_short": "LSHVectorFactory",
+          "comment": "is a factory for computing significance scores"
+        },
+        {
+          "name": "vec2Functions",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.DescriptionManager\u003e",
+          "type_short": "List",
+          "comment": "is the list of sets of functions"
+        },
+        {
+          "name": "vectors",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "List",
+          "comment": "is the list of vectors"
+        },
+        {
+          "name": "hitcount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the number of functions in the cluster"
+        },
+        {
+          "name": "pairThreshold",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is maximum number of pairs allowed"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the number of pairs was not exceeded"
+      },
+      "throws": []
+    }
+  ]
+}

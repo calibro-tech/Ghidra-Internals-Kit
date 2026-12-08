@@ -1,0 +1,157 @@
+{
+  "name": "TerminalService",
+  "comment": "A service that provides for the creation and management of DEC VT100 terminal emulators.\n\n\nThese are perhaps better described as XTerm clones. It seems the term \"VT100\" is applied to any\ntext display that interprets some number of ANSI escape codes. While the XTerm documentation does\na decent job of listing which VT version (or Tektronix, or whatever terminal) that introduced or\nspecified each code/sequence in the last 6 or so decades, applications don\u0027t really seem to care\nabout the details. You set , and they just use whatever codes the feel like.\nSome make more conservative assumptions than others. For example, there is an escape sequence to\ninsert a blank character, shifting the remaining characters in the line to the right. Despite\nusing this, Bash (or perhaps Readline) will still re-send the remaining characters, just in case.\nIt seems over the years, in an effort to be compatible with as many applications as possible,\nterminal emulators have implemented more and more escape codes, many of which were invented by\nXTerm, and some of which result from mis-reading documentation and/or replicating erroneous\nimplementations.\n\n\nPerhaps our interpretation of the history is jaded, and as we learn more, our implementation can\nbecome more disciplined, but as it stands, our TerminalPlugin takes the ad hoc\napproach: We\u0027ve implemented the sequences we need to make it compatible with the applications we\nintend to run, hoping that the resulting feature set will work with many others. It will likely\nneed patching to add missing features over its lifetime. We make extensive use of the\nXTerm control sequence\ndocumentation, as well as the\nWikipedia article on ANSI escape\ncodes. Where the documentation lacks specificity or otherwise seems incorrect, we experiment\nwith a reference implementation to discern and replicate its behavior. The clearest way we know\nto do this is to run the  command from the reference terminal to get its\npseudo-terminal (pty) file name. Then, we use Python from a separate terminal to write test\nsequences to it and/or read sequences from it. We use the  command to prevent Bash\nfrom reading its own terminal. This same process is applied to test our implementation.\n\n\nThe applications we\u0027ve tested with include, without regard to version:\n\n\n\n\n\n (from our Debugger training exercises)\n\n\n\nSome known issues:\n\nIt seems Java does not provide all the key modifier information, esp., the meta key. Either\nthat or Ghidra\u0027s intercepting them. Thus, we can\u0027t encode those modifiers.\nMany control sequences are not implemented. They\u0027re intentionally left to be implemented on\nan as-needed basis.\nWe inherit many of the erroneous key encodings, e.g., for F1-F4, present in the reference\nimplementation.\nCharacter sets are incomplete. The box/line drawing set is most important to us as it\u0027s used\nby . Historically, these charsets are used to encode international characters.\nModern systems (and terminal emulators) support Unicode (though perhaps only UTF-8), but it\u0027s not\nobvious how that interacts with the legacy charset switching. It\u0027s also likely many applications,\ndespite UTF-8 being available, will still use the legacy charset switching, esp., for box\ndrawing. Furthermore, because it\u0027s tedious work to figure the mapping for every character in a\ncharset, we\u0027ve only cared to implement a portion of the box-drawing charset, and it\u0027s sorely\nincomplete.\n",
+  "javadoc": "A service that provides for the creation and management of DEC VT100 terminal emulators.\n\n\u003cp\u003e\nThese are perhaps better described as XTerm clones. It seems the term \"VT100\" is applied to any\ntext display that interprets some number of ANSI escape codes. While the XTerm documentation does\na decent job of listing which VT version (or Tektronix, or whatever terminal) that introduced or\nspecified each code/sequence in the last 6 or so decades, applications don\u0027t really seem to care\nabout the details. You set {@code TERM\u003dxterm}, and they just use whatever codes the feel like.\nSome make more conservative assumptions than others. For example, there is an escape sequence to\ninsert a blank character, shifting the remaining characters in the line to the right. Despite\nusing this, Bash (or perhaps Readline) will still re-send the remaining characters, just in case.\nIt seems over the years, in an effort to be compatible with as many applications as possible,\nterminal emulators have implemented more and more escape codes, many of which were invented by\nXTerm, and some of which result from mis-reading documentation and/or replicating erroneous\nimplementations.\n\n\u003cp\u003e\nPerhaps our interpretation of the history is jaded, and as we learn more, our implementation can\nbecome more disciplined, but as it stands, our {@link TerminalPlugin} takes the \u003cem\u003ead hoc\u003c/em\u003e\napproach: We\u0027ve implemented the sequences we need to make it compatible with the applications we\nintend to run, hoping that the resulting feature set will work with many others. It will likely\nneed patching to add missing features over its lifetime. We make extensive use of the\n\u003ca href\u003d\"https://invisible-island.net/xterm/ctlseqs/ctlseqs.html\"\u003eXTerm control sequence\ndocumentation\u003c/a\u003e, as well as the\n\u003ca href\u003d\"https://en.wikipedia.org/wiki/ANSI_escape_code\"\u003eWikipedia article on ANSI escape\ncodes\u003c/a\u003e. Where the documentation lacks specificity or otherwise seems incorrect, we experiment\nwith a reference implementation to discern and replicate its behavior. The clearest way we know\nto do this is to run the {@code tty} command from the reference terminal to get its\npseudo-terminal (pty) file name. Then, we use Python from a separate terminal to write test\nsequences to it and/or read sequences from it. We use the {@code sleep} command to prevent Bash\nfrom reading its own terminal. This same process is applied to test our implementation.\n\n\u003cp\u003e\nThe applications we\u0027ve tested with include, without regard to version:\n\u003cul\u003e\n\u003cli\u003e{@code bash}\u003c/li\u003e\n\u003cli\u003e{@code less}\u003c/li\u003e\n\u003cli\u003e{@code vim}\u003c/li\u003e\n\u003cli\u003e{@code gdb -tui}\u003c/li\u003e\n\u003cli\u003e{@code termmines} (from our Debugger training exercises)\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003e\nSome known issues:\n\u003cul\u003e\n\u003cli\u003eIt seems Java does not provide all the key modifier information, esp., the meta key. Either\nthat or Ghidra\u0027s intercepting them. Thus, we can\u0027t encode those modifiers.\u003c/li\u003e\n\u003cli\u003eMany control sequences are not implemented. They\u0027re intentionally left to be implemented on\nan as-needed basis.\u003c/li\u003e\n\u003cli\u003eWe inherit many of the erroneous key encodings, e.g., for F1-F4, present in the reference\nimplementation.\u003c/li\u003e\n\u003cli\u003eCharacter sets are incomplete. The box/line drawing set is most important to us as it\u0027s used\nby {@code gdb -tui}. Historically, these charsets are used to encode international characters.\nModern systems (and terminal emulators) support Unicode (though perhaps only UTF-8), but it\u0027s not\nobvious how that interacts with the legacy charset switching. It\u0027s also likely many applications,\ndespite UTF-8 being available, will still use the legacy charset switching, esp., for box\ndrawing. Furthermore, because it\u0027s tedious work to figure the mapping for every character in a\ncharset, we\u0027ve only cared to implement a portion of the box-drawing charset, and it\u0027s sorely\nincomplete.\u003c/li\u003e\n\u003c/ul\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "createNullTerminal",
+      "comment": "Create a terminal not connected to any particular application.\n\n\nTo display application output, use Terminal#injectDisplayOutput(java.nio.ByteBuffer).\nApplication input is delivered to the given terminal output callback. If the application is\nconnected via streams, esp., those from a pty, consider using\n#createWithStreams(Plugin, Charset, InputStream, OutputStream), instead.",
+      "javadoc": "Create a terminal not connected to any particular application.\n\n\u003cp\u003e\nTo display application output, use {@link Terminal#injectDisplayOutput(java.nio.ByteBuffer)}.\nApplication input is delivered to the given terminal output callback. If the application is\nconnected via streams, esp., those from a pty, consider using\n{@link #createWithStreams(Plugin, Charset, InputStream, OutputStream)}, instead.\n@param helpPlugin the invoking plugin, which ought to provide a help topic for this terminal.\n@param charset the character set for the terminal. See note in\n           {@link #createWithStreams(Plugin, Charset, InputStream, OutputStream)}.\n@param outputCb callback for output from the terminal, i.e., the application\u0027s input.\n@return the terminal",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "helpPlugin",
+          "type_long": "ghidra.framework.plugintool.Plugin",
+          "type_short": "Plugin",
+          "comment": "the invoking plugin, which ought to provide a help topic for this terminal."
+        },
+        {
+          "name": "charset",
+          "type_long": "java.nio.charset.Charset",
+          "type_short": "Charset",
+          "comment": "the character set for the terminal. See note in\n           #createWithStreams(Plugin, Charset, InputStream, OutputStream)."
+        },
+        {
+          "name": "outputCb",
+          "type_long": "ghidra.app.plugin.core.terminal.vt.VtOutput",
+          "type_short": "VtOutput",
+          "comment": "callback for output from the terminal, i.e., the application\u0027s input."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.services.Terminal",
+        "type_short": "Terminal",
+        "comment": "the terminal"
+      },
+      "throws": []
+    },
+    {
+      "name": "createNullTerminal",
+      "comment": "",
+      "javadoc": "@see #createNullTerminal(Plugin, Charset, VtOutput)\n@param charset the character set for the terminal. See note in\n           {@link #createWithStreams(Plugin, Charset, InputStream, OutputStream)}.\n@param outputCb callback for output from the terminal, i.e., the application\u0027s input.\n@return the terminal",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "charset",
+          "type_long": "java.nio.charset.Charset",
+          "type_short": "Charset",
+          "comment": "the character set for the terminal. See note in\n           #createWithStreams(Plugin, Charset, InputStream, OutputStream)."
+        },
+        {
+          "name": "outputCb",
+          "type_long": "ghidra.app.plugin.core.terminal.vt.VtOutput",
+          "type_short": "VtOutput",
+          "comment": "callback for output from the terminal, i.e., the application\u0027s input."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.services.Terminal",
+        "type_short": "Terminal",
+        "comment": "the terminal"
+      },
+      "throws": []
+    },
+    {
+      "name": "createWithStreams",
+      "comment": "Create a terminal connected to the application (or pty session) via the given streams.",
+      "javadoc": "Create a terminal connected to the application (or pty session) via the given streams.\n@param helpPlugin the invoking plugin, which ought to provide a help topic for this terminal.\n@param charset the character set for the terminal. \u003cb\u003eNOTE:\u003c/b\u003e Only US-ASCII and UTF-8 have\n           been tested. So long as the bytes 0x00-0x7f map one-to-one with characters with\n           the same code point, it\u0027ll probably work. Charsets that require more than one byte\n           to decode those characters will almost certainly break things.\n@param in the application\u0027s output, i.e., input for the terminal to display.\n@param out the application\u0027s input, i.e., output from the terminal\u0027s keyboard and mouse.\n@return the terminal",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "helpPlugin",
+          "type_long": "ghidra.framework.plugintool.Plugin",
+          "type_short": "Plugin",
+          "comment": "the invoking plugin, which ought to provide a help topic for this terminal."
+        },
+        {
+          "name": "charset",
+          "type_long": "java.nio.charset.Charset",
+          "type_short": "Charset",
+          "comment": "the character set for the terminal. NOTE: Only US-ASCII and UTF-8 have\n           been tested. So long as the bytes 0x00-0x7f map one-to-one with characters with\n           the same code point, it\u0027ll probably work. Charsets that require more than one byte\n           to decode those characters will almost certainly break things."
+        },
+        {
+          "name": "in",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "the application\u0027s output, i.e., input for the terminal to display."
+        },
+        {
+          "name": "out",
+          "type_long": "java.io.OutputStream",
+          "type_short": "OutputStream",
+          "comment": "the application\u0027s input, i.e., output from the terminal\u0027s keyboard and mouse."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.services.Terminal",
+        "type_short": "Terminal",
+        "comment": "the terminal"
+      },
+      "throws": []
+    },
+    {
+      "name": "createWithStreams",
+      "comment": "",
+      "javadoc": "@see #createWithStreams(Plugin, Charset, InputStream, OutputStream)\n@param charset the character set for the terminal. \u003cb\u003eNOTE:\u003c/b\u003e Only US-ASCII and UTF-8 have\n           been tested. So long as the bytes 0x00-0x7f map one-to-one with characters with\n           the same code point, it\u0027ll probably work. Charsets that require more than one byte\n           to decode those characters will almost certainly break things.\n@param in the application\u0027s output, i.e., input for the terminal to display.\n@param out the application\u0027s input, i.e., output from the terminal\u0027s keyboard and mouse.\n@return the terminal",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "charset",
+          "type_long": "java.nio.charset.Charset",
+          "type_short": "Charset",
+          "comment": "the character set for the terminal. NOTE: Only US-ASCII and UTF-8 have\n           been tested. So long as the bytes 0x00-0x7f map one-to-one with characters with\n           the same code point, it\u0027ll probably work. Charsets that require more than one byte\n           to decode those characters will almost certainly break things."
+        },
+        {
+          "name": "in",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "the application\u0027s output, i.e., input for the terminal to display."
+        },
+        {
+          "name": "out",
+          "type_long": "java.io.OutputStream",
+          "type_short": "OutputStream",
+          "comment": "the application\u0027s input, i.e., output from the terminal\u0027s keyboard and mouse."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.services.Terminal",
+        "type_short": "Terminal",
+        "comment": "the terminal"
+      },
+      "throws": []
+    },
+    {
+      "name": "cleanTerminated",
+      "comment": "Remove all terminals whose sessions have terminated from the tool\n\n\nThis is done automatically when creating any new terminal.",
+      "javadoc": "Remove all terminals whose sessions have terminated from the tool\n\n\u003cp\u003e\nThis is done automatically when creating any new terminal.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

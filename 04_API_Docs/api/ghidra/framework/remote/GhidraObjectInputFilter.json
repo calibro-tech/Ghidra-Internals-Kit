@@ -1,0 +1,566 @@
+{
+  "name": "GhidraObjectInputFilter",
+  "comment": "GhidraObjectInputFilter provides global serial input filter for use with Ghidra server\nand client applications.  This filter primarily targets RMI deserialization, however as a \nglobal filter it impacts all deserialization cases which may need to be considered\nwhen specifying filters.\n\nFilter files use syntax as supported by java.io.ObjectInputFilter.Config#createFilter(String)\nwith the addition of  entries for client filters to \nspecify those Remote interfaces which require the use of dynamic Proxy class\nimplementations for RMI stubs.\n\nRMI Server applications should invoke #configureServerSerialFilter(ResourceFile, Supplier)\nduring early initialization with a suitable filter file, while Ghidra client applications should\ninvoke #configureClientSerialFilter() to use all Module data  files\nto define client deserialization restrictions.\n\nSee java.io.ObjectInputFilter.Config#createFilter(String) for filter file syntax.\nSee java.io.ObjectInputFilter.Config#setSerialFilterFactory(java.util.function.BinaryOperator).",
+  "javadoc": "{@link GhidraObjectInputFilter} provides global serial input filter for use with Ghidra server\nand client applications.  This filter primarily targets RMI deserialization, however as a \nglobal filter it impacts all deserialization cases which may need to be considered\nwhen specifying filters.\n\u003cp\u003e\nFilter files use syntax as supported by {@link java.io.ObjectInputFilter.Config#createFilter(String)}\nwith the addition of {@code remoteIf\u003d\u0026lt;remote-classname\u0026gt;} entries for client filters to \nspecify those {@link Remote} interfaces which require the use of dynamic {@link Proxy} class\nimplementations for RMI stubs.\n\u003cp\u003e\nRMI Server applications should invoke {@link #configureServerSerialFilter(ResourceFile, Supplier)}\nduring early initialization with a suitable filter file, while Ghidra client applications should\ninvoke {@link #configureClientSerialFilter()} to use all Module data {@code *.serial.filter} files\nto define client deserialization restrictions.\n\nSee {@link java.io.ObjectInputFilter.Config#createFilter(String)} for filter file syntax.\nSee {@link java.io.ObjectInputFilter.Config#setSerialFilterFactory(java.util.function.BinaryOperator)}.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.io.ObjectInputFilter"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "README_PATH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Ghidra/Framework/FileSystem/data/serialFilterREADME.md\""
+    },
+    {
+      "name": "logger",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "org.apache.logging.log4j.Logger",
+      "type_short": "Logger",
+      "constant_value": null
+    },
+    {
+      "name": "FILTER_SEARCH_EXTENSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".serial.filter\""
+    },
+    {
+      "name": "REMOTE_INTERFACE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"remoteIf\""
+    },
+    {
+      "name": "MAXARRAY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"maxarray\""
+    },
+    {
+      "name": "MAXREFS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"maxrefs\""
+    },
+    {
+      "name": "MAXDEPTH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"maxdepth\""
+    },
+    {
+      "name": "MAXBYTES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"maxbytes\""
+    },
+    {
+      "name": "MAXARRAY_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "MAXREFS_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "10000"
+    },
+    {
+      "name": "MAXDEPTH_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "50"
+    },
+    {
+      "name": "MAXBYTES_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "33554432"
+    },
+    {
+      "name": "maxArray",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "maxRefs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "maxDepth",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "maxBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "allowedRemoteInterfaces",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cjava.lang.Class\u003c?\u003e\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "patternFilterRef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.atomic.AtomicReference\u003cjava.io.ObjectInputFilter\u003e",
+      "type_short": "AtomicReference",
+      "constant_value": null
+    },
+    {
+      "name": "sourceSupplierRef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.atomic.AtomicReference\u003cjava.util.function.Supplier\u003cjava.lang.String\u003e\u003e",
+      "type_short": "AtomicReference",
+      "constant_value": null
+    },
+    {
+      "name": "TRACKER_ENABLED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": "false"
+    },
+    {
+      "name": "classTracker",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.framework.remote.GhidraObjectInputFilter.ClassInfo\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "trackerLogFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.File",
+      "type_short": "File",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getMaxArrayFromProperties",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct global serial input filter.\n\nNOTE: Caller is responsible for installing this instance.",
+      "javadoc": "Construct global serial input filter.\n\nNOTE: Caller is responsible for installing this instance.\n@throws IllegalStateException if this filter has previously been instantiated.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalStateException",
+          "type_short": "IllegalStateException",
+          "comment": "if this filter has previously been instantiated."
+        }
+      ]
+    },
+    {
+      "name": "log",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "org.apache.logging.log4j.Logger",
+        "type_short": "Logger",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initializeFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "filterFiles",
+          "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "sourceNameSupplier",
+          "type_long": "java.util.function.Supplier\u003cjava.lang.String\u003e",
+          "type_short": "Supplier",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalStateException",
+          "type_short": "IllegalStateException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "checkInput",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "info",
+          "type_long": "java.io.ObjectInputFilter.FilterInfo",
+          "type_short": "FilterInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.ObjectInputFilter.Status",
+        "type_short": "Status",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trackClassDeserialization",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "info",
+          "type_long": "java.io.ObjectInputFilter.FilterInfo",
+          "type_short": "FilterInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceName",
+      "comment": "Get the class serialization source.\nIf a #sourceSupplierRef has been set it will be used, otherwise null will be returned.",
+      "javadoc": "Get the class serialization source.\nIf a {@link #sourceSupplierRef} has been set it will be used, otherwise null will be returned.\n@return serialized data source name or null",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "serialized data source name or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "serialReject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "info",
+          "type_long": "java.io.ObjectInputFilter.FilterInfo",
+          "type_short": "FilterInfo",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.ObjectInputFilter.Status",
+        "type_short": "Status",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readSerialFilterFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "filterFiles",
+          "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "readFilterEntries",
+      "comment": "Read specified serialization filter file content removing any comments and newlines and generate \ncorresponding ObjectInputFilter.",
+      "javadoc": "Read specified serialization filter file content removing any comments and newlines and generate \ncorresponding {@link ObjectInputFilter}.\n@param in filter file input stream\n@param filterSet filter text accumulator set (eliminates duplicate entries).\n@throws IOException if file error occurs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "in",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "filter file input stream"
+        },
+        {
+          "name": "filterSet",
+          "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+          "type_short": "Set",
+          "comment": "filter text accumulator set (eliminates duplicate entries)."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if file error occurs"
+        }
+      ]
+    },
+    {
+      "name": "consumeSpecialValue",
+      "comment": "Check for special filter assignment values.",
+      "javadoc": "Check for special filter assignment values.\n@param line filter line\n@return true if entry fully consumed and should be excluded from \n {@link java.io.ObjectInputFilter.Config#createFilter(String)} filter text.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "filter line"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if entry fully consumed and should be excluded from \n java.io.ObjectInputFilter.Config#createFilter(String) filter text."
+      },
+      "throws": []
+    },
+    {
+      "name": "parseLong",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "valueStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "defaultMin",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "configureServerSerialFilter",
+      "comment": "Install global deserialization filter factory for a server.  This will handle all \ndeserialization filtering including SignedObject payloads.\n\nThis filter will make use of the GhidraSerialFilterFactory and ensure that it is\nproperly installed.",
+      "javadoc": "Install global deserialization filter factory for a server.  This will handle all \ndeserialization filtering including SignedObject payloads.\n\u003cp\u003e\nThis filter will make use of the {@link GhidraSerialFilterFactory} and ensure that it is\nproperly installed.\n@param filterFile serial filter file\n@param sourceNameSupplier source name supplied for use during logging, or null.  It \nis assumed that a the current thread may be used to differentiate a client connection\nover which the serialization is occurring.\n@throws IllegalStateException if error occurred building or installing serial input filter\nand related filter factory.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "filterFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "serial filter file"
+        },
+        {
+          "name": "sourceNameSupplier",
+          "type_long": "java.util.function.Supplier\u003cjava.lang.String\u003e",
+          "type_short": "Supplier",
+          "comment": "source name supplied for use during logging, or null.  It \nis assumed that a the current thread may be used to differentiate a client connection\nover which the serialization is occurring."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalStateException",
+          "type_short": "IllegalStateException",
+          "comment": "if error occurred building or installing serial input filter\nand related filter factory."
+        }
+      ]
+    },
+    {
+      "name": "configureClientSerialFilter",
+      "comment": "Configure global serial input filter for a client.  This will handle all \ndeserialization filtering including SignedObject payloads.  The object deserialization \nfilter will be based on the accumulation of all  files found \nwithin all Application modules.\n\nThis filter will make use of the GhidraSerialFilterFactory and ensure that it is\nproperly installed.",
+      "javadoc": "Configure global serial input filter for a client.  This will handle all \ndeserialization filtering including SignedObject payloads.  The object deserialization \nfilter will be based on the accumulation of all {@code data/*.serial.filter} files found \nwithin all Application modules.\n\u003cp\u003e\nThis filter will make use of the {@link GhidraSerialFilterFactory} and ensure that it is\nproperly installed.\n@throws IllegalStateException if error occurred building or installing serial input filter\nand related filter factory.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalStateException",
+          "type_short": "IllegalStateException",
+          "comment": "if error occurred building or installing serial input filter\nand related filter factory."
+        }
+      ]
+    }
+  ]
+}

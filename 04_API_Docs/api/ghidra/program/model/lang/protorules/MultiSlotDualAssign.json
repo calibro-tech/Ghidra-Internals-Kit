@@ -1,0 +1,446 @@
+{
+  "name": "MultiSlotDualAssign",
+  "comment": "Consume multiple registers from different storage classes to pass a data-type\n\nThis action is for calling conventions that can use both floating-point and general purpose registers\nwhen assigning storage for a single composite data-type, such as the X86-64 System V ABI",
+  "javadoc": "Consume multiple registers from different storage classes to pass a data-type\n\nThis action is for calling conventions that can use both floating-point and general purpose registers\nwhen assigning storage for a single composite data-type, such as the X86-64 System V ABI",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.program.model.lang.protorules.AssignAction",
+  "fields": [
+    {
+      "name": "baseType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.StorageClass",
+      "type_short": "StorageClass",
+      "constant_value": null
+    },
+    {
+      "name": "altType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.StorageClass",
+      "type_short": "StorageClass",
+      "constant_value": null
+    },
+    {
+      "name": "isBigEndian",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "consumeFromStack",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "consumeMostSig",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "justifyRight",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "fillAlternate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "tileSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "baseTiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.ParamEntry[]",
+      "type_short": "ghidra.program.model.lang.ParamEntry[]",
+      "constant_value": null
+    },
+    {
+      "name": "altTiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.ParamEntry[]",
+      "type_short": "ghidra.program.model.lang.ParamEntry[]",
+      "constant_value": null
+    },
+    {
+      "name": "stackEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.ParamEntry",
+      "type_short": "ParamEntry",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "initializeEntries",
+      "comment": "Find the first ParamEntry matching the baseType, and the first matching altType.",
+      "javadoc": "Find the first ParamEntry matching the baseType, and the first matching altType.\n@throws InvalidInputException if the required elements are not available in the resource list",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": "if the required elements are not available in the resource list"
+        }
+      ]
+    },
+    {
+      "name": "getFirstUnused",
+      "comment": "Get the first unused ParamEntry within a given tileset",
+      "javadoc": "Get the first unused ParamEntry within a given tileset\n@param iter points to the starting entry to search\n@param tiles is the given tileset\n@param status is the usage information for the entries\n@return the iterator to the unused ParamEntry",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "iter",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "points to the starting entry to search"
+        },
+        {
+          "name": "tiles",
+          "type_long": "ghidra.program.model.lang.ParamEntry[]",
+          "type_short": "ghidra.program.model.lang.ParamEntry[]",
+          "comment": "is the given tileset"
+        },
+        {
+          "name": "status",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": "is the usage information for the entries"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the iterator to the unused ParamEntry"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTileClass",
+      "comment": "Get the storage class to use for the specific section of the data-type\n\nFor the section starting at -off- extending through -tileSize- bytes, if any primitive\noverlaps the boundary of the section, return -1. Otherwise, if all the primitive data-types\nin the section match the alternate storage class, return 1, or if one or more does not\nmatch, return 0. The -index- of the first primitive after the start of the section is\nprovided and is then updated to be the first primitive after the end of the section.",
+      "javadoc": "Get the storage class to use for the specific section of the data-type\n\nFor the section starting at -off- extending through -tileSize- bytes, if any primitive\noverlaps the boundary of the section, return -1. Otherwise, if all the primitive data-types\nin the section match the alternate storage class, return 1, or if one or more does not\nmatch, return 0. The -index- of the first primitive after the start of the section is\nprovided and is then updated to be the first primitive after the end of the section.\n@param primitives is the list of primitive data-types making up the data-type\n@param off is the starting offset of the section\n@param index is the index of the first primitive in the section\n@return 0 for a base tile, 1 for an alternate tile, -1 for boundary overlaps",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "primitives",
+          "type_long": "ghidra.program.model.lang.protorules.PrimitiveExtractor",
+          "type_short": "PrimitiveExtractor",
+          "comment": "is the list of primitive data-types making up the data-type"
+        },
+        {
+          "name": "off",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the starting offset of the section"
+        },
+        {
+          "name": "index",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": "is the index of the first primitive in the section"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "0 for a base tile, 1 for an alternate tile, -1 for boundary overlaps"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for use with decode. Set default configuration.",
+      "javadoc": "Constructor for use with decode. Set default configuration.\n@param res is the new resource set to associate with this action",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": "is the new resource set to associate with this action"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param baseStore resource list from which to consume general tiles\n@param altStore resource list form which to consume alternate tiles\n@param stack true if resources can be consumed from the stack\n@param mostSig true if resources are consumed starting with most significant bytes\n@param justRight true if initial bytes are padding for odd data-type sizes\n@param fillAlt true if a single primitive needs to fill an alternate tile\n@param res is the new resource set to associate with this action\n@throws InvalidInputException if the required elements are not available in the resource list",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "baseStore",
+          "type_long": "ghidra.program.model.lang.StorageClass",
+          "type_short": "StorageClass",
+          "comment": "resource list from which to consume general tiles"
+        },
+        {
+          "name": "altStore",
+          "type_long": "ghidra.program.model.lang.StorageClass",
+          "type_short": "StorageClass",
+          "comment": "resource list form which to consume alternate tiles"
+        },
+        {
+          "name": "stack",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if resources can be consumed from the stack"
+        },
+        {
+          "name": "mostSig",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if resources are consumed starting with most significant bytes"
+        },
+        {
+          "name": "justRight",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if initial bytes are padding for odd data-type sizes"
+        },
+        {
+          "name": "fillAlt",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if a single primitive needs to fill an alternate tile"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": "is the new resource set to associate with this action"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": "if the required elements are not available in the resource list"
+        }
+      ]
+    },
+    {
+      "name": "clone",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newResource",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+        "type_short": "AssignAction",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isEquivalent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+          "type_short": "AssignAction",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assignAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "proto",
+          "type_long": "ghidra.program.model.lang.PrototypePieces",
+          "type_short": "PrototypePieces",
+          "comment": ""
+        },
+        {
+          "name": "pos",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "dtManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "status",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": ""
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParameterPieces",
+          "type_short": "ParameterPieces",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "encode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "restoreXml",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": ""
+        }
+      ]
+    }
+  ]
+}

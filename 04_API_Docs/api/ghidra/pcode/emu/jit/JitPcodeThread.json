@@ -1,0 +1,342 @@
+{
+  "name": "JitPcodeThread",
+  "comment": "A JIT-accelerated thread of p-code emulation\n\nThis class implements the actual JIT-accelerated execution loop. In contrast to the normal\nper-instruction Fetch-Execute-Store loop inherited from DefaultPcodeThread, this thread\u0027s\n#run() method implements a per-passage Fetch-Decode-Translate-Execute loop.\n\nFetch\n\nThe Fetch step involves checking the code cache for an existing translation at the thread\u0027s\ncurrent counter and decode context. Cache entries are keyed by passage entry point, that\nis an address (and context reg value, if applicable) within a passage where execution is\npermitted to enter. This typically consists of the passage\u0027s seed as well as each branch target\nin the same passage. If one is found, we skip the Decode and Translate steps, and proceed\ndirectly to Execute.\n\nDecode\n\nThe Decode step involves decoding and selecting several instructions into a passage. A\npassage may comprise of several instructions connected by control flow. Often it is a few long\nstrides of instructions connected by a few branches. The decoder will avoid selecting\ninstructions that are already included in an existing translated passage. The reason for this\ncomplexity is that JVM bytecode cannot be rewritten or patched once loaded. For more details, see\nJitPassageDecoder.\n\nTranslate\n\nThe Translate step involves translating the selected passage of instructions. The result of this\ntranslation implements JitCompiledPassage. For details of this translation process, see\nJitCompiler. The compiled passage provides a list of its entry points. Each is added to\nthe emulator\u0027s code cache. Among those should be the seed required by this iteration of the\nexecution loop, and so that entry point is chosen.\n\nExecute\n\nThe chosen entry point is then executed. This step is as simple as invoking the\nEntryPoint#run() method. This, in turn, invokes JitCompiledPassage#run(int),\nproviding the entry point\u0027s index as an argument. The index identifies to the translated passage\nthe desired address of entry, and so it jumps directly to the corresponding translation. That\ntranslation performs all the equivalent operations of the selected instructions, adhering to any\ncontrol flow within. When control flow exits the passage, the method returns, and the loop\nrepeats.",
+  "javadoc": "A JIT-accelerated thread of p-code emulation\n\u003cp\u003e\nThis class implements the actual JIT-accelerated execution loop. In contrast to the normal\nper-instruction Fetch-Execute-Store loop inherited from {@link DefaultPcodeThread}, this thread\u0027s\n{@link #run()} method implements a per-\u003cem\u003epassage\u003c/em\u003e Fetch-Decode-Translate-Execute loop.\n\n\u003ch2\u003eFetch\u003c/h2\u003e\n\u003cp\u003e\nThe Fetch step involves checking the code cache for an existing translation at the thread\u0027s\ncurrent counter and decode context. Cache entries are keyed by \u003cem\u003epassage entry point\u003c/em\u003e, that\nis an address (and context reg value, if applicable) within a passage where execution is\npermitted to enter. This typically consists of the passage\u0027s seed as well as each branch target\nin the same passage. If one is found, we skip the Decode and Translate steps, and proceed\ndirectly to Execute.\n\n\u003ch2\u003eDecode\u003c/h2\u003e\n\u003cp\u003e\nThe Decode step involves decoding and selecting several instructions into a \u003cem\u003epassage\u003c/em\u003e. A\npassage may comprise of several instructions connected by control flow. Often it is a few long\nstrides of instructions connected by a few branches. The decoder will avoid selecting\ninstructions that are already included in an existing translated passage. The reason for this\ncomplexity is that JVM bytecode cannot be rewritten or patched once loaded. For more details, see\n{@link JitPassageDecoder}.\n\n\u003ch2\u003eTranslate\u003c/h2\u003e\n\u003cp\u003e\nThe Translate step involves translating the selected passage of instructions. The result of this\ntranslation implements {@link JitCompiledPassage}. For details of this translation process, see\n{@link JitCompiler}. The compiled passage provides a list of its entry points. Each is added to\nthe emulator\u0027s code cache. Among those should be the seed required by this iteration of the\nexecution loop, and so that entry point is chosen.\n\n\u003ch2\u003eExecute\u003c/h2\u003e\n\u003cp\u003e\nThe chosen entry point is then executed. This step is as simple as invoking the\n{@link EntryPoint#run()} method. This, in turn, invokes {@link JitCompiledPassage#run(int)},\nproviding the entry point\u0027s index as an argument. The index identifies to the translated passage\nthe desired address of entry, and so it jumps directly to the corresponding translation. That\ntranslation performs all the equivalent operations of the selected instructions, adhering to any\ncontrol flow within. When control flow exits the passage, the method returns, and the loop\nrepeats.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.emu.BytesPcodeThread",
+  "fields": [
+    {
+      "name": "passageDecoder",
+      "comment": "This thread\u0027s passage decoder, which is based on its #getDecoder().",
+      "javadoc": "This thread\u0027s passage decoder, which is based on its {@link #getDecoder() instruction\ndecoder}.",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.jit.decode.JitPassageDecoder",
+      "type_short": "JitPassageDecoder",
+      "constant_value": null
+    },
+    {
+      "name": "codeCache",
+      "comment": "This thread\u0027s cache of translations instantiated for this thread.\n\nAs an optimization, the translator generates classes which pre-fetch portions of the thread\u0027s\nstate. Thus, the class must be instantiated for each particular thread needing to execute it.\n\nTODO: Invalidation of entries. There are several reasons an entry may need to be invalidated:\nExpiration, eviction, or perhaps because the EntryPointPrototype (from the emulator)\nwas invalidated.",
+      "javadoc": "This thread\u0027s cache of translations instantiated for this thread.\n\u003cp\u003e\nAs an optimization, the translator generates classes which pre-fetch portions of the thread\u0027s\nstate. Thus, the class must be instantiated for each particular thread needing to execute it.\n\u003cp\u003e\nTODO: Invalidation of entries. There are several reasons an entry may need to be invalidated:\nExpiration, eviction, or perhaps because the {@link EntryPointPrototype} (from the emulator)\nwas invalidated.",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.JitPassage.AddrCtx,ghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPoint\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a thread\n\nThis should only be called by the emulator and its test suites.",
+      "javadoc": "Create a thread\n\u003cp\u003e\nThis should only be called by the emulator and its test suites.\n@param name the name of the thread\n@param machine the machine creating the thread",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the thread"
+        },
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.jit.JitPcodeEmulator",
+          "type_short": "JitPcodeEmulator",
+          "comment": "the machine creating the thread"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createThreadState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sharedState",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cbyte[]\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": ""
+        },
+        {
+          "name": "localState",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cbyte[]\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.ThreadPcodeExecutorState\u003cbyte[]\u003e",
+        "type_short": "ThreadPcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createPassageDecoder",
+      "comment": "Create the passage decoder\n\nThis is an extension point in case the decoder needs to be replaced with a further extension.",
+      "javadoc": "Create the passage decoder\n\u003cp\u003e\nThis is an extension point in case the decoder needs to be replaced with a further extension.\n@return the new passage decoder",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.decode.JitPassageDecoder",
+        "type_short": "JitPassageDecoder",
+        "comment": "the new passage decoder"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMachine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPcodeEmulator",
+        "type_short": "JitPcodeEmulator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitThreadBytesPcodeExecutorState",
+        "type_short": "JitThreadBytesPcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeProgram",
+        "type_short": "PcodeProgram",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDecoder",
+      "comment": "An accessor so the passage decoder can retrieve its thread\u0027s instruction decoder.",
+      "javadoc": "An accessor so the passage decoder can retrieve its thread\u0027s instruction decoder.\n@return the decoder",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.InstructionDecoder",
+        "type_short": "InstructionDecoder",
+        "comment": "the decoder"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultContext",
+      "comment": "An accessor so the passage decoder can query the language\u0027s default program context.",
+      "javadoc": "An accessor so the passage decoder can query the language\u0027s default program context.\n@return the context",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.ProgramContext",
+        "type_short": "ProgramContext",
+        "comment": "the context"
+      },
+      "throws": []
+    },
+    {
+      "name": "inject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "source",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasEntry",
+      "comment": "Check if the emulator has an entry prototype for the given address and contextreg\nvalue.\n\nThis simply passes through to the emulator. It does not matter whether or not this thread has\ninstantiated the prototype or not. If any thread has caused the emulator to translate the\ngiven entry, this will return true.",
+      "javadoc": "Check if the \u003cem\u003eemulator\u003c/em\u003e has an entry prototype for the given address and contextreg\nvalue.\n\u003cp\u003e\nThis simply passes through to the emulator. It does not matter whether or not this thread has\ninstantiated the prototype or not. If any thread has caused the emulator to translate the\ngiven entry, this will return true.\n@see JitPcodeEmulator#hasEntryPrototype(AddrCtx)\n@param pcCtx the address and contextreg to check\n@return true if the emulator has a translation which can be entered at the given pcCtx.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pcCtx",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address and contextreg to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the emulator has a translation which can be entered at the given pcCtx."
+      },
+      "throws": []
+    },
+    {
+      "name": "getEntry",
+      "comment": "Get the translated and instantiated entry point for the given address and contextreg value.\n\nAn entry point is an instance of a class representing a translated passage and an\nindex identifying the point at which to enter the passage. In essence, it is an instance of\nan entry prototype for this thread.\n\nThis will first check the cache for an existing instance. Then, it will delegate to the\nemulator. The emulator will check its cache for an existing translation. If one is found, we\nsimply take it and instantiate it for this thread. Otherwise, the emulator translates a new\npassage at the given seed, and we instantiate it for this thread.",
+      "javadoc": "Get the translated and instantiated entry point for the given address and contextreg value.\n\u003cp\u003e\nAn \u003cb\u003eentry point\u003c/b\u003e is an instance of a class representing a translated passage and an\nindex identifying the point at which to enter the passage. In essence, it is an instance of\nan \u003cb\u003eentry prototype\u003c/b\u003e for this thread.\n\u003cp\u003e\nThis will first check the cache for an existing instance. Then, it will delegate to the\nemulator. The emulator will check its cache for an existing translation. If one is found, we\nsimply take it and instantiate it for this thread. Otherwise, the emulator translates a new\npassage at the given seed, and we instantiate it for this thread.\n@see JitPcodeEmulator#getEntryPrototype(AddrCtx, JitPassageDecoder)\n@param pcCtx the counter and decoder context\n@return the entry point",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pcCtx",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the counter and decoder context"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPoint",
+        "type_short": "EntryPoint",
+        "comment": "the entry point"
+      },
+      "throws": []
+    },
+    {
+      "name": "run",
+      "comment": "\n\nWe override only this method to accelerate execution using JIT translation. Implementing\nsingle stepping via JIT doesn\u0027t make much sense from an efficiency standpoint. However, this\nthread still supports stepping via interpretation (as inherited). Our implementation permits\nmixing the two execution paradigms; however, using JIT after a few single steps will incur\nsome waste as the JIT translates an otherwise uncommon entry point. Depending on\ncircumstances and the order of operations, the effect of this on overall efficiency may vary\nbecause of caching.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nWe override only this method to accelerate execution using JIT translation. Implementing\nsingle stepping via JIT doesn\u0027t make much sense from an efficiency standpoint. However, this\nthread still supports stepping via interpretation (as inherited). Our implementation permits\nmixing the two execution paradigms; however, using JIT after a few single steps will incur\nsome waste as the JIT translates an otherwise uncommon entry point. Depending on\ncircumstances and the order of operations, the effect of this on overall efficiency may vary\nbecause of caching.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "count",
+      "comment": "This is called before each basic block is executed.\n\nThis gives the thread an opportunity to track and control execution, if desired. It provides\nthe number of instructions and additional p-code ops about to be completed. If the counts\nexceed a desired schedule, or if the thread is suspended, this method may throw an exception\nto interrupt execution. This can be toggled in the emulator\u0027s configuration.",
+      "javadoc": "This is called before each basic block is executed.\n\u003cp\u003e\nThis gives the thread an opportunity to track and control execution, if desired. It provides\nthe number of instructions and additional p-code ops about to be completed. If the counts\nexceed a desired schedule, or if the thread is suspended, this method may throw an exception\nto interrupt execution. This can be toggled in the emulator\u0027s configuration.\n@see JitConfiguration#emitCounters()\n@param instructions the number of instruction about to be completed\n@param trailingOps the number of ops of a final partial instruction about to be completed. If\n           the block does not complete any instruction, this is the number of ops continuing\n           in the current (partial) instruction.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "instructions",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of instruction about to be completed"
+        },
+        {
+          "name": "trailingOps",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of ops of a final partial instruction about to be completed. If\n           the block does not complete any instruction, this is the number of ops continuing\n           in the current (partial) instruction."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeCounterAndContext",
+      "comment": "Write the given counter and context to the emulator and its machine state",
+      "javadoc": "Write the given counter and context to the emulator and its machine state\n@param counter the counter\n@param context the context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the counter"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the context"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCounterAndContext",
+      "comment": "Set the emulator\u0027s counter and context without affecting its machine state",
+      "javadoc": "Set the emulator\u0027s counter and context without affecting its machine state\n@param counter the counter\n@param context the context\n@implNote the reasons for doing this are a bit nuanced and they deal in the setting of the pc\n          by p-code ops whilst it also makes hazardous userop invocations. The intended value\n          of the pc may not survive if it gets clobbered with the current counter before\n          execution reaches the \"goto pc\".",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the counter"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the context"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

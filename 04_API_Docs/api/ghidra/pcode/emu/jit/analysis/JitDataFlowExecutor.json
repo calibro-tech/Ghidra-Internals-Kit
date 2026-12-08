@@ -1,0 +1,467 @@
+{
+  "name": "JitDataFlowExecutor",
+  "comment": "A modification to PcodeExecutor that is specialized for the per-block data flow analysis.\n\nNormally, the p-code executor follows all of the control-flow branching, as you would expect in\nthe interpretation-based p-code emulator. For analysis, we do not intend to actually follow\nbranches. These should only ever occur at the end of a basic block, anyway.\n\nWe do record the branch ops into the graph as JitOp. A conditional branch\nnaturally participates in the data flow, as it uses the definition of its predicate varnode.\nSimilarly, indirect branches use the definitions of their target varnodes. Direct branch\noperations are also added to the use-def graph, even though they do not use any variable\ndefinition. Architecturally, the code generator emits JVM bytecode from the op nodes in the\nuse-def graph. For that to work, every p-code op must be entered into it. For bookkeeping, and\nbecause the code generator will need them, we look up the Branch records created by the\npassage decoder and store them in their respective branch op nodes.\n\nThis is all accomplished by overriding #executeBranch(PcodeOp, PcodeFrame) and similar\nbranch execution methods. Additionally, we override #badOp(PcodeOp) and\n#onMissingUseropDef(PcodeOp, PcodeFrame, String, PcodeUseropLibrary), because the\ninherited implementations will throw exceptions. We need not throw an exception until/unless we\nreach such bad code a run time. So, we enter them into the use-def graph as op nodes from which\nwe later generate the code to throw the exception.\n\nMuch of the \"re-writes\" from constant folding occurs here. Instead of actually replacing the\np-code ops, we wrap them in a different JitOp than usual. For outputs that get folded, we\nre-write to a JitCopy. For an folded inputs, we keep the op but replace those inputs with\nconstants, as if they had been literals. The result breaks the use-def graph apart, which will\npermit op-use analysis to remove the actual folded computations, among other unneeded things.",
+  "javadoc": "A modification to {@link PcodeExecutor} that is specialized for the per-block data flow analysis.\n\u003cp\u003e\nNormally, the p-code executor follows all of the control-flow branching, as you would expect in\nthe interpretation-based p-code emulator. For analysis, we do not intend to actually follow\nbranches. These should only ever occur at the end of a basic block, anyway.\n\u003cp\u003e\nWe do record the branch ops into the graph as {@link JitOp op nodes}. A conditional branch\nnaturally participates in the data flow, as it uses the definition of its predicate varnode.\nSimilarly, indirect branches use the definitions of their target varnodes. Direct branch\noperations are also added to the use-def graph, even though they do not use any variable\ndefinition. Architecturally, the code generator emits JVM bytecode from the op nodes in the\nuse-def graph. For that to work, every p-code op must be entered into it. For bookkeeping, and\nbecause the code generator will need them, we look up the {@link Branch} records created by the\npassage decoder and store them in their respective branch op nodes.\n\u003cp\u003e\nThis is all accomplished by overriding {@link #executeBranch(PcodeOp, PcodeFrame)} and similar\nbranch execution methods. Additionally, we override {@link #badOp(PcodeOp)} and\n{@link #onMissingUseropDef(PcodeOp, PcodeFrame, String, PcodeUseropLibrary)}, because the\ninherited implementations will throw exceptions. We need not throw an exception until/unless we\nreach such bad code a run time. So, we enter them into the use-def graph as op nodes from which\nwe later generate the code to throw the exception.\n\u003cp\u003e\nMuch of the \"re-writes\" from constant folding occurs here. Instead of actually replacing the\np-code ops, we wrap them in a different {@link JitOp} than usual. For outputs that get folded, we\nre-write to a {@link JitCopy}. For an folded inputs, we keep the op but replace those inputs with\nconstants, as if they had been literals. The result breaks the use-def graph apart, which will\npermit op-use analysis to remove the actual folded computations, among other unneeded things.",
+  "static": false,
+  "access": "",
+  "implements": [],
+  "extends": "ghidra.pcode.exec.PcodeExecutor",
+  "fields": [
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "passage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.JitPassage",
+      "type_short": "JitPassage",
+      "constant_value": null
+    },
+    {
+      "name": "branches",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.PBranch\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "bytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.exec.BytesPcodeArithmetic",
+      "type_short": "BytesPcodeArithmetic",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an executor from the given context",
+      "javadoc": "Construct an executor from the given context\n@param context the analysis context, namely to get the branches recorded by the passage\n           decoder\n@param dfm the data-flow model whose use-def graph to populate\n@param state the executor state, which tracks varnode definitions during execution",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context, namely to get the branches recorded by the passage\n           decoder"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data-flow model whose use-def graph to populate"
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": "the executor state, which tracks varnode definitions during execution"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recordBranch",
+      "comment": "Record a branch or call op into the use-def graph\n\nWe do not need to compute the branch target, because that op was already computed by the\npassage decoder. Past attempts to perform that computation here failed when dealing with\ninjects and inlined p-code userops. It is much easier to let the decoder do it, because it\nhas a copy of the original p-code. That op is recorded in the Branch for this op, so\njust look it up.",
+      "javadoc": "Record a branch or call op into the use-def graph\n\u003cp\u003e\nWe do not need to compute the branch target, because that op was already computed by the\npassage decoder. Past attempts to perform that computation here failed when dealing with\ninjects and inlined p-code userops. It is much easier to let the decoder do it, because it\nhas a copy of the original p-code. That op is recorded in the {@link Branch} for this op, so\njust look it up.\n@param op the op",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recordConditionalBranch",
+      "comment": "Record a conditional branch op into the use-def graph\n\nWhile we can lookup the Branch target as in\n#executeBranch(PcodeOp, PcodeFrame), we must still obtain the predicate\u0027s definition\nand use it.",
+      "javadoc": "Record a conditional branch op into the use-def graph\n\u003cp\u003e\nWhile we can lookup the {@link Branch} target as in\n{@link #executeBranch(PcodeOp, PcodeFrame)}, we must still obtain the predicate\u0027s definition\nand use it.\n@param op the op",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recordIndirectBranch",
+      "comment": "Record an indirect branch op into the use-def graph\n\nThe IndBranch will have the target decode context, but the address is dynamic. We\nhave to obtain the target varnode\u0027s definition and use it.",
+      "javadoc": "Record an indirect branch op into the use-def graph\n\u003cp\u003e\nThe {@link IndBranch} will have the target decode context, but the address is dynamic. We\nhave to obtain the target varnode\u0027s definition and use it.\n@param op the op",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeBranch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeConditionalBranch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doExecuteIndirectBranch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCall",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tryNotifyFoldedOutput",
+      "comment": "We examine and apply folding here so that re-written ops are entered into the use-def graph\nfor further analysis.\n\nWere we to instead apply this during code generation, we\u0027d miss the opportunity to remove\nunnecessary ops.",
+      "javadoc": "We examine and apply folding here so that re-written ops are entered into the use-def graph\nfor further analysis.\n\u003cp\u003e\nWere we to instead apply this during code generation, we\u0027d miss the opportunity to remove\nunnecessary ops.\n@param op the p-code op whose output to examine\n@return true if the output can be folded",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op whose output to examine"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the output can be folded"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFoldedOrVarInput",
+      "comment": "We examine and apply input folding here so that computed outputs resulting in folded\nconstants no longer appear \"used,\" permitting their removal by later analysis.\n\nWere we to instead apply this during code generation, we\u0027d miss the opportunity to remove the\nops computing the folded constant.",
+      "javadoc": "We examine and apply input folding here so that computed outputs resulting in folded\nconstants no longer appear \"used,\" permitting their removal by later analysis.\n\u003cp\u003e\nWere we to instead apply this during code generation, we\u0027d miss the opportunity to remove the\nops computing the folded constant.\n@param op the p-code op\n@param index the input operand index (0-up)\n@return true if the input can be folded",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op"
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the input operand index (0-up)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": "true if the input can be folded"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeUnaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.opbehavior.UnaryOpBehavior",
+          "type_short": "UnaryOpBehavior",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeBinaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.opbehavior.BinaryOpBehavior",
+          "type_short": "BinaryOpBehavior",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeLoad",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "badOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "onMissingUseropDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": ""
+        },
+        {
+          "name": "opName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

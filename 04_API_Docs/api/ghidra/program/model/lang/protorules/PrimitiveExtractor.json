@@ -1,0 +1,335 @@
+{
+  "name": "PrimitiveExtractor",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "primitives",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.ArrayList\u003cghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive\u003e",
+      "type_short": "ArrayList",
+      "constant_value": null
+    },
+    {
+      "name": "valid",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "aligned",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "unknownElements",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "extraSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "unionInvalid",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "checkOverlap",
+      "comment": "Check that a big Primitive properly overlaps smaller Primitives\n\nIf the big Primitive does not properly overlap the smaller Primitives starting at the given\npoint, return -1.  Otherwise, if the big Primitive is floating-point, add the overlapped\nprimitives to the common refinement list, or if not a floating-point, add the big Primitive\nto the list. (Integer primitives are \\e preferred over floating-point primitives in this way)\nReturn the index of the next primitive after the overlap.",
+      "javadoc": "Check that a big Primitive properly overlaps smaller Primitives\n\nIf the big Primitive does not properly overlap the smaller Primitives starting at the given\npoint, return -1.  Otherwise, if the big Primitive is floating-point, add the overlapped\nprimitives to the common refinement list, or if not a floating-point, add the big Primitive\nto the list. (Integer primitives are \\e preferred over floating-point primitives in this way)\nReturn the index of the next primitive after the overlap.\n@param res holds the common refinement list\n@param small is the list of Primitives that are overlapped\n@param point is the index of the first overlap\n@param big is the big overlapping Primitive\n@return the index of the next Primitive after the overlap or -1 if the overlap is invalid",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "res",
+          "type_long": "java.util.ArrayList\u003cghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive\u003e",
+          "type_short": "ArrayList",
+          "comment": "holds the common refinement list"
+        },
+        {
+          "name": "small",
+          "type_long": "java.util.ArrayList\u003cghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive\u003e",
+          "type_short": "ArrayList",
+          "comment": "is the list of Primitives that are overlapped"
+        },
+        {
+          "name": "point",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the first overlap"
+        },
+        {
+          "name": "big",
+          "type_long": "ghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive",
+          "type_short": "Primitive",
+          "comment": "is the big overlapping Primitive"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the index of the next Primitive after the overlap or -1 if the overlap is invalid"
+      },
+      "throws": []
+    },
+    {
+      "name": "commonRefinement",
+      "comment": "Overwrite first list with common refinement of first and second\n\nGiven two sets of overlapping Primitives, find a \\e common \\e refinement of the lists.\nIf there is any partial overlap of two Primitives, \\b false is returned.\nIf the same primitive data-type occurs at the same offset, it is included in the refinement.\nOtherwise an integer data-type is preferred over a floating-point data-type, or a bigger\nprimitive is preferred over smaller overlapping primitives.\nThe final refinement replaces the \\b first list.",
+      "javadoc": "Overwrite first list with common refinement of first and second\n\nGiven two sets of overlapping Primitives, find a \\e common \\e refinement of the lists.\nIf there is any partial overlap of two Primitives, \\b false is returned.\nIf the same primitive data-type occurs at the same offset, it is included in the refinement.\nOtherwise an integer data-type is preferred over a floating-point data-type, or a bigger\nprimitive is preferred over smaller overlapping primitives.\nThe final refinement replaces the \\b first list.\n@param first is the first list of Primitives\n@param second is the second list\n@return true if a refinement was successfully constructed",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "first",
+          "type_long": "java.util.ArrayList\u003cghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive\u003e",
+          "type_short": "ArrayList",
+          "comment": "is the first list of Primitives"
+        },
+        {
+          "name": "second",
+          "type_long": "java.util.ArrayList\u003cghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive\u003e",
+          "type_short": "ArrayList",
+          "comment": "is the second list"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a refinement was successfully constructed"
+      },
+      "throws": []
+    },
+    {
+      "name": "handleUnion",
+      "comment": "Form a primitive list for each field of the union. Then, if possible, form a common\nrefinement of all the primitive lists and add to the end of this extractor\u0027s list.",
+      "javadoc": "Form a primitive list for each field of the union. Then, if possible, form a common\nrefinement of all the primitive lists and add to the end of this extractor\u0027s list.\n@param dt is the union data-type\n@param max is the maximum number primitives allowed for \\b this extraction\n@param offset is the starting offset of the union within the parent\n@return true if a common refinement was found and appended",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.Union",
+          "type_short": "Union",
+          "comment": "is the union data-type"
+        },
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number primitives allowed for \\b this extraction"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the starting offset of the union within the parent"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a common refinement was found and appended"
+      },
+      "throws": []
+    },
+    {
+      "name": "extract",
+      "comment": "An array of the primitive data-types, with their associated offsets, is constructed.\nIf the given data-type is already primitive it is put in the array by itself. Otherwise\nif it is composite, its components are recursively added to the array.\nBoolean properties about the primitives encountered are recorded:\n   - Are any of the primitives \\b undefined\n   - Are all the primitives properly aligned.\n      \nIf a maximum number of extracted primitives is exceeded, or if an illegal\ndata-type is encountered (\\b void or other internal data-type) false is returned.",
+      "javadoc": "An array of the primitive data-types, with their associated offsets, is constructed.\nIf the given data-type is already primitive it is put in the array by itself. Otherwise\nif it is composite, its components are recursively added to the array.\nBoolean properties about the primitives encountered are recorded:\n   - Are any of the primitives \\b undefined\n   - Are all the primitives properly aligned.\n      \nIf a maximum number of extracted primitives is exceeded, or if an illegal\ndata-type is encountered (\\b void or other internal data-type) false is returned.\n@param dt is the given data-type to extract primitives from\n@param max is the maximum number of primitives to extract before giving up\n@param offset is the starting offset to associate with the first primitive\n@return true if all primitives were extracted",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "is the given data-type to extract primitives from"
+        },
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of primitives to extract before giving up"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the starting offset to associate with the first primitive"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if all primitives were extracted"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "@param dt is data-type extract from\n@param unionIllegal is true if unions encountered during extraction are considered illegal\n@param offset is the starting offset to associate with the data-type\n@param max is the maximum number of primitives to extract before giving up",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "is data-type extract from"
+        },
+        {
+          "name": "unionIllegal",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is true if unions encountered during extraction are considered illegal"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the starting offset to associate with the data-type"
+        },
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of primitives to extract before giving up"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValid",
+      "comment": "",
+      "javadoc": "@return true if all primitive elements were extracted",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if all primitive elements were extracted"
+      },
+      "throws": []
+    },
+    {
+      "name": "containsUnknown",
+      "comment": "",
+      "javadoc": "@return true if any extracted element was unknown/undefined",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if any extracted element was unknown/undefined"
+      },
+      "throws": []
+    },
+    {
+      "name": "isAligned",
+      "comment": "",
+      "javadoc": "@return true if all extracted elements are aligned",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if all extracted elements are aligned"
+      },
+      "throws": []
+    },
+    {
+      "name": "containsHoles",
+      "comment": "",
+      "javadoc": "@return true if there is extra space in the data-type that is not alignment padding",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there is extra space in the data-type that is not alignment padding"
+      },
+      "throws": []
+    },
+    {
+      "name": "size",
+      "comment": "",
+      "javadoc": "@return the number of primitives extracted",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of primitives extracted"
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Get the i-th extracted primitive and its offset",
+      "javadoc": "Get the i-th extracted primitive and its offset\n@param i is the index\n@return the primitive and offset",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "i",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.protorules.PrimitiveExtractor.Primitive",
+        "type_short": "Primitive",
+        "comment": "the primitive and offset"
+      },
+      "throws": []
+    }
+  ]
+}

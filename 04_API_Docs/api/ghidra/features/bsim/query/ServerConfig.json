@@ -1,0 +1,602 @@
+{
+  "name": "ServerConfig",
+  "comment": "Class for modifying the PostgreSQL configuration files describing\n  the main server settings (postgresql.conf)\n  the connection settings  (pg_hba.conf)\n  the identification map   (pg_ident.conf)",
+  "javadoc": "Class for modifying the PostgreSQL configuration files describing\n  the main server settings (postgresql.conf)\n  the connection settings  (pg_hba.conf)\n  the identification map   (pg_ident.conf)",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "keyValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.TreeMap\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "TreeMap",
+      "constant_value": null
+    },
+    {
+      "name": "tunableKeyValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.TreeMap\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "TreeMap",
+      "constant_value": null
+    },
+    {
+      "name": "connectSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.TreeSet\u003cghidra.features.bsim.query.ServerConfig.ConnectLine\u003e",
+      "type_short": "TreeSet",
+      "constant_value": null
+    },
+    {
+      "name": "MANAGED_BEGIN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"# BSIM-MANAGED-BEGIN\""
+    },
+    {
+      "name": "MANAGED_END",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"# BSIM-MANAGED-END\""
+    },
+    {
+      "name": "TUNABLE_BEGIN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"# BSIM-TUNABLE-BEGIN\""
+    },
+    {
+      "name": "TUNABLE_END",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"# BSIM-TUNABLE-END\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restoreXml",
+      "comment": "Read a set of key/value pairs and connection entries to use for patching, from an XML file",
+      "javadoc": "Read a set of key/value pairs and connection entries to use for patching, from an XML file\n@param parser the XML parser",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "the XML parser"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stripConnectComment",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "patchConfig",
+      "comment": "Given a set of key/value pairs, established via restoreXml or manually entered via addKey,\nread in an existing configuration file, and write out an altered form, where:\n  1) Keys matching something in the keyValue map have their value altered to match the map\n  2) Keys that don\u0027t match anything in the map, are output unaltered\n  3) Comments, both entire line and those coming after key/value pairs, are preserved",
+      "javadoc": "Given a set of key/value pairs, established via restoreXml or manually entered via addKey,\nread in an existing configuration file, and write out an altered form, where:\n  1) Keys matching something in the keyValue map have their value altered to match the map\n  2) Keys that don\u0027t match anything in the map, are output unaltered\n  3) Comments, both entire line and those coming after key/value pairs, are preserved\n@param inFile the file to read\n@param outFile the new file to write\n@throws IOException if the files cannot be read from or written to",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the file to read"
+        },
+        {
+          "name": "outFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the new file to write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the files cannot be read from or written to"
+        }
+      ]
+    },
+    {
+      "name": "writePostgresConfig",
+      "comment": "Generate or update postgresql.conf using two clearly-delimited blocks appended after the\npristine initdb configuration (later settings override earlier ones in postgresql.conf):\n\na managed block (#MANAGED_BEGIN..#MANAGED_END) holding the\nBSim-controlled settings (SSL, interface binding, authentication-related, logging) which is\nregenerated on every reconfigure and must not be hand-edited; and\na tunable block (#TUNABLE_BEGIN..#TUNABLE_END) holding the\nperformance-tuning settings, written once at initialization and preserved thereafter, which\nan administrator may edit.\n\nAt initialization the file is generated from the initdb original with both blocks appended.\nOn reconfigure only the managed block is regenerated in place; the tunable block and any\nother edits are preserved.  The entire input is read before writing, so  and\n may be the same path.",
+      "javadoc": "Generate or update postgresql.conf using two clearly-delimited blocks appended after the\npristine initdb configuration (later settings override earlier ones in postgresql.conf):\n\u003cul\u003e\n\u003cli\u003ea \u003cb\u003emanaged\u003c/b\u003e block ({@link #MANAGED_BEGIN}..{@link #MANAGED_END}) holding the\nBSim-controlled settings (SSL, interface binding, authentication-related, logging) which is\nregenerated on every reconfigure and must not be hand-edited; and\u003c/li\u003e\n\u003cli\u003ea \u003cb\u003etunable\u003c/b\u003e block ({@link #TUNABLE_BEGIN}..{@link #TUNABLE_END}) holding the\nperformance-tuning settings, written once at initialization and preserved thereafter, which\nan administrator may edit.\u003c/li\u003e\n\u003c/ul\u003e\nAt initialization the file is generated from the initdb original with both blocks appended.\nOn reconfigure only the managed block is regenerated in place; the tunable block and any\nother edits are preserved.  The entire input is read before writing, so {@code inFile} and\n{@code outFile} may be the same path.\n@param inFile the input configuration file (the initdb original at init; the current\n  postgresql.conf at reconfigure)\n@param outFile the configuration file to write (may be the same path as inFile)\n@param initialize true to also (re)write the tunable block from the template defaults\n@throws IOException if the file cannot be read or written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the input configuration file (the initdb original at init; the current\n  postgresql.conf at reconfigure)"
+        },
+        {
+          "name": "outFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the configuration file to write (may be the same path as inFile)"
+        },
+        {
+          "name": "initialize",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to also (re)write the tunable block from the template defaults"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the file cannot be read or written"
+        }
+      ]
+    },
+    {
+      "name": "appendManagedBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "out",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "appendTunableBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "out",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "patchConnect",
+      "comment": "Read in a connection file and write out an altered version of the file where:\n  1) Any entry that matches something in connectSet, has its authentication method altered\n  2) Any entry that does not match into connectSet is commented out in the output\n  3) Entire line comments are preserved",
+      "javadoc": "Read in a connection file and write out an altered version of the file where:\n  1) Any entry that matches something in connectSet, has its authentication method altered\n  2) Any entry that does not match into connectSet is commented out in the output\n  3) Entire line comments are preserved\n@param inFile the file to read\n@param outFile the new file to write\n@throws IOException if the files cannot be read from or written to",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the file to read"
+        },
+        {
+          "name": "outFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the new file to write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the files cannot be read from or written to"
+        }
+      ]
+    },
+    {
+      "name": "patchIdent",
+      "comment": "Add/remove an identify entry to pg_ident.conf",
+      "javadoc": "Add/remove an identify entry to pg_ident.conf\n@param inFile is a copy of pg_ident.conf to modify\n@param outFile becomes the modified copy of pg_ident.conf\n@param mapName is the map being modified\n@param systemName is the system name (map from)\n@param roleName is the database role (map to)\n@param addUser is true if the map entry is to be added, false if the entry should be removed\n@throws IOException if the file cannot be read from or written to",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "is a copy of pg_ident.conf to modify"
+        },
+        {
+          "name": "outFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "becomes the modified copy of pg_ident.conf"
+        },
+        {
+          "name": "mapName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the map being modified"
+        },
+        {
+          "name": "systemName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the system name (map from)"
+        },
+        {
+          "name": "roleName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the database role (map to)"
+        },
+        {
+          "name": "addUser",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is true if the map entry is to be added, false if the entry should be removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the file cannot be read from or written to"
+        }
+      ]
+    },
+    {
+      "name": "scanIdent",
+      "comment": "Read the identity mappings which are registered within a specific map of pg_ident.conf.",
+      "javadoc": "Read the identity mappings which are registered within a specific map of pg_ident.conf.\n@param inFile is a copy of pg_ident.conf to read\n@param mapName is the map whose entries are to be returned\n@return the system names (map from) registered for each database role (map to), in the order\n  they appear within the file.  PostgreSQL permits a role to be mapped from more than one\n  system name, so each role is given all of its entries.\n@throws IOException if the file cannot be read or parsed",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "is a copy of pg_ident.conf to read"
+        },
+        {
+          "name": "mapName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the map whose entries are to be returned"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.util.List\u003cjava.lang.String\u003e\u003e",
+        "type_short": "Map",
+        "comment": "the system names (map from) registered for each database role (map to), in the order\n  they appear within the file.  PostgreSQL permits a role to be mapped from more than one\n  system name, so each role is given all of its entries."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the file cannot be read or parsed"
+        }
+      ]
+    },
+    {
+      "name": "addKey",
+      "comment": "Add a key/value pair directly into the configuration file",
+      "javadoc": "Add a key/value pair directly into the configuration file\n@param key the key to add/update\n@param value the value to insert",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the key to add/update"
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the value to insert"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValue",
+      "comment": "Retrieve the value associated with a particular key from a (parsed) configuration file",
+      "javadoc": "Retrieve the value associated with a particular key from a (parsed) configuration file\n@param key identifies the value to return\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "identifies the value to return"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "scanConfig",
+      "comment": "Parse a configuration file",
+      "javadoc": "Parse a configuration file\n@param inFile is the path to the file\n@throws IOException if the file cannot be read",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "is the path to the file"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the file cannot be read"
+        }
+      ]
+    },
+    {
+      "name": "scanConnect",
+      "comment": "Read in all the entries of the connection file",
+      "javadoc": "Read in all the entries of the connection file\n@param inFile the file to read in\n@throws IOException if the file cannot be read/parsed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "inFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the file to read in"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the file cannot be read/parsed"
+        }
+      ]
+    },
+    {
+      "name": "getLocalAuthentication",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLocalAuthenticationOptions",
+      "comment": "",
+      "javadoc": "@return the authentication method options of the local (loopback) connection entry whose\n  method is returned by {@link #getLocalAuthentication()}, or null if there is no such entry\n  or it specifies no options",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the authentication method options of the local (loopback) connection entry whose\n  method is returned by #getLocalAuthentication(), or null if there is no such entry\n  or it specifies no options"
+      },
+      "throws": []
+    },
+    {
+      "name": "setLocalAuthentication",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "options",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getHostAuthentication",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getHostAuthenticationOptions",
+      "comment": "",
+      "javadoc": "@return the authentication method options of the remote (non-loopback) connection entry whose\n  method is returned by {@link #getHostAuthentication()}, or null if there is no such entry\n  (remote access disabled) or it specifies no options",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the authentication method options of the remote (non-loopback) connection entry whose\n  method is returned by #getHostAuthentication(), or null if there is no such entry\n  (remote access disabled) or it specifies no options"
+      },
+      "throws": []
+    },
+    {
+      "name": "setHostAuthentication",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "options",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeHostAuthentication",
+      "comment": "Remove the remote (non-loopback) hostssl connection entry so that only loopback access\nremains.  Used when no server certificate key store is configured.",
+      "javadoc": "Remove the remote (non-loopback) hostssl connection entry so that only loopback access\nremains.  Used when no server certificate key store is configured.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

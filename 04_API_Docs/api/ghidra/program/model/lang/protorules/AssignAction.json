@@ -1,0 +1,401 @@
+{
+  "name": "AssignAction",
+  "comment": "An action that assigns an Address to a function prototype parameter\n\nA request for the address of either return storage or an input parameter is made\nthrough the assignAddress() method, which is given full information about the function prototype.\nDetails about how the action performs is configured through the restoreXml() method.",
+  "javadoc": "An action that assigns an Address to a function prototype parameter\n\nA request for the address of either return storage or an input parameter is made\nthrough the assignAddress() method, which is given full information about the function prototype.\nDetails about how the action performs is configured through the restoreXml() method.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "SUCCESS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "FAIL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "NO_ASSIGNMENT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "2"
+    },
+    {
+      "name": "HIDDENRET_PTRPARAM",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "3"
+    },
+    {
+      "name": "HIDDENRET_SPECIALREG",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4"
+    },
+    {
+      "name": "HIDDENRET_SPECIALREG_VOID",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "5"
+    },
+    {
+      "name": "resource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.lang.ParamListStandard",
+      "type_short": "ParamListStandard",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clone",
+      "comment": "Make a copy of this action",
+      "javadoc": "Make a copy of this action\n@param newResource is the new resource object that will own the clone\n@return the newly allocated copy\n@throws InvalidInputException if required configuration is not present in new resource object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newResource",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": "is the new resource object that will own the clone"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+        "type_short": "AssignAction",
+        "comment": "the newly allocated copy"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": "if required configuration is not present in new resource object"
+        }
+      ]
+    },
+    {
+      "name": "isEquivalent",
+      "comment": "Test if the given action is configured and performs identically to this",
+      "javadoc": "Test if the given action is configured and performs identically to this\n@param op is the given action\n@return true if the two actions are equivalent",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+          "type_short": "AssignAction",
+          "comment": "is the given action"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the two actions are equivalent"
+      },
+      "throws": []
+    },
+    {
+      "name": "assignAddress",
+      "comment": "Assign an address and other meta-data for a specific parameter or for return storage in context\nThe Address is assigned based on the data-type of the parameter, available register\nresources, and other details of the function prototype.  Consumed resources are marked.\nThis method returns a response code:\n  - SUCCESS            - indicating the Address was successfully assigned\n  - FAIL               - if the Address could not be assigned\n  - HIDDENRET_PTRPARAM - if an additional hidden return parameter is required",
+      "javadoc": "Assign an address and other meta-data for a specific parameter or for return storage in context\nThe Address is assigned based on the data-type of the parameter, available register\nresources, and other details of the function prototype.  Consumed resources are marked.\nThis method returns a response code:\n  - SUCCESS            - indicating the Address was successfully assigned\n  - FAIL               - if the Address could not be assigned\n  - HIDDENRET_PTRPARAM - if an additional hidden return parameter is required\n@param dt is the data-type of the parameter or return value\n@param proto is the high-level description of the function prototype\n@param pos is the position of the parameter (pos\u003e\u003d0) or return storage (pos\u003d-1)\n@param dtManager is a data-type manager for (possibly) transforming the data-type\n@param status is the resource consumption array\n@param res will hold the resulting description of the parameter\n@return the response code",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "is the data-type of the parameter or return value"
+        },
+        {
+          "name": "proto",
+          "type_long": "ghidra.program.model.lang.PrototypePieces",
+          "type_short": "PrototypePieces",
+          "comment": "is the high-level description of the function prototype"
+        },
+        {
+          "name": "pos",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the position of the parameter (pos\u003e\u003d0) or return storage (pos\u003d-1)"
+        },
+        {
+          "name": "dtManager",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "is a data-type manager for (possibly) transforming the data-type"
+        },
+        {
+          "name": "status",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": "is the resource consumption array"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParameterPieces",
+          "type_short": "ParameterPieces",
+          "comment": "will hold the resulting description of the parameter"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the response code"
+      },
+      "throws": []
+    },
+    {
+      "name": "encode",
+      "comment": "Save this action and its configuration to a stream",
+      "javadoc": "Save this action and its configuration to a stream\n@param encoder is the stream encoder\n@throws IOException for problems writing to the stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for problems writing to the stream"
+        }
+      ]
+    },
+    {
+      "name": "restoreXml",
+      "comment": "Configure any details of how this action should behave from the stream",
+      "javadoc": "Configure any details of how this action should behave from the stream\n@param parser is the given stream decoder\n@throws XmlParseException is there are problems decoding the stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "is the given stream decoder"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "is there are problems decoding the stream"
+        }
+      ]
+    },
+    {
+      "name": "restoreActionXml",
+      "comment": "Read the next action element from the stream and return the new configured\nAssignAction object.  If the next element is not an action, throw an exception.",
+      "javadoc": "Read the next action element from the stream and return the new configured\nAssignAction object.  If the next element is not an action, throw an exception.\n@param parser is the stream parser\n@param res is the resource set for the new action\n@return the new action\n@throws XmlParseException for problems parsing the stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "is the stream parser"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": "is the resource set for the new action"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+        "type_short": "AssignAction",
+        "comment": "the new action"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "for problems parsing the stream"
+        }
+      ]
+    },
+    {
+      "name": "restoreSideeffectXml",
+      "comment": "Read the next sideeffect element from the stream and return the new configured\nAssignAction object.  If the next element is not a sideeffect, throw an exception.",
+      "javadoc": "Read the next sideeffect element from the stream and return the new configured\nAssignAction object.  If the next element is not a sideeffect, throw an exception.\n@param parser is the stream parser\n@param res is the resource set for the new sideeffect\n@return the new sideeffect\n@throws XmlParseException for problems parsing the stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "is the stream parser"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": "is the resource set for the new sideeffect"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+        "type_short": "AssignAction",
+        "comment": "the new sideeffect"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "for problems parsing the stream"
+        }
+      ]
+    },
+    {
+      "name": "restorePreconditionXml",
+      "comment": "Read the next precondition element from the stream, if it exists. Return the new configured\nAssignAction object. If the next element is not a precondition, return null.",
+      "javadoc": "Read the next precondition element from the stream, if it exists. Return the new configured\nAssignAction object. If the next element is not a precondition, return null.\n@param parser is the stream parser\n@param res is the resource set for the new precondition\n@return the new precondition, or null if no more preconditions are in the stream\n@throws XmlParseException if the precondition XML is malformed",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "is the stream parser"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.program.model.lang.ParamListStandard",
+          "type_short": "ParamListStandard",
+          "comment": "is the resource set for the new precondition"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.protorules.AssignAction",
+        "type_short": "AssignAction",
+        "comment": "the new precondition, or null if no more preconditions are in the stream"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "if the precondition XML is malformed"
+        }
+      ]
+    },
+    {
+      "name": "justifyPieces",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "pieces",
+          "type_long": "java.util.ArrayList\u003cghidra.program.model.pcode.Varnode\u003e",
+          "type_short": "ArrayList",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "consumeMostSig",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "justifyRight",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

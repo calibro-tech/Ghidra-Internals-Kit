@@ -1,0 +1,546 @@
+{
+  "name": "Emitter",
+  "comment": "The central object for emitting type checked JVM bytecode.\n\nThis is either genius or a sign of some deep pathology. On one hand it allows the type-safe\ngeneration of bytecode in Java classfiles. On the other, it requires an often onerous type\nsignature on any method of appreciable sophistication that uses it. The justification for this\nutility library stems from our difficulties with error reporting in the ASM library. We certainly\nappreciate the effort that has gone into that library, and must recognize its success in that it\nhas been used by the OpenJDK itself and eventually prompted them to devise an official classfile\nAPI. Nevertheless, its analyses (e.g., max-stack computation) fail with inscrutable messages.\nAdmittedly, this only happens when we have generated invalid bytecode. For example, popping too\nmany items off the stack usually results in an ArrayIndexOutOfBoundsException instead of,\n\"Hey, you can\u0027t pop that here: [offset]\". Similarly, if you push a long and then pop an int, you\ntypically get a NullPointerException. Unfortunately, these errors do not occur with the\noffending  call on the stack, but instead during\nMethodVisitor#visitMaxs(int, int), and so we could not easily debug and identify the\ncause. We did find some ways to place breakpoints and at least derive the bytecode offset. We\nthen used additional dumps and instrumentation to map that back to our source that generated the\noffending instruction. This has been an extremely onerous process. Additionally, when refactoring\nbytecode generation, we are left with little if any assistance from the compiler or IDE. These\nutilities seek to improve the situation.\n\nOur goal is to devise a way leverage Java\u0027s Generics and its type checker to enforce stack\nconsistency of generated JVM bytecode. We want the Java compiler to reject code that tries, for\nexample, to emit an  followed by an , because there is clearly an\n on the stack where a  is required. We accomplish this by encoding the\nstack contents (or at least the local knowledge of the stack contents) in this emitter\u0027s type\nvariable . We encode the types of stack entries using a Lisp-style list. The bottom of\nthe stack is encoded as Bot. A list is encoded with Ent where the first type\nparameter is the tail of the list (for things further down the stack), and the second type\nparameter encodes the JVM machine type, e.g., TInt, of the element at that position. The\nhead of this list, i.e., the type , is the top of the stack.\n\nThe resulting syntax for emitting code is a bit strange, but still quite effective in practice. A\nproblem we encounter in Java (and most OOP languages to our knowledge) is that an instance method\ncan always be invoked on a variable, no matter the variable\u0027s type parameters. Sure, we can\nalways throw an exception at runtime, but we want the compiler to reject it, which implies static\nchecking. Thus, while instance methods can be used for pure pushes, we cannot use them to\nvalidate stack contents, e.g., for pops. Suppose we\u0027d like to specify the  bytecode\nop. This would require a TLong at the top of the stack, but there\u0027s no way we can\nrestrict  on the implied  parameter. Nor is there an obvious way to unpack\nthe contents of  so that we can remove the TLong and add a TInt.\nInstead, we must turn to static methods.\n\nThis presents a different problem. We\u0027d like to provide a syntax where the ops appear in the\norder they are emitted. Usually, we\u0027d chain instance methods, like such:\n\n\nem\n\t\t.ldc(1)\n\t\t.pop();\n\n\nHowever, we\u0027ve already ruled out instance methods. Were we to use static methods, we\u0027d get\nsomething like:\n\n\nOp.pop(Op.ldc(em, 1));\n\n\n\nHowever, that fails to display the ops in order. We could instead use:\n\n\nvar em1 \u003d Op.ldc(em, 1);\nvar em2 \u003d Op.pop(em1);\n\n\nHowever, that requires more syntactic kruft, not to mention the manual bookkeeping to ensure we\nuse the previous n at each step. To work around this, we define instance\nmethods, e.g., #emit(Function), that can accept references to static methods we provide,\neach representing a JVM bytecode instruction. This allows those static methods to impose a\nrequired structure on the stack. The static method can then return an emitter with a type\nencoding the new stack contents. (See the Op class for examples.) Thus, we have a syntax\nlike:\n\n\nem\n\t\t.emit(Op::ldc__i, 1)\n\t\t.emit(Op::pop);\n\n\nWhile not ideal, it is succinct, allows method chaining, and displays the ops in order of\nemission. (Note that we use this pattern even for pure pushes, where restricting  is\nnot necessary, just for syntactic consistency.) There are some rubs for operators that have\ndifferent forms, e.g., Op#ldc__i(Emitter, int), but as a matter of opinion, having to\nspecify the intended form here is a benefit. The meat of this class is just the specification of\nthe many arities of . It also includes some utilities for declaring local variables,\nand the entry points for generating and defining methods.\n\nTo give an overall taste of using this utility library, here is an example for dynamically\ngenerating a class that implements an interface. Note that the interface is not\ndynamically generated. This is a common pattern as it allows the generated method to be invoked\nwithout reflection.\n\n\ninterface MyIf {\n\tint myMethod(int a, String b);\n}\n\nTHIS extends MyIf void doGenerate(ClassVisitor cv) {\n\tvar mdescMyMethod \u003d MthDesc.derive(MyIf::myMethod)\n\t\t\t.check(MthDesc::returns, Types.T_INT)\n\t\t\t.check(MthDesc::param, Types.T_INT)\n\t\t\t.check(MthDesc::param, Types.refOf(String.class))\n\t\t\t.check(MthDesc::build);\n\tTRefTHIS typeThis \u003d Types.refExtends(MyIf.class, \"Lmy.pkg.ImplMyIf;\");\n\tvar paramsMyMethod \u003d new Object() {\n\t\tLocalTRefTHIS this_;\n\t\tLocalTInt a;\n\t\tLocalTRefString b;\n\t};\n\tvar retMyMethod \u003d Emitter.start(typeThis, cv, ACC_PUBLIC, \"myMethod\", mdescMyMethod)\n\t\t\t.param(Def::param, Types.refOf(String.class), l -\u003e paramsMyMethod.b \u003d l)\n\t\t\t.param(Def::param, Types.T_INT, l -\u003e paramsMyMethod.a \u003d l)\n\t\t\t.param(Def::done, typeThis, l -\u003e paramsMyMethod.this_ \u003d l);\n\tretMyMethod.em()\n\t\t\t.emit(Op::iload, paramsMyMethod.a)\n\t\t\t.emit(Op::ldc__i, 10)\n\t\t\t.emit(Op::imul)\n\t\t\t.emit(Op::ireturn, retMyMethod.ret())\n\t\t\t.emit(Misc::finish);\n}\n\n\nYes, there is a bit of repetition; however, this accomplishes all our goals and a little more.\nNote that the generated bytecode is essentially type checked all the way through to the method\ndefinition in the  interface. Here is the key: We were to change the \ninterface, the compiler (and our IDE) would point out the inconsistency. The first such\nerrors would be on . So, we would adjust it to match the new definition. The\ncompiler would then point out issues at  -- assuming the parameters to\n changed, and not just the return type. We would adjust it, along with the\ncontents of  to accept the new parameter handles. If the return type of\n changed, then the inferred type of  will change accordingly.\n\nNow for the generated bytecode. The Op#iload(Emitter, Local) requires the given variable\nhandle to have type TInt, and so if the parameter \"\" changed type, the compiler\nwill point out that the opcode must also change. Similarly, the Op#imul(Emitter) requires\ntwo ints and pushes an int result, so any resulting inconsistency will be caught. Finally, when\ncalling Op#ireturn(Emitter, RetReq), two things are checked: 1) there is indeed an int on\nthe stack, and 2) the return type of the method, witnessed by , is also\nan int. There are some occasional wrinkles, but for the most part, once we resolve all the\ncompilation errors, we are assured of type consistency in the generated code, both internally and\nin its interface to other compiled code.",
+  "javadoc": "The central object for emitting type checked JVM bytecode.\n\u003cp\u003e\nThis is either genius or a sign of some deep pathology. On one hand it allows the type-safe\ngeneration of bytecode in Java classfiles. On the other, it requires an often onerous type\nsignature on any method of appreciable sophistication that uses it. The justification for this\nutility library stems from our difficulties with error reporting in the ASM library. We certainly\nappreciate the effort that has gone into that library, and must recognize its success in that it\nhas been used by the OpenJDK itself and eventually prompted them to devise an official classfile\nAPI. Nevertheless, its analyses (e.g., max-stack computation) fail with inscrutable messages.\nAdmittedly, this only happens when we have generated invalid bytecode. For example, popping too\nmany items off the stack usually results in an {@link ArrayIndexOutOfBoundsException} instead of,\n\"Hey, you can\u0027t pop that here: [offset]\". Similarly, if you push a long and then pop an int, you\ntypically get a {@link NullPointerException}. Unfortunately, these errors do not occur with the\noffending {@code visitXInstruction()} call on the stack, but instead during\n{@link MethodVisitor#visitMaxs(int, int)}, and so we could not easily debug and identify the\ncause. We did find some ways to place breakpoints and at least derive the bytecode offset. We\nthen used additional dumps and instrumentation to map that back to our source that generated the\noffending instruction. This has been an extremely onerous process. Additionally, when refactoring\nbytecode generation, we are left with little if any assistance from the compiler or IDE. These\nutilities seek to improve the situation.\n\u003cp\u003e\nOur goal is to devise a way leverage Java\u0027s Generics and its type checker to enforce stack\nconsistency of generated JVM bytecode. We want the Java compiler to reject code that tries, for\nexample, to emit an {@code iload} followed by an {@code lstore}, because there is clearly an\n{@code int} on the stack where a {@code long} is required. We accomplish this by encoding the\nstack contents (or at least the local knowledge of the stack contents) in this emitter\u0027s type\nvariable {@code \u003cN\u003e}. We encode the types of stack entries using a Lisp-style list. The bottom of\nthe stack is encoded as {@link Bot}. A list is encoded with {@link Ent} where the first type\nparameter is the tail of the list (for things further down the stack), and the second type\nparameter encodes the JVM machine type, e.g., {@link TInt}, of the element at that position. The\nhead of this list, i.e., the type {@code \u003cN\u003e}, is the top of the stack.\n\u003cp\u003e\nThe resulting syntax for emitting code is a bit strange, but still quite effective in practice. A\nproblem we encounter in Java (and most OOP languages to our knowledge) is that an instance method\ncan always be invoked on a variable, no matter the variable\u0027s type parameters. Sure, we can\nalways throw an exception at runtime, but we want the compiler to reject it, which implies static\nchecking. Thus, while instance methods can be used for pure pushes, we cannot use them to\nvalidate stack contents, e.g., for pops. Suppose we\u0027d like to specify the {@code lcmp} bytecode\nop. This would require a {@link TLong long} at the top of the stack, but there\u0027s no way we can\nrestrict {@code \u003cN\u003e} on the implied {@code this} parameter. Nor is there an obvious way to unpack\nthe contents of {@code \u003cN\u003e} so that we can remove the {@link TLong} and add a {@link TInt}.\nInstead, we must turn to static methods.\n\u003cp\u003e\nThis presents a different problem. We\u0027d like to provide a syntax where the ops appear in the\norder they are emitted. Usually, we\u0027d chain instance methods, like such:\n\n\u003cpre\u003e\nem\n\t\t.ldc(1)\n\t\t.pop();\n\u003c/pre\u003e\n\u003cp\u003e\nHowever, we\u0027ve already ruled out instance methods. Were we to use static methods, we\u0027d get\nsomething like:\n\n\u003cpre\u003e\nOp.pop(Op.ldc(em, 1));\n\u003c/pre\u003e\n\n\u003cp\u003e\nHowever, that fails to display the ops in order. We could instead use:\n\n\u003cpre\u003e\nvar em1 \u003d Op.ldc(em, 1);\nvar em2 \u003d Op.pop(em1);\n\u003c/pre\u003e\n\nHowever, that requires more syntactic kruft, not to mention the manual bookkeeping to ensure we\nuse the previous {@code em}\u003cem\u003en\u003c/em\u003e at each step. To work around this, we define instance\nmethods, e.g., {@link #emit(Function)}, that can accept references to static methods we provide,\neach representing a JVM bytecode instruction. This allows those static methods to impose a\nrequired structure on the stack. The static method can then return an emitter with a type\nencoding the new stack contents. (See the {@link Op} class for examples.) Thus, we have a syntax\nlike:\n\n\u003cpre\u003e\nem\n\t\t.emit(Op::ldc__i, 1)\n\t\t.emit(Op::pop);\n\u003c/pre\u003e\n\u003cp\u003e\nWhile not ideal, it is succinct, allows method chaining, and displays the ops in order of\nemission. (Note that we use this pattern even for pure pushes, where restricting {@code \u003cN\u003e} is\nnot necessary, just for syntactic consistency.) There are some rubs for operators that have\ndifferent forms, e.g., {@link Op#ldc__i(Emitter, int)}, but as a matter of opinion, having to\nspecify the intended form here is a benefit. The meat of this class is just the specification of\nthe many arities of {@code emit}. It also includes some utilities for declaring local variables,\nand the entry points for generating and defining methods.\n\u003cp\u003e\nTo give an overall taste of using this utility library, here is an example for dynamically\ngenerating a class that implements an interface. Note that the interface is \u003cem\u003enot\u003c/em\u003e\ndynamically generated. This is a common pattern as it allows the generated method to be invoked\nwithout reflection.\n\n\u003cpre\u003e\ninterface MyIf {\n\tint myMethod(int a, String b);\n}\n\n\u0026lt;THIS extends MyIf\u0026gt; void doGenerate(ClassVisitor cv) {\n\tvar mdescMyMethod \u003d MthDesc.derive(MyIf::myMethod)\n\t\t\t.check(MthDesc::returns, Types.T_INT)\n\t\t\t.check(MthDesc::param, Types.T_INT)\n\t\t\t.check(MthDesc::param, Types.refOf(String.class))\n\t\t\t.check(MthDesc::build);\n\tTRef\u0026lt;THIS\u0026gt; typeThis \u003d Types.refExtends(MyIf.class, \"Lmy.pkg.ImplMyIf;\");\n\tvar paramsMyMethod \u003d new Object() {\n\t\tLocal\u0026lt;TRef\u0026lt;THIS\u0026gt;\u0026gt; this_;\n\t\tLocal\u0026lt;TInt\u0026gt; a;\n\t\tLocal\u0026lt;TRef\u0026lt;String\u0026gt;\u0026gt; b;\n\t};\n\tvar retMyMethod \u003d Emitter.start(typeThis, cv, ACC_PUBLIC, \"myMethod\", mdescMyMethod)\n\t\t\t.param(Def::param, Types.refOf(String.class), l -\u003e paramsMyMethod.b \u003d l)\n\t\t\t.param(Def::param, Types.T_INT, l -\u003e paramsMyMethod.a \u003d l)\n\t\t\t.param(Def::done, typeThis, l -\u003e paramsMyMethod.this_ \u003d l);\n\tretMyMethod.em()\n\t\t\t.emit(Op::iload, paramsMyMethod.a)\n\t\t\t.emit(Op::ldc__i, 10)\n\t\t\t.emit(Op::imul)\n\t\t\t.emit(Op::ireturn, retMyMethod.ret())\n\t\t\t.emit(Misc::finish);\n}\n\u003c/pre\u003e\n\u003cp\u003e\nYes, there is a bit of repetition; however, this accomplishes all our goals and a little more.\nNote that the generated bytecode is essentially type checked all the way through to the method\ndefinition in the {@code MyIf} interface. Here is the key: \u003cem\u003eWe were to change the {@code MyIf}\ninterface, the compiler (and our IDE) would point out the inconsistency.\u003c/em\u003e The first such\nerrors would be on {@code mdescMyMethod}. So, we would adjust it to match the new definition. The\ncompiler would then point out issues at {@code retMyMethod} -- assuming the parameters to\n{@code myMethod} changed, and not just the return type. We would adjust it, along with the\ncontents of {@code paramsMyMethod} to accept the new parameter handles. If the return type of\n{@code myMethod} changed, then the inferred type of {@code retMyMethod} will change accordingly.\n\u003cp\u003e\nNow for the generated bytecode. The {@link Op#iload(Emitter, Local)} requires the given variable\nhandle to have type {@link TInt}, and so if the parameter \"{@code a}\" changed type, the compiler\nwill point out that the opcode must also change. Similarly, the {@link Op#imul(Emitter)} requires\ntwo ints and pushes an int result, so any resulting inconsistency will be caught. Finally, when\ncalling {@link Op#ireturn(Emitter, RetReq)}, two things are checked: 1) there is indeed an int on\nthe stack, and 2) the return type of the method, witnessed by {@code retMyMethod.ret()}, is also\nan int. There are some occasional wrinkles, but for the most part, once we resolve all the\ncompilation errors, we are assured of type consistency in the generated code, both internally and\nin its interface to other compiled code.\n@param \u003cN\u003e the contents of the stack after having emitted all the previous bytecodes",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "LOGGER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.System.Logger",
+      "type_short": "Logger",
+      "constant_value": null
+    },
+    {
+      "name": "mv",
+      "comment": "The wrapped ASM method visitor",
+      "javadoc": "The wrapped ASM method visitor",
+      "static": false,
+      "access": "",
+      "type_long": "org.objectweb.asm.MethodVisitor",
+      "type_short": "MethodVisitor",
+      "constant_value": null
+    },
+    {
+      "name": "rootScope",
+      "comment": "The root scope of local declarations",
+      "javadoc": "The root scope of local declarations",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+      "type_short": "Scope",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a new emitter by wrapping the given method visitor.\n\nDirect use of this constructor is not recommended, but is useful during transition from\nunchecked to checked bytecode generation.",
+      "javadoc": "Create a new emitter by wrapping the given method visitor.\n\u003cp\u003e\nDirect use of this constructor is not recommended, but is useful during transition from\nunchecked to checked bytecode generation.\n@param mv the ASM method visitor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "mv",
+          "type_long": "org.objectweb.asm.MethodVisitor",
+          "type_short": "MethodVisitor",
+          "comment": "the ASM method visitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "rootScope",
+      "comment": "Get the root scope for declaring local variables",
+      "javadoc": "Get the root scope for declaring local variables\n@return the root scope",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+        "type_short": "Scope",
+        "comment": "the root scope"
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 0-argument operator\n\nThis can also be used to invoke generator subroutines whose only argument is the emitter.",
+      "javadoc": "Emit a 0-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines whose only argument is the emitter.\n@param \u003cR\u003e the return type\n@param func the method reference, e.g., {@link Op#pop(Emitter)}.\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "java.util.function.Function\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,R\u003e",
+          "type_short": "Function",
+          "comment": "the method reference, e.g., Op#pop(Emitter)."
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 1-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 1-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference, e.g., {@link Op#ldc__i(Emitter, int)}.\n@param arg1 the argument (other than the emitter) to pass to {@code func}\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "java.util.function.BiFunction\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,R\u003e",
+          "type_short": "BiFunction",
+          "comment": "the method reference, e.g., Op#ldc__i(Emitter, int)."
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "the argument (other than the emitter) to pass to "
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 2-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 2-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference\n@param arg1 an argument (other than the emitter) to pass to {@code func}\n@param arg2 the next argument\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter.A3Function\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,A2,R\u003e",
+          "type_short": "A3Function",
+          "comment": "the method reference"
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "an argument (other than the emitter) to pass to "
+        },
+        {
+          "name": "arg2",
+          "type_long": "A2",
+          "type_short": "A2",
+          "comment": "the next argument"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 3-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 3-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference\n@param arg1 an argument (other than the emitter) to pass to {@code func}\n@param arg2 the next argument\n@param arg3 the next argument\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter.A4Function\u003cghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,A2,A3,R\u003e",
+          "type_short": "A4Function",
+          "comment": "the method reference"
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "an argument (other than the emitter) to pass to "
+        },
+        {
+          "name": "arg2",
+          "type_long": "A2",
+          "type_short": "A2",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg3",
+          "type_long": "A3",
+          "type_short": "A3",
+          "comment": "the next argument"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 4-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 4-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference\n@param arg1 an argument (other than the emitter) to pass to {@code func}\n@param arg2 the next argument\n@param arg3 the next argument\n@param arg4 the next argument\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter.A5Function\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,A2,A3,A4,R\u003e",
+          "type_short": "A5Function",
+          "comment": "the method reference"
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "an argument (other than the emitter) to pass to "
+        },
+        {
+          "name": "arg2",
+          "type_long": "A2",
+          "type_short": "A2",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg3",
+          "type_long": "A3",
+          "type_short": "A3",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg4",
+          "type_long": "A4",
+          "type_short": "A4",
+          "comment": "the next argument"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 5-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 5-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference\n@param arg1 an argument (other than the emitter) to pass to {@code func}\n@param arg2 the next argument\n@param arg3 the next argument\n@param arg4 the next argument\n@param arg5 the next argument\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter.A6Function\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,A2,A3,A4,A5,R\u003e",
+          "type_short": "A6Function",
+          "comment": "the method reference"
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "an argument (other than the emitter) to pass to "
+        },
+        {
+          "name": "arg2",
+          "type_long": "A2",
+          "type_short": "A2",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg3",
+          "type_long": "A3",
+          "type_short": "A3",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg4",
+          "type_long": "A4",
+          "type_short": "A4",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg5",
+          "type_long": "A5",
+          "type_short": "A5",
+          "comment": "the next argument"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 6-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 6-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference\n@param arg1 an argument (other than the emitter) to pass to {@code func}\n@param arg2 the next argument\n@param arg3 the next argument\n@param arg4 the next argument\n@param arg5 the next argument\n@param arg6 the next argument\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter.A7Function\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,A2,A3,A4,A5,A6,R\u003e",
+          "type_short": "A7Function",
+          "comment": "the method reference"
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "an argument (other than the emitter) to pass to "
+        },
+        {
+          "name": "arg2",
+          "type_long": "A2",
+          "type_short": "A2",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg3",
+          "type_long": "A3",
+          "type_short": "A3",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg4",
+          "type_long": "A4",
+          "type_short": "A4",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg5",
+          "type_long": "A5",
+          "type_short": "A5",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg6",
+          "type_long": "A6",
+          "type_short": "A6",
+          "comment": "the next argument"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "emit",
+      "comment": "Emit a 7-argument operator\n\nThis can also be used to invoke generator subroutines.",
+      "javadoc": "Emit a 7-argument operator\n\u003cp\u003e\nThis can also be used to invoke generator subroutines.\n@param \u003cR\u003e the return type\n@param func the method reference\n@param arg1 an argument (other than the emitter) to pass to {@code func}\n@param arg2 the next argument\n@param arg3 the next argument\n@param arg4 the next argument\n@param arg5 the next argument\n@param arg6 the next argument\n@param arg7 the next argument\n@return the value returned by {@code func}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter.A8Function\u003c? super ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e,A1,A2,A3,A4,A5,A6,A7,R\u003e",
+          "type_short": "A8Function",
+          "comment": "the method reference"
+        },
+        {
+          "name": "arg1",
+          "type_long": "A1",
+          "type_short": "A1",
+          "comment": "an argument (other than the emitter) to pass to "
+        },
+        {
+          "name": "arg2",
+          "type_long": "A2",
+          "type_short": "A2",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg3",
+          "type_long": "A3",
+          "type_short": "A3",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg4",
+          "type_long": "A4",
+          "type_short": "A4",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg5",
+          "type_long": "A5",
+          "type_short": "A5",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg6",
+          "type_long": "A6",
+          "type_short": "A6",
+          "comment": "the next argument"
+        },
+        {
+          "name": "arg7",
+          "type_long": "A7",
+          "type_short": "A7",
+          "comment": "the next argument"
+        }
+      ],
+      "return": {
+        "type_long": "R",
+        "type_short": "R",
+        "comment": "the value returned by "
+      },
+      "throws": []
+    },
+    {
+      "name": "assume",
+      "comment": "(Not recommended) Wrap the given method visitor with assumed stack contents\n\n#start(ClassVisitor, int, String, MthDesc) or\n#start(TRef, ClassVisitor, int, String, MthDesc) is recommended instead.",
+      "javadoc": "(Not recommended) Wrap the given method visitor with assumed stack contents\n\u003cp\u003e\n{@link #start(ClassVisitor, int, String, MthDesc)} or\n{@link #start(TRef, ClassVisitor, int, String, MthDesc)} is recommended instead.\n@param \u003cN\u003e the stack contents\n@param mv the ASM method visitor\n@param assumedStack the assumed stack contents\n@return the emitter",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "mv",
+          "type_long": "org.objectweb.asm.MethodVisitor",
+          "type_short": "MethodVisitor",
+          "comment": "the ASM method visitor"
+        },
+        {
+          "name": "assumedStack",
+          "type_long": "N",
+          "type_short": "N",
+          "comment": "the assumed stack contents"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "start",
+      "comment": "Wrap the given method visitor assuming an empty stack\n\n#start(ClassVisitor, int, String, MthDesc) or\n#start(TRef, ClassVisitor, int, String, MthDesc) is recommended instead.",
+      "javadoc": "Wrap the given method visitor assuming an empty stack\n\u003cp\u003e\n{@link #start(ClassVisitor, int, String, MthDesc)} or\n{@link #start(TRef, ClassVisitor, int, String, MthDesc)} is recommended instead.\n@param mv the ASM method visitor\n@return the emitter",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "mv",
+          "type_long": "org.objectweb.asm.MethodVisitor",
+          "type_short": "MethodVisitor",
+          "comment": "the ASM method visitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "start",
+      "comment": "Define a static method",
+      "javadoc": "Define a static method\n@param \u003cMR\u003e the type returned by the method\n@param \u003cN\u003e the parameter types of the method\n@param cv the ASM class visitor\n@param access the access flags (static is added automatically)\n@param name the name of the method\n@param desc the method descriptor\n@return an object to aid further definition of the method",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "cv",
+          "type_long": "org.objectweb.asm.ClassVisitor",
+          "type_short": "ClassVisitor",
+          "comment": "the ASM class visitor"
+        },
+        {
+          "name": "access",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the access flags (static is added automatically)"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the method"
+        },
+        {
+          "name": "desc",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.MthDesc\u003cMR,N\u003e",
+          "type_short": "MthDesc",
+          "comment": "the method descriptor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.Def\u003cMR,N\u003e",
+        "type_short": "Def",
+        "comment": "an object to aid further definition of the method"
+      },
+      "throws": []
+    },
+    {
+      "name": "start",
+      "comment": "Define an instance method",
+      "javadoc": "Define an instance method\n@param \u003cMR\u003e the type returned by the method\n@param \u003cOT\u003e the type owning the method\n@param \u003cN\u003e the parameter types of the method\n@param owner the owner type (as a reference type)\n@param cv the ASM class visitor\n@param access the access flags (static is forcibly removed)\n@param name the name of the method\n@param desc the method descriptor\n@return an object to aid further definition of the method",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "owner",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cOT\u003e",
+          "type_short": "TRef",
+          "comment": "the owner type (as a reference type)"
+        },
+        {
+          "name": "cv",
+          "type_long": "org.objectweb.asm.ClassVisitor",
+          "type_short": "ClassVisitor",
+          "comment": "the ASM class visitor"
+        },
+        {
+          "name": "access",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the access flags (static is forcibly removed)"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the method"
+        },
+        {
+          "name": "desc",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.MthDesc\u003cMR,N\u003e",
+          "type_short": "MthDesc",
+          "comment": "the method descriptor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.ObjDef\u003cMR,OT,N\u003e",
+        "type_short": "ObjDef",
+        "comment": "an object to aid further definition of the method"
+      },
+      "throws": []
+    }
+  ]
+}

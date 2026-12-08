@@ -1,0 +1,1474 @@
+{
+  "name": "AbstractLibrarySupportLoader",
+  "comment": "An abstract Loader that provides a framework to conveniently load Programs with\nsupport for linking against libraries contained in other Programs.\n\nSubclasses may override various protected methods to customize how libraries are loaded.",
+  "javadoc": "An abstract {@link Loader} that provides a framework to conveniently load {@link Program}s with\nsupport for linking against libraries contained in other {@link Program}s.\n\u003cp\u003e\nSubclasses may override various protected methods to customize how libraries are loaded.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.app.util.opinion.AbstractProgramLoader",
+  "fields": [
+    {
+      "name": "LINK_EXISTING_OPTION_NAME",
+      "comment": "Option to attempt to fix up the Loaded Program\u0027s external programs with\nlibraries discovered in the project. This alone does not cause new library programs to be \nloaded.",
+      "javadoc": "Option to attempt to fix up the {@link Loaded} {@link Program}\u0027s external programs with\nlibraries discovered in the project. This alone does not cause new library programs to be \nloaded.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Link Existing Project Libraries\""
+    },
+    {
+      "name": "LINK_EXISTING_OPTION_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": "true"
+    },
+    {
+      "name": "LINK_SEARCH_FOLDER_OPTION_NAME",
+      "comment": "Path of a DomainFolder to search for libraries",
+      "javadoc": "Path of a {@link DomainFolder} to search for libraries",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Project Library Search Folder\""
+    },
+    {
+      "name": "LINK_SEARCH_FOLDER_OPTION_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"\""
+    },
+    {
+      "name": "LOAD_LIBRARY_OPTION_NAME",
+      "comment": "Whether or not to search for libraries on disk (or in a GFileSystem)",
+      "javadoc": "Whether or not to search for libraries on disk (or in a {@link GFileSystem})",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Load Libraries From Disk\""
+    },
+    {
+      "name": "LOAD_LIBRARY_OPTION_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": "false"
+    },
+    {
+      "name": "LIBRARY_SEARCH_PATH_DUMMY_OPTION_NAME",
+      "comment": "A dummy option used to produce a custom renderer to select library search paths.",
+      "javadoc": "A dummy option used to produce a custom renderer to select library search paths.\n@see LibrarySearchPathDummyOption",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Library Search Paths\""
+    },
+    {
+      "name": "DEPTH_OPTION_NAME",
+      "comment": "How many levels of libraries to load",
+      "javadoc": "How many levels of libraries to load",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Recursive Library Load Depth\""
+    },
+    {
+      "name": "DEPTH_OPTION_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "LIBRARY_DEST_FOLDER_OPTION_NAME",
+      "comment": "Path of a DomainFolder to save libraries to. This location will also be used as\na location to #LINK_EXISTING_OPTION_NAME.",
+      "javadoc": "Path of a {@link DomainFolder} to save libraries to. This location will also be used as\na location to {@link #LINK_EXISTING_OPTION_NAME search for already-loaded libraries}.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Library Destination Folder\""
+    },
+    {
+      "name": "LIBRARY_DEST_FOLDER_OPTION_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"\""
+    },
+    {
+      "name": "MIRROR_LAYOUT_OPTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Mirror Library Disk Layout\""
+    },
+    {
+      "name": "LOAD_ONLY_LIBRARIES_OPTION_NAME",
+      "comment": "A hidden option used by the ImporterPlugin\u0027s \"Load Libraries\" action to inform this\nLoader that the Program to import has already been saved to the project and\nis currently open, and that only libraries should be loaded.",
+      "javadoc": "A hidden option used by the {@link ImporterPlugin}\u0027s \"Load Libraries\" action to inform this\n{@link Loader} that the {@link Program} to import has already been saved to the project and\nis currently open, and that only libraries should be loaded.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Only Load Libraries\""
+    },
+    {
+      "name": "LOAD_ONLY_LIBRARIES_OPTION_DEFAULT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": "false"
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRequiredLibraryProperty",
+      "comment": "Gets a program property name to represent the ordered required library of the given index",
+      "javadoc": "Gets a program property name to represent the ordered required library of the given index\n@param libraryIndex The index of the required library\n@return A program property name to represent the ordered required library of the given index",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "libraryIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The index of the required library"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "A program property name to represent the ordered required library of the given index"
+      },
+      "throws": []
+    },
+    {
+      "name": "load",
+      "comment": "Loads bytes in a particular format into the given Program.",
+      "javadoc": "Loads bytes in a particular format into the given {@link Program}.\n@param program The {@link Program} to load into.\n@param settings The {@link Loader.ImporterSettings}\n@throws IOException if there was an IO-related problem loading.\n@throws CancelledException if the user cancelled the load.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The Program to load into."
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an IO-related problem loading."
+        }
+      ]
+    },
+    {
+      "name": "loadProgram",
+      "comment": "\n\nIn addition to loading the given program bytes, this implementation will attempt to locate\nthe libraries that the program links to from the\n#LINK_SEARCH_FOLDER_OPTION_NAME, the\n#LIBRARY_DEST_FOLDER_OPTION_NAME and the\n#LOAD_LIBRARY_OPTION_NAME. All of these locations are\ncontrolled by loader options.\n\nIf the hidden #LOAD_ONLY_LIBRARIES_OPTION_NAME option is set and the given project\nis not , it is assumed that a DomainFile exists at \n, is open, and the provider corresponds to its contents.\nIf this is the case, the primary (first) Loaded Program in the returned list\nwill NOT be affected by a LoadResults#save(TaskMonitor) operation. It will be the \nresponsibility of the user to save this open program if desired.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nIn addition to loading the given program bytes, this implementation will attempt to locate\nthe libraries that the program links to from the\n{@link #LINK_SEARCH_FOLDER_OPTION_NAME project library search folder}, the\n{@link #LIBRARY_DEST_FOLDER_OPTION_NAME library destination folder} and the\n{@link #LOAD_LIBRARY_OPTION_NAME libraries found on disk}. All of these locations are\ncontrolled by loader options.\n\u003cP\u003e\nIf the hidden {@link #LOAD_ONLY_LIBRARIES_OPTION_NAME} option is set and the given project\nis not {@code null}, it is assumed that a {@link DomainFile} exists at \n{@code projectFolderPath/loadedName}, is open, and the provider corresponds to its contents.\nIf this is the case, the primary (first) {@link Loaded} {@link Program} in the returned list\nwill NOT be affected by a {@link LoadResults#save(TaskMonitor)} operation. It will be the \nresponsibility of the user to save this open program if desired.\n@return A {@link List} of one or more {@link Loaded} {@link Program}s (created but not \n  saved). The first element in the {@link List} will the primary program, with the remaining\n  elements being any newly loaded libraries.\n@throws LoadException if the load failed in an unexpected way. If the\n  {@link #LOAD_ONLY_LIBRARIES_OPTION_NAME} option is set, this exception will be thrown if\n  the {@link DomainFile} at {@code projectFolderPath/loadedName} does not correspond to an \n  open {@link Program}.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e\u003e",
+        "type_short": "List",
+        "comment": "A List of one or more Loaded Programs (created but not \n  saved). The first element in the List will the primary program, with the remaining\n  elements being any newly loaded libraries."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "loadProgramInto",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.opinion.LoadException",
+          "type_short": "LoadException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "postLoadProgramFixups",
+      "comment": "\n\nFix up program\u0027s external library entries so that they point to a path in the project.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nFix up program\u0027s external library entries so that they point to a path in the project.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loadedPrograms",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getTier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.opinion.LoaderTier",
+        "type_short": "LoaderTier",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTierPriority",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        },
+        {
+          "name": "loadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": ""
+        },
+        {
+          "name": "domainObject",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": ""
+        },
+        {
+          "name": "loadIntoProgram",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "mirrorFsLayout",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.Option\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "validateOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        },
+        {
+          "name": "loadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": ""
+        },
+        {
+          "name": "options",
+          "type_long": "java.util.List\u003cghidra.app.util.Option\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLinkExistingLibraries",
+      "comment": "Checks to see if existing libraries should be linked",
+      "javadoc": "Checks to see if existing libraries should be linked\n@param settings The {@link Loader.ImporterSettings}\n@return True if existing libraries should be linked; otherwise, false",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if existing libraries should be linked; otherwise, false"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLinkSearchFolder",
+      "comment": "Gets the DomainFolder to search for existing libraries",
+      "javadoc": "Gets the {@link DomainFolder project folder} to search for existing libraries\n@param program The {@link Program} being loaded\n@param settings The {@link Loader.ImporterSettings}\n@return The path of the project folder to search for existing libraries, or null if no\n  project folders can be or should be searched",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The Program being loaded"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "The path of the project folder to search for existing libraries, or null if no\n  project folders can be or should be searched"
+      },
+      "throws": []
+    },
+    {
+      "name": "isLoadLibraries",
+      "comment": "Checks to see if libraries from disk should be loaded",
+      "javadoc": "Checks to see if libraries from disk should be loaded\n@param settings The {@link Loader.ImporterSettings}\n@return True if libraries from disk should be loaded; otherwise, false",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if libraries from disk should be loaded; otherwise, false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isMirroredLayout",
+      "comment": "Checks to see if library organization mirrors filesystem layout",
+      "javadoc": "Checks to see if library organization mirrors filesystem layout\n@param settings The {@link Loader.ImporterSettings}\n@return True if library organization mirrors filesystem layout; false if flat layout",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if library organization mirrors filesystem layout; false if flat layout"
+      },
+      "throws": []
+    },
+    {
+      "name": "shouldLoadOnlyLibraries",
+      "comment": "Checks to see if only libraries should be loaded (i.e., not the main program)",
+      "javadoc": "Checks to see if only libraries should be loaded (i.e., not the main program)\n@param settings The {@link Loader.ImporterSettings}\n@return True if only libraries should be loaded; otherwise, false",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if only libraries should be loaded; otherwise, false"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLibraryLoadDepth",
+      "comment": "Gets the desired recursive library load depth",
+      "javadoc": "Gets the desired recursive library load depth\n@param settings The {@link Loader.ImporterSettings}\n@return The desired recursive library load depth",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "The desired recursive library load depth"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLibraryDestinationFolderPath",
+      "comment": "Gets the project folder path to load the libraries into.  It does not have to exist in the\nproject yet.",
+      "javadoc": "Gets the project folder path to load the libraries into.  It does not have to exist in the\nproject yet.\n@param settings The {@link Loader.ImporterSettings}\n@return The path of the project folder to load the libraries into.  Could be null if the \n  specified project is null or a destination folder path could not be determined.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "The path of the project folder to load the libraries into.  Could be null if the \n  specified project is null or a destination folder path could not be determined."
+      },
+      "throws": []
+    },
+    {
+      "name": "getLibraryDestinationSearchFolder",
+      "comment": "Gets the DomainFolder that libraries are loaded into, to search for\nexisting libraries.  It will only be returned if the options to load new libraries into the\nproject are set.",
+      "javadoc": "Gets the {@link DomainFolder project folder} that libraries are loaded into, to search for\nexisting libraries.  It will only be returned if the options to load new libraries into the\nproject are set.\n@param libraryDestinationFolderPath The path of the project folder to load the libraries \n  into.  Could be null (@see #getLibraryDestinationFolderPath(Project, String, List)).\n@param settings The {@link Loader.ImporterSettings}\n@return The path of the destination project folder to search for existing libraries, or null\n  if the destination folder is not being used or should not be searched",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "libraryDestinationFolderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The path of the project folder to load the libraries \n  into.  Could be null (@see #getLibraryDestinationFolderPath(Project, String, List))."
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "The path of the destination project folder to search for existing libraries, or null\n  if the destination folder is not being used or should not be searched"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLibrarySearchFolders",
+      "comment": "Gets a List of library search DomainFolder based on the current\noptions",
+      "javadoc": "Gets a {@link List} of library search {@link DomainFolder folders} based on the current\noptions\n@param loadedPrograms the list of {@link Loaded} {@link Program}s\n@param settings The {@link Loader.ImporterSettings}\n@return A {@link List} of library search {@link DomainFolder folders} based on the current\noptions",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loadedPrograms",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of Loaded Programs"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.framework.model.DomainFolder\u003e",
+        "type_short": "List",
+        "comment": "A List of library search DomainFolder based on the current\noptions"
+      },
+      "throws": []
+    },
+    {
+      "name": "shouldSearchAllPaths",
+      "comment": "Checks whether or not to search for libraries using all possible search paths, regardless\nof what options are set",
+      "javadoc": "Checks whether or not to search for libraries using all possible search paths, regardless\nof what options are set\n@param program The {@link Program} being loaded\n@param settings The {@link Loader.ImporterSettings}\n@return True if all possible search paths should be used, regardless of what options are set",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The Program being loaded"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if all possible search paths should be used, regardless of what options are set"
+      },
+      "throws": []
+    },
+    {
+      "name": "createLibraryByteProvider",
+      "comment": "Creates a ByteProvider for the given library FSRL",
+      "javadoc": "Creates a {@link ByteProvider} for the given library {@link FSRL}\n@param libFsrl The library {@link FSRL} to get a {@link ByteProvider} for\n@param loadSpec An optional {@link LoadSpec} the {@link ByteProvider} should conform to\n@param log The log\n@param monitor A cancellable monitor\n@return A {@link ByteProvider} for the given library {@link FSRL}, or null if one could not \n  be created that matches the given {@link LoadSpec}\n@throws IOException If there was an IO-related issue\n@throws CancelledException If the user cancelled the operation",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "libFsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "The library FSRL to get a ByteProvider for"
+        },
+        {
+          "name": "loadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": "An optional LoadSpec the ByteProvider should conform to"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "The log"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "A cancellable monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.ByteProvider",
+        "type_short": "ByteProvider",
+        "comment": "A ByteProvider for the given library FSRL, or null if one could not \n  be created that matches the given LoadSpec"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "If there was an IO-related issue"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "If the user cancelled the operation"
+        }
+      ]
+    },
+    {
+      "name": "processLibrary",
+      "comment": "Performs optional follow-on actions after an the given library has been loaded",
+      "javadoc": "Performs optional follow-on actions after an the given library has been loaded\n@param library The loaded library {@link Program}\n@param libraryName The name of the library\n@param libraryFsrl The library {@link FSRL}\n@param unprocessed The {@link Queue} of {@link UnprocessedLibrary unprocessed libraries}\n@param depth The load depth of the library to load\n@param settings The {@link Loader.ImporterSettings}\n@throws IOException If an IO-related error occurred\n@throws CancelledException If the user cancelled the action",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "library",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The loaded library Program"
+        },
+        {
+          "name": "libraryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The name of the library"
+        },
+        {
+          "name": "libraryFsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "The library FSRL"
+        },
+        {
+          "name": "unprocessed",
+          "type_long": "java.util.Queue\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.UnprocessedLibrary\u003e",
+          "type_short": "Queue",
+          "comment": "The Queue of UnprocessedLibrary"
+        },
+        {
+          "name": "depth",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The load depth of the library to load"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "If an IO-related error occurred"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "If the user cancelled the action"
+        }
+      ]
+    },
+    {
+      "name": "loadLibraries",
+      "comment": "Loads the given list of libraries as Loaded Programs",
+      "javadoc": "Loads the given list of libraries as {@link Loaded} {@link Program}s\n@param program The {@link Program} being loaded\n@param libraryNameList The {@link List} of libraries to load\n@param settings The {@link Loader.ImporterSettings}\n@return A {@link List} of newly loaded programs and libraries. Any program in the list is \n  the caller\u0027s responsibility to release.\n@throws IOException if there was an IO-related problem loading\n@throws CancelledException if the user cancelled the load",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The Program being loaded"
+        },
+        {
+          "name": "libraryNameList",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": "The List of libraries to load"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e\u003e",
+        "type_short": "List",
+        "comment": "A List of newly loaded programs and libraries. Any program in the list is \n  the caller\u0027s responsibility to release."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an IO-related problem loading"
+        }
+      ]
+    },
+    {
+      "name": "loadLibraryFromSearchPaths",
+      "comment": "Loads the given library into the given DomainFolder if it can find it in\nthe given List of search paths",
+      "javadoc": "Loads the given library into the given {@link DomainFolder folder} if it can find it in\nthe given {@link List} of search paths\n@param library The library to load\n@param searchPaths A {@link List} of {@link LibrarySearchPath}s that will be searched\n@param unprocessed The {@link Queue} of {@link UnprocessedLibrary unprocessed libraries}\n@param depth The load depth of the library to load\n@param settings The {@link Loader.ImporterSettings}\n@return The {@link Loaded} library, or null if it was not found. The returned library is the\n  caller\u0027s responsibility to release.\n@throws IOException if there was an IO-related problem loading\n@throws CancelledException if the user cancelled the load",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "library",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The library to load"
+        },
+        {
+          "name": "searchPaths",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.LibrarySearchPath\u003e",
+          "type_short": "List",
+          "comment": "A List of LibrarySearchPaths that will be searched"
+        },
+        {
+          "name": "libraryDestFolderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "unprocessed",
+          "type_long": "java.util.Queue\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.UnprocessedLibrary\u003e",
+          "type_short": "Queue",
+          "comment": "The Queue of UnprocessedLibrary"
+        },
+        {
+          "name": "depth",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The load depth of the library to load"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e",
+        "type_short": "Loaded",
+        "comment": "The Loaded library, or null if it was not found. The returned library is the\n  caller\u0027s responsibility to release."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an IO-related problem loading"
+        }
+      ]
+    },
+    {
+      "name": "findLibraryInProject",
+      "comment": "Find the library within the specified DomainFolder.\n\nIf the library path is a simple name without any path separators, only the given folder \nwill be searched.\n\nIf the library path has a path, it will be treated as a relative path under\ngiven folder and if found that DomainFile will be returned.\n\nIf the library path has a path and it wasn\u0027t found under the given folder, the\nfilename part of library path will be used to search the given folder for matches.",
+      "javadoc": "Find the library within the specified {@link DomainFolder}.\n\u003cp\u003e\nIf the library path is a simple name without any path separators, only the given folder \nwill be searched.\n\u003cp\u003e\nIf the library path has a path, it will be treated as a relative path under\ngiven folder and if found that {@link DomainFile} will be returned.\n\u003cp\u003e\nIf the library path has a path and it wasn\u0027t found under the given folder, the\nfilename part of library path will be used to search the given folder for matches.\n@param library The library to find. Depending on the type of library, this could be a simple\n  filename or an absolute path.\n@param folder {@link DomainFolder root folder} within which imported libraries will\n  be searched. If null this method will return null.\n@param searchPaths A {@link List} of {@link LibrarySearchPath}s that will be searched\n@param matchLoadSpec True if the returned library must match the desired load spec; false\n  if a match is not required\n@param settings The {@link Loader.ImporterSettings}\n@return The found {@link DomainFile} or null if not found\n@throws CancelledException if the user cancelled the load",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "library",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The library to find. Depending on the type of library, this could be a simple\n  filename or an absolute path."
+        },
+        {
+          "name": "folder",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "DomainFolder within which imported libraries will\n  be searched. If null this method will return null."
+        },
+        {
+          "name": "searchPaths",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.LibrarySearchPath\u003e",
+          "type_short": "List",
+          "comment": "A List of LibrarySearchPaths that will be searched"
+        },
+        {
+          "name": "matchLoadSpec",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "True if the returned library must match the desired load spec; false\n  if a match is not required"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "The found DomainFile or null if not found"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load"
+        }
+      ]
+    },
+    {
+      "name": "lookupLibraryInFolder",
+      "comment": "Looks in the given DomainFolder for the given name using the loader\u0027s \n#getLibraryNameComparator()",
+      "javadoc": "Looks in the given {@link DomainFolder} for the given name using the loader\u0027s \n{@link #getLibraryNameComparator() library name comparator}\n@param libraryName The library name to search for (no path included)\n@param folder The {@link DomainFolder} to search in\n@return A matching library {@link DomainFile}, or {@code null} if one was not found",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "libraryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The library name to search for (no path included)"
+        },
+        {
+          "name": "folder",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "The DomainFolder to search in"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "A matching library DomainFile, or  if one was not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findLibraryOnDisk",
+      "comment": "Find the library in a GFileSystem, returning a List of possible candidate \nGFile.\n\nEach search path directory will be searched for the library file in order.\n\nIf the library specifies an absolute path, its native path is also searched on the local \nfilesystem.",
+      "javadoc": "Find the library in a {@link GFileSystem}, returning a {@link List} of possible candidate \n{@link GFile files}.\n\u003cp\u003e\nEach search path directory will be searched for the library file in order.\n\u003cp\u003e\nIf the library specifies an absolute path, its native path is also searched on the local \nfilesystem.\n@param library The library. This will be either an absolute path, a relative path, or just a \n  filename.\n@param searchPaths A {@link List} of {@link LibrarySearchPath}s that will be searched\n@param log The log\n@param monitor A cancelable task monitor\n@return A {@link List} of {@link GFile files} that match the requested library path\n@throws CancelledException if the user cancelled the operation",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "library",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The library. This will be either an absolute path, a relative path, or just a \n  filename."
+        },
+        {
+          "name": "searchPaths",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.LibrarySearchPath\u003e",
+          "type_short": "List",
+          "comment": "A List of LibrarySearchPaths that will be searched"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "The log"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "A cancelable task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.formats.gfilesystem.GFile\u003e",
+        "type_short": "List",
+        "comment": "A List of GFile that match the requested library path"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the operation"
+        }
+      ]
+    },
+    {
+      "name": "doLoad",
+      "comment": "Loads the given provider",
+      "javadoc": "Loads the given provider\n@param libraryNameList A {@link List} to be populated with the loaded program\u0027s dependent\n  library names\n@param settings The {@link Loader.ImporterSettings}\n@return The newly loaded {@link Program}\n@throws CancelledException if the user cancelled the load operation\n@throws IOException if there was an IO-related error during the load",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "libraryNameList",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": "A List to be populated with the loaded program\u0027s dependent\n  library names"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": "The newly loaded Program"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load operation"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an IO-related error during the load"
+        }
+      ]
+    },
+    {
+      "name": "getLibraryNames",
+      "comment": "Gets a List of library names that the given Program imports from",
+      "javadoc": "Gets a {@link List} of library names that the given {@link Program} imports from\n@param provider The {@link ByteProvider} to get the library names from\n@param program The {@link Program} to get the library names from\n@return A {@link List} of library names that the given {@link Program} imports from",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": "The ByteProvider to get the library names from"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The Program to get the library names from"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "A List of library names that the given Program imports from"
+      },
+      "throws": []
+    },
+    {
+      "name": "resolveExternalLibraries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "loadedPrograms",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "searchFolders",
+          "type_long": "java.util.List\u003cghidra.framework.model.DomainFolder\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "fsSearchPaths",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.LibrarySearchPath\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setExternalLibrary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "libraryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "pathname",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createUnprocessedQueue",
+      "comment": "Creates a new Queue of UnprocessedLibrarys, initialized filled with the\nlibrary names in the given list",
+      "javadoc": "Creates a new {@link Queue} of {@link UnprocessedLibrary}s, initialized filled with the\nlibrary names in the given list\n@param libraryNames A {@link List} of unprocessed library names\n@param settings The {@link Loader.ImporterSettings}\n@return A {@link Queue} of {@link UnprocessedLibrary}s",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "libraryNames",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": "A List of unprocessed library names"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Queue\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.UnprocessedLibrary\u003e",
+        "type_short": "Queue",
+        "comment": "A Queue of UnprocessedLibrarys"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCustomLibrarySearchPaths",
+      "comment": "Gets a List of priority-ordered custom LibrarySearchPaths used to search \nfor libraries.  The default implementation of this method returns an empty List.\nSubclasses can override it as needed.",
+      "javadoc": "Gets a {@link List} of priority-ordered custom {@link LibrarySearchPath}s used to search \nfor libraries.  The default implementation of this method returns an empty {@link List}.\nSubclasses can override it as needed.\n@param provider The {@link ByteProvider} of the program being loaded\n@param options The options\n@param log The log\n@param monitor A cancelable task monitor\n@return A {@link List} of priority-ordered custom {@link LibrarySearchPath}s used to\n  search for libraries\n@throws CancelledException if the user cancelled the load",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": "The ByteProvider of the program being loaded"
+        },
+        {
+          "name": "options",
+          "type_long": "java.util.List\u003cghidra.app.util.Option\u003e",
+          "type_short": "List",
+          "comment": "The options"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": "The log"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "A cancelable task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.LibrarySearchPath\u003e",
+        "type_short": "List",
+        "comment": "A List of priority-ordered custom LibrarySearchPaths used to\n  search for libraries"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load"
+        }
+      ]
+    },
+    {
+      "name": "isValidSearchPath",
+      "comment": "Checks to make sure the given search path FSRL is valid before processing it.\nSubclasses can override it as needed.",
+      "javadoc": "Checks to make sure the given search path {@link FSRL} is valid before processing it.\nSubclasses can override it as needed.\n@param fsrl The search path {@link FSRL}\n@param settings The {@link Loader.ImporterSettings}\n@return True is the search path is valid; otherwise, false\n@throws CancelledException if the user cancelled the load",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "The search path FSRL"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True is the search path is valid; otherwise, false"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load"
+        }
+      ]
+    },
+    {
+      "name": "getLibrarySearchPaths",
+      "comment": "Gets a List of priority-ordered LibrarySearchPaths used to search for \nlibraries",
+      "javadoc": "Gets a {@link List} of priority-ordered {@link LibrarySearchPath}s used to search for \nlibraries\n@param program The {@link Program} being loaded\n@param settings The {@link Loader.ImporterSettings}\n@return A {@link List} of priority-ordered {@link LibrarySearchPath}s used to search for \n  libraries\n@throws CancelledException if the user cancelled the load",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "The Program being loaded"
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": "The Loader.ImporterSettings"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.opinion.AbstractLibrarySupportLoader.LibrarySearchPath\u003e",
+        "type_short": "List",
+        "comment": "A List of priority-ordered LibrarySearchPaths used to search for \n  libraries"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the load"
+        }
+      ]
+    },
+    {
+      "name": "findLibraryInLoadedList",
+      "comment": "Find the library within the given List of Loaded Programs",
+      "javadoc": "Find the library within the given {@link List} of {@link Loaded} {@link Program}s\n@param loadedPrograms the list of {@link Loaded} {@link Program}s\n@param library The library name to lookup.  Depending on the type of library, this could\n  be a simple filename or an absolute path.\n@return The found {@link Loaded} {@link Program} or null if not found",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loadedPrograms",
+          "type_long": "java.util.List\u003cghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of Loaded Programs"
+        },
+        {
+          "name": "library",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The library name to lookup.  Depending on the type of library, this could\n  be a simple filename or an absolute path."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e",
+        "type_short": "Loaded",
+        "comment": "The found Loaded Program or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "matchSupportedLoadSpec",
+      "comment": "Ensures the given LoadSpec matches one supported by the loader",
+      "javadoc": "Ensures the given {@link LoadSpec} matches one supported by the loader\n@param desiredLoadSpec The desired {@link LoadSpec}\n@param provider The provider\n@return A supported {@link LoadSpec} that matches the desired one, or null of none matched\n@throws IOException if there was an IO-related error",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "desiredLoadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": "The desired LoadSpec"
+        },
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": "The provider"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.opinion.LoadSpec",
+        "type_short": "LoadSpec",
+        "comment": "A supported LoadSpec that matches the desired one, or null of none matched"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an IO-related error"
+        }
+      ]
+    },
+    {
+      "name": "matchSupportedLoadSpec",
+      "comment": "whether or not the given LoadSpec matches the one associated with the given \nDomainFile\n\nTo avoid having to open each library which might require an upgrade, we just look at the \n\"Language ID\" metadata attached to the DomainFile.",
+      "javadoc": "{@return whether or not the given {@link LoadSpec} matches the one associated with the given \n{@link DomainFile}}\n\u003cp\u003e\nTo avoid having to open each library which might require an upgrade, we just look at the \n\"Language ID\" metadata attached to the {@link DomainFile}.\n@param desiredLoadSpec The desired {@link LoadSpec}\n@param df The {@link DomainFile}",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "desiredLoadSpec",
+          "type_long": "ghidra.app.util.opinion.LoadSpec",
+          "type_short": "LoadSpec",
+          "comment": "The desired LoadSpec"
+        },
+        {
+          "name": "df",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": "The DomainFile"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lookupLibraryInFs",
+      "comment": "Looks in the given GFileSystem for the given library using the loader\u0027s \n#getLibraryNameComparator()",
+      "javadoc": "Looks in the given {@link GFileSystem} for the given library using the loader\u0027s \n{@link #getLibraryNameComparator() library name comparator}\n@param fs The {@link GFileSystem file system} to look in in\n@param library The library. Depending on the type of library, this could be a simple filename\n  or an absolute path.\n@return A matching library {@link GFile}, or {@code null} if one was not found\n@throws IOException If an IO-related problem occurred",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "library",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The library. Depending on the type of library, this could be a simple filename\n  or an absolute path."
+        },
+        {
+          "name": "fs",
+          "type_long": "ghidra.formats.gfilesystem.GFileSystem",
+          "type_short": "GFileSystem",
+          "comment": "The GFileSystem to look in in"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": "A matching library GFile, or  if one was not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "If an IO-related problem occurred"
+        }
+      ]
+    },
+    {
+      "name": "getLibraryNameComparator",
+      "comment": "a Comparator for comparing library names\n\nNo assumptions should be made about whether the library name includes path information or\nnot.",
+      "javadoc": "{@return a {@link Comparator} for comparing library names}\n\u003cp\u003e\nNo assumptions should be made about whether the library name includes path information or\nnot.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+        "type_short": "Comparator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isAbsoluteLibraryPath",
+      "comment": "Performs a platform-independent test to see if the given path is absolute",
+      "javadoc": "Performs a platform-independent test to see if the given path is absolute\n@param path The path to test\n@return True if the given path is absolute; otherwise, false",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The path to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if the given path is absolute; otherwise, false"
+      },
+      "throws": []
+    }
+  ]
+}

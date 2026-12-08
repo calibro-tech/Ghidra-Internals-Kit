@@ -1,0 +1,979 @@
+{
+  "name": "GoBuildInfo",
+  "comment": "A program section that contains Go build information strings, namely Go module package names,\nGo module dependencies, and build/compiler flags, as well as the Go version itself.",
+  "javadoc": "A program section that contains Go build information strings, namely Go module package names,\nGo module dependencies, and build/compiler flags, as well as the Go version itself.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.app.util.bin.format.elf.info.ElfInfoItem"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "SECTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"go.buildinfo\""
+    },
+    {
+      "name": "ELF_SECTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".go.buildinfo\""
+    },
+    {
+      "name": "MACHO_SECTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"go_buildinfo\""
+    },
+    {
+      "name": "FALLBACK_GOVER_OPTION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Go version fallback\""
+    },
+    {
+      "name": "GO_BUILDINF_MAGIC",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte[]",
+      "type_short": "byte[]",
+      "constant_value": null
+    },
+    {
+      "name": "INFOSTART_SENTINEL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte[]",
+      "type_short": "byte[]",
+      "constant_value": null
+    },
+    {
+      "name": "INFOEND_SENTINEL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte[]",
+      "type_short": "byte[]",
+      "constant_value": null
+    },
+    {
+      "name": "FLAG_ENDIAN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "FLAG_INLINE_STRING",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "2"
+    },
+    {
+      "name": "GHIDRA_GOARCH_MAP",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "GOLANG_DUALENDIAN_ARCH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "pointerSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "endian",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Endian",
+      "type_short": "Endian",
+      "constant_value": null
+    },
+    {
+      "name": "version",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "path",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "moduleInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.golang.GoModuleInfo",
+      "type_short": "GoModuleInfo",
+      "constant_value": null
+    },
+    {
+      "name": "dependencies",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.GoModuleInfo\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "buildSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.GoBuildSettings\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "struct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.StructureDataType",
+      "type_short": "StructureDataType",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "fromProgram",
+      "comment": "Reads a GoBuildInfo \".go.buildinfo\" section from the specified Program, if present.",
+      "javadoc": "Reads a GoBuildInfo \".go.buildinfo\" section from the specified Program, if present.\n@param program {@link Program} that contains the \".go.buildinfo\" section\n@return new {@link GoBuildInfo} instance, if present, null if missing or error",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program that contains the \".go.buildinfo\" section"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoBuildInfo",
+        "type_short": "GoBuildInfo",
+        "comment": "new GoBuildInfo instance, if present, null if missing or error"
+      },
+      "throws": []
+    },
+    {
+      "name": "findBuildInfo",
+      "comment": "Searches for the GoBuildInfo structure in the most common and easy locations.",
+      "javadoc": "Searches for the GoBuildInfo structure in the most common and easy locations.\n@param program {@link Program} to search\n@return new {@link GoBuildInfo} instance, if present, null if missing or error",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program to search"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.elf.info.ElfInfoItem.ItemWithAddress\u003cghidra.app.util.bin.format.golang.GoBuildInfo\u003e",
+        "type_short": "ItemWithAddress",
+        "comment": "new GoBuildInfo instance, if present, null if missing or error"
+      },
+      "throws": []
+    },
+    {
+      "name": "findGoBuildInfoOffset",
+      "comment": "Searches for the offset of the GoBuildInfo magic string.",
+      "javadoc": "Searches for the offset of the GoBuildInfo magic string.\n@param bp {@link ByteProvider} to search\n@param maxSearchLength max number of bytes to search\n@return offset of the magic string, or -1 if not found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "bp",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": "ByteProvider to search"
+        },
+        {
+          "name": "maxSearchLength",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "max number of bytes to search"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "offset of the magic string, or -1 if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "readItemFromSection",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "memBlock",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.elf.info.ElfInfoItem.ItemWithAddress\u003cghidra.app.util.bin.format.golang.GoBuildInfo\u003e",
+        "type_short": "ItemWithAddress",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "read",
+      "comment": "Reads a GoBuildInfo \".go.buildinfo\" section from the specified stream.",
+      "javadoc": "Reads a GoBuildInfo \".go.buildinfo\" section from the specified stream.\n@param reader BinaryReader that contains the \".go.buildinfo\" section\n@param program Program that contains the \".go.buildinfo\" section\n@return new {@link GoBuildInfo} instance, never null\n@throws IOException if error reading or bad data",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": "BinaryReader that contains the \".go.buildinfo\" section"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program that contains the \".go.buildinfo\" section"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoBuildInfo",
+        "type_short": "GoBuildInfo",
+        "comment": "new GoBuildInfo instance, never null"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading or bad data"
+        }
+      ]
+    },
+    {
+      "name": "setFallbackVersion",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "fallbackGoVerStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fromFallbackInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoBuildInfo",
+        "type_short": "GoBuildInfo",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "pointerSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "endian",
+          "type_long": "ghidra.program.model.lang.Endian",
+          "type_short": "Endian",
+          "comment": ""
+        },
+        {
+          "name": "version",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "moduleInfo",
+          "type_long": "ghidra.app.util.bin.format.golang.GoModuleInfo",
+          "type_short": "GoModuleInfo",
+          "comment": ""
+        },
+        {
+          "name": "dependencies",
+          "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.GoModuleInfo\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "buildSettings",
+          "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.GoBuildSettings\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.StructureDataType",
+          "type_short": "StructureDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPointerSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEndian",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Endian",
+        "type_short": "Endian",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getVersion",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGoVer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoVer",
+        "type_short": "GoVer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModuleInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoModuleInfo",
+        "type_short": "GoModuleInfo",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDependencies",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.GoModuleInfo\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBuildSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.GoBuildSettings\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBuildSetting",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoBuildSettings",
+        "type_short": "GoBuildSettings",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGOOS",
+      "comment": "Returns the Go OS string (\"GOOS\") for the specified program, either from previously parsed\nmetadata value, or from a static Ghidra-loader to Go mapping.",
+      "javadoc": "Returns the Go OS string (\"GOOS\") for the specified program, either from previously parsed\nmetadata value, or from a static Ghidra-loader to Go mapping.\n@param program {@link Program}\n@return Go \"GOOS\" string, see https://go.dev/doc/install/source#environment",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "Go \"GOOS\" string, see https://go.dev/doc/install/source#environment"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgramGOOS",
+      "comment": "Returns a Go \"GOOS\" string created by a mapping from the Ghidra program\u0027s loader type.",
+      "javadoc": "Returns a Go \"GOOS\" string created by a mapping from the Ghidra program\u0027s loader type.\n@param program {@link Program}\n@return Go \"GOOS\" string",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "Go \"GOOS\" string"
+      },
+      "throws": []
+    },
+    {
+      "name": "getGOARCH",
+      "comment": "Returns the Go Arch string for the specified program, either from previously parsed\nmetadata value, or from a static Ghidra language to Go mapping.",
+      "javadoc": "Returns the Go Arch string for the specified program, either from previously parsed\nmetadata value, or from a static Ghidra language to Go mapping.\n@param program {@link Program}\n@return Go \"GOARCH\" string, see https://go.dev/doc/install/source#environment",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "Go \"GOARCH\" string, see https://go.dev/doc/install/source#environment"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgramGOARCH",
+      "comment": "Returns a Go \"GOARCH\" string created by a mapping from the Ghidra program\u0027s language (arch).",
+      "javadoc": "Returns a Go \"GOARCH\" string created by a mapping from the Ghidra program\u0027s language (arch).\n@param program {@link Program}\n@return Go \"GOARCH\" string",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "Go \"GOARCH\" string"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguageArch",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "langId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markupProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "decorateProgramInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "props",
+          "type_long": "ghidra.framework.options.Options",
+          "type_short": "Options",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toStructure",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.StructureDataType",
+        "type_short": "StructureDataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readStringInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": ""
+        },
+        {
+          "name": "startOffset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "inlineStr",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "ptrSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.StructureDataType",
+          "type_short": "StructureDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoBuildInfo",
+        "type_short": "GoBuildInfo",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parseBuildInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "pointerSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "endian",
+          "type_long": "ghidra.program.model.lang.Endian",
+          "type_short": "Endian",
+          "comment": ""
+        },
+        {
+          "name": "versionString",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "moduleString",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.StructureDataType",
+          "type_short": "StructureDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoBuildInfo",
+        "type_short": "GoBuildInfo",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "extractModuleString",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "bytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.StructureDataType",
+          "type_short": "StructureDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "readGoString",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": ""
+        },
+        {
+          "name": "ptrSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "readRawGoString",
+      "comment": "Low-level reading a Go string structure (without using RTTI info).",
+      "javadoc": "Low-level reading a Go string structure (without using RTTI info).\n@param reader BinaryReader that has access to the program\u0027s entire address space\n@param ptrSize size of Go pointers\n@return bytes of the string\n@throws IOException if error reading the bytes",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": "BinaryReader that has access to the program\u0027s entire address space"
+        },
+        {
+          "name": "ptrSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "size of Go pointers"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "bytes of the string"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading the bytes"
+        }
+      ]
+    }
+  ]
+}

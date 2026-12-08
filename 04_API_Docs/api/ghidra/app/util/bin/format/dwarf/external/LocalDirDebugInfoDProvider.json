@@ -1,0 +1,678 @@
+{
+  "name": "LocalDirDebugInfoDProvider",
+  "comment": "Provides debug files found in a debuginfod-client compatible directory structure.\n\nProvides ability to store files.\n\nDoes not try to follow debuginfod\u0027s file age-off logic or config values.",
+  "javadoc": "Provides debug files found in a debuginfod-client compatible directory structure.\n\u003cp\u003e\nProvides ability to store files.\n\u003cp\u003e\nDoes not try to follow debuginfod\u0027s file age-off logic or config values.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.app.util.bin.format.dwarf.external.DebugFileStorage"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAINT_INTERVAL_MS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "MAX_FILE_AGE_MS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "DEBUGINFOD_NAME_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"debuginfod-dir://\""
+    },
+    {
+      "name": "GHIDRACACHE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"$DEFAULT\""
+    },
+    {
+      "name": "USERHOMECACHE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"$DEBUGINFOD_CLIENT_CACHE\""
+    },
+    {
+      "name": "rootDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.File",
+      "type_short": "File",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "descriptiveName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "needsInitMaintCheck",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "matches",
+      "comment": "Returns true if the specified name string specifies a LocalDirDebugInfoDProvider.",
+      "javadoc": "Returns true if the specified name string specifies a LocalDirDebugInfoDProvider.\n@param name string to test\n@return boolean true if name specifies a LocalDirDebugInfoDProvider",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if name specifies a LocalDirDebugInfoDProvider"
+      },
+      "throws": []
+    },
+    {
+      "name": "create",
+      "comment": "Creates a new BuildIdDebugFileProvider instance using the specified name string.",
+      "javadoc": "Creates a new {@link BuildIdDebugFileProvider} instance using the specified name string.\n@param name string, earlier returned from {@link #getName()}\n@param context {@link DebugInfoProviderCreatorContext} to allow accessing information outside\nof the name string that might be needed to create a new instance\n@return new {@link BuildIdDebugFileProvider} instance",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string, earlier returned from #getName()"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.app.util.bin.format.dwarf.external.DebugInfoProviderCreatorContext",
+          "type_short": "DebugInfoProviderCreatorContext",
+          "comment": "DebugInfoProviderCreatorContext to allow accessing information outside\nof the name string that might be needed to create a new instance"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.external.LocalDirDebugInfoDProvider",
+        "type_short": "LocalDirDebugInfoDProvider",
+        "comment": "new BuildIdDebugFileProvider instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "getUserHomeCacheInstance",
+      "comment": "a new LocalDirDebugInfoDProvider that stores files in the same directory that the\ndebuginfod-find CLI tool would (/home/user/.cache/debuginfod_client/)",
+      "javadoc": "{@return a new LocalDirDebugInfoDProvider that stores files in the same directory that the\ndebuginfod-find CLI tool would (/home/user/.cache/debuginfod_client/)}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.external.LocalDirDebugInfoDProvider",
+        "type_short": "LocalDirDebugInfoDProvider",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGhidraCacheInstance",
+      "comment": "a new LocalDirDebugInfoDProvider that stores files in a Ghidra specific cache\ndirectory",
+      "javadoc": "{@return a new LocalDirDebugInfoDProvider that stores files in a Ghidra specific cache\ndirectory}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.external.LocalDirDebugInfoDProvider",
+        "type_short": "LocalDirDebugInfoDProvider",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootDir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootDir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "descriptiveName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDescriptiveName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStatus",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.external.DebugInfoProviderStatus",
+        "type_short": "DebugInfoProviderStatus",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValid",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setNeedsMaintCheck",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "needsInitMaintCheck",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "debugInfo",
+          "type_long": "ghidra.app.util.bin.format.dwarf.external.ExternalDebugInfo",
+          "type_short": "ExternalDebugInfo",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getBuildidDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "buildId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getCachePath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "ghidra.app.util.bin.format.dwarf.external.BuildIdDebugInfo",
+          "type_short": "BuildIdDebugInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "putStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "debugInfo",
+          "type_long": "ghidra.app.util.bin.format.dwarf.external.ExternalDebugInfo",
+          "type_short": "ExternalDebugInfo",
+          "comment": ""
+        },
+        {
+          "name": "stream",
+          "type_long": "ghidra.app.util.bin.format.dwarf.external.DebugStreamProvider.StreamInfo",
+          "type_short": "StreamInfo",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "assertValid",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "purgeAll",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "performInitMaintIfNeeded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "performCacheMaintIfNeeded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "cacheMaint",
+      "comment": "Ages off debug files found in a compatible directory struct.",
+      "javadoc": "Ages off debug files found in a compatible directory struct.\n@param maxFileAgeMs max age of any debug file to allow, or -1 for all files",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "maxFileAgeMs",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "max age of any debug file to allow, or -1 for all files"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "escapePath",
+      "comment": "Converts a path string into a string that can be used as a filename.\n\nFor example: \"/usr/include/stdio.h\" becomes \"AABBCCDD-#usr#include#stdio.h\", where\nAABCCDD is the hex value of the 32 bit hash of the original path string.\n(See #djbX33AHash(String)).",
+      "javadoc": "Converts a path string into a string that can be used as a filename.\n\u003cp\u003e\nFor example: \"/usr/include/stdio.h\" becomes \"AABBCCDD-#usr#include#stdio.h\", where\nAABCCDD is the hex value of the 32 bit hash of the original path string.\n(See {@link #djbX33AHash(String)}).\n@param s path string\n@return escaped string",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "path string"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "escaped string"
+      },
+      "throws": []
+    },
+    {
+      "name": "djbX33AHash",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBuildIdSubdirName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCacheHomeLocation",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEnvVarAsFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

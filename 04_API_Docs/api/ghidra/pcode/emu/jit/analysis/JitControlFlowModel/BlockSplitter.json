@@ -1,0 +1,310 @@
+{
+  "name": "BlockSplitter",
+  "comment": "A class that splits a sequence of ops and associated branches into basic blocks.\n\nThis is the kernel of control flow analysis. It first indexes the branches by source and\ntarget op. Note that only non-fall-through branches are known at this point. Then, it\ntraverses the list of ops. A split occurs following an op that is a branch source and/or\npreceding an op that is a branch target. A block is constructed when such a split point is\nencountered. In the case of a branch source, the branch is added to the newly constructed\nblock. As traversal proceeds to the next op, it checks if the immediately-preceding block\nshould have fall through (conditional or unconditional) by examining its last op. It adds a\nnew fall-through branch if so. The end of the p-code op list is presumed a split point. If\nthat final block \"should have\" fall through, an UnterminatedFlowException is thrown.\n\nOnce all the splitting is done, we have the blocks and all the branches (internal or\nexternal) that leave each block. We then compute all the branches (internal) that enter each\nblock and the associated flows in both directions.",
+  "javadoc": "A class that splits a sequence of ops and associated branches into basic blocks.\n\u003cp\u003e\nThis is the kernel of control flow analysis. It first indexes the branches by source and\ntarget op. Note that only non-fall-through branches are known at this point. Then, it\ntraverses the list of ops. A split occurs following an op that is a branch source and/or\npreceding an op that is a branch target. A block is constructed when such a split point is\nencountered. In the case of a branch source, the branch is added to the newly constructed\nblock. As traversal proceeds to the next op, it checks if the immediately-preceding block\nshould have fall through (conditional or unconditional) by examining its last op. It adds a\nnew fall-through branch if so. The end of the p-code op list is presumed a split point. If\nthat final block \"should have\" fall through, an {@link UnterminatedFlowException} is thrown.\n\u003cp\u003e\nOnce all the splitting is done, we have the blocks and all the branches (internal or\nexternal) that leave each block. We then compute all the branches (internal) that enter each\nblock and the associated flows in both directions.",
+  "static": true,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.exec.PcodeProgram",
+      "type_short": "PcodeProgram",
+      "constant_value": null
+    },
+    {
+      "name": "branches",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.Branch\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "branchesByTarget",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.IntBranch\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "blocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.SequencedMap\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+      "type_short": "SequencedMap",
+      "constant_value": null
+    },
+    {
+      "name": "partialBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "lastBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+      "type_short": "JitBlock",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new block splitter to process the given program\n\nNo analysis is performed in the constructor. The client must call\n#addBranches(Collection) and then #splitBlocks().",
+      "javadoc": "Construct a new block splitter to process the given program\n\u003cp\u003e\nNo analysis is performed in the constructor. The client must call\n{@link #addBranches(Collection)} and then {@link #splitBlocks()}.\n@param program the program, i.e., list of p-code ops",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": "the program, i.e., list of p-code ops"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newFallthroughIntBranch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "to",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.IntBranch",
+        "type_short": "IntBranch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addBranches",
+      "comment": "Notify the splitter of the given branches before analysis\n\nThe splitter immediately indexes the given branches by source and target op.",
+      "javadoc": "Notify the splitter of the given branches before analysis\n\u003cp\u003e\nThe splitter immediately indexes the given branches by source and target op.\n@param branches the branches",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "branches",
+          "type_long": "java.util.Collection\u003c? extends ghidra.pcode.emu.jit.JitPassage.Branch\u003e",
+          "type_short": "Collection",
+          "comment": "the branches"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+        "type_short": "JitBlock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "needsFallthrough",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkForFallthrough",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fillFlows",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "cook",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBranchTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "to",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.IntBranch",
+        "type_short": "IntBranch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBranchFrom",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.Branch",
+        "type_short": "Branch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doWork",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBlocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.SequencedMap\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+        "type_short": "SequencedMap",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "splitBlocks",
+      "comment": "Perform the actual analysis",
+      "javadoc": "Perform the actual analysis\n@return the resulting split blocks, keyed by {@link JitBlock#start()}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.SequencedMap\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+        "type_short": "SequencedMap",
+        "comment": "the resulting split blocks, keyed by JitBlock#start()"
+      },
+      "throws": []
+    }
+  ]
+}

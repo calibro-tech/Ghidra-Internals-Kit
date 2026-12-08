@@ -1,0 +1,1205 @@
+{
+  "name": "TraceObject",
+  "comment": "A record of a target object in a debugger\n\n\nThis object supports querying for and obtaining the interfaces which constitute what the object\nis and define how the client may interact with it. The object may also have children, e.g., a\nprocess should likely have threads.\n\n\nThis interface is the focal point of the \"debug target model.\" A debugger may present itself as\nan arbitrary directory of \"target objects.\" The root object is typically the debugger\u0027s session,\nand one its attributes is a collection for its attached targets. These objects, including the\nroot object, may implement any number of interfaces extending TraceObjectInterface. These\ninterfaces comprise the type and behavior of the object. An object\u0027s children comprise its\nelements (for collection-like objects) and attributes. Every object in the directory has a path.\nEach element (\"key\") in the path identifies an index (if the child is an element) or a name (if\nthe child is an attribute). It is the implementation\u0027s responsibility to ensure each object\u0027s\npath correctly identifies that same object in the model directory. The root has the empty path.\nEvery object must have a unique path; thus, every object must have a unique key among its\nsibling.\n\n\nThe objects are arranged in a directory with links permitted. Links come in the form of\nobject-valued attributes or elements where the path does not match the object value\u0027s path. Thus,\nthe overall structure remains a tree, but by resolving links, the model may be treated as a\ndirected graph, likely containing cycles.\n\n\nThe implementation must guarantee that distinct TraceObjects from the same model do not\nshare the same path. That is, checking for object identity is sufficient to check that two\nvariables refer to the same object.\n\n\nVarious conventions govern where the client/user should search to obtain a given interface in the\ncontext of some target object. For example, if the user is interacting with a thread, and wishes\nto access that thread\u0027s memory, it needs to follow a given search order to find the appropriate\ntarget object(s), if they exist, implementing the desired interface. See\nTraceObjectSchema#searchForSuitable(TraceObjectSchema, KeyPath) for details. In summary,\nthe order is:\n\n\nThe object itself: Test if the context target object supports the desired interface.\nIf it does, take it.\nAggregate objects: If the object is marked with TraceAggregate, collect all\nattributes supporting the desired interface. If there are any, take them. This step is applied\nrecursively if any child attribute is also marked with TraceAggregate.\nAncestry: Apply these same steps to the object\u0027s (canonical) parent, recursively.\n\n\n\nFor some situations, exactly one object is required. In that case, take the first obtained by\napplying the above rules. In other situations, multiple objects may be acceptable. Again, apply\nthe rules until a sufficient collection of objects is obtained. If an object is in conflict with\nanother, take the first encountered. This situation may be appropriate if, e.g., multiple target\nmemories present disjoint regions. There should not be conflicts among sibling. If there are,\nthen either the model or the query is not sound. The order siblings considered should not matter.\n\n\nThis relatively free structure and corresponding conventions allow for debuggers to present a\nmodel which closely reflects the structure of its session. For example, the following structure\nmay be presented by a user-space debugger for a desktop operating system:\n\n\n\"Session\" : TraceObject\n\n\"Process 789\" : TraceProcess, TraceAggregate\n\n\"Threads\" : TraceObject\n\n\"Thread 1\" : TraceThread, TraceExecutionStateful, TraceAggregate\n\n\"Registers\" : TraceRegisterContainer\n\n\"r1\" : TraceRegister\n...\n\n\n\n\n...more threads\n\n\n\"Memory\" : TraceMemory\n\n\"[0x00400000:0x00401234]\" : TraceMemoryRegion\n...more regions\n\n\n\"Modules\" : TraceObject\n\n\"/usr/bin/echo\" : TraceModule\n\n\".text\" : TraceSection\n...more sections\n\n\n...more modules\n\n\n\n\n\"Environment\": TraceEnvironment\n\n\"Process 321\" : TraceObject\n...more processes\n\n\n\n\n\n\n\nNote that this interface does not provide target-related operations, but only a means of\nmodifying the database. The target connector, if this trace is still \"live,\" should have a handle\nto this same trace and so can update the records as events occur in the debugger session and keep\nthe target state up to date. Commands for manipulating the target and/or session itself are\nprovided by that connector.",
+  "javadoc": "A record of a target object in a debugger\n\n\u003cp\u003e\nThis object supports querying for and obtaining the interfaces which constitute what the object\nis and define how the client may interact with it. The object may also have children, e.g., a\nprocess should likely have threads.\n\n\u003cp\u003e\nThis interface is the focal point of the \"debug target model.\" A debugger may present itself as\nan arbitrary directory of \"target objects.\" The root object is typically the debugger\u0027s session,\nand one its attributes is a collection for its attached targets. These objects, including the\nroot object, may implement any number of interfaces extending {@link TraceObjectInterface}. These\ninterfaces comprise the type and behavior of the object. An object\u0027s children comprise its\nelements (for collection-like objects) and attributes. Every object in the directory has a path.\nEach element (\"key\") in the path identifies an index (if the child is an element) or a name (if\nthe child is an attribute). It is the implementation\u0027s responsibility to ensure each object\u0027s\npath correctly identifies that same object in the model directory. The root has the empty path.\nEvery object must have a unique path; thus, every object must have a unique key among its\nsibling.\n\n\u003cp\u003e\nThe objects are arranged in a directory with links permitted. Links come in the form of\nobject-valued attributes or elements where the path does not match the object value\u0027s path. Thus,\nthe overall structure remains a tree, but by resolving links, the model may be treated as a\ndirected graph, likely containing cycles.\n\n\u003cp\u003e\nThe implementation must guarantee that distinct {@link TraceObject}s from the same model do not\nshare the same path. That is, checking for object identity is sufficient to check that two\nvariables refer to the same object.\n\n\u003cp\u003e\nVarious conventions govern where the client/user should search to obtain a given interface in the\ncontext of some target object. For example, if the user is interacting with a thread, and wishes\nto access that thread\u0027s memory, it needs to follow a given search order to find the appropriate\ntarget object(s), if they exist, implementing the desired interface. See\n{@link TraceObjectSchema#searchForSuitable(TraceObjectSchema, KeyPath)} for details. In summary,\nthe order is:\n\n\u003col\u003e\n\u003cli\u003e\u003cb\u003eThe object itself:\u003c/b\u003e Test if the context target object supports the desired interface.\nIf it does, take it.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eAggregate objects:\u003c/b\u003e If the object is marked with {@link TraceAggregate}, collect all\nattributes supporting the desired interface. If there are any, take them. This step is applied\nrecursively if any child attribute is also marked with {@link TraceAggregate}.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eAncestry:\u003c/b\u003e Apply these same steps to the object\u0027s (canonical) parent, recursively.\u003c/li\u003e\n\u003c/ol\u003e\n\n\u003cp\u003e\nFor some situations, exactly one object is required. In that case, take the first obtained by\napplying the above rules. In other situations, multiple objects may be acceptable. Again, apply\nthe rules until a sufficient collection of objects is obtained. If an object is in conflict with\nanother, take the first encountered. This situation may be appropriate if, e.g., multiple target\nmemories present disjoint regions. There should not be conflicts among sibling. If there are,\nthen either the model or the query is not sound. The order siblings considered should not matter.\n\n\u003cp\u003e\nThis relatively free structure and corresponding conventions allow for debuggers to present a\nmodel which closely reflects the structure of its session. For example, the following structure\nmay be presented by a user-space debugger for a desktop operating system:\n\n\u003cul\u003e\n\u003cli\u003e\"Session\" : {@link TraceObject}\n\u003cul\u003e\n\u003cli\u003e\"Process 789\" : {@link TraceProcess}, {@link TraceAggregate}\n\u003cul\u003e\n\u003cli\u003e\"Threads\" : {@link TraceObject}\n\u003cul\u003e\n\u003cli\u003e\"Thread 1\" : {@link TraceThread}, {@link TraceExecutionStateful}, {@link TraceAggregate}\n\u003cul\u003e\n\u003cli\u003e\"Registers\" : {@link TraceRegisterContainer}\n\u003cul\u003e\n\u003cli\u003e\"r1\" : {@link TraceRegister}\u003c/li\u003e\n\u003cli\u003e...\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e...more threads\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e\"Memory\" : {@link TraceMemory}\n\u003cul\u003e\n\u003cli\u003e\"[0x00400000:0x00401234]\" : {@link TraceMemoryRegion}\u003c/li\u003e\n\u003cli\u003e...more regions\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e\"Modules\" : {@link TraceObject}\n\u003cul\u003e\n\u003cli\u003e\"/usr/bin/echo\" : {@link TraceModule}\n\u003cul\u003e\n\u003cli\u003e\".text\" : {@link TraceSection}\u003c/li\u003e\n\u003cli\u003e...more sections\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e...more modules\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e\"Environment\": {@link TraceEnvironment}\n\u003cul\u003e\n\u003cli\u003e\"Process 321\" : {@link TraceObject}\u003c/li\u003e\n\u003cli\u003e...more processes\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003e\nNote that this interface does not provide target-related operations, but only a means of\nmodifying the database. The target connector, if this trace is still \"live,\" should have a handle\nto this same trace and so can update the records as events occur in the debugger session and keep\nthe target state up to date. Commands for manipulating the target and/or session itself are\nprovided by that connector.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.TraceUniqueObject"
+  ],
+  "fields": [
+    {
+      "name": "EXTRA_INTERFACES_ATTRIBUTE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"_extra_ifs\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "getTrace",
+      "comment": "Get the trace containing this object",
+      "javadoc": "Get the trace containing this object\n@return the trace",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.Trace",
+        "type_short": "Trace",
+        "comment": "the trace"
+      },
+      "throws": []
+    },
+    {
+      "name": "getKey",
+      "comment": "Get the database key for this object",
+      "javadoc": "Get the database key for this object\n@return the key",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the key"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRoot",
+      "comment": "Get the root of the tree containing this object",
+      "javadoc": "Get the root of the tree containing this object\n@return the root",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObject",
+        "type_short": "TraceObject",
+        "comment": "the root"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCanonicalPath",
+      "comment": "Get the canonical path of this object",
+      "javadoc": "Get the canonical path of this object\n@return the path",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.target.path.KeyPath",
+        "type_short": "KeyPath",
+        "comment": "the path"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLife",
+      "comment": "Get all ranges of this object\u0027s life\n\n\nEssentially, this is the union of the lifespans of all canonical parent values",
+      "javadoc": "Get all ranges of this object\u0027s life\n\n\u003cp\u003e\nEssentially, this is the union of the lifespans of all canonical parent values\n@return the range set for snaps at which this object is considered \"inserted.\"",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.Lifespan.LifeSet",
+        "type_short": "LifeSet",
+        "comment": "the range set for snaps at which this object is considered \"inserted.\""
+      },
+      "throws": []
+    },
+    {
+      "name": "isAlive",
+      "comment": "Check if the object is alive at the given snap\n\n\nThis is preferable to #getLife(), when we only need to check one snap",
+      "javadoc": "Check if the object is alive at the given snap\n\n\u003cp\u003e\nThis is preferable to {@link #getLife()}, when we only need to check one snap\n@param snap the snap\n@return true if alive, false if not",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if alive, false if not"
+      },
+      "throws": []
+    },
+    {
+      "name": "isAlive",
+      "comment": "Check if the object is alive at all in the given span",
+      "javadoc": "Check if the object is alive at all in the given span\n@param span the span\n@return true if alive, false if not",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if alive, false if not"
+      },
+      "throws": []
+    },
+    {
+      "name": "insert",
+      "comment": "Inserts this object at its canonical path for the given lifespan\n\n\nAny ancestor which does not exist is created. Values\u0027 lifespans are added or expanded to\ncontain the given lifespan. Only the canonical path is considered when looking for existing\nancestry.",
+      "javadoc": "Inserts this object at its canonical path for the given lifespan\n\n\u003cp\u003e\nAny ancestor which does not exist is created. Values\u0027 lifespans are added or expanded to\ncontain the given lifespan. Only the canonical path is considered when looking for existing\nancestry.\n@param lifespan the minimum lifespan of edges from the root to this object\n@param resolution the rule for handling duplicate keys when setting values.\n@return the value path from root to the newly inserted object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the minimum lifespan of edges from the root to this object"
+        },
+        {
+          "name": "resolution",
+          "type_long": "ghidra.trace.model.target.TraceObject.ConflictResolution",
+          "type_short": "ConflictResolution",
+          "comment": "the rule for handling duplicate keys when setting values."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValPath",
+        "type_short": "TraceObjectValPath",
+        "comment": "the value path from root to the newly inserted object"
+      },
+      "throws": []
+    },
+    {
+      "name": "remove",
+      "comment": "Remove this object from its canonical path for the given lifespan\n\n\nTruncate the lifespans of this object\u0027s canonical parent value by the given span. If the\nparent value\u0027s lifespan is contained in the given span, the parent value will be deleted.",
+      "javadoc": "Remove this object from its canonical path for the given lifespan\n\n\u003cp\u003e\nTruncate the lifespans of this object\u0027s canonical parent value by the given span. If the\nparent value\u0027s lifespan is contained in the given span, the parent value will be deleted.\n@param span the span during which this object should be removed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span during which this object should be removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeTree",
+      "comment": "Remove this object and its successors from their canonical paths for the given span\n\n\nTruncate the lifespans of this object\u0027s parent values and all canonical values succeeding\nthis object. If a truncated value\u0027s lifespan is contained in the given span, the value will\nbe deleted.",
+      "javadoc": "Remove this object and its successors from their canonical paths for the given span\n\n\u003cp\u003e\nTruncate the lifespans of this object\u0027s parent values and all canonical values succeeding\nthis object. If a truncated value\u0027s lifespan is contained in the given span, the value will\nbe deleted.\n@param span the span during which this object and its canonical successors should be removed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span during which this object and its canonical successors should be removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCanonicalParent",
+      "comment": "Get the parent value along this object\u0027s canonical path for a given snapshot\n\n\nTo be the canonical parent value at a given snapshot, three things must be true: 1) The\nparent object must have this object\u0027s path with the final key removed. 2) The parent value\u0027s\nentry key must be equal to the final key of this object\u0027s path. 3) The value\u0027s lifespan must\ncontain the given snapshot. If no value satisfies these, null is returned, and the object and\nits subtree are said to be \"detached\" at the given snapshot.",
+      "javadoc": "Get the parent value along this object\u0027s canonical path for a given snapshot\n\n\u003cp\u003e\nTo be the canonical parent value at a given snapshot, three things must be true: 1) The\nparent object must have this object\u0027s path with the final key removed. 2) The parent value\u0027s\nentry key must be equal to the final key of this object\u0027s path. 3) The value\u0027s lifespan must\ncontain the given snapshot. If no value satisfies these, null is returned, and the object and\nits subtree are said to be \"detached\" at the given snapshot.\n@param snap the snapshot key\n@return the canonical parent value, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snapshot key"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the canonical parent value, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCanonicalParents",
+      "comment": "Get the parent values along this object\u0027s canonical path for a given lifespan\n\n\nTo be a canonical parent in a given lifespan, three things must be true: 1) The parent object\nmust have this object\u0027s path with the final key removed. 2) The parent value\u0027s entry key must\nbe equal to the final key of this object\u0027s path. 3) The value\u0027s lifespan must intersect the\ngiven lifespan. If the result is empty, the object and its subtree are said to be \"detatched\"\nduring the given lifespan.",
+      "javadoc": "Get the parent values along this object\u0027s canonical path for a given lifespan\n\n\u003cp\u003e\nTo be a canonical parent in a given lifespan, three things must be true: 1) The parent object\nmust have this object\u0027s path with the final key removed. 2) The parent value\u0027s entry key must\nbe equal to the final key of this object\u0027s path. 3) The value\u0027s lifespan must intersect the\ngiven lifespan. If the result is empty, the object and its subtree are said to be \"detatched\"\nduring the given lifespan.\n@param lifespan the lifespan to consider\n@return the stream of canonical parents",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan to consider"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of canonical parents"
+      },
+      "throws": []
+    },
+    {
+      "name": "isRoot",
+      "comment": "Check if this object is the root",
+      "javadoc": "Check if this object is the root\n@return true if root",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if root"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllPaths",
+      "comment": "Get all paths actually leading to this object, from the root, within the given span\n\n\nAliased keys are excluded.",
+      "javadoc": "Get all paths actually leading to this object, from the root, within the given span\n\n\u003cp\u003e\nAliased keys are excluded.\n@param span the span which every value entry on each path must intersect\n@return the paths",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span which every value entry on each path must intersect"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the paths"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInterfaces",
+      "comment": "Get all the interface classes provided by this object, according to the schema",
+      "javadoc": "Get all the interface classes provided by this object, according to the schema\n@return the collection of interface classes",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cjava.lang.Class\u003c? extends ghidra.trace.model.target.iface.TraceObjectInterface\u003e\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of interface classes"
+      },
+      "throws": []
+    },
+    {
+      "name": "queryInterface",
+      "comment": "Request the specified interface provided by this object",
+      "javadoc": "Request the specified interface provided by this object\n@param \u003cI\u003e the type of the interface\n@param iface the class of the interface\n@return the interface, or null if not provided",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003cI\u003e",
+          "type_short": "Class",
+          "comment": "the class of the interface"
+        }
+      ],
+      "return": {
+        "type_long": "I",
+        "type_short": "I",
+        "comment": "the interface, or null if not provided"
+      },
+      "throws": []
+    },
+    {
+      "name": "getParents",
+      "comment": "Get all values intersecting the given span and whose child is this object\n\n\nAliased keys are excluded.",
+      "javadoc": "Get all values intersecting the given span and whose child is this object\n\n\u003cp\u003e\nAliased keys are excluded.\n@param span the span\n@return the parent values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Collection",
+        "comment": "the parent values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValues",
+      "comment": "Get all values (elements and attributes) of this object intersecting the given span\n\n\nAliased keys are excluded.",
+      "javadoc": "Get all values (elements and attributes) of this object intersecting the given span\n\n\u003cp\u003e\nAliased keys are excluded.\n@param span the span\n@return the values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Collection",
+        "comment": "the values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValues",
+      "comment": "Get values with the given key intersecting the given span\n\n\nIf the key is an alias, the target key\u0027s values are retrieved instead.",
+      "javadoc": "Get values with the given key intersecting the given span\n\n\u003cp\u003e\nIf the key is an alias, the target key\u0027s values are retrieved instead.\n@param span the span\n@param key the key\n@return the collection of values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        },
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrderedValues",
+      "comment": "Get values with the given key intersecting the given span ordered by time\n\n\nIf the key is an alias, the target key\u0027s values are retrieved instead.",
+      "javadoc": "Get values with the given key intersecting the given span ordered by time\n\n\u003cp\u003e\nIf the key is an alias, the target key\u0027s values are retrieved instead.\n@param span the span\n@param key the key\n@param forward true to order from least- to most-recent, false for most- to least-recent\n@return the stream of values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        },
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the key"
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to order from least- to most-recent, false for most- to least-recent"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getElements",
+      "comment": "Get all elements of this object intersecting the given span",
+      "javadoc": "Get all elements of this object intersecting the given span\n@param span the span\n@return the element values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Collection",
+        "comment": "the element values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAttributes",
+      "comment": "Get all attributes of this object intersecting the given span\n\n\nAliased keys are excluded.",
+      "javadoc": "Get all attributes of this object intersecting the given span\n\n\u003cp\u003e\nAliased keys are excluded.\n@param span the span\n@return the attribute values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.target.TraceObjectValue\u003e",
+        "type_short": "Collection",
+        "comment": "the attribute values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValue",
+      "comment": "Get the value for the given snap and key\n\n\nIf the key is an alias, the target key\u0027s value is retrieved instead.",
+      "javadoc": "Get the value for the given snap and key\n\n\u003cp\u003e\nIf the key is an alias, the target key\u0027s value is retrieved instead.\n@param snap the snap\n@param key the key\n@return the value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        },
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "getElement",
+      "comment": "Get the value for the given snap and element index\n\n\nThis is equivalent to #getValue(long, String), but converts index to a key, i.e.,\nadds brackets.",
+      "javadoc": "Get the value for the given snap and element index\n\n\u003cp\u003e\nThis is equivalent to {@link #getValue(long, String)}, but converts index to a key, i.e.,\nadds brackets.\n@param snap the snap\n@param index the index\n@return the value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        },
+        {
+          "name": "index",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the index"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "getElement",
+      "comment": "Get the value for the given snap and element index\n\n\nThis is equivalent to #getElement(long, String), but converts index to a string in\ndecimal.",
+      "javadoc": "Get the value for the given snap and element index\n\n\u003cp\u003e\nThis is equivalent to {@link #getElement(long, String)}, but converts index to a string in\ndecimal.\n@param snap the snap\n@param index the index\n@return the value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        },
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAttribute",
+      "comment": "Get the value for the given snap and attribute name\n\n\nThis is equivalent to #getValue(long, String), except it validates that name is not\nan index.",
+      "javadoc": "Get the value for the given snap and attribute name\n\n\u003cp\u003e\nThis is equivalent to {@link #getValue(long, String)}, except it validates that name is not\nan index.\n@param snap the snap\n@param name the name\n@return the value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAncestorsRoot",
+      "comment": "Stream all ancestor values of this object matching the given filter, intersecting the given\nspan\n\n\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.",
+      "javadoc": "Stream all ancestor values of this object matching the given filter, intersecting the given\nspan\n\n\u003cp\u003e\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.\n@param span a span which values along the path must intersect\n@param rootFilter the filter for matching path keys, relative to the root\n@return the stream of matching paths to values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "a span which values along the path must intersect"
+        },
+        {
+          "name": "rootFilter",
+          "type_long": "ghidra.trace.model.target.path.PathFilter",
+          "type_short": "PathFilter",
+          "comment": "the filter for matching path keys, relative to the root"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of matching paths to values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAncestors",
+      "comment": "Stream all ancestor values of this object matching the given filter, intersecting the given\nspan\n\n\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.",
+      "javadoc": "Stream all ancestor values of this object matching the given filter, intersecting the given\nspan\n\n\u003cp\u003e\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.\n@param span a span which values along the path must intersect\n@param relativeFilter the filter for matching path keys, relative to this object\n@return the stream of matching paths to values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "a span which values along the path must intersect"
+        },
+        {
+          "name": "relativeFilter",
+          "type_long": "ghidra.trace.model.target.path.PathFilter",
+          "type_short": "PathFilter",
+          "comment": "the filter for matching path keys, relative to this object"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of matching paths to values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSuccessors",
+      "comment": "Stream all successor values of this object matching the given filter, intersecting the given\nspan\n\n\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.",
+      "javadoc": "Stream all successor values of this object matching the given filter, intersecting the given\nspan\n\n\u003cp\u003e\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.\n@param span a span which values along the path must intersect\n@param relativeFilter the filter for matching path keys, relative to this object\n@return the stream of matching paths to values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "a span which values along the path must intersect"
+        },
+        {
+          "name": "relativeFilter",
+          "type_long": "ghidra.trace.model.target.path.PathFilter",
+          "type_short": "PathFilter",
+          "comment": "the filter for matching path keys, relative to this object"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of matching paths to values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrderedSuccessors",
+      "comment": "Stream all successor values of this object at the given relative path, intersecting the given\nspan, ordered by time.\n\n\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.",
+      "javadoc": "Stream all successor values of this object at the given relative path, intersecting the given\nspan, ordered by time.\n\n\u003cp\u003e\nAliased keys are excluded. The filter should be formulated to use the aliases\u0027 target\nattributes.\n@param span the span which values along the path must intersect\n@param relativePath the path relative to this object\n@param forward true to order from least- to most-recent, false for most- to least-recent\n@return the stream of value paths",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span which values along the path must intersect"
+        },
+        {
+          "name": "relativePath",
+          "type_long": "ghidra.trace.model.target.path.KeyPath",
+          "type_short": "KeyPath",
+          "comment": "the path relative to this object"
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to order from least- to most-recent, false for most- to least-recent"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of value paths"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCanonicalSuccessors",
+      "comment": "Stream all canonical successor values of this object matching the given filter\n\n\nIf an object has a disjoint life, i.e., multiple canonical parents, then only the\nleast-recent of those is traversed. Aliased keys are excluded; those can\u0027t be canonical\nanyway. By definition, a primitive value is not canonical, even if it is the final value in\nthe path.",
+      "javadoc": "Stream all canonical successor values of this object matching the given filter\n\n\u003cp\u003e\nIf an object has a disjoint life, i.e., multiple canonical parents, then only the\nleast-recent of those is traversed. Aliased keys are excluded; those can\u0027t be canonical\nanyway. By definition, a primitive value is not canonical, even if it is the final value in\nthe path.\n@param relativeFilter filter on the relative path from this object to desired successors\n@return the stream of value paths",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "relativeFilter",
+          "type_long": "ghidra.trace.model.target.path.PathFilter",
+          "type_short": "PathFilter",
+          "comment": "filter on the relative path from this object to desired successors"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of value paths"
+      },
+      "throws": []
+    },
+    {
+      "name": "setValue",
+      "comment": "Set a value for the given lifespan\n\n\nIf the key is an alias, the target key\u0027s value is set instead.",
+      "javadoc": "Set a value for the given lifespan\n\n\u003cp\u003e\nIf the key is an alias, the target key\u0027s value is set instead.\n@param lifespan the lifespan of the value\n@param key the key to set\n@param value the new value\n@param resolution determines how to resolve duplicate keys with intersecting lifespans\n@return the created value entry\n@throws DuplicateKeyException if there are denied duplicate keys",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the value"
+        },
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the key to set"
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new value"
+        },
+        {
+          "name": "resolution",
+          "type_long": "ghidra.trace.model.target.TraceObject.ConflictResolution",
+          "type_short": "ConflictResolution",
+          "comment": "determines how to resolve duplicate keys with intersecting lifespans"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the created value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "setValue",
+      "comment": "Set a value for the given lifespan, truncating existing entries\n\n\nSetting a value of  effectively deletes the value for the given lifespan and\nreturns . Values of the same key intersecting the given lifespan or either\ntruncated or deleted. If the key is an alias, the target key\u0027s value is set instead.",
+      "javadoc": "Set a value for the given lifespan, truncating existing entries\n\n\u003cp\u003e\nSetting a value of {@code null} effectively deletes the value for the given lifespan and\nreturns {@code null}. Values of the same key intersecting the given lifespan or either\ntruncated or deleted. If the key is an alias, the target key\u0027s value is set instead.\n@param lifespan the lifespan of the value\n@param key the key to set\n@param value the new value\n@return the created value entry, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the value"
+        },
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the key to set"
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the created value entry, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "setAttribute",
+      "comment": "Set an attribute for the given lifespan\n\n\nThis is equivalent to #setValue(Lifespan, String, Object), except it verifies the key\nis an attribute name.",
+      "javadoc": "Set an attribute for the given lifespan\n\n\u003cp\u003e\nThis is equivalent to {@link #setValue(Lifespan, String, Object)}, except it verifies the key\nis an attribute name.\n@param lifespan the lifespan of the attribute\n@param name the name to set\n@param value the new value\n@return the created value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the attribute"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name to set"
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the created value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "setElement",
+      "comment": "Set an element for the given lifespan\n\n\nThis is equivalent to #setValue(Lifespan, String, Object), except it converts the\nindex to a key, i.e., add brackets.",
+      "javadoc": "Set an element for the given lifespan\n\n\u003cp\u003e\nThis is equivalent to {@link #setValue(Lifespan, String, Object)}, except it converts the\nindex to a key, i.e., add brackets.\n@param lifespan the lifespan of the element\n@param index the index to set\n@param value the new value\n@return the created value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the element"
+        },
+        {
+          "name": "index",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the index to set"
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the created value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "setElement",
+      "comment": "Set an element for the given lifespan",
+      "javadoc": "Set an element for the given lifespan\n@param lifespan the lifespan of the element\n@param index the index to set\n@param value the new value\n@return the created value entry",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the element"
+        },
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index to set"
+        },
+        {
+          "name": "value",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObjectValue",
+        "type_short": "TraceObjectValue",
+        "comment": "the created value entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSchema",
+      "comment": "Get the schema for this object",
+      "javadoc": "Get the schema for this object\n@return the schema",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.target.schema.TraceObjectSchema",
+        "type_short": "TraceObjectSchema",
+        "comment": "the schema"
+      },
+      "throws": []
+    },
+    {
+      "name": "findAncestorsInterface",
+      "comment": "Search for ancestors having the given interface",
+      "javadoc": "Search for ancestors having the given interface\n@param span the span which the found objects must intersect\n@param iface the interface class\n@return the stream of found paths to values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span which the found objects must intersect"
+        },
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003c? extends ghidra.trace.model.target.iface.TraceObjectInterface\u003e",
+          "type_short": "Class",
+          "comment": "the interface class"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of found paths to values"
+      },
+      "throws": []
+    },
+    {
+      "name": "queryAncestorsInterface",
+      "comment": "Search for ancestors having the given interface and retrieve those interfaces",
+      "javadoc": "Search for ancestors having the given interface and retrieve those interfaces\n@param \u003cI\u003e the interface type\n@param span the span which the found objects must intersect\n@param iface the interface class\n@return the stream of interfaces",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span which the found objects must intersect"
+        },
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003cI\u003e",
+          "type_short": "Class",
+          "comment": "the interface class"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003cI\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of interfaces"
+      },
+      "throws": []
+    },
+    {
+      "name": "findCanonicalAncestorsInterface",
+      "comment": "Search for ancestors on the canonical path having the given interface\n\n\nThe object may not yet be inserted at its canonical path.",
+      "javadoc": "Search for ancestors on the canonical path having the given interface\n\n\u003cp\u003e\nThe object may not yet be inserted at its canonical path.\n@param iface the interface class\n@return the stream of objects",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003c? extends ghidra.trace.model.target.iface.TraceObjectInterface\u003e",
+          "type_short": "Class",
+          "comment": "the interface class"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObject\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of objects"
+      },
+      "throws": []
+    },
+    {
+      "name": "queryCanonicalAncestorsInterface",
+      "comment": "Search for ancestors on the canonical path having the given interface and retrieve those\ninterfaces\n\n\nThe object may not yet be inserted at its canonical path.",
+      "javadoc": "Search for ancestors on the canonical path having the given interface and retrieve those\ninterfaces\n\n\u003cp\u003e\nThe object may not yet be inserted at its canonical path.\n@param \u003cI\u003e the interface type\n@param iface the interface class\n@return the stream of interfaces",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003cI\u003e",
+          "type_short": "Class",
+          "comment": "the interface class"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003cI\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of interfaces"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSuccessorsInterface",
+      "comment": "Search for successors having the given interface",
+      "javadoc": "Search for successors having the given interface\n@param span the span which the found paths must intersect\n@param iface the interface class\n@param requireCanonical if the objects must be found within their canonical container\n@return the stream of found paths to values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span which the found paths must intersect"
+        },
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003c? extends ghidra.trace.model.target.iface.TraceObjectInterface\u003e",
+          "type_short": "Class",
+          "comment": "the interface class"
+        },
+        {
+          "name": "requireCanonical",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if the objects must be found within their canonical container"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003c? extends ghidra.trace.model.target.TraceObjectValPath\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of found paths to values"
+      },
+      "throws": []
+    },
+    {
+      "name": "querySuccessorsInterface",
+      "comment": "Search for successors having the given interface and retrieve those interfaces",
+      "javadoc": "Search for successors having the given interface and retrieve those interfaces\n@param \u003cI\u003e the interface type\n@param span the span which the found objects must intersect\n@param iface the interface class\n@param requireCanonical if the objects must be found within their canonical container\n@return the stream of interfaces",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span which the found objects must intersect"
+        },
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003cI\u003e",
+          "type_short": "Class",
+          "comment": "the interface class"
+        },
+        {
+          "name": "requireCanonical",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if the objects must be found within their canonical container"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003cI\u003e",
+        "type_short": "Stream",
+        "comment": "the stream of interfaces"
+      },
+      "throws": []
+    },
+    {
+      "name": "delete",
+      "comment": "Delete this object along with parent and child value entries referring to it\n\n\nWarning: This will remove the object from the manager entirely, not just over\na given span. In general, this is used for cleaning and maintenance. Consider\n#remove(Lifespan) or TraceObjectValue#delete() instead. Note, this does not\ndelete the child objects or any successors. It is not recommended to invoke this on the root\nobject, since it cannot be replaced without first clearing the manager.",
+      "javadoc": "Delete this object along with parent and child value entries referring to it\n\n\u003cp\u003e\n\u003cb\u003eWarning:\u003c/b\u003e This will remove the object from the manager \u003cem\u003eentirely\u003c/em\u003e, not just over\na given span. In general, this is used for cleaning and maintenance. Consider\n{@link #remove(Lifespan)} or {@link TraceObjectValue#delete()} instead. Note, this does not\ndelete the child objects or any successors. It is not recommended to invoke this on the root\nobject, since it cannot be replaced without first clearing the manager.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDeleted",
+      "comment": "Check if this object has been deleted",
+      "javadoc": "Check if this object has been deleted\n@return true if the object has been deleted",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the object has been deleted"
+      },
+      "throws": []
+    },
+    {
+      "name": "isMethod",
+      "comment": "Check if the child represents a method at the given snap",
+      "javadoc": "Check if the child represents a method at the given snap\n@param snap the snap\n@return true if a method",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a method"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSuitableInterface",
+      "comment": "Search for a suitable object having the given interface\n\n\nThis operates by examining the schema for a unique suitable path, without regard to\nlifespans. If needed, the caller should inspect the object\u0027s life.",
+      "javadoc": "Search for a suitable object having the given interface\n\n\u003cp\u003e\nThis operates by examining the schema for a unique suitable path, without regard to\nlifespans. If needed, the caller should inspect the object\u0027s life.\n@param iface the interface\n@return the suitable object, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003c? extends ghidra.trace.model.target.iface.TraceObjectInterface\u003e",
+          "type_short": "Class",
+          "comment": "the interface"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObject",
+        "type_short": "TraceObject",
+        "comment": "the suitable object, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSuitableContainerInterface",
+      "comment": "Search for a suitable canonical container of the given interface",
+      "javadoc": "Search for a suitable canonical container of the given interface\n@param iface the interface\n@return the container, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iface",
+          "type_long": "java.lang.Class\u003c? extends ghidra.trace.model.target.iface.TraceObjectInterface\u003e",
+          "type_short": "Class",
+          "comment": "the interface"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObject",
+        "type_short": "TraceObject",
+        "comment": "the container, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSuitableSchema",
+      "comment": "Search for a suitable object having the given schema\n\n\nThis operates by examining the schema for a unique suitable path, without regard to\nlifespans. If needed, the caller should inspect the object\u0027s life.",
+      "javadoc": "Search for a suitable object having the given schema\n\n\u003cp\u003e\nThis operates by examining the schema for a unique suitable path, without regard to\nlifespans. If needed, the caller should inspect the object\u0027s life.\n@param schema the schema\n@return the suitable object, or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schema",
+          "type_long": "ghidra.trace.model.target.schema.TraceObjectSchema",
+          "type_short": "TraceObjectSchema",
+          "comment": "the schema"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObject",
+        "type_short": "TraceObject",
+        "comment": "the suitable object, or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "findRegisterContainer",
+      "comment": "Search for a suitable register container",
+      "javadoc": "Search for a suitable register container\n@see TraceObjectSchema#searchForRegisterContainer(int, KeyPath)\n@param frameLevel the frame level. Must be 0 if not applicable\n@return the register container, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frameLevel",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the frame level. Must be 0 if not applicable"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.target.TraceObject",
+        "type_short": "TraceObject",
+        "comment": "the register container, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecutionState",
+      "comment": "Get the execution state, if applicable, of this object\n\n\nThis searches for the conventional stateful object defining this object\u0027s execution state. If\nsuch an object does not exist, null is returned. If one does exist, then its execution state\nat the given snap is returned. If that state is null, it is assumed\nTraceExecutionState#INACTIVE.",
+      "javadoc": "Get the execution state, if applicable, of this object\n\n\u003cp\u003e\nThis searches for the conventional stateful object defining this object\u0027s execution state. If\nsuch an object does not exist, null is returned. If one does exist, then its execution state\nat the given snap is returned. If that state is null, it is assumed\n{@link TraceExecutionState#INACTIVE}.\n@param snap the snap\n@return the state or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.TraceExecutionState",
+        "type_short": "TraceExecutionState",
+        "comment": "the state or null"
+      },
+      "throws": []
+    }
+  ]
+}

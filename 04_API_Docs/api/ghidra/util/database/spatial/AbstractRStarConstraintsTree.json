@@ -1,0 +1,498 @@
+{
+  "name": "AbstractRStarConstraintsTree",
+  "comment": "An R*-Tree implementation of AbstractConstraintsTree\n\n\nThe implementation follows\nThe R*-tree:\nAn Efficient and Robust Access Method for Points and Rectangles. Comments in code referring\nto \"the paper\", specific sections, or steps of algorithms, are referring specifically to that\npaper.",
+  "javadoc": "An R*-Tree implementation of {@link AbstractConstraintsTree}\n\n\u003cp\u003e\nThe implementation follows\n\u003ca href\u003d\"http://dbs.mathematik.uni-marburg.de/publications/myPapers/1990/BKSS90.pdf\"\u003eThe R*-tree:\nAn Efficient and Robust Access Method for Points and Rectangles\u003c/a\u003e. Comments in code referring\nto \"the paper\", specific sections, or steps of algorithms, are referring specifically to that\npaper.\n@param \u003cDS\u003e The shape of each data entry\n@param \u003cDR\u003e The record type for each data entry\n@param \u003cNS\u003e The shape of each node\n@param \u003cNR\u003e The record type for each node\n@param \u003cT\u003e The type of value stored in a data entry\n@param \u003cQ\u003e The type of supported queries",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.util.database.spatial.AbstractConstraintsTree",
+  "fields": [
+    {
+      "name": "MAX_LEVELS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "64"
+    },
+    {
+      "name": "FILL_RATE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "double",
+      "type_short": "double",
+      "constant_value": "0.4"
+    },
+    {
+      "name": "REINSERT_RATE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "double",
+      "type_short": "double",
+      "constant_value": "0.3"
+    },
+    {
+      "name": "CHEAT_OVERLAP_COUNT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "32"
+    },
+    {
+      "name": "maxChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "minChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "reinsertCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "storeFactory",
+          "type_long": "ghidra.util.database.DBCachedObjectStoreFactory",
+          "type_short": "DBCachedObjectStoreFactory",
+          "comment": ""
+        },
+        {
+          "name": "tableName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "dataType",
+          "type_long": "java.lang.Class\u003cDR\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "nodeType",
+          "type_long": "java.lang.Class\u003cNR\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "upgradable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "maxChildren",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSplitAxes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.util.Comparator\u003cNS\u003e\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doChooseSubtree",
+      "comment": "The ChooseSubtree algorithm as defined in Section 4.1 of the paper.",
+      "javadoc": "The ChooseSubtree algorithm as defined in Section 4.1 of the paper.\n@param dstLevelFromTop the level of the node to choose\n@param bounds the bounds of the object being inserted\n@return the leaf node into which the object should be inserted",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dstLevelFromTop",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the level of the node to choose"
+        },
+        {
+          "name": "bounds",
+          "type_long": "NS",
+          "type_short": "NS",
+          "comment": "the bounds of the object being inserted"
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": "the leaf node into which the object should be inserted"
+      },
+      "throws": []
+    },
+    {
+      "name": "findChildByMinimumEnlargementCost",
+      "comment": "For ChooseSubTree, the part which chooses a leaf node using the minimum area enlargement\ncost.",
+      "javadoc": "For ChooseSubTree, the part which chooses a leaf node using the minimum area enlargement\ncost.\n@param n\n@param bounds\n@return ",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "bounds",
+          "type_long": "NS",
+          "type_short": "NS",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findChildByNearlyMinimumOverlapCost",
+      "comment": "For ChooseSubtree, the part which chooses a leaf node using the nearly minimum\noverlap enlargement cost as defined in Section 4.1 of the paper, at the bottom of page 325.\n\n\nTies are resolved using the minimum area enlargement cost.",
+      "javadoc": "For ChooseSubtree, the part which chooses a leaf node using the \u003cem\u003enearly\u003c/em\u003e minimum\noverlap enlargement cost as defined in Section 4.1 of the paper, at the bottom of page 325.\n\n\u003cp\u003e\nTies are resolved using the minimum area enlargement cost.\n@param n the node whose children are leaf nodes\n@param bounds the bounds of the object being inserted\n@return the leaf node into which the object should be inserted",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the node whose children are leaf nodes"
+        },
+        {
+          "name": "bounds",
+          "type_long": "NS",
+          "type_short": "NS",
+          "comment": "the bounds of the object being inserted"
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": "the leaf node into which the object should be inserted"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeOverlap",
+      "comment": "Computes the overlap of a bounding shape (with respect to its siblings)\n\n\nThis measure is defined in Section 4.1 of the paper.",
+      "javadoc": "Computes the overlap of a bounding shape (with respect to its siblings)\n\n\u003cp\u003e\nThis measure is defined in Section 4.1 of the paper.\n@param n the shape to measure\n@param all the sibling nodes (may contain {@code n}, which is ignored)\n@param ignore the node whose shape is being considered\n@return the overlap measure",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NS",
+          "type_short": "NS",
+          "comment": "the shape to measure"
+        },
+        {
+          "name": "all",
+          "type_long": "java.lang.Iterable\u003cNR\u003e",
+          "type_short": "Iterable",
+          "comment": "the sibling nodes (may contain , which is ignored)"
+        },
+        {
+          "name": "ignore",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the node whose shape is being considered"
+        }
+      ],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": "the overlap measure"
+      },
+      "throws": []
+    },
+    {
+      "name": "doSplit",
+      "comment": "The Split algorithm as defined in Section 4.2 of the paper.",
+      "javadoc": "The Split algorithm as defined in Section 4.2 of the paper.\n@param n the node to split\n@return the new node (containing the second group)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the node to split"
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": "the new node (containing the second group)"
+      },
+      "throws": []
+    },
+    {
+      "name": "doChooseSplitAxis",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "children",
+          "type_long": "java.util.List\u003cghidra.util.database.spatial.DBTreeRecord\u003c?,? extends NS\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Comparator\u003cNS\u003e",
+        "type_short": "Comparator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doChooseSplitIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "children",
+          "type_long": "java.util.List\u003cghidra.util.database.spatial.DBTreeRecord\u003c?,? extends NS\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "axis",
+          "type_long": "java.util.Comparator\u003cNS\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doInsertData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "shape",
+          "type_long": "DS",
+          "type_short": "DS",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doInsert",
+      "comment": "Insert an entry (data or node) into the tree at the given level",
+      "javadoc": "Insert an entry (data or node) into the tree at the given level\n@param entry the entry to insert",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.util.database.spatial.DBTreeRecord\u003c?,? extends NS\u003e",
+          "type_short": "DBTreeRecord",
+          "comment": "the entry to insert"
+        },
+        {
+          "name": "levelInfo",
+          "type_long": "ghidra.util.database.spatial.AbstractRStarConstraintsTree.LevelInfo",
+          "type_short": "LevelInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reRoot",
+      "comment": "Create a new node with the two given nodes.\n\nOne of the nodes, probably n1 must be the root node. The other must be the node which\nresulted from splitting the root node.",
+      "javadoc": "Create a new node with the two given nodes.\n\u003cp\u003e\nOne of the nodes, probably n1 must be the root node. The other must be the node which\nresulted from splitting the root node.\n@param n1 the current root node\n@param n2 the node resulting from splitting the current root node\n@return the parent node, which must become the new root node",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n1",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the current root node"
+        },
+        {
+          "name": "n2",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": "the node resulting from splitting the current root node"
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": "the parent node, which must become the new root node"
+      },
+      "throws": []
+    },
+    {
+      "name": "doOverflowTreatment",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "levelInfo",
+          "type_long": "ghidra.util.database.spatial.AbstractRStarConstraintsTree.LevelInfo",
+          "type_short": "LevelInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "NR",
+        "type_short": "NR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doReInsert",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        },
+        {
+          "name": "levelInfo",
+          "type_long": "ghidra.util.database.spatial.AbstractRStarConstraintsTree.LevelInfo",
+          "type_short": "LevelInfo",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkNodeIntegrity",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "NR",
+          "type_short": "NR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

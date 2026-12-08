@@ -1,0 +1,576 @@
+{
+  "name": "WizardModel",
+  "comment": "This is the main class for defining the steps and GUI for a WizardDialog.\n\nA wizard dialog is a dialog that uses multiple input Gui panels to gather all the\ninformation required before doing some complex action. Typically, a wizard dialog is used when \nthe user input is best gathered in steps, so as to not overwhelm the user with an overly complex\nscreen. Additionally, the information from one step may determine which follow-on steps\nare needed.\n\nTo create a wizard dialog, the developer needs to create the following:\n\n    A class that extends this WizardModel. \n    One or more classes that extend WizardStep\n    A data class that holds that data being collected by this wizard. \n\n\nSubclasses must at a minimum implement two methods.\n\n\t    AddWizardSteps() - This is where the model defines the ordered list of\n\t\t\t WizardStep for this wizard.\n\t    doFinish() - This is where the model should perform the main action of the wizard. This\n\t\t\twill be called when the user presses the Finish button and all the panels have\n\t\t\thad a chance to update the wizard data object.\n\n\nOptionally, there are several additional methods clients may want to override.\n\n\t\tdispose() - This will be called when the wizard is completed or cancelled and this is\n\t\t\twhere any cleanup, if any, should be done, including cleaning up the data object if\n\t\t\tnecessary. The super of this method will call dispose on each wizard step, so that\n\t\t\t won\u0027t be necessary as long as this overridden dispose() calls super.dispose();\n\t  \tcancel() - This will only be called if the dialog is cancelled. This is a chance to  \n\t\t    perform cleanup that should only be done when the operation is cancelled.\n\t\t\tThis is in addition to any cleanup in the dispose() call. This is not normally needed.\n\t\t\tAn example of where this might be useful is suppose the purpose of the wizard is to\n\t\t\tpick and open two related files. If the wizard completes successfully, then the two\n\t\t\tfiles are supposed to remain open after the wizard is closed. However, suppose after\n\t\t\tone step that opened the first file, the user cancels the operation. Then you would \n\t\t\twant to close the first file that was opened in this cancelled cancel() call, because\n\t\t\tyou don\u0027t want to do it in the dispose() since that will be called even if the wizard\n\t\t\tcompleted.\n\t\tgetPreferredSize() - By default, this will return a preferred size that is the biggest\n\t\t\twidth and height of all the preferred sizes of the step panels. Override this to \n\t\t\tsimply specify the preferred size of the dialog.\n",
+  "javadoc": "This is the main class for defining the steps and GUI for a {@link WizardDialog}.\n\u003cP\u003e\nA wizard dialog is a dialog that uses multiple input Gui panels to gather all the\ninformation required before doing some complex action. Typically, a wizard dialog is used when \nthe user input is best gathered in steps, so as to not overwhelm the user with an overly complex\nscreen. Additionally, the information from one step may determine which follow-on steps\nare needed.\n\u003cP\u003e\nTo create a wizard dialog, the developer needs to create the following:\u003cbr\u003e\n\u003cOL\u003e\n   \u003cLI\u003e A class that extends this WizardModel. \u003c/LI\u003e\n   \u003cLI\u003e One or more classes that extend {@link WizardStep}\u003c/LI\u003e\n   \u003cLI\u003e A data class that holds that data being collected by this wizard.\u003c/LI\u003e \n\u003c/OL\u003e\n\nSubclasses must at a minimum implement two methods.\n\u003cOL\u003e\n\t   \u003cLI\u003e AddWizardSteps() - This is where the model defines the ordered list of\n\t\t\t {@link WizardStep} for this wizard.\u003c/LI\u003e\n\t   \u003cLI\u003e doFinish() - This is where the model should perform the main action of the wizard. This\n\t\t\twill be called when the user presses the \u003cB\u003eFinish\u003c/B\u003e button and all the panels have\n\t\t\thad a chance to update the wizard data object.\u003c/LI\u003e\n\u003c/OL\u003e\n\nOptionally, there are several additional methods clients may want to override.\n\u003cOL\u003e\n\t\t\u003cLI\u003edispose() - This will be called when the wizard is completed or cancelled and this is\n\t\t\twhere any cleanup, if any, should be done, including cleaning up the data object if\n\t\t\tnecessary. The super of this method will call dispose on each wizard step, so that\n\t\t\t won\u0027t be necessary as long as this overridden dispose() calls super.dispose();\u003c/LI\u003e\n\t  \t\u003cLI\u003ecancel() - This will only be called if the dialog is cancelled. This is a chance to  \n\t\t    perform cleanup that should only be done when the operation is cancelled.\n\t\t\tThis is in addition to any cleanup in the dispose() call. This is not normally needed.\n\t\t\tAn example of where this might be useful is suppose the purpose of the wizard is to\n\t\t\tpick and open two related files. If the wizard completes successfully, then the two\n\t\t\tfiles are supposed to remain open after the wizard is closed. However, suppose after\n\t\t\tone step that opened the first file, the user cancels the operation. Then you would \n\t\t\twant to close the first file that was opened in this cancelled cancel() call, because\n\t\t\tyou don\u0027t want to do it in the dispose() since that will be called even if the wizard\n\t\t\tcompleted.\u003c/LI\u003e\n\t\t\u003cLI\u003egetPreferredSize() - By default, this will return a preferred size that is the biggest\n\t\t\twidth and height of all the preferred sizes of the step panels. Override this to \n\t\t\tsimply specify the preferred size of the dialog.\u003c/LI\u003e\n\u003c/OL\u003e\n@param \u003cT\u003e the data object for this wizard",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "wizardSteps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cdocking.wizard.WizardStep\u003cT\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "currentStepIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "data",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "T",
+      "type_short": "T",
+      "constant_value": null
+    },
+    {
+      "name": "wizardDialog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "docking.wizard.WizardDialog",
+      "type_short": "WizardDialog",
+      "constant_value": null
+    },
+    {
+      "name": "currentStep",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.wizard.WizardStep\u003cT\u003e",
+      "type_short": "WizardStep",
+      "constant_value": null
+    },
+    {
+      "name": "title",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "wizardIcon",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "completed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "busy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for a wizard model without an icon.",
+      "javadoc": "Constructor for a wizard model without an icon.\n@param title the title for the wizard dialog.\n@param data the data object that will be used to store wizard data. This will typically be\na simple data container designed specifically for this wizard.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "title",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the title for the wizard dialog."
+        },
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the data object that will be used to store wizard data. This will typically be\na simple data container designed specifically for this wizard."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor for a wizard model with an icon",
+      "javadoc": "Constructor for a wizard model with an icon\n@param title the title for the wizard dialog.\n@param data the data object that will be used to store wizard data. This will typically be\na simple data container designed specifically for this wizard.\n@param wizardIcon the icon to display on the wizard",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "title",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the title for the wizard dialog."
+        },
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the data object that will be used to store wizard data. This will typically be\na simple data container designed specifically for this wizard."
+        },
+        {
+          "name": "wizardIcon",
+          "type_long": "javax.swing.Icon",
+          "type_short": "Icon",
+          "comment": "the icon to display on the wizard"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addWizardSteps",
+      "comment": "This method defines the wizard step objects in the order that will be displayed.",
+      "javadoc": "This method defines the wizard step objects in the order that will be displayed.\n@param steps the wizard steps",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "steps",
+          "type_long": "java.util.List\u003cdocking.wizard.WizardStep\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the wizard steps"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFinish",
+      "comment": "This method is called when the user presses the \"Finish\" button and all the steps have\ncompleted their apply() methods successfully.",
+      "javadoc": "This method is called when the user presses the \"Finish\" button and all the steps have\ncompleted their apply() methods successfully.\n@return true if the model successfully completes the wizard. If false is returned, the wizard\nwill not be closed.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the model successfully completes the wizard. If false is returned, the wizard\nwill not be closed."
+      },
+      "throws": []
+    },
+    {
+      "name": "cancel",
+      "comment": "Subclasses should override this method if they have special cleanup that only needs to\nbe done if the wizard is cancelled. Otherwise, all cleanup should be done in the\n#dispose() method which is called whether or not the dialog is cancelled.",
+      "javadoc": "Subclasses should override this method if they have special cleanup that only needs to\nbe done if the wizard is cancelled. Otherwise, all cleanup should be done in the\n{@link #dispose()} method which is called whether or not the dialog is cancelled.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTitle",
+      "comment": "Returns the title of this wizard.",
+      "javadoc": "Returns the title of this wizard.\n@return the title of this wizard",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the title of this wizard"
+      },
+      "throws": []
+    },
+    {
+      "name": "getIcon",
+      "comment": "Returns the icon for this wizard.",
+      "javadoc": "Returns the icon for this wizard.\n@return the icon for this wizard",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.Icon",
+        "type_short": "Icon",
+        "comment": "the icon for this wizard"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStatusMessage",
+      "comment": "Returns the current status message for the wizard.",
+      "javadoc": "Returns the current status message for the wizard.\n@return the current status message for the wizard",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the current status message for the wizard"
+      },
+      "throws": []
+    },
+    {
+      "name": "finish",
+      "comment": "Completes the wizard. Gives each remaining panel a chance to validate and populate the data\nobject before calling the #doFinish() method where subclasses can do the final task.",
+      "javadoc": "Completes the wizard. Gives each remaining panel a chance to validate and populate the data\nobject before calling the {@link #doFinish()} method where subclasses can do the final task.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "Calls dispose() on all the wizard steps. Subclasses can override this to do additional\ncleanup if needed.",
+      "javadoc": "Calls dispose() on all the wizard steps. Subclasses can override this to do additional\ncleanup if needed.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getData",
+      "comment": "Returns the data object which is populated by the various wizard steps as they completed.",
+      "javadoc": "Returns the data object which is populated by the various wizard steps as they completed.\n@return the data object",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the data object"
+      },
+      "throws": []
+    },
+    {
+      "name": "wasCancelled",
+      "comment": "Returns true if the wizard was cancelled.",
+      "javadoc": "Returns true if the wizard was cancelled.\n@return true if the wizard was cancelled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the wizard was cancelled"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCurrentStep",
+      "comment": "Returns the current WizardStep.",
+      "javadoc": "Returns the current {@link WizardStep}.\n@return the current wizard step",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.wizard.WizardStep\u003cT\u003e",
+        "type_short": "WizardStep",
+        "comment": "the current wizard step"
+      },
+      "throws": []
+    },
+    {
+      "name": "canGoBack",
+      "comment": "Returns true if the \"Back\" button should be enabled.",
+      "javadoc": "Returns true if the \"Back\" button should be enabled.\n@return true if the \"Back\" button should be enabled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the \"Back\" button should be enabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "canGoNext",
+      "comment": "Returns true if the \"Next\" button should be enabled.",
+      "javadoc": "Returns true if the \"Next\" button should be enabled.\n@return true if the \"Next\" button should be enabled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the \"Next\" button should be enabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "canFinish",
+      "comment": "Returns true if the \"Finish\" button should be enabled.",
+      "javadoc": "Returns true if the \"Finish\" button should be enabled.\n@return true if the \"Finish\" button should be enabled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the \"Finish\" button should be enabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "canCancel",
+      "comment": "Returns true if the cancel button should be enabled. The only time this is disabled is\nwhen the wizard is performing some expensive operation between steps.",
+      "javadoc": "Returns true if the cancel button should be enabled. The only time this is disabled is\nwhen the wizard is performing some expensive operation between steps.\n@return true if the cancel button should be enabled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the cancel button should be enabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "goBack",
+      "comment": "Returns the wizard back to the previous step.",
+      "javadoc": "Returns the wizard back to the previous step.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "goNext",
+      "comment": "Advances the wizard to the next step.",
+      "javadoc": "Advances the wizard to the next step.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPreferredSize",
+      "comment": "Returns the preferred size of the panels in the wizard dialog. By default the preferred\nsize is the largest size of any panels that have been created at construction time\n(components are not required to be constructed until they are shown).\nSubclasses can override this method to just hard code a preferred size for the dialog.",
+      "javadoc": "Returns the preferred size of the panels in the wizard dialog. By default the preferred\nsize is the largest size of any panels that have been created at construction time\n(components are not required to be constructed until they are shown).\nSubclasses can override this method to just hard code a preferred size for the dialog.\n@return the preferred size of the panels in the wizard dialog",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.Dimension",
+        "type_short": "Dimension",
+        "comment": "the preferred size of the panels in the wizard dialog"
+      },
+      "throws": []
+    },
+    {
+      "name": "initialize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "dialog",
+          "type_long": "docking.wizard.WizardDialog",
+          "type_short": "WizardDialog",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "apply",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyRemainingSteps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setWizardStep",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "stepIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyWizardStepChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "statusChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "step",
+          "type_long": "docking.wizard.WizardStep\u003cT\u003e",
+          "type_short": "WizardStep",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setStatusMessage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "statusMessage",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findNextApplicableStep",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findPreviousApplicableStep",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

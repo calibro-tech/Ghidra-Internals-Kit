@@ -1,0 +1,236 @@
+{
+  "name": "DefaultTrustManagerFactory",
+  "comment": "DefaultTrustManagerFactory provides the ability to establish\nacceptable certificate authorities to be used with the default SSLContext\nas established by DefaultSSLContextInitializer. \n\nAll SSL connections which leverage this factory will perform peer authentication against\nthe established certificate authorities.  If an error occurs while reading a specified CA\ncerts file, a \"closed\" trust policy is adopted and all peer authentication will fail.\n\nAn application X.509 CA certificates file path may optionally be specified via the system\nproperty ghidra.cacerts.  The file may be in a standard form (*.pem, *.crt,\n*.cer, *.der) or may be in a Java JKS form (*.jks). The application may choose to set this\nproperty automatically based upon the presence of a cacerts file at a predetermined\nlocation prior to trust manager initialization.\n\nWhen the ghidra.cacerts property has been specified that trust store is used\nexclusively and the OS and Java default trust stores are ignored.  This applies to both\nclient and server use, allowing a deployment to restrict trust to its own authorities.  When\nthe property has not been specified the OS trust store and the Java default trust store are\nused.\n\nA server reached over a loopback connection is authenticated in the same way as any other.\nSetting the client property ghidra.disable.loopback.server.authentication to\n waives that authentication for loopback connections only, which permits such a\nserver to present a self-signed certificate.  It should be used only where every local account\nis trusted: a loopback connection is not inherently authentic, and any local process able to\nbind the port ahead of the intended server would be accepted in its place - along with any\ncredential subsequently sent to it.\n\nNOTE: Since SslRMIClientSocketFactory and SSLServerSocketFactory employ a\nstatic cache of a default SSLSocketFactory, with its default SSLContext, we\nmust utilize a wrapped implementation of the associated X509TrustManager so that any\nchanges are used by the existing default SSLSocketFactory.",
+  "javadoc": "\u003ccode\u003eDefaultTrustManagerFactory\u003c/code\u003e provides the ability to establish\nacceptable certificate authorities to be used with the default SSLContext\nas established by {@link DefaultSSLContextInitializer}. \n\u003cp\u003e\nAll SSL connections which leverage this factory will perform peer authentication against\nthe established certificate authorities.  If an error occurs while reading a specified CA\ncerts file, a \"closed\" trust policy is adopted and all peer authentication will fail.\n\u003cp\u003e\nAn application X.509 CA certificates file path may optionally be specified via the system\nproperty \u003ci\u003eghidra.cacerts\u003c/i\u003e.  The file may be in a standard form (*.pem, *.crt,\n*.cer, *.der) or may be in a Java JKS form (*.jks). The application may choose to set this\nproperty automatically based upon the presence of a \u003ci\u003ecacerts\u003c/i\u003e file at a predetermined\nlocation prior to trust manager initialization.\n\u003cp\u003e\nWhen the \u003ci\u003eghidra.cacerts\u003c/i\u003e property has been specified that trust store is used\nexclusively and the OS and Java default trust stores are ignored.  This applies to both\nclient and server use, allowing a deployment to restrict trust to its own authorities.  When\nthe property has not been specified the OS trust store and the Java default trust store are\nused.\n\u003cp\u003e\nA server reached over a loopback connection is authenticated in the same way as any other.\nSetting the client property \u003ci\u003eghidra.disable.loopback.server.authentication\u003c/i\u003e to\n{@code true} waives that authentication for loopback connections only, which permits such a\nserver to present a self-signed certificate.  It should be used only where every local account\nis trusted: a loopback connection is not inherently authentic, and any local process able to\nbind the port ahead of the intended server would be accepted in its place - along with any\ncredential subsequently sent to it.\n\u003cp\u003e\nNOTE: Since {@link SslRMIClientSocketFactory} and {@link SSLServerSocketFactory} employ a\nstatic cache of a default {@link SSLSocketFactory}, with its default {@link SSLContext}, we\nmust utilize a wrapped implementation of the associated {@link X509TrustManager} so that any\nchanges are used by the existing default {@link SSLSocketFactory}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "GHIDRA_CACERTS_PATH_PROPERTY",
+      "comment": "The VM property name to be used when specifying the application trust store\nX509 \u0027cacerts\u0027 file path.",
+      "javadoc": "The VM property name to be used when specifying the application trust store\nX509 \u0027cacerts\u0027 file path.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra.cacerts\""
+    },
+    {
+      "name": "GHIDRA_DISABLE_LOOPBACK_SERVER_AUTH_PROPERTY",
+      "comment": "The VM property name which may be used to disable authentication of a server certificate\npresented over a loopback connection.  Loopback server authentication is performed by\ndefault; specifying this property as  waives it, permitting a server reached\nover loopback to present a self-signed (or otherwise untrusted) certificate.",
+      "javadoc": "The VM property name which may be used to disable authentication of a server certificate\npresented over a loopback connection.  Loopback server authentication is performed by\ndefault; specifying this property as {@code true} waives it, permitting a server reached\nover loopback to present a self-signed (or otherwise untrusted) certificate.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra.disable.loopback.server.authentication\""
+    },
+    {
+      "name": "disableLoopbackServerAuth",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "wrappedTrustManager",
+      "comment": "Use a singleton wrappedTrustManager so we can alter the true trustManager\nas needed.  Once the installed trust manager is consumed by the SSL Engine,\nwe are unable to get it to use a new one.  Use of a wrapper solves this\nissue which occurs during testing.",
+      "javadoc": "Use a singleton wrappedTrustManager so we can alter the true trustManager\nas needed.  Once the installed trust manager is consumed by the SSL Engine,\nwe are unable to get it to use a new one.  Use of a wrapper solves this\nissue which occurs during testing.",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.net.DefaultTrustManagerFactory.WrappedTrustManager",
+      "type_short": "WrappedTrustManager",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "ApplicationTrustManagerFactory constructor",
+      "javadoc": "\u003ccode\u003eApplicationTrustManagerFactory\u003c/code\u003e constructor",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "Initialize trust managers.  The OS and Java default trust stores are loaded unless a\ntrust store has been specified with the ghidra.cacerts property, in which case\nthat trust store is used exclusively.  If an error occurs processing a specified\ncacerts file, a \"closed\" trust policy will be adopted.",
+      "javadoc": "Initialize trust managers.  The OS and Java default trust stores are loaded unless a\ntrust store has been specified with the \u003ci\u003eghidra.cacerts\u003c/i\u003e property, in which case\nthat trust store is used exclusively.  If an error occurs processing a specified\ncacerts file, a \"closed\" trust policy will be adopted.",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrustManagers",
+      "comment": "Get trust manager after performing any necessary initialization.",
+      "javadoc": "Get trust manager after performing any necessary initialization.\n@return trust managers",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.net.ssl.TrustManager[]",
+        "type_short": "javax.net.ssl.TrustManager[]",
+        "comment": "trust managers"
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateTrustManagers",
+      "comment": "Invalidate the active keystore and key manager.\n\nNOTE: This should only be invoked by DefaultSSLContextInitializer.",
+      "javadoc": "Invalidate the active keystore and key manager.\n\nNOTE: This should only be invoked by {@link DefaultSSLContextInitializer}.",
+      "static": true,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrustedIssuers",
+      "comment": "Returns a list of trusted issuers (i.e., CA certificates) as established\nby the DefaultTrustManagerFactory.",
+      "javadoc": "Returns a list of trusted issuers (i.e., CA certificates) as established\nby the {@link DefaultTrustManagerFactory}.\n@return array of trusted Certificate Authorities\n@throws CertificateException if failed to properly initialize trust manager\ndue to CA certificate error(s).",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.security.auth.x500.X500Principal[]",
+        "type_short": "javax.security.auth.x500.X500Principal[]",
+        "comment": "array of trusted Certificate Authorities"
+      },
+      "throws": [
+        {
+          "type_long": "java.security.cert.CertificateException",
+          "type_short": "CertificateException",
+          "comment": "if failed to properly initialize trust manager\ndue to CA certificate error(s)."
+        }
+      ]
+    },
+    {
+      "name": "validateClient",
+      "comment": "Validate a client certificate ensuring that it is not expired and is\ntrusted based upon the active trust managers.",
+      "javadoc": "Validate a client certificate ensuring that it is not expired and is\ntrusted based upon the active trust managers.\n@param certChain X509 certificate chain with the client identity first, followed by its\nissuing CAs; the root certificate may be omitted\n@param authType authentication type (i.e., \"RSA\")\n@throws CertificateException if certificate validation fails",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "certChain",
+          "type_long": "java.security.cert.X509Certificate[]",
+          "type_short": "java.security.cert.X509Certificate[]",
+          "comment": "X509 certificate chain with the client identity first, followed by its\nissuing CAs; the root certificate may be omitted"
+        },
+        {
+          "name": "authType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "authentication type (i.e., \"RSA\")"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.security.cert.CertificateException",
+          "type_short": "CertificateException",
+          "comment": "if certificate validation fails"
+        }
+      ]
+    },
+    {
+      "name": "addOSTrustManager",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "trustManagers",
+          "type_long": "java.util.List\u003cjavax.net.ssl.X509TrustManager\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addDefaultTrustManager",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "trustManagers",
+          "type_long": "java.util.List\u003cjavax.net.ssl.X509TrustManager\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrustManager",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "trustStore",
+          "type_long": "java.security.KeyStore",
+          "type_short": "KeyStore",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.net.ssl.X509TrustManager",
+        "type_short": "X509TrustManager",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.security.NoSuchAlgorithmException",
+          "type_short": "NoSuchAlgorithmException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.security.KeyStoreException",
+          "type_short": "KeyStoreException",
+          "comment": ""
+        }
+      ]
+    }
+  ]
+}

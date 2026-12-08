@@ -1,0 +1,399 @@
+{
+  "name": "ObjectPropertyMapDB",
+  "comment": "Property manager that deals with properties that are of\na Saveable Object type and store within a database table.",
+  "javadoc": "Property manager that deals with properties that are of\na {@link Saveable} Object type and store within a database table.\n@param \u003cT\u003e {@link Saveable} property value type",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.util.ObjectPropertyMap"
+  ],
+  "extends": "ghidra.program.database.properties.PropertyMapDB",
+  "fields": [
+    {
+      "name": "saveableObjectClass",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Class\u003cT\u003e",
+      "type_short": "Class",
+      "constant_value": null
+    },
+    {
+      "name": "saveableObjectVersion",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "supportsPrivate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "valueReader",
+      "comment": "A single non-capturing lambda record reader function is used to avoid the possibility of \nmultiple synthetic class instantiations.",
+      "javadoc": "A single non-capturing lambda record reader function is used to avoid the possibility of \nmultiple synthetic class instantiations.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Function\u003cjava.lang.Long,T\u003e",
+      "type_short": "Function",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an Saveable object property map.",
+      "javadoc": "Construct an Saveable object property map.\n@param dbHandle database handle.\n@param openMode the mode that the program was openned in or null if instantiated during\ncache invalidate.  Used to detect versioning error only.\n@param errHandler database error handler.\n@param changeMgr change manager for event notification\n@param addrMap address map.\n@param name property name.\n@param saveableObjectClass saveable implementation class\n@param monitor progress monitor that is only used when upgrading\n@param supportsPrivate if private saveable changes should not be broadcast\n@throws CancelledException if the user cancels the upgrade operation.\n@throws IOException if a database io error occurs.\n@throws VersionException the map version is incompatible with\nthe current Saveable object class version.  This will never be thrown\nif upgrade is true.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbHandle",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "database handle."
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "the mode that the program was openned in or null if instantiated during\ncache invalidate.  Used to detect versioning error only."
+        },
+        {
+          "name": "errHandler",
+          "type_long": "db.util.ErrorHandler",
+          "type_short": "ErrorHandler",
+          "comment": "database error handler."
+        },
+        {
+          "name": "changeMgr",
+          "type_long": "ghidra.program.util.ChangeManager",
+          "type_short": "ChangeManager",
+          "comment": "change manager for event notification"
+        },
+        {
+          "name": "addrMap",
+          "type_long": "ghidra.program.database.map.AddressMap",
+          "type_short": "AddressMap",
+          "comment": "address map."
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "property name."
+        },
+        {
+          "name": "saveableObjectClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "saveable implementation class"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor that is only used when upgrading"
+        },
+        {
+          "name": "supportsPrivate",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if private saveable changes should not be broadcast"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "the map version is incompatible with\nthe current Saveable object class version.  This will never be thrown\nif upgrade is true."
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the upgrade operation."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database io error occurs."
+        }
+      ]
+    },
+    {
+      "name": "getSaveableClassForName",
+      "comment": "Returns the class for the indicated class path name.\nIf the class can\u0027t be determined,\nthe GenericSaveable class is returned.",
+      "javadoc": "Returns the class for the indicated class path name.\nIf the class can\u0027t be determined,\nthe GenericSaveable class is returned.\n@param classPath the class path name of the desired class.\n@return the class or a GenericSaveable.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "classPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the class path name of the desired class."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c? extends ghidra.util.Saveable\u003e",
+        "type_short": "Class",
+        "comment": "the class or a GenericSaveable."
+      },
+      "throws": []
+    },
+    {
+      "name": "checkMapVersion",
+      "comment": "Verify that the storage schema has not changed.",
+      "javadoc": "Verify that the storage schema has not changed.\n@param openMode open mode\n@param tokenInstance token saveable instance\n@param monitor task monitor\n@throws VersionException if saveable schema version error occurs\n@throws CancelledException if task is cancelled\n@throws IOException if IO error occurs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "open mode"
+        },
+        {
+          "name": "tokenInstance",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "token saveable instance"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if saveable schema version error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task is cancelled"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "upgradeTable",
+      "comment": "Attempt to upgrade the map table records to the current schema.\nIf unable to upgrade any of the map records, the table is removed.",
+      "javadoc": "Attempt to upgrade the map table records to the current schema.\nIf unable to upgrade any of the map records, the table is removed.\n@param tokenInstance token saveable instance\n@param monitor task monitor\n@return true if all records were successfully upgrade.  A false\nvalue indicates that one or more entries were dropped.\n@throws CancelledException if task is cancelled\n@throws IOException if IO error occurs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "tokenInstance",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "token saveable instance"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if all records were successfully upgrade.  A false\nvalue indicates that one or more entries were dropped."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task is cancelled"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "add",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isPrivate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "ghidra.util.Saveable",
+          "type_short": "Saveable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createPropertyTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "tableName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "s",
+          "type_long": "db.Schema",
+          "type_short": "Schema",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "checkSchema",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "db.Schema",
+          "type_short": "Schema",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValueClass",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cT\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createTable",
+      "comment": "Create the necessary table(s) to support this property.\nSchema will vary depending upon Saveable object.",
+      "javadoc": "Create the necessary table(s) to support this property.\nSchema will vary depending upon Saveable object.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

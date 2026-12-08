@@ -1,0 +1,809 @@
+{
+  "name": "PcodeParser",
+  "comment": "This class is intended to parse p-code snippets, typically from compiler specification files or\nextensions. This is outside the normal SLEIGH compilation process, and the parser is built on top\nof an existing SleighLanguage.",
+  "javadoc": "This class is intended to parse p-code snippets, typically from compiler specification files or\nextensions. This is outside the normal SLEIGH compilation process, and the parser is built on top\nof an existing SleighLanguage.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcodeCPort.slgh_compile.PcodeCompile",
+  "fields": [
+    {
+      "name": "sleigh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcodeCPort.sleighbase.SleighBase",
+      "type_short": "SleighBase",
+      "constant_value": null
+    },
+    {
+      "name": "addrFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressFactory",
+      "type_short": "AddressFactory",
+      "constant_value": null
+    },
+    {
+      "name": "tempbase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "symbolMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.HashMap\u003cjava.lang.String,ghidra.pcodeCPort.slghsymbol.SleighSymbol\u003e",
+      "type_short": "HashMap",
+      "constant_value": null
+    },
+    {
+      "name": "currentSymbols",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.HashSet\u003cjava.lang.String\u003e",
+      "type_short": "HashSet",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sleigh",
+          "type_long": "ghidra.pcodeCPort.sleighbase.SleighBase",
+          "type_short": "SleighBase",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Build parser from an existing SleighLanguage.",
+      "javadoc": "Build parser from an existing SleighLanguage.\n@param language is the existing language\n@param ubase is the starting offset for allocating temporary registers",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "is the existing language"
+        },
+        {
+          "name": "ubase",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the starting offset for allocating temporary registers"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initializeSymbols",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addOperand",
+      "comment": "Inject a symbol representing an \"operand\" to the pcode snippet.\n\n\nThis puts a placeholder in the resulting template, which gets filled in with the context\nspecific storage locations when final p-code is generated",
+      "javadoc": "Inject a symbol representing an \"operand\" to the pcode snippet.\n\n\u003cp\u003e\nThis puts a placeholder in the resulting template, which gets filled in with the context\nspecific storage locations when final p-code is generated\n@param loc is location information for the operand\n@param name of operand symbol\n@param index to use for the placeholder",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": "is location information for the operand"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "of operand symbol"
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "to use for the placeholder"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sym",
+          "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+          "type_short": "SleighSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearSymbols",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNextTempOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allocateTemp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createMacroUse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "location",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "sym",
+          "type_long": "ghidra.pcodeCPort.slghsymbol.MacroSymbol",
+          "type_short": "MacroSymbol",
+          "comment": ""
+        },
+        {
+          "name": "param",
+          "type_long": "generic.stl.VectorSTL\u003cghidra.pcodeCPort.slgh_compile.ExprTree\u003e",
+          "type_short": "VectorSTL",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.stl.VectorSTL\u003cghidra.pcodeCPort.semantics.OpTpl\u003e",
+        "type_short": "VectorSTL",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SleighSymbol",
+        "type_short": "SleighSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseIntegerLiteral",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.sleigh.grammar.RadixBigInteger",
+        "type_short": "RadixBigInteger",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSleigh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.sleighbase.SleighBase",
+        "type_short": "SleighBase",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConstantSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.space.AddrSpace",
+        "type_short": "AddrSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultConstantSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.space.AddrSpace",
+        "type_short": "AddrSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUniqueSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.space.AddrSpace",
+        "type_short": "AddrSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recordNop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "location",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkLabels",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildConstructor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rtl",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+          "type_short": "ConstructTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.ConstructTpl",
+        "type_short": "ConstructTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "translateConstructTpl",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "constructTpl",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+          "type_short": "ConstructTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.ConstructTpl",
+        "type_short": "ConstructTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "translateHandleTpl",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "handleTpl",
+          "type_long": "ghidra.pcodeCPort.semantics.HandleTpl",
+          "type_short": "HandleTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.HandleTpl",
+        "type_short": "HandleTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "translateOpTpl",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "opTpl",
+          "type_long": "ghidra.pcodeCPort.semantics.OpTpl",
+          "type_short": "OpTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.OpTpl",
+        "type_short": "OpTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "translateVarnodeTpl",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "varnodeTpl",
+          "type_long": "ghidra.pcodeCPort.semantics.VarnodeTpl",
+          "type_short": "VarnodeTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.VarnodeTpl",
+        "type_short": "VarnodeTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "translateConstTpl",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "constTpl",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstTpl",
+          "type_short": "ConstTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.ConstTpl",
+        "type_short": "ConstTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newSleighLexer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "org.antlr.runtime.CharStream",
+          "type_short": "CharStream",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.sleigh.grammar.SleighLexer",
+        "type_short": "SleighLexer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newSleighCompiler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nodes",
+          "type_long": "org.antlr.runtime.tree.CommonTreeNodeStream",
+          "type_short": "CommonTreeNodeStream",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.sleigh.grammar.SleighCompiler",
+        "type_short": "SleighCompiler",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "compilePcode",
+      "comment": "Compile pcode semantic statements.",
+      "javadoc": "Compile pcode semantic statements.\n@param pcodeStatements is the raw source to parse\n@param srcFile source filename from which pcodeStatements came (\n@param srcLine line number in srcFile corresponding to pcodeStatements\n@return ConstructTpl. A null may be returned or an exception thrown if parsing/compiling\n        fails (see application log for errors).\n@throws SleighException pcode compile error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pcodeStatements",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the raw source to parse"
+        },
+        {
+          "name": "srcFile",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "source filename from which pcodeStatements came ("
+        },
+        {
+          "name": "srcLine",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "line number in srcFile corresponding to pcodeStatements"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.template.ConstructTpl",
+        "type_short": "ConstructTpl",
+        "comment": "ConstructTpl. A null may be returned or an exception thrown if parsing/compiling\n        fails (see application log for errors)."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighException",
+          "type_short": "SleighException",
+          "comment": "pcode compile error"
+        }
+      ]
+    },
+    {
+      "name": "newSectionSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "where",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slghsymbol.SectionSymbol",
+        "type_short": "SectionSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createCrossBuild",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "where",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcodeCPort.semantics.VarnodeTpl",
+          "type_short": "VarnodeTpl",
+          "comment": ""
+        },
+        {
+          "name": "second",
+          "type_long": "ghidra.pcodeCPort.slghsymbol.SectionSymbol",
+          "type_short": "SectionSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.stl.VectorSTL\u003cghidra.pcodeCPort.semantics.OpTpl\u003e",
+        "type_short": "VectorSTL",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "enterSection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "where",
+          "type_long": "ghidra.sleigh.grammar.Location",
+          "type_short": "Location",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+        "type_short": "ConstructTpl",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "standaloneSection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "main",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+          "type_short": "ConstructTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slgh_compile.SectionVector",
+        "type_short": "SectionVector",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "firstNamedSection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "main",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+          "type_short": "ConstructTpl",
+          "comment": ""
+        },
+        {
+          "name": "sym",
+          "type_long": "ghidra.pcodeCPort.slghsymbol.SectionSymbol",
+          "type_short": "SectionSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slgh_compile.SectionVector",
+        "type_short": "SectionVector",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "nextNamedSection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vec",
+          "type_long": "ghidra.pcodeCPort.slgh_compile.SectionVector",
+          "type_short": "SectionVector",
+          "comment": ""
+        },
+        {
+          "name": "section",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+          "type_short": "ConstructTpl",
+          "comment": ""
+        },
+        {
+          "name": "sym",
+          "type_long": "ghidra.pcodeCPort.slghsymbol.SectionSymbol",
+          "type_short": "SectionSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slgh_compile.SectionVector",
+        "type_short": "SectionVector",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "finalNamedSection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vec",
+          "type_long": "ghidra.pcodeCPort.slgh_compile.SectionVector",
+          "type_short": "SectionVector",
+          "comment": ""
+        },
+        {
+          "name": "section",
+          "type_long": "ghidra.pcodeCPort.semantics.ConstructTpl",
+          "type_short": "ConstructTpl",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcodeCPort.slgh_compile.SectionVector",
+        "type_short": "SectionVector",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

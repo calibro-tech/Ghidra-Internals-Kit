@@ -1,0 +1,488 @@
+{
+  "name": "DBTraceAddressSnapRangePropertyMapTree",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.util.database.spatial.rect.Abstract2DRStarTree",
+  "fields": [
+    {
+      "name": "MAX_CHILDREN",
+      "comment": "On My Machine (TM), I get the following performance when setting register values, which imply\nsetting state to KNOWN, which is how that involves this tree:\n\n\n\n\nRecords / second\n\n\n3\n13,179\n\n\n10\n13,104\n\n\n15\n11,261\n\n\n20\n8,035\n\n\n50\n1,085\n\n\n62\n768\n\n\n\nThese were measured after setting 100,000 records total. Note #MAX_CHILDREN must be\nless than 64, because of DBTraceAddressSnapRangePropertyMapNode#CHILD_COUNT_MASK.\nThere\u0027s definitely a tradeoff in storage, since a lower child count will increase the value\nof log_{childCount}(recordCount). Similarly, I expect a longer query time, but it\u0027s unclear\nwhat actual impact that will have given the caches. I have yet to measure that, but for now,\nI\u0027ll set this at 15 and see how things go. It was 50....",
+      "javadoc": "On My Machine (TM), I get the following performance when setting register values, which imply\nsetting state to KNOWN, which is how that involves this tree:\n\n\u003ctable border\u003d1\u003e\n\u003ctr\u003e\n\u003cth\u003e{@code MAX_CHILDREN}\u003c/th\u003e\n\u003cth\u003eRecords / second\u003c/th\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e3\u003c/td\u003e\n\u003ctd\u003e13,179\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003ctd\u003e13,104\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e15\u003c/td\u003e\n\u003ctd\u003e11,261\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003ctd\u003e8,035\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e50\u003c/td\u003e\n\u003ctd\u003e1,085\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e62\u003c/td\u003e\n\u003ctd\u003e768\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/table\u003e\n\u003cp\u003e\nThese were measured after setting 100,000 records total. Note {@link #MAX_CHILDREN} must be\nless than 64, because of {@link DBTraceAddressSnapRangePropertyMapNode#CHILD_COUNT_MASK}.\nThere\u0027s definitely a tradeoff in storage, since a lower child count will increase the value\nof log_{childCount}(recordCount). Similarly, I expect a longer query time, but it\u0027s unclear\nwhat actual impact that will have given the caches. I have yet to measure that, but for now,\nI\u0027ll set this at 15 and see how things go. It was 50....",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "15"
+    },
+    {
+      "name": "dataFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMap.DBTraceAddressSnapRangePropertyMapDataFactory\u003cT,DR\u003e",
+      "type_short": "DBTraceAddressSnapRangePropertyMapDataFactory",
+      "constant_value": null
+    },
+    {
+      "name": "mapSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapSpace\u003cT,DR\u003e",
+      "type_short": "DBTraceAddressSnapRangePropertyMapSpace",
+      "constant_value": null
+    },
+    {
+      "name": "nodesByParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cjava.lang.Long,ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.DBTraceAddressSnapRangePropertyMapNode\u003e",
+      "type_short": "DBCachedObjectIndex",
+      "constant_value": null
+    },
+    {
+      "name": "dataByParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cjava.lang.Long,DR\u003e",
+      "type_short": "DBCachedObjectIndex",
+      "constant_value": null
+    },
+    {
+      "name": "leftmostComparator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Comparator\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+      "type_short": "Comparator",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "storeFactory",
+          "type_long": "ghidra.util.database.DBCachedObjectStoreFactory",
+          "type_short": "DBCachedObjectStoreFactory",
+          "comment": ""
+        },
+        {
+          "name": "tableName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapSpace\u003cT,DR\u003e",
+          "type_short": "DBTraceAddressSnapRangePropertyMapSpace",
+          "comment": ""
+        },
+        {
+          "name": "dataType",
+          "type_long": "java.lang.Class\u003cDR\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "dataFactory",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMap.DBTraceAddressSnapRangePropertyMapDataFactory\u003cT,DR\u003e",
+          "type_short": "DBTraceAddressSnapRangePropertyMapDataFactory",
+          "comment": ""
+        },
+        {
+          "name": "upgradable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDefaultBoundsComparator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Comparator\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+        "type_short": "Comparator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createDataEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "store",
+          "type_long": "ghidra.util.database.DBCachedObjectStore\u003cDR\u003e",
+          "type_short": "DBCachedObjectStore",
+          "comment": ""
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "DR",
+        "type_short": "DR",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createNodeEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "store",
+          "type_long": "ghidra.util.database.DBCachedObjectStore\u003cghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.DBTraceAddressSnapRangePropertyMapNode\u003e",
+          "type_short": "DBCachedObjectStore",
+          "comment": ""
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.DBTraceAddressSnapRangePropertyMapNode",
+        "type_short": "DBTraceAddressSnapRangePropertyMapNode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDirectionOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.TraceAddressSnapRangeQuery",
+          "type_short": "TraceAddressSnapRangeQuery",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.spatial.rect.Rectangle2DDirection",
+        "type_short": "Rectangle2DDirection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNodeChildrenOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.DBTraceAddressSnapRangePropertyMapNode\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataChildrenOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parentKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cDR\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doUnparentEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "DR",
+          "type_short": "DR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doDeleteEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "DR",
+          "type_short": "DR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doInsertDataEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "DR",
+          "type_short": "DR",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMapSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapSpace\u003cT,DR\u003e",
+        "type_short": "DBTraceAddressSnapRangePropertyMapSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "paint",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "painter",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.Painter",
+          "type_short": "Painter",
+          "comment": ""
+        },
+        {
+          "name": "depth",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDepth",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootBounds",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.TraceAddressSnapRange",
+        "type_short": "TraceAddressSnapRange",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "internalGetChildrenOf",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "ghidra.util.database.spatial.DBTreeNodeRecord\u003c?\u003e",
+          "type_short": "DBTreeNodeRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.util.database.spatial.DBTreeRecord\u003c?,? extends ghidra.trace.model.TraceAddressSnapRange\u003e\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doChooseSplitAxis",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "children",
+          "type_long": "java.util.List\u003cghidra.util.database.spatial.DBTreeRecord\u003c?,? extends ghidra.trace.model.TraceAddressSnapRange\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Comparator\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+        "type_short": "Comparator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doChooseSplitIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "children",
+          "type_long": "java.util.List\u003cghidra.util.database.spatial.DBTreeRecord\u003c?,? extends ghidra.trace.model.TraceAddressSnapRange\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "axis",
+          "type_long": "java.util.Comparator\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getChildrenOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.DBTraceAddressSnapRangePropertyMapNode",
+          "type_short": "DBTraceAddressSnapRangePropertyMapNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.util.database.spatial.DBTreeRecord\u003c?,? extends ghidra.trace.model.TraceAddressSnapRange\u003e\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

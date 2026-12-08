@@ -1,0 +1,419 @@
+{
+  "name": "CSpecPrototypeTest",
+  "comment": "CSpecPrototypeTest provides an abstract JUnit test implementation\nfor processor-specific and compiler-specific calling convention test cases.\n\nTests which extend this class must implement abstract functions to specify LANGUAGE_ID,\nCOMPILER_SPEC_ID, and CALLING_CONVENTION.\n\nAn optional list of function names that contain errors can be passed to the constructor to\ndesignate those errors as expected. The test will pass as long as only expected errors are found.\n\nSource and binary files have a naming scheme.\n(LANGUAGE_ID)_(COMPILER_SPEC_ID)_(CALLING_CONVENTION)\n\nTrace logging is disabled by default. Specific traceLevel and traceLog disabled controlled via \nenvironment properties CSpecTestTraceLevel and EmuTestTraceDisable.\n\nTo create a new CSpecPrototypeTest for a given Module (e.g. Processors x86) complete the \nfollowing steps:\n\n1. Generate source code using Ghidra and the Ghidra script \"GeneratePrototypeTestFileScript\".\nNOTE: Do not rename the generated file; the filename is required for the test suit.\n2. Compile the source code using the following recommended GCC flags:\ngcc -O1 -c -fno-inline -fno-leading-underscore -o filename_without_extension filename.c\n3. Place the source code and compiled binary in the module\u0027s \"data/cspectests\" directory or the \nghidra.bin repository in the directory: \"Ghidra/Test/TestResources/data/cspectests\"\n4. Add a new package named \"ghidra.test.processors.cspec\" to the module if it does not exist and \nplace all new CSpecTest\u0027s in this package.\n5. New CSpecTests should extend this class and have a class name which ends in \u0027CSpecTest\u0027 and \nstarts with processor details that indicate what cspec prototype is being tested.\n- Implement abstract methods for Language ID, Compiler Spec ID, and Calling Convention.\n6. Use Ghidra and the Ghidra script \"TestPrototypeScript\" to debug errors. \n- Click function links in the Script Console to jump to the Listing View.\n- To isolate a single function, highlight it in the Listing and re-run the script \nfor detailed debug output.",
+  "javadoc": "\u003ccode\u003eCSpecPrototypeTest\u003c/code\u003e provides an abstract JUnit test implementation\nfor processor-specific and compiler-specific calling convention test cases.\n\nTests which extend this class must implement abstract functions to specify LANGUAGE_ID,\nCOMPILER_SPEC_ID, and CALLING_CONVENTION.\n\nAn optional list of function names that contain errors can be passed to the constructor to\ndesignate those errors as expected. The test will pass as long as only expected errors are found.\n\nSource and binary files have a naming scheme.\n(LANGUAGE_ID)_(COMPILER_SPEC_ID)_(CALLING_CONVENTION)\n\nTrace logging is disabled by default. Specific traceLevel and traceLog disabled controlled via \nenvironment properties CSpecTestTraceLevel and EmuTestTraceDisable.\n\nTo create a new CSpecPrototypeTest for a given Module (e.g. Processors x86) complete the \nfollowing steps:\n\n1. Generate source code using Ghidra and the Ghidra script \"GeneratePrototypeTestFileScript\".\nNOTE: Do not rename the generated file; the filename is required for the test suit.\n2. Compile the source code using the following recommended GCC flags:\ngcc -O1 -c -fno-inline -fno-leading-underscore -o filename_without_extension filename.c\n3. Place the source code and compiled binary in the module\u0027s \"data/cspectests\" directory or the \nghidra.bin repository in the directory: \"Ghidra/Test/TestResources/data/cspectests\"\n4. Add a new package named \"ghidra.test.processors.cspec\" to the module if it does not exist and \nplace all new CSpecTest\u0027s in this package.\n5. New CSpecTests should extend this class and have a class name which ends in \u0027CSpecTest\u0027 and \nstarts with processor details that indicate what cspec prototype is being tested.\n- Implement abstract methods for Language ID, Compiler Spec ID, and Calling Convention.\n6. Use Ghidra and the Ghidra script \"TestPrototypeScript\" to debug errors. \n- Click function links in the Script Console to jump to the Listing View.\n- To isolate a single function, highlight it in the Listing and re-run the script \nfor detailed debug output.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.test.AbstractGhidraHeadlessIntegrationTest",
+  "fields": [
+    {
+      "name": "EMULATOR_TRACE_DISABLE_PROPERTY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"CSpecTestTraceDisable\""
+    },
+    {
+      "name": "EMULATOR_TRACE_LEVEL_PROPERTY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"CSpecTestTraceLevel\""
+    },
+    {
+      "name": "DEFAULT_PROCESSOR_TEST_MODULE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Test/TestResources\""
+    },
+    {
+      "name": "TEST_RESOURCE_PATH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"data/cspectests/\""
+    },
+    {
+      "name": "env",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.test.TestEnv",
+      "type_short": "TestEnv",
+      "constant_value": null
+    },
+    {
+      "name": "dataConverter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.DataConverter",
+      "type_short": "DataConverter",
+      "constant_value": null
+    },
+    {
+      "name": "langCompPair",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.LanguageCompilerSpecPair",
+      "type_short": "LanguageCompilerSpecPair",
+      "constant_value": null
+    },
+    {
+      "name": "emulator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.test.compilers.support.CSpecTestPCodeEmulator",
+      "type_short": "CSpecTestPCodeEmulator",
+      "constant_value": null
+    },
+    {
+      "name": "currentProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "languageId",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "compilerSpecId",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "testExecutableFileName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "applicationRootDirectories",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Collection\u003cgeneric.jar.ResourceFile\u003e",
+      "type_short": "Collection",
+      "constant_value": null
+    },
+    {
+      "name": "resourcesTestDataDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.File",
+      "type_short": "File",
+      "constant_value": null
+    },
+    {
+      "name": "EXPECTED_PROTOTYPE_ERRORS",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String[]",
+      "type_short": "java.lang.String[]",
+      "constant_value": null
+    },
+    {
+      "name": "traceDisabled",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "traceLevel",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "expectedPrototypeErrors",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setUp",
+      "comment": "Ran before every test to prepare Ghidra for testing.",
+      "javadoc": "Ran before every test to prepare Ghidra for testing.\n@throws Exception when the test environment fails to be created or the emulator fails to\nload the program.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": "when the test environment fails to be created or the emulator fails to\nload the program."
+        }
+      ]
+    },
+    {
+      "name": "tearDown",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "prototypeTest",
+      "comment": "Tests that for a given binary and source code all functions in the binary are\ninterpreted correctly by Ghidra using cspec files for the given calling convention.",
+      "javadoc": "Tests that for a given binary and source code all functions in the binary are\ninterpreted correctly by Ghidra using cspec files for the given calling convention.\n@throws Exception when the Prototype cannot be established, the source code could not be \nparsed correctly, or the test could not be completed.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": "when the Prototype cannot be established, the source code could not be \nparsed correctly, or the test could not be completed."
+        }
+      ]
+    },
+    {
+      "name": "testFunction",
+      "comment": "Compare the \u0027expected\u0027 parameters to the \u0027from emulator\u0027 parameters of a function call\nto determine if the binary was correctly interpreted by Ghidra using the cspec file for the \nspecified calling convention.",
+      "javadoc": "Compare the \u0027expected\u0027 parameters to the \u0027from emulator\u0027 parameters of a function call\nto determine if the binary was correctly interpreted by Ghidra using the cspec file for the \nspecified calling convention.\n@param caller function calling the function to be tested\n@param callee function that is being tested, called by the caller.\n@param breakPoint Address to stop the emulator.\n@param pieces ArrayList\u003cParameterPieces\u003e parameter pieces gathered from parsing the binary\u0027s\nsource code.\n@return boolean indicating the result of the test\n@throws Exception when there\u0027s a problem establishing expected parameter or getting parameter \npieces from the emulator.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "caller",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "function calling the function to be tested"
+        },
+        {
+          "name": "callee",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "function that is being tested, called by the caller."
+        },
+        {
+          "name": "breakPoint",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "Address to stop the emulator."
+        },
+        {
+          "name": "pieces",
+          "type_long": "java.util.ArrayList\u003cghidra.program.model.lang.ParameterPieces\u003e",
+          "type_short": "ArrayList",
+          "comment": "ArrayList parameter pieces gathered from parsing the binary\u0027s\nsource code."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean indicating the result of the test"
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": "when there\u0027s a problem establishing expected parameter or getting parameter \npieces from the emulator."
+        }
+      ]
+    },
+    {
+      "name": "findTestResourceDirectory",
+      "comment": "Sets the resource directory for the test, this is where a binary and it\u0027s source code\nshould be located.",
+      "javadoc": "Sets the resource directory for the test, this is where a binary and it\u0027s source code\nshould be located.\n@param relativeModulePath directory of the module that contains this class",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "relativeModulePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "directory of the module that contains this class"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRelativeModulePath",
+      "comment": "Find the path of the test module for the purposes of finding a binary and source code to use with\nthe test.",
+      "javadoc": "Find the path of the test module for the purposes of finding a binary and source code to use with\nthe test.\n@param myModuleRootDirectory directory of the root of the module that contains this class\n@return String",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "myModuleRootDirectory",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "directory of the root of the module that contains this class"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "String"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguageID",
+      "comment": "",
+      "javadoc": "@return String Language ID",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "String Language ID"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCompilerSpecID",
+      "comment": "",
+      "javadoc": "@return String Compiler Spec ID",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "String Compiler Spec ID"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCallingConvention",
+      "comment": "",
+      "javadoc": "@return String Calling Convention",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "String Calling Convention"
+      },
+      "throws": []
+    }
+  ]
+}

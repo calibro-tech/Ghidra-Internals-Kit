@@ -1,0 +1,456 @@
+{
+  "name": "BulkPatternSearcher",
+  "comment": "State machine for searching for a list of BytePatterns simultaneously in a byte\nsequence. Once this BulkPatternMatcher is constructed from a list of patterns, it can\nbe used any number of times to search byte sequences. There are an assortment of search methods\nto meet various client needs.\n\nThe search methods break down into the following categories:\n1) Searching a byte buffer with the result being an iterator over matches.\n2) Searching a byte buffer with the results being added to a given list.\n3) Searching an input stream with the results being added to a given list.\n4) Searching an ExtendedByteSequence with the results being added to a given list\n\nIn addition, the byte buffer methods all have a variation that takes an additional parameter\nstating how many of the bytes in the buffer are searchable. (The buffer is not full).\nAlso, the input stream method has a variation where the max bytes to read from the stream\nis given.",
+  "javadoc": "State machine for searching for a list of {@link BytePattern}s simultaneously in a byte\nsequence. Once this BulkPatternMatcher is constructed from a list of patterns, it can\nbe used any number of times to search byte sequences. There are an assortment of search methods\nto meet various client needs.\n\u003cP\u003e\nThe search methods break down into the following categories:\n1) Searching a byte buffer with the result being an iterator over matches.\n2) Searching a byte buffer with the results being added to a given list.\n3) Searching an input stream with the results being added to a given list.\n4) Searching an {@link ExtendedByteSequence} with the results being added to a given list\n\u003cP\u003e\nIn addition, the byte buffer methods all have a variation that takes an additional parameter\nstating how many of the bytes in the buffer are searchable. (The buffer is not full).\nAlso, the input stream method has a variation where the max bytes to read from the stream\nis given.\n@param \u003cT\u003e The specific pattern type",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEFAULT_BUFFER_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4096"
+    },
+    {
+      "name": "patterns",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cT\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "startState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.BulkPatternSearcher.SearchState\u003cT\u003e",
+      "type_short": "SearchState",
+      "constant_value": null
+    },
+    {
+      "name": "bufferSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "uniqueStateCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "maxPatternLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param patterns the list of patterns that can be search simultaneously using an internal\nfinite state machine",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "patterns",
+          "type_long": "java.util.List\u003cT\u003e",
+          "type_short": "List",
+          "comment": "the list of patterns that can be search simultaneously using an internal\nfinite state machine"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeMaxPatternLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Search the given byte buffer for any of this searcher\u0027s patterns.",
+      "javadoc": "Search the given byte buffer for any of this searcher\u0027s patterns.\n@param input the byte buffer to search\n@return An iterator that will return pattern matches one at a time.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte buffer to search"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+        "type_short": "Iterator",
+        "comment": "An iterator that will return pattern matches one at a time."
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Search the given byte buffer up the specified length for any of this searcher\u0027s patterns.",
+      "javadoc": "Search the given byte buffer up the specified length for any of this searcher\u0027s patterns.\n@param input the byte buffer to search\n@param length the actual number of the bytes in the buffer to search.\n@return An iterator that will return pattern matches one at a time.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte buffer to search"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the actual number of the bytes in the buffer to search."
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+        "type_short": "Iterator",
+        "comment": "An iterator that will return pattern matches one at a time."
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Searches for the patterns in the given byte array, adding match results to the given list\nof results.",
+      "javadoc": "Searches for the patterns in the given byte array, adding match results to the given list\nof results.\n@param input the byte array to search for patterns\n@param results the list of match results to populate",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte array to search for patterns"
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of match results to populate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Searches for the patterns in the given byte array, adding match results to the given list\nof results.",
+      "javadoc": "Searches for the patterns in the given byte array, adding match results to the given list\nof results.\n@param input the byte array to search for patterns\n@param numBytes the number of valid bytes in the input buffer to search\n@param results the list of match results to populate",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte array to search for patterns"
+        },
+        {
+          "name": "numBytes",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of valid bytes in the input buffer to search"
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of match results to populate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "matches",
+      "comment": "Searches for the patterns in the given byte array that start at the first byte in the array.\nResulting matches are added to the given results list.",
+      "javadoc": "Searches for the patterns in the given byte array that start at the first byte in the array.\nResulting matches are added to the given results list.\n@param input the byte array to search for patterns\n@param numBytes the number of bytes to use from the given byte array. (The byte array might\nnot be fully populated with valid data.)\n@param results the list of match results to populate",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte array to search for patterns"
+        },
+        {
+          "name": "numBytes",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to use from the given byte array. (The byte array might\nnot be fully populated with valid data.)"
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of match results to populate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Searches for the patterns in the given ExtendedByteSequence, adding match results\nto the given list of results.",
+      "javadoc": "Searches for the patterns in the given {@link ExtendedByteSequence}, adding match results\nto the given list of results.\n@param bytes the extended byte sequence to search\n@param results the list of match results to populate\nUsers of this method may have split a larger byte sequence into chunks and the final match\nposition needs to be the sum of the chunk offset plus the offset within this chunk.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "bytes",
+          "type_long": "ghidra.util.bytesearch.ExtendedByteSequence",
+          "type_short": "ExtendedByteSequence",
+          "comment": "the extended byte sequence to search"
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of match results to populate\nUsers of this method may have split a larger byte sequence into chunks and the final match\nposition needs to be the sum of the chunk offset plus the offset within this chunk."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "bytes",
+          "type_long": "ghidra.util.bytesearch.ExtendedByteSequence",
+          "type_short": "ExtendedByteSequence",
+          "comment": ""
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "streamOffset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Searches for the patterns in the given input stream, adding match results to the given list\nof results.",
+      "javadoc": "Searches for the patterns in the given input stream, adding match results to the given list\nof results.\n@param is the input stream of bytes to scan for patterns\n@param results the list of match results to populate\n@param monitor the task monitor\n@throws IOException if an exception occurs reading the input stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "is",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "the input stream of bytes to scan for patterns"
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of match results to populate"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an exception occurs reading the input stream"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "comment": "Searches for the patterns in the given input stream, adding match results to the given\nlist of results.",
+      "javadoc": "Searches for the patterns in the given input stream, adding match results to the given\nlist of results.\n@param inputStream the input stream of bytes to scan for patterns\n@param maxRead the maximum offset into the input stream where a match can start. Additional\nbytes can be read from the stream to complete patterns\n@param results the list of match results to populate\n@param monitor the task monitor\n@throws IOException if an exception occurs reading the input stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "inputStream",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "the input stream of bytes to scan for patterns"
+        },
+        {
+          "name": "maxRead",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the maximum offset into the input stream where a match can start. Additional\nbytes can be read from the stream to complete patterns"
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.List\u003cghidra.util.bytesearch.Match\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": "the list of match results to populate"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an exception occurs reading the input stream"
+        }
+      ]
+    },
+    {
+      "name": "setBufferSize",
+      "comment": "Sets the buffer size used when using one of the search methods that takes an input stream.\nMostly used for testing.",
+      "javadoc": "Sets the buffer size used when using one of the search methods that takes an input stream.\nMostly used for testing.\n@param bufferSize the size of the buffers to use when searching input streams.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "bufferSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the buffers to use when searching input streams."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxPatternLength",
+      "comment": "the length of the longest pattern",
+      "javadoc": "{@return the length of the longest pattern}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildStateMachine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.bytesearch.BulkPatternSearcher.SearchState\u003cT\u003e",
+        "type_short": "SearchState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUniqueStateCount",
+      "comment": "the number of unique states generated. Used for testing.",
+      "javadoc": "{@return the number of unique states generated. Used for testing.}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,783 @@
+{
+  "name": "ExpressionEvaluator",
+  "comment": "Class for evaluating numeric expressions. See \nExpressionOperator for the full list of supported operators. All values are interpreted\nas longs. Optionally, an ExpressionEvalualuator can be constructed with a symbol evaluator that\nwill be called on any string that can\u0027t be evaluated as an operator or number.\n\nExpressionEvaluators can operate in either decimal or hex mode. If in hex mode, all numbers are\nassumed to be hexadecimal values. In decimal mode, numbers are assumed to be decimal values, but\nhexadecimal values can still be specified by prefixing them with \"0x\".\n\nThere are also two convenience static methods that can be called to evaluate expressions. These\nmethods will either return a Long value as the result or null if there was an error evaluating\nthe expression. To get error messages related to parsing the expression, instantiate an\nExpressionEvaluator and call #parse(String) which will throw a \nExpressionException when the expression can\u0027t be evaluated.",
+  "javadoc": "Class for evaluating numeric expressions. See \n{@link ExpressionOperator} for the full list of supported operators. All values are interpreted\nas longs. Optionally, an ExpressionEvalualuator can be constructed with a symbol evaluator that\nwill be called on any string that can\u0027t be evaluated as an operator or number.\n\u003cP\u003e\nExpressionEvaluators can operate in either decimal or hex mode. If in hex mode, all numbers are\nassumed to be hexadecimal values. In decimal mode, numbers are assumed to be decimal values, but\nhexadecimal values can still be specified by prefixing them with \"0x\".\n\u003cP\u003e\nThere are also two convenience static methods that can be called to evaluate expressions. These\nmethods will either return a Long value as the result or null if there was an error evaluating\nthe expression. To get error messages related to parsing the expression, instantiate an\nExpressionEvaluator and call {@link #parse(String)} which will throw a \n{@link ExpressionException} when the expression can\u0027t be evaluated.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "TOKEN_CHARS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"+-*/()\u003c\u003e|^\u0026~ \u003d!\""
+    },
+    {
+      "name": "assumeHex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "evaluator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Function\u003cjava.lang.String,generic.expressions.ExpressionValue\u003e",
+      "type_short": "Function",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "evaluateToLong",
+      "comment": "Evaluates the given input as a Long value. This call assumes all numbers are decimal unless\nprefixed with a \"0x\".",
+      "javadoc": "Evaluates the given input as a Long value. This call assumes all numbers are decimal unless\nprefixed with a \"0x\".\n@param input the expression to be parsed into a Long value\n@return the resulting Long value or null if the expression could not be evaluated.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the expression to be parsed into a Long value"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": "the resulting Long value or null if the expression could not be evaluated."
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateToLong",
+      "comment": "Evaluates the given input as a long value.",
+      "javadoc": "Evaluates the given input as a long value.\n@param input the expression to be parsed into a Long value\n@param assumeHex if true, numbers will be assumed to be hexadecimal values.\n@return the resulting Long value or null if the expression could not be evaluated.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the expression to be parsed into a Long value"
+        },
+        {
+          "name": "assumeHex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, numbers will be assumed to be hexadecimal values."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": "the resulting Long value or null if the expression could not be evaluated."
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an ExpressionEvaluator in decimal mode.",
+      "javadoc": "Constructs an ExpressionEvaluator in decimal mode.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an ExpressionEvaluator in either decimal or hex mode.",
+      "javadoc": "Constructs an ExpressionEvaluator in either decimal or hex mode.\n@param assumeHex if true, the evaluator will assume all values are hexadecimal.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "assumeHex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the evaluator will assume all values are hexadecimal."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an ExpressionEvaluator in decimal mode with a given symbol evaluator.",
+      "javadoc": "Constructs an ExpressionEvaluator in decimal mode with a given symbol evaluator.\n@param evaluator A function that can convert a string token into a value (Must be Long\nExpressionValues, unless this is being called by a subclass that can handle other types\nof operand values)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "evaluator",
+          "type_long": "java.util.function.Function\u003cjava.lang.String,generic.expressions.ExpressionValue\u003e",
+          "type_short": "Function",
+          "comment": "A function that can convert a string token into a value (Must be Long\nExpressionValues, unless this is being called by a subclass that can handle other types\nof operand values)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs an ExpressionEvaluator in either decimal or hex mode with a given symbol\nevaluator.",
+      "javadoc": "Constructs an ExpressionEvaluator in either decimal or hex mode with a given symbol\nevaluator.\n@param assumeHex if true, the evaluator will assume all values are hexadecimal.\n@param evaluator A function that can convert a string token into a value (Must be Long\nExpressionValues, unless this is being called by a subclass that can handle other types\nof operand values)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "assumeHex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the evaluator will assume all values are hexadecimal."
+        },
+        {
+          "name": "evaluator",
+          "type_long": "java.util.function.Function\u003cjava.lang.String,generic.expressions.ExpressionValue\u003e",
+          "type_short": "Function",
+          "comment": "A function that can convert a string token into a value (Must be Long\nExpressionValues, unless this is being called by a subclass that can handle other types\nof operand values)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseAsLong",
+      "comment": "Parses the given expression input, expecting the result to be long value.",
+      "javadoc": "Parses the given expression input, expecting the result to be long value.\n@param input the expression string\n@return the long value result.\n@throws ExpressionException if the expression could not be evaluated to a long value.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the expression string"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the long value result."
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": "if the expression could not be evaluated to a long value."
+        }
+      ]
+    },
+    {
+      "name": "parseAsBigInteger",
+      "comment": "Parses the given expression input, expecting the result to be BigInteger value.",
+      "javadoc": "Parses the given expression input, expecting the result to be BigInteger value.\n@param input the expression string\n@return the long value result.\n@throws ExpressionException if the expression could not be evaluated to a BigInteger",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the expression string"
+        }
+      ],
+      "return": {
+        "type_long": "java.math.BigInteger",
+        "type_short": "BigInteger",
+        "comment": "the long value result."
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": "if the expression could not be evaluated to a BigInteger"
+        }
+      ]
+    },
+    {
+      "name": "setAssumeHex",
+      "comment": "Changes the hex/decimal mode.",
+      "javadoc": "Changes the hex/decimal mode.\n@param b if true, all numbers will be assumed to be hexadecimal",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, all numbers will be assumed to be hexadecimal"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.expressions.ExpressionValue",
+        "type_short": "ExpressionValue",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "initial",
+          "type_long": "generic.expressions.ExpressionValue",
+          "type_short": "ExpressionValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.expressions.ExpressionValue",
+        "type_short": "ExpressionValue",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parseToList",
+      "comment": "Parses the input string into a list of valid elements. When this method completes, the list\nwill contain only valid operators, valid operand values, or group operators.",
+      "javadoc": "Parses the input string into a list of valid elements. When this method completes, the list\nwill contain only valid operators, valid operand values, or group operators.\n@param input the input string to be parsed.\n@param list the list to populate with valid elements.\n@throws ExpressionException if any part of the input string can\u0027t be parsed into a valid \nexpression element.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the input string to be parsed."
+        },
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": "the list to populate with valid elements."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": "if any part of the input string can\u0027t be parsed into a valid \nexpression element."
+        }
+      ]
+    },
+    {
+      "name": "eval",
+      "comment": "Evaluates a list of valid expression elements into a single final value.",
+      "javadoc": "Evaluates a list of valid expression elements into a single final value.\n@param list the list of valid expression elements.\n@return the final value the expression evaluates to\n@throws ExpressionException if sequence of expression elements is not in a valid order such\nthat it evaluates to a single value. (such as two values not being separated by an operator)",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": "the list of valid expression elements."
+        }
+      ],
+      "return": {
+        "type_long": "generic.expressions.ExpressionValue",
+        "type_short": "ExpressionValue",
+        "comment": "the final value the expression evaluates to"
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": "if sequence of expression elements is not in a valid order such\nthat it evaluates to a single value. (such as two values not being separated by an operator)"
+        }
+      ]
+    },
+    {
+      "name": "processBinaryOperators",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "processBinaryOperators",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "operators",
+          "type_long": "java.util.Set\u003cgeneric.expressions.ExpressionOperator\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findValidBinaryOperator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "operators",
+          "type_long": "java.util.Set\u003cgeneric.expressions.ExpressionOperator\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "startIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processUnaryOperators",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findValidUnaryOperator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processGroups",
+      "comment": "Recursively for groups (sublists surrounded by parenthesis) and process the sub list of \nelements in the group before processing the outer list. As each group is evaluated, the start\nparen operator, the end paren operator and all the tokens in between are replaced by the\nsingle value the group evaluated to.",
+      "javadoc": "Recursively for groups (sublists surrounded by parenthesis) and process the sub list of \nelements in the group before processing the outer list. As each group is evaluated, the start\nparen operator, the end paren operator and all the tokens in between are replaced by the\nsingle value the group evaluated to.\n@param list the list to look for grouped sub-lists.\n@throws ExpressionException if a exception occurs processing a sub list",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": "the list to look for grouped sub-lists."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "generic.expressions.ExpressionException",
+          "type_short": "ExpressionException",
+          "comment": "if a exception occurs processing a sub list"
+        }
+      ]
+    },
+    {
+      "name": "findGroupStart",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findGroupEnd",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "groupStart",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastOperator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.expressions.ExpressionOperator",
+        "type_short": "ExpressionOperator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "token",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "token",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.expressions.ExpressionValue",
+        "type_short": "ExpressionValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processOperator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "token",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "nextToken",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processGroupToken",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "token",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "shouldPreferBinaryOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processNumber",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cgeneric.expressions.ExpressionElement\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "token",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toLowerAndRemoveEndNumberDecorators",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "token",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

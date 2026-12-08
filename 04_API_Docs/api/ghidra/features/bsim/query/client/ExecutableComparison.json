@@ -1,0 +1,649 @@
+{
+  "name": "ExecutableComparison",
+  "comment": "Compare an entire set of executables to each other by combining\nsignificance scores between functions.  If individual functions\ndemonstrate multiple similarities, its score contributions are not\nover counted, and the final scores are symmetric.  Scoring is efficient\nbecause it iterates over the precomputed clusters of similar functions\nin a BSim database.  The algorithm does divide and conquer based on\nclusters of similar functions, which greatly improves efficiency over\nfull quadratic comparison of all functions. This can be further bounded\nby putting a threshold on how close functions have to be to be considered\nin the same cluster and on how many functions can be in a cluster before\nignoring their score contributions.",
+  "javadoc": "Compare an entire set of executables to each other by combining\nsignificance scores between functions.  If individual functions\ndemonstrate multiple similarities, its score contributions are not\nover counted, and the final scores are symmetric.  Scoring is efficient\nbecause it iterates over the precomputed clusters of similar functions\nin a BSim database.  The algorithm does divide and conquer based on\nclusters of similar functions, which greatly improves efficiency over\nfull quadratic comparison of all functions. This can be further bounded\nby putting a threshold on how close functions have to be to be considered\nin the same cluster and on how many functions can be in a cluster before\nignoring their score contributions.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "database",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.FunctionDatabase",
+      "type_short": "FunctionDatabase",
+      "constant_value": null
+    },
+    {
+      "name": "scorer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.ExecutableScorer",
+      "type_short": "ExecutableScorer",
+      "constant_value": null
+    },
+    {
+      "name": "singleMd5",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "baseIds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.TreeSet\u003cjava.lang.Long\u003e",
+      "type_short": "TreeSet",
+      "constant_value": null
+    },
+    {
+      "name": "queriedIds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.TreeSet\u003cjava.lang.Long\u003e",
+      "type_short": "TreeSet",
+      "constant_value": null
+    },
+    {
+      "name": "vectorFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.lsh.vector.LSHVectorFactory",
+      "type_short": "LSHVectorFactory",
+      "constant_value": null
+    },
+    {
+      "name": "hitCountThreshold",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "maxHitCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "exceedCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Initialize a comparison object with an active connection and thresholds, using the matrix scorer",
+      "javadoc": "Initialize a comparison object with an active connection and thresholds, using the matrix scorer\n@param database is the active connection to a BSim database\n@param hitCountThreshold is the maximum number of functions to consider in one cluster\n@param monitor is a monitor to provide progress and cancellation checks\n@throws LSHException if the database connection is not established",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "database",
+          "type_long": "ghidra.features.bsim.query.FunctionDatabase",
+          "type_short": "FunctionDatabase",
+          "comment": "is the active connection to a BSim database"
+        },
+        {
+          "name": "hitCountThreshold",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of functions to consider in one cluster"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "is a monitor to provide progress and cancellation checks"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the database connection is not established"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Initialize a comparison object with an active connection and thresholds, using the row scorer",
+      "javadoc": "Initialize a comparison object with an active connection and thresholds, using the row scorer\n@param database is the active connection to a BSim database\n@param hitCountThreshold is the maximum number of functions to consider in one cluster\n@param md5 is the 32-character md5 string of the executable to single out for comparison\n@param cache holds the self-scores or is null if normalized scores aren\u0027t needed\n@param monitor is a monitor to provide progress and cancellation checks\n@throws LSHException if the database connection is not established",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "database",
+          "type_long": "ghidra.features.bsim.query.FunctionDatabase",
+          "type_short": "FunctionDatabase",
+          "comment": "is the active connection to a BSim database"
+        },
+        {
+          "name": "hitCountThreshold",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of functions to consider in one cluster"
+        },
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the 32-character md5 string of the executable to single out for comparison"
+        },
+        {
+          "name": "cache",
+          "type_long": "ghidra.features.bsim.query.client.ScoreCaching",
+          "type_short": "ScoreCaching",
+          "comment": "holds the self-scores or is null if normalized scores aren\u0027t needed"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "is a monitor to provide progress and cancellation checks"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the database connection is not established"
+        }
+      ]
+    },
+    {
+      "name": "getMaxHitCount",
+      "comment": "",
+      "javadoc": "@return maximum hit count seen for a cluster",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "maximum hit count seen for a cluster"
+      },
+      "throws": []
+    },
+    {
+      "name": "getExceedCount",
+      "comment": "",
+      "javadoc": "@return number of clusters that exceeded hitCountThreshold",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "number of clusters that exceeded hitCountThreshold"
+      },
+      "throws": []
+    },
+    {
+      "name": "isConfigured",
+      "comment": "",
+      "javadoc": "@return true if similarity and significance thresholds have been set",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if similarity and significance thresholds have been set"
+      },
+      "throws": []
+    },
+    {
+      "name": "pullConnectionInfo",
+      "comment": "Make sure the database has an active connection. Query for basic\ninformation and inform the scorer of settings",
+      "javadoc": "Make sure the database has an active connection. Query for basic\ninformation and inform the scorer of settings\n@return information from the database\n@throws LSHException if something is wrong with the connection",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+        "type_short": "DatabaseInformation",
+        "comment": "information from the database"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if something is wrong with the connection"
+        }
+      ]
+    },
+    {
+      "name": "lookupExecutable",
+      "comment": "Look up a full ExecutableRecord in the database given an md5",
+      "javadoc": "Look up a full ExecutableRecord in the database given an md5\n@param md5 is the md5 String\n@return the corresponding ExecutableRecord\n@throws LSHException if there are problems accessing the database\n   or the executable doesn\u0027t exist",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the md5 String"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the corresponding ExecutableRecord"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there are problems accessing the database\n   or the executable doesn\u0027t exist"
+        }
+      ]
+    },
+    {
+      "name": "pullVectorsForExe",
+      "comment": "Query for all the vector ids associated with a specific executable.\nStore them in the vectorMap",
+      "javadoc": "Query for all the vector ids associated with a specific executable.\nStore them in the vectorMap\n@param exeSpec indicates the specific executable\n@param histogram is non-null, provide a histogram of the vector ids",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "exeSpec",
+          "type_long": "ghidra.features.bsim.query.protocol.ExeSpecifier",
+          "type_short": "ExeSpecifier",
+          "comment": "indicates the specific executable"
+        },
+        {
+          "name": "histogram",
+          "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.features.bsim.query.client.ExecutableComparison.Count\u003e",
+          "type_short": "Map",
+          "comment": "is non-null, provide a histogram of the vector ids"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "pullVectorsForScoringSet",
+      "comment": "Given a set of executables established for scoring, load all\nof the associated vector ids into -vectorMap-",
+      "javadoc": "Given a set of executables established for scoring, load all\nof the associated vector ids into -vectorMap-\n@throws CancelledException if something trips the monitor",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if something trips the monitor"
+        }
+      ]
+    },
+    {
+      "name": "buildVectorQuery",
+      "comment": "Build a QueryNearestVector object for querying a single vector.\nThis currently involves building a temporary \"function\" to hold the vector",
+      "javadoc": "Build a QueryNearestVector object for querying a single vector.\nThis currently involves building a temporary \"function\" to hold the vector\n@param vector is the LSHVector to prepare the query for\n@param threshold defines how similar \"close\" vectors are\n@return the QueryNearestVector object\n@throws LSHException if (impossibly) there are problems creating the query object",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "vector",
+          "type_long": "generic.lsh.vector.LSHVector",
+          "type_short": "LSHVector",
+          "comment": "is the LSHVector to prepare the query for"
+        },
+        {
+          "name": "threshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "defines how similar \"close\" vectors are"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.protocol.QueryNearestVector",
+        "type_short": "QueryNearestVector",
+        "comment": "the QueryNearestVector object"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if (impossibly) there are problems creating the query object"
+        }
+      ]
+    },
+    {
+      "name": "buildSeedVector",
+      "comment": "Look up a single vector by id",
+      "javadoc": "Look up a single vector by id\n@param id is the Long id of the vector\n@return the matching vector result\n@throws LSHException if the vector does not exist",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.Long",
+          "type_short": "Long",
+          "comment": "is the Long id of the vector"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.VectorResult",
+        "type_short": "VectorResult",
+        "comment": "the matching vector result"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the vector does not exist"
+        }
+      ]
+    },
+    {
+      "name": "queryVectorForCluster",
+      "comment": "Pull one ID out of the workList, look-up its corresponding vector, and query for nearby vectors.\nAdd IDs of the close vectors (that have not been seen before) to the workList\nUse vectorMap to keep track of what\u0027s been seen/queried before",
+      "javadoc": "Pull one ID out of the workList, look-up its corresponding vector, and query for nearby vectors.\nAdd IDs of the close vectors (that have not been seen before) to the workList\nUse vectorMap to keep track of what\u0027s been seen/queried before\n@param workList is the current list of IDs yet to be processed for the cluster\n@param threshold defines how similar \"close\" vectors are\n@return the VectorResult of the next ID\n@throws LSHException if something goes wrong during a query",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "workList",
+          "type_long": "java.util.TreeMap\u003cjava.lang.Long,ghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "TreeMap",
+          "comment": "is the current list of IDs yet to be processed for the cluster"
+        },
+        {
+          "name": "threshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "defines how similar \"close\" vectors are"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.VectorResult",
+        "type_short": "VectorResult",
+        "comment": "the VectorResult of the next ID"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if something goes wrong during a query"
+        }
+      ]
+    },
+    {
+      "name": "buildCluster",
+      "comment": "Starting with the first vector in -vectorMap- build the cluster of vectors that are within\na given -threshold- of each other. The cluster is the \"connected\" component containing the\nfirst vector, where two vectors are \"connected\" if they are similar to each other within\nthe threshold.",
+      "javadoc": "Starting with the first vector in -vectorMap- build the cluster of vectors that are within\na given -threshold- of each other. The cluster is the \"connected\" component containing the\nfirst vector, where two vectors are \"connected\" if they are similar to each other within\nthe threshold.\n@param cluster will hold the list of vectors in the cluster\n@param simThreshold is the similarity threshold defining \"near\" or \"connected\"\n@param sigThreshold is the minimum significance for contributing score\n@return the total number of functions associated with any vector in the cluster\n@throws LSHException is something goes wrong during database queries",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cluster",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "List",
+          "comment": "will hold the list of vectors in the cluster"
+        },
+        {
+          "name": "simThreshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the similarity threshold defining \"near\" or \"connected\""
+        },
+        {
+          "name": "sigThreshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the minimum significance for contributing score"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the total number of functions associated with any vector in the cluster"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "is something goes wrong during database queries"
+        }
+      ]
+    },
+    {
+      "name": "vectorToFunctions",
+      "comment": "For each vector in a list -cluster-, query the database and populate a\ncontainer (DescriptionManager) with the functions associated with the vector.\nReturn the list of containers\nwith that vector",
+      "javadoc": "For each vector in a list -cluster-, query the database and populate a\ncontainer (DescriptionManager) with the functions associated with the vector.\nReturn the list of containers\nwith that vector\n@param cluster is the list of vectors\n@return the list of DescriptionManager containers\n@throws LSHException if anything goes wrong with queries",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cluster",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "List",
+          "comment": "is the list of vectors"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.features.bsim.query.description.DescriptionManager\u003e",
+        "type_short": "List",
+        "comment": "the list of DescriptionManager containers"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if anything goes wrong with queries"
+        }
+      ]
+    },
+    {
+      "name": "getScorer",
+      "comment": "",
+      "javadoc": "@return the ExecutableScorer to allow examination of scores",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.client.ExecutableScorer",
+        "type_short": "ExecutableScorer",
+        "comment": "the ExecutableScorer to allow examination of scores"
+      },
+      "throws": []
+    },
+    {
+      "name": "addExecutable",
+      "comment": "Register an executable to be scored",
+      "javadoc": "Register an executable to be scored\n@param md5 is the MD5 string of the executable\n@throws LSHException if the executable is not in the database",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the MD5 string of the executable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the executable is not in the database"
+        }
+      ]
+    },
+    {
+      "name": "addAllExecutables",
+      "comment": "Add all executables currently in the database to this object for comparison.",
+      "javadoc": "Add all executables currently in the database to this object for comparison.\n@param limit is the max number of executables to compare against (if greater than zero)\n@throws LSHException for problems retrieving ExecutableRecords from the database",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "limit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the max number of executables to compare against (if greater than zero)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems retrieving ExecutableRecords from the database"
+        }
+      ]
+    },
+    {
+      "name": "performScoring",
+      "comment": "Perform scoring between all registered executables.",
+      "javadoc": "Perform scoring between all registered executables.\n@throws LSHException for any connection issues during the process\n@throws CancelledException if the monitor reports cancellation",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for any connection issues during the process"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the monitor reports cancellation"
+        }
+      ]
+    },
+    {
+      "name": "resetThresholds",
+      "comment": "Remove any old scores and set new thresholds for the scorer",
+      "javadoc": "Remove any old scores and set new thresholds for the scorer\n@param simThreshold is the similarity threshold for new scores\n@param sigThreshold is the significance threshold for new scores\n@throws LSHException if there are problems saving new thresholds",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "simThreshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the similarity threshold for new scores"
+        },
+        {
+          "name": "sigThreshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the significance threshold for new scores"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there are problems saving new thresholds"
+        }
+      ]
+    },
+    {
+      "name": "fillinSelfScores",
+      "comment": "Generate any missing self-scores within the list of registered executables.",
+      "javadoc": "Generate any missing self-scores within the list of registered executables.\n@throws LSHException for problems retrieving vectors\n@throws CancelledException if the user clicks \"cancel\"",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems retrieving vectors"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user clicks \"cancel\""
+        }
+      ]
+    }
+  ]
+}

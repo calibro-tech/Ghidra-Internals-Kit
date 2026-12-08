@@ -1,0 +1,2300 @@
+{
+  "name": "Memory",
+  "comment": "Memory provides the ability to inspect and manage the memory model for a Program.\nIn addition to conventional MemoryBlocks defined within physical memory \nAddressSpaces other special purpose memory block types may be defined (e.g.,\nbyte-mapped, bit-mapped, overlays, etc.).  \n\nAll memory block manipulations require excusive access (see Program#hasExclusiveAccess())\nand all memory changes should generally be completed prior to analysis.  In particular, adding \nadditional overlay blocks to an existing overlay space that has already been analyzed should be \navoided.  Code references discovered during analysis from an overlay block will give preference \nto remaining within the corresponding overlay address space provided a block exists at the \nreferenced offset.\n\nBlock Types\n\nInitialized - a memory block which defines a memory region with specific data.  \nData may be initialized from defined FileBytes, an InputStream, or set to all \nzeros.\nUninitialized - a memory block which defines a memory region whose data is unknown.\nByte-Mapped - a memory block whose bytes are mapped to another memory region using \neither a 1:1 byte-mapping or other specified mapping scheme  (see ByteMappingScheme).\nByte read/write operations are passed-through the mapped region.\n\nBit-Mapped - a memory block whose bytes are mapped to a corresponding bit in another\nmemory region where a mapped byte has a value of 0 or 1 only.  Byte read/write operations are \npassed-through to the corresponding bit within the mapped region.\n\n\nOverlay Blocks\nAn overlay memory block provides the ability to define alternate content for a physical memory\nregion.  Any of the Block Types above may be created as an overlay block. The use of an overlay \nblock and its corresponding overlay address space can be used to reflect a different execution \ncontext.  Use of overlays during analysis has limitations that must be considered.\n\nLoaded vs. Non-Loaded\nA special purpose AddressSpace#OTHER_SPACE has been established for storing adhoc\nnon-loaded data as a memory block.  This is frequently used for storing portions of a file\nthat never actually get loaded into memory.  All blocks created using the\nAddressSpace#OTHER_SPACE must be created as an overlay memory block.  All other\nblocks based upon a memory address space, including overlays, are treated as Loaded and\nuse offsets into a physical memory space.\n\nSub-Blocks\nWhen a memory block is first created it corresponds to a single sub-block.  When\na block join operation is performed the resulting block will consist of multiple sub-blocks.\nHowever, the join operation is restricted to default block types only and does not support\nbyte/bit-mapped types.\n",
+  "javadoc": "{@link Memory} provides the ability to inspect and manage the memory model for a {@link Program}.\nIn addition to conventional {@link MemoryBlock}s defined within physical memory \n{@link AddressSpace}s other special purpose memory block types may be defined (e.g.,\nbyte-mapped, bit-mapped, overlays, etc.).  \n\u003cp\u003e\nAll memory block manipulations require excusive access (see {@link Program#hasExclusiveAccess()})\nand all memory changes should generally be completed prior to analysis.  In particular, adding \nadditional overlay blocks to an existing overlay space that has already been analyzed should be \navoided.  Code references discovered during analysis from an overlay block will give preference \nto remaining within the corresponding overlay address space provided a block exists at the \nreferenced offset.\n\u003cp\u003e\n\u003cu\u003eBlock Types\u003c/u\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cb\u003eInitialized\u003c/b\u003e - a memory block which defines a memory region with specific data.  \nData may be initialized from defined {@link FileBytes}, an {@link InputStream}, or set to all \nzeros.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eUninitialized\u003c/b\u003e - a memory block which defines a memory region whose data is unknown.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eByte-Mapped\u003c/b\u003e - a memory block whose bytes are mapped to another memory region using \neither a 1:1 byte-mapping or other specified mapping scheme  (see {@link ByteMappingScheme}).\nByte read/write operations are passed-through the mapped region.\n\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eBit-Mapped\u003c/b\u003e - a memory block whose bytes are mapped to a corresponding bit in another\nmemory region where a mapped byte has a value of 0 or 1 only.  Byte read/write operations are \npassed-through to the corresponding bit within the mapped region.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\n\u003cu\u003eOverlay Blocks\u003c/u\u003e\nAn overlay memory block provides the ability to define alternate content for a physical memory\nregion.  Any of the Block Types above may be created as an overlay block. The use of an overlay \nblock and its corresponding overlay address space can be used to reflect a different execution \ncontext.  Use of overlays during analysis has limitations that must be considered.\u003c/p\u003e\n\u003cp\u003e\n\u003cu\u003eLoaded vs. Non-Loaded\u003c/u\u003e\nA special purpose {@link AddressSpace#OTHER_SPACE} has been established for storing adhoc\nnon-loaded data as a memory block.  This is frequently used for storing portions of a file\nthat never actually get loaded into memory.  All blocks created using the\n{@link AddressSpace#OTHER_SPACE} must be created as an overlay memory block.  All other\nblocks based upon a memory address space, including overlays, are treated as Loaded and\nuse offsets into a physical memory space.\u003c/p\u003e\n\u003cp\u003e\n\u003cu\u003eSub-Blocks\u003c/u\u003e\nWhen a memory block is first created it corresponds to a single sub-block.  When\na block join operation is performed the resulting block will consist of multiple sub-blocks.\nHowever, the join operation is restricted to default block types only and does not support\nbyte/bit-mapped types.\n\u003c/p\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.address.AddressSetView"
+  ],
+  "fields": [
+    {
+      "name": "GBYTE_SHIFT_FACTOR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "30"
+    },
+    {
+      "name": "GBYTE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "1073741824"
+    },
+    {
+      "name": "MAX_BINARY_SIZE_GB",
+      "comment": "Maximum size of all memory blocks, 16-GByte (see #getAllInitializedAddressSet()).\nThis restriction is somewhat arbitrary but is established to prevent an excessive\nnumber of memory map segments which can have a negative impact on performance.",
+      "javadoc": "Maximum size of all memory blocks, 16-GByte (see {@link #getAllInitializedAddressSet()}).\nThis restriction is somewhat arbitrary but is established to prevent an excessive\nnumber of memory map segments which can have a negative impact on performance.",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "16"
+    },
+    {
+      "name": "MAX_BINARY_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "17179869184"
+    },
+    {
+      "name": "MAX_BLOCK_SIZE_GB",
+      "comment": "The current max size of a memory block.",
+      "javadoc": "The current max size of a memory block.",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "16"
+    },
+    {
+      "name": "MAX_BLOCK_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "17179869184"
+    }
+  ],
+  "methods": [
+    {
+      "name": "getProgram",
+      "comment": "the program that this memory belongs to",
+      "javadoc": "{@return the program that this memory belongs to}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLoadedAndInitializedAddressSet",
+      "comment": "the set of addresses which correspond to all the \"loaded\" memory blocks that have\ninitialized data.  This does not include initialized memory blocks that contain data from\nthe program\u0027s file header such as debug sections.",
+      "javadoc": "{@return the set of addresses which correspond to all the \"loaded\" memory blocks that have\ninitialized data.}  This does not include initialized memory blocks that contain data from\nthe program\u0027s file header such as debug sections.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllInitializedAddressSet",
+      "comment": "the set of addresses which correspond to all memory blocks that have\ninitialized data.  This includes initialized memory blocks that contain data from\nthe program\u0027s file header that are not actually in the running in memory image,\nsuch as debug sections.  Use #getLoadedAndInitializedAddressSet if you only want\nthe addressed of the loaded in memory blocks.",
+      "javadoc": "{@return the set of addresses which correspond to all memory blocks that have\ninitialized data.}  This includes initialized memory blocks that contain data from\nthe program\u0027s file header that are not actually in the running in memory image,\nsuch as debug sections.  Use {@link #getLoadedAndInitializedAddressSet} if you only want\nthe addressed of the loaded in memory blocks.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecuteSet",
+      "comment": "the set of addresses which correspond to the executable memory",
+      "javadoc": "{@return the set of addresses which correspond to the executable memory}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBigEndian",
+      "comment": "true if the memory is bigEndian, false otherwise",
+      "javadoc": "{@return true if the memory is bigEndian, false otherwise}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isExternalBlockAddress",
+      "comment": "Determine if the specified address is contained within the reserved EXTERNAL block\n(see MemoryBlock#EXTERNAL_BLOCK_NAME).  This artificial memory block has certain\nlimitations that may require associated addresses to be properly identified.  All\ndata access/referencing has the biggest exposure since the importers generally\nallocate a fixed and possibly insufficient amount of memory to corresponding data\nsymbols.  Any pointer math performed based upon an EXTERNAL block symbol address\nis likely to produce an unuseable address that may collide with unrelated symbols\nstored within the memory block (e.g., OffsetReference is one such example).",
+      "javadoc": "Determine if the specified address is contained within the reserved EXTERNAL block\n(see {@link MemoryBlock#EXTERNAL_BLOCK_NAME}).  This artificial memory block has certain\nlimitations that may require associated addresses to be properly identified.  All\ndata access/referencing has the biggest exposure since the importers generally\nallocate a fixed and possibly insufficient amount of memory to corresponding data\nsymbols.  Any pointer math performed based upon an EXTERNAL block symbol address\nis likely to produce an unuseable address that may collide with unrelated symbols\nstored within the memory block (e.g., {@link OffsetReference} is one such example).\n@param addr address\n@return true if address is contained within EXTERNAL memory block, else false.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "address"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if address is contained within EXTERNAL memory block, else false."
+      },
+      "throws": []
+    },
+    {
+      "name": "createInitializedBlock",
+      "comment": "Create an initialized memory block based upon a data InputStream and add it to \nthis Memory.\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create an initialized memory block based upon a data {@link InputStream} and add it to \nthis Memory.\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start start address of the block\n@param is source of the data used to fill the block or null for zero initialization.\n@param length the size of the block\n@param monitor task monitor\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Initialized Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a\nprevious block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws CancelledException user cancelled operation\n@throws IllegalArgumentException if invalid block name specified",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start address of the block"
+        },
+        {
+          "name": "is",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "source of the data used to fill the block or null for zero initialization."
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the size of the block"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Initialized Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a\nprevious block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "user cancelled operation"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name specified"
+        }
+      ]
+    },
+    {
+      "name": "createInitializedBlock",
+      "comment": "Create an initialized memory block initialized and add it to this Memory.  All bytes\nwill be initialized to the specified value (NOTE: use of zero as the initial value\nis encouraged for reduced storage).\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create an initialized memory block initialized and add it to this Memory.  All bytes\nwill be initialized to the specified value (NOTE: use of zero as the initial value\nis encouraged for reduced storage).\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start start of the block\n@param size block length (positive non-zero value required)\n@param initialValue initialization value for every byte in the block.\n@param monitor progress monitor, may be null.\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Initialized Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a\nprevious block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IllegalArgumentException if invalid block name specified\n@throws CancelledException user cancelled operation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start of the block"
+        },
+        {
+          "name": "size",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "block length (positive non-zero value required)"
+        },
+        {
+          "name": "initialValue",
+          "type_long": "byte",
+          "type_short": "byte",
+          "comment": "initialization value for every byte in the block."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor, may be null."
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Initialized Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name specified"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a\nprevious block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "user cancelled operation"
+        }
+      ]
+    },
+    {
+      "name": "createInitializedBlock",
+      "comment": "Create an initialized memory block using bytes from a FileBytes object.\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create an initialized memory block using bytes from a {@link FileBytes} object.\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start starting address of the block\n@param fileBytes the {@link FileBytes} object to use as the underlying source of bytes.\n@param offset the offset into the FileBytes for the first byte of this memory block.\n@param size block length (positive non-zero value required)\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Initialized Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a\nprevious block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IndexOutOfBoundsException if file bytes range specified by offset and size \nis out of bounds for the specified fileBytes.\n@throws IllegalArgumentException if invalid block name specified",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "starting address of the block"
+        },
+        {
+          "name": "fileBytes",
+          "type_long": "ghidra.program.database.mem.FileBytes",
+          "type_short": "FileBytes",
+          "comment": "the FileBytes object to use as the underlying source of bytes."
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset into the FileBytes for the first byte of this memory block."
+        },
+        {
+          "name": "size",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "block length (positive non-zero value required)"
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Initialized Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name specified"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a\nprevious block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        }
+      ]
+    },
+    {
+      "name": "createUninitializedBlock",
+      "comment": "Create an uninitialized memory block and add it to this Memory.\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create an uninitialized memory block and add it to this Memory.\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start start of the block\n@param size block length\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Uninitialized Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a\nprevious block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IllegalArgumentException if invalid block name specified",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start of the block"
+        },
+        {
+          "name": "size",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "block length"
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Uninitialized Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name specified"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a\nprevious block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        }
+      ]
+    },
+    {
+      "name": "createBitMappedBlock",
+      "comment": "Create a bit-mapped overlay memory block and add it to this Memory.  Each byte address\nwithin the resulting memory block will correspond to a single bit location within the mapped\nregion specified by .\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create a bit-mapped overlay memory block and add it to this Memory.  Each byte address\nwithin the resulting memory block will correspond to a single bit location within the mapped\nregion specified by {@code mappedAddress}.\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start start of the block\n@param mappedAddress start address in the source block for the\nbeginning of this block\n@param length block length\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Bit Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a\nprevious block\n@throws MemoryConflictException if the new block overlaps with a\nprevious block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IllegalArgumentException if invalid block name specified",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start of the block"
+        },
+        {
+          "name": "mappedAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start address in the source block for the\nbeginning of this block"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "block length"
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Bit Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a\nprevious block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name specified"
+        }
+      ]
+    },
+    {
+      "name": "createByteMappedBlock",
+      "comment": "Create a byte-mapped memory block and add it to this memory.  Each byte address\nwithin the resulting memory block will correspond to a byte within the mapped\nregion specified by .  While a 1:1 byte-mapping is the default,\na specific byte-mapping ratio may be specified.\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create a byte-mapped memory block and add it to this memory.  Each byte address\nwithin the resulting memory block will correspond to a byte within the mapped\nregion specified by {@code mappedAddress}.  While a 1:1 byte-mapping is the default,\na specific byte-mapping ratio may be specified.\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start start of the block\n@param mappedAddress start address in the source block for the\nbeginning of this block\n@param length block length\n@param byteMappingScheme byte mapping scheme (may be null for 1:1 mapping)\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Bit Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a previous block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IllegalArgumentException if invalid block name",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start of the block"
+        },
+        {
+          "name": "mappedAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start address in the source block for the\nbeginning of this block"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "block length"
+        },
+        {
+          "name": "byteMappingScheme",
+          "type_long": "ghidra.program.database.mem.ByteMappingScheme",
+          "type_short": "ByteMappingScheme",
+          "comment": "byte mapping scheme (may be null for 1:1 mapping)"
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Bit Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a previous block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name"
+        }
+      ]
+    },
+    {
+      "name": "createByteMappedBlock",
+      "comment": "Create a byte-mapped memory block and add it to this memory.  Each byte address\nwithin the resulting memory block will correspond to a byte within the mapped\nregion specified by  using a 1:1 byte-mapping.\n\nOverlay Blocks: An overlay memory block may be created in two ways:\n\nSpecifying a  address within an existing overlay address space \n( parameter is ignored), or\nSpecifying a  address within a physical memory address space and passing\n.  This use case will force the creation of a new unique overlay \naddress space.\n",
+      "javadoc": "Create a byte-mapped memory block and add it to this memory.  Each byte address\nwithin the resulting memory block will correspond to a byte within the mapped\nregion specified by {@code mappedAddress} using a 1:1 byte-mapping.\n\u003cp\u003e\nOverlay Blocks: An overlay memory block may be created in two ways:\n\u003cul\u003e\n\u003cli\u003eSpecifying a {@code start} address within an existing overlay address space \n({@code overlay} parameter is ignored), or\u003c/li\u003e\n\u003cli\u003eSpecifying a {@code start} address within a physical memory address space and passing\n{@code overlay\u003dtrue}.  This use case will force the creation of a new unique overlay \naddress space.\u003c/li\u003e\n\u003c/ul\u003e\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules)\n@param start start of the block\n@param mappedAddress start address in the source block for the\nbeginning of this block\n@param length block length\n@param overlay if true, the block will be created as an OVERLAY block.  If the {@code start}\naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified {@code start} address is an overlay address an overlay block will be created at\nthat overlay address.\n@return new Bit Memory Block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if the new block overlaps with a previous block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IllegalArgumentException if invalid block name",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start of the block"
+        },
+        {
+          "name": "mappedAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start address in the source block for the\nbeginning of this block"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "block length"
+        },
+        {
+          "name": "overlay",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the block will be created as an OVERLAY block.  If the \naddress is a non-overlay memory address a new overlay address space will be created and the \nblock will have a starting address at the same offset within the new overlay space.  If the\nspecified  address is an overlay address an overlay block will be created at\nthat overlay address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new Bit Memory Block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if the new block overlaps with a previous block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name"
+        }
+      ]
+    },
+    {
+      "name": "createBlock",
+      "comment": "Creates a MemoryBlock at the given address with the same properties\nas block, and adds it to this Memory.  Initialized Default blocks will\nhave block filled with 0\u0027s.  Method will only create physical space blocks\nand will not create an overlay block.",
+      "javadoc": "Creates a MemoryBlock at the given address with the same properties\nas block, and adds it to this Memory.  Initialized Default blocks will\nhave block filled with 0\u0027s.  Method will only create physical space blocks\nand will not create an overlay block.\n@param block source block\n@param name block name (See {@link Memory#isValidMemoryBlockName(String)} for\nnaming rules).\n@param start start of the block\n@param length the size of the new block.\n@return new block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryConflictException if block specification conflicts with an existing block\n@throws AddressOverflowException if block specification exceeds bounds of address space\n@throws IllegalArgumentException if invalid block name specifiede",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "source block"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "block name (See Memory#isValidMemoryBlockName(String) for\nnaming rules)."
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "start of the block"
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the size of the new block."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if invalid block name specifiede"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if block specification conflicts with an existing block"
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block specification exceeds bounds of address space"
+        }
+      ]
+    },
+    {
+      "name": "removeBlock",
+      "comment": "Remove the memory block.",
+      "javadoc": "Remove the memory block.\n@param block the block to be removed.\n@param monitor monitor that is used to cancel the remove operation\n@throws LockException if exclusive lock not in place (see haveLock())",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "the block to be removed."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "monitor that is used to cancel the remove operation"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        }
+      ]
+    },
+    {
+      "name": "getSize",
+      "comment": "the memory size in bytes",
+      "javadoc": "{@return the memory size in bytes}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBlock",
+      "comment": "Returns the Block which contains addr.",
+      "javadoc": "Returns the Block which contains addr.\n@param addr a valid data Address.\n@return the block containing addr; null if addr is not a valid location.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "a valid data Address."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "the block containing addr; null if addr is not a valid location."
+      },
+      "throws": []
+    },
+    {
+      "name": "getBlock",
+      "comment": "Returns the Block with the specified blockName",
+      "javadoc": "Returns the Block with the specified blockName\n@param blockName the name of the requested block\n@return the Block with the specified blockName",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "blockName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the requested block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "the Block with the specified blockName"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBlocks",
+      "comment": "an array containing all the memory blocks",
+      "javadoc": "{@return an array containing all the memory blocks}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock[]",
+        "type_short": "ghidra.program.model.mem.MemoryBlock[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "moveBlock",
+      "comment": "Move the memory block containing source address to the destination\naddress.",
+      "javadoc": "Move the memory block containing source address to the destination\naddress.\n@param block block to be moved\n@param newStartAddr new start address for block\n@param monitor task monitor so the move block can be canceled\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryBlockException if block movement is not permitted\n@throws MemoryConflictException if move would cause\nblocks to overlap.\n@throws AddressOverflowException if block movement would violate bounds of address space",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "block to be moved"
+        },
+        {
+          "name": "newStartAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "new start address for block"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor so the move block can be canceled"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryBlockException",
+          "type_short": "MemoryBlockException",
+          "comment": "if block movement is not permitted"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryConflictException",
+          "type_short": "MemoryConflictException",
+          "comment": "if move would cause\nblocks to overlap."
+        },
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": "if block movement would violate bounds of address space"
+        }
+      ]
+    },
+    {
+      "name": "split",
+      "comment": "Split a block at the given addr and create a new block\nstarting at addr.",
+      "javadoc": "Split a block at the given addr and create a new block\nstarting at addr.\n@param block block to be split into two\n@param addr address (within block) that will be the\nstart of new block\n@throws MemoryBlockException memory split not permitted\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws AddressOutOfBoundsException thrown if address is not in the block",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "block to be split into two"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "address (within block) that will be the\nstart of new block"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryBlockException",
+          "type_short": "MemoryBlockException",
+          "comment": "memory split not permitted"
+        },
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "comment": "Join the two blocks to create a single memory block.\nIMPORTANT! When done, both blockOne and blockTwo should no longer be used.",
+      "javadoc": "Join the two blocks to create a single memory block.\nIMPORTANT! When done, both blockOne and blockTwo should no longer be used.\n@param blockOne block to be combined with blockTwo\n@param blockTwo block to be combined with blockOne\n@return new block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryBlockException thrown if the blocks are\nnot contiguous in the address space,",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "blockOne",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "block to be combined with blockTwo"
+        },
+        {
+          "name": "blockTwo",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "block to be combined with blockOne"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "new block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryBlockException",
+          "type_short": "MemoryBlockException",
+          "comment": "thrown if the blocks are\nnot contiguous in the address space,"
+        }
+      ]
+    },
+    {
+      "name": "convertToInitialized",
+      "comment": "Convert an existing uninitialized block with an initialized block.",
+      "javadoc": "Convert an existing uninitialized block with an initialized block.\n@param uninitializedBlock uninitialized block to convert\n@param initialValue initial value for the bytes\n@return the converted block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryBlockException if there is no block in memory\nat the same address as block or if the block lengths are not\nthe same.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "uninitializedBlock",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "uninitialized block to convert"
+        },
+        {
+          "name": "initialValue",
+          "type_long": "byte",
+          "type_short": "byte",
+          "comment": "initial value for the bytes"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "the converted block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryBlockException",
+          "type_short": "MemoryBlockException",
+          "comment": "if there is no block in memory\nat the same address as block or if the block lengths are not\nthe same."
+        }
+      ]
+    },
+    {
+      "name": "convertToUninitialized",
+      "comment": "Convert an existing initialized block with an uninitialized block.\nBlock will discard any associated memory bytes and drop source info.",
+      "javadoc": "Convert an existing initialized block with an uninitialized block.\nBlock will discard any associated memory bytes and drop source info.\n@param initializedBlock uninitialized block to convert\n@return the converted block\n@throws LockException if exclusive lock not in place (see haveLock())\n@throws MemoryBlockException if there is no block in memory\nat the same address as block or if the block lengths are not\nthe same.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "initializedBlock",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "uninitialized block to convert"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemoryBlock",
+        "type_short": "MemoryBlock",
+        "comment": "the converted block"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryBlockException",
+          "type_short": "MemoryBlockException",
+          "comment": "if there is no block in memory\nat the same address as block or if the block lengths are not\nthe same."
+        },
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if exclusive lock not in place (see haveLock())"
+        }
+      ]
+    },
+    {
+      "name": "findBytes",
+      "comment": "Finds a sequence of contiguous bytes that match the\ngiven byte array at all bit positions where the mask contains an \"on\" bit.\nSearch is performed over loaded memory only.",
+      "javadoc": "Finds a sequence of contiguous bytes that match the\ngiven byte array at all bit positions where the mask contains an \"on\" bit.\nSearch is performed over loaded memory only.\n@param addr The beginning address in memory to search.\n@param bytes the array of bytes to search for.\n@param masks the array of masks. (One for each byte in the byte array)\n             if all bits of each byte is to be checked (ie: all mask bytes are 0xff),\n             then pass a null for masks.\n@param forward if true, search in the forward direction.\n@param monitor the monitor\n@return The address of where the first match is found. Null is returned\nif there is no match.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "The beginning address in memory to search."
+        },
+        {
+          "name": "bytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array of bytes to search for."
+        },
+        {
+          "name": "masks",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array of masks. (One for each byte in the byte array)\n             if all bits of each byte is to be checked (ie: all mask bytes are 0xff),\n             then pass a null for masks."
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, search in the forward direction."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "The address of where the first match is found. Null is returned\nif there is no match."
+      },
+      "throws": []
+    },
+    {
+      "name": "findBytes",
+      "comment": "Finds a sequence of contiguous bytes that match the\ngiven byte array at all bit positions where the mask contains an \"on\" bit.\nStarts at startAddr and ends at endAddr.\nIf forward is true, search starts at startAddr and will end if startAddr \"\" endAddr.\nIf forward is false, search starts at start addr and will end if startAddr \"\" endAddr.",
+      "javadoc": "Finds a sequence of contiguous bytes that match the\ngiven byte array at all bit positions where the mask contains an \"on\" bit.\nStarts at startAddr and ends at endAddr.\nIf forward is true, search starts at startAddr and will end if startAddr \"\u0026gt;\" endAddr.\nIf forward is false, search starts at start addr and will end if startAddr \"\u0026lt;\" endAddr.\n@param startAddr The beginning address in memory to search.\n@param endAddr The ending address in memory to search (inclusive).\n@param bytes the array of bytes to search for.\n@param masks the array of masks. (One for each byte in the byte array)\n             if all bits of each byte is to be checked (ie: all mask bytes are 0xff),\n             then pass a null for masks.\n@param forward if true, search in the forward direction.\n@param monitor the monitor\n@return The address of where the first match is found. Null is returned\nif there is no match.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "startAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "The beginning address in memory to search."
+        },
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "The ending address in memory to search (inclusive)."
+        },
+        {
+          "name": "bytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array of bytes to search for."
+        },
+        {
+          "name": "masks",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array of masks. (One for each byte in the byte array)\n             if all bits of each byte is to be checked (ie: all mask bytes are 0xff),\n             then pass a null for masks."
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, search in the forward direction."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "The address of where the first match is found. Null is returned\nif there is no match."
+      },
+      "throws": []
+    },
+    {
+      "name": "getByte",
+      "comment": "Get byte at addr.",
+      "javadoc": "Get byte at addr.\n@param addr the Address of the byte.\n@return the byte.\n@throws MemoryAccessException if the address is\nnot contained in any memory block.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the byte."
+        }
+      ],
+      "return": {
+        "type_long": "byte",
+        "type_short": "byte",
+        "comment": "the byte."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if the address is\nnot contained in any memory block."
+        }
+      ]
+    },
+    {
+      "name": "getBytes",
+      "comment": "Get dest.length number of bytes starting at the given address.",
+      "javadoc": "Get dest.length number of bytes starting at the given address.\n@param addr the starting Address.\n@param dest the byte array to populate.\n@return the number of bytes put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\n@throws MemoryAccessException if the starting address is\nnot contained in any memory block.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte array to populate."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of bytes put into dest.  May be less than\ndest.length if the requested number extends beyond available memory."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if the starting address is\nnot contained in any memory block."
+        }
+      ]
+    },
+    {
+      "name": "getBytes",
+      "comment": "Get size number of bytes starting at the given address and populates\ndest starting at dIndex.",
+      "javadoc": "Get size number of bytes starting at the given address and populates\ndest starting at dIndex.\n@param addr the starting Address.\n@param dest the byte array to populate.\n@param destIndex the offset into dest to place the bytes.\n@param size the number of bytes to get.\n@return the number of bytes put into dest.  May be less than\nsize if the requested number extends beyond initialized / available memory.\n@throws IndexOutOfBoundsException if an invalid index is specified\n@throws MemoryAccessException if the starting address is\nnot contained in any memory block or is an uninitialized location.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the byte array to populate."
+        },
+        {
+          "name": "destIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the bytes."
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to get."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of bytes put into dest.  May be less than\nsize if the requested number extends beyond initialized / available memory."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if the starting address is\nnot contained in any memory block or is an uninitialized location."
+        }
+      ]
+    },
+    {
+      "name": "getShort",
+      "comment": "Get the short at addr.",
+      "javadoc": "Get the short at addr.\n@param addr the Address where the short starts.\n@return the short.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address where the short starts."
+        }
+      ],
+      "return": {
+        "type_long": "short",
+        "type_short": "short",
+        "comment": "the short."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getShort",
+      "comment": "Get the short at addr using the specified endian order.",
+      "javadoc": "Get the short at addr using the specified endian order.\n@param addr the Address where the short starts.\n@param bigEndian true means to get the short in\nbigEndian order\n@return the short.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address where the short starts."
+        },
+        {
+          "name": "bigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to get the short in\nbigEndian order"
+        }
+      ],
+      "return": {
+        "type_long": "short",
+        "type_short": "short",
+        "comment": "the short."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getShorts",
+      "comment": "Get dest.length number of shorts starting at the given address.",
+      "javadoc": "Get dest.length number of shorts starting at the given address.\n@param addr the starting Address.\n@param dest the short array to populate.\n@return the number of shorts put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is odd, the final byte will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "short[]",
+          "type_short": "short[]",
+          "comment": "the short array to populate."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of shorts put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is odd, the final byte will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getShorts",
+      "comment": "Get dest.length number of shorts starting at the given address.",
+      "javadoc": "Get dest.length number of shorts starting at the given address.\n@param addr the starting Address.\n@param dest the short array to populate.\n@param dIndex the offset into dest to place the shorts.\n@param nElem the number of shorts to get.\n@return the number of shorts put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is odd, the final byte will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "short[]",
+          "type_short": "short[]",
+          "comment": "the short array to populate."
+        },
+        {
+          "name": "dIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the shorts."
+        },
+        {
+          "name": "nElem",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of shorts to get."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of shorts put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is odd, the final byte will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getShorts",
+      "comment": "Get dest.length number of shorts starting at the given address.",
+      "javadoc": "Get dest.length number of shorts starting at the given address.\n@param addr the starting Address.\n@param dest the short array to populate.\n@param dIndex the offset into dest to place the shorts.\n@param nElem the number of shorts to get.\n@param isBigEndian true means to get the shorts in\nbigEndian order\n@return the number of shorts put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is odd, the final byte will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "short[]",
+          "type_short": "short[]",
+          "comment": "the short array to populate."
+        },
+        {
+          "name": "dIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the shorts."
+        },
+        {
+          "name": "nElem",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of shorts to get."
+        },
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to get the shorts in\nbigEndian order"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of shorts put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is odd, the final byte will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getInt",
+      "comment": "Get the int at addr.",
+      "javadoc": "Get the int at addr.\n@param addr the Address where the int starts.\n@return the int.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address where the int starts."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the int."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getInt",
+      "comment": "Get the int at addr using the specified endian order.",
+      "javadoc": "Get the int at addr using the specified endian order.\n@param addr the Address where the int starts.\n@param bigEndian true means to get the int in\nbig endian order\n@return the int.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address where the int starts."
+        },
+        {
+          "name": "bigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to get the int in\nbig endian order"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the int."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getInts",
+      "comment": "Get dest.length number of ints starting at the given address.",
+      "javadoc": "Get dest.length number of ints starting at the given address.\n@param addr the starting Address.\n@param dest the int array to populate.\n@return the number of ints put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 4, the final byte(s) will be discarded.\n@throws MemoryAccessException if the starting address is\nnot contained in any memory block.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": "the int array to populate."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of ints put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 4, the final byte(s) will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if the starting address is\nnot contained in any memory block."
+        }
+      ]
+    },
+    {
+      "name": "getInts",
+      "comment": "Get dest.length number of ints starting at the given address.",
+      "javadoc": "Get dest.length number of ints starting at the given address.\n@param addr the starting Address.\n@param dest the int array to populate.\n@param dIndex the offset into dest to place the ints.\n@param nElem the number of ints to get.\n@return the number of ints put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 4, the final byte(s) will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": "the int array to populate."
+        },
+        {
+          "name": "dIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the ints."
+        },
+        {
+          "name": "nElem",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of ints to get."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of ints put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 4, the final byte(s) will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getInts",
+      "comment": "Get dest.length number of ints starting at the given address.",
+      "javadoc": "Get dest.length number of ints starting at the given address.\n@param addr the starting Address.\n@param dest the int array to populate.\n@param dIndex the offset into dest to place the ints.\n@param nElem the number of ints to get.\n@param isBigEndian true means to get the ints in\nbigEndian order\n@return the number of ints put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 4, the final byte(s) will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "int[]",
+          "type_short": "int[]",
+          "comment": "the int array to populate."
+        },
+        {
+          "name": "dIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the ints."
+        },
+        {
+          "name": "nElem",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of ints to get."
+        },
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to get the ints in\nbigEndian order"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of ints put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 4, the final byte(s) will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getLong",
+      "comment": "Get the long at addr.",
+      "javadoc": "Get the long at addr.\n@param addr the Address where the long starts.\n@return the long.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address where the long starts."
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the long."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getLong",
+      "comment": "Get the long at addr in the specified endian order.",
+      "javadoc": "Get the long at addr in the specified endian order.\n@param addr the Address where the long starts.\n@param bigEndian true means to get the long in\nbig endian order\n@return the long.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address where the long starts."
+        },
+        {
+          "name": "bigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to get the long in\nbig endian order"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the long."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getLongs",
+      "comment": "Get dest.length number of longs starting at the given address.",
+      "javadoc": "Get dest.length number of longs starting at the given address.\n@param addr the starting Address.\n@param dest the long array to populate.\n@return the number of longs put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 8, the final byte(s) will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": "the long array to populate."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of longs put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 8, the final byte(s) will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getLongs",
+      "comment": "Get dest.length number of longs starting at the given address.",
+      "javadoc": "Get dest.length number of longs starting at the given address.\n@param addr the starting Address.\n@param dest the long array to populate.\n@param dIndex the offset into dest to place the longs.\n@param nElem the number of longs to get.\n@return the number of longs put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 8, the final byte(s) will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": "the long array to populate."
+        },
+        {
+          "name": "dIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the longs."
+        },
+        {
+          "name": "nElem",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of longs to get."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of longs put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 8, the final byte(s) will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "getLongs",
+      "comment": "Get dest.length number of longs starting at the given address.",
+      "javadoc": "Get dest.length number of longs starting at the given address.\n@param addr the starting Address.\n@param dest the long array to populate.\n@param dIndex the offset into dest to place the longs.\n@param nElem the number of longs to get.\n@param isBigEndian true means to get the longs in\nbigEndian order\n@return the number of longs put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 8, the final byte(s) will be discarded.\n@throws MemoryAccessException if not all needed bytes are contained in initialized memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "dest",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": "the long array to populate."
+        },
+        {
+          "name": "dIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into dest to place the longs."
+        },
+        {
+          "name": "nElem",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of longs to get."
+        },
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to get the longs in\nbigEndian order"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of longs put into dest.  May be less than\ndest.length if the requested number extends beyond available memory.\nIf the number of retrievable bytes is not 0 mod 8, the final byte(s) will be discarded."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if not all needed bytes are contained in initialized memory."
+        }
+      ]
+    },
+    {
+      "name": "setByte",
+      "comment": "Write byte at addr.",
+      "javadoc": "Write byte at addr.\n@param addr the Address of the byte.\n@param value the data to write.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the byte."
+        },
+        {
+          "name": "value",
+          "type_long": "byte",
+          "type_short": "byte",
+          "comment": "the data to write."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setBytes",
+      "comment": "Write size bytes from values at addr.",
+      "javadoc": "Write size bytes from values at addr.\n@param addr the starting Address.\n@param source the bytes to write.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address."
+        },
+        {
+          "name": "source",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the bytes to write."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setBytes",
+      "comment": "Write an array of bytes.  This should copy size bytes or fail!",
+      "javadoc": "Write an array of bytes.  This should copy size bytes or fail!\n@param addr the starting Address of the bytes.\n@param source an array to get bytes from.\n@param sIndex the starting source index.\n@param size the number of bytes to fill.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting Address of the bytes."
+        },
+        {
+          "name": "source",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "an array to get bytes from."
+        },
+        {
+          "name": "sIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the starting source index."
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to fill."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setShort",
+      "comment": "Write short at addr in default endian order.",
+      "javadoc": "Write short at addr in default endian order.\n@param addr the Address of the short.\n@param value the data to write.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the short."
+        },
+        {
+          "name": "value",
+          "type_long": "short",
+          "type_short": "short",
+          "comment": "the data to write."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setShort",
+      "comment": "Write short at addr in the specified endian order.",
+      "javadoc": "Write short at addr in the specified endian order.\n@param addr the Address of the short.\n@param value the data to write.\n@param bigEndian true means to write short in\nbig endian order\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the short."
+        },
+        {
+          "name": "value",
+          "type_long": "short",
+          "type_short": "short",
+          "comment": "the data to write."
+        },
+        {
+          "name": "bigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to write short in\nbig endian order"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setInt",
+      "comment": "Write int at addr in the default endian order.",
+      "javadoc": "Write int at addr in the default endian order.\n@param addr the Address of the int.\n@param value the data to write.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the int."
+        },
+        {
+          "name": "value",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the data to write."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setInt",
+      "comment": "Write int at addr in the specified endian order.",
+      "javadoc": "Write int at addr in the specified endian order.\n@param addr the Address of the int.\n@param bigEndian true means to write the short in\nbigEndian order\n@param value the data to write.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the int."
+        },
+        {
+          "name": "value",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the data to write."
+        },
+        {
+          "name": "bigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to write the short in\nbigEndian order"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setLong",
+      "comment": "Write long at addr in the default endian order.",
+      "javadoc": "Write long at addr in the default endian order.\n@param addr the Address of the long.\n@param value the data to write.\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the long."
+        },
+        {
+          "name": "value",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the data to write."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "setLong",
+      "comment": "Write long at addr in the specified endian order.",
+      "javadoc": "Write long at addr in the specified endian order.\n@param addr the Address of the long.\n@param value the data to write.\n@param bigEndian true means to write the long in\nbigEndian order\n@throws MemoryAccessException if writing is not allowed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the Address of the long."
+        },
+        {
+          "name": "value",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the data to write."
+        },
+        {
+          "name": "bigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to write the long in\nbigEndian order"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "if writing is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "createFileBytes",
+      "comment": "Stores a sequence of bytes into the program.  Typically, this method is used by importers\nto store the original raw program bytes.",
+      "javadoc": "Stores a sequence of bytes into the program.  Typically, this method is used by importers\nto store the original raw program bytes.\n@param filename the name of the file from where the bytes originated\n@param offset the offset into the file for the first byte in the input stream.\n@param size the number of bytes to store from the input stream.\n@param is the input stream that will supply the bytes to store in the program.\nCaller is responsible for closing input stream upon return.\n@param monitor task monitor\n@return a FileBytes that was created to access the bytes.\n@throws IOException if there was an IOException saving the bytes to the program database.\n@throws CancelledException if the user cancelled this operation. Note: the database will\nbe stable, but the buffers may contain 0s instead of the actual bytes.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the file from where the bytes originated"
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset into the file for the first byte in the input stream."
+        },
+        {
+          "name": "size",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the number of bytes to store from the input stream."
+        },
+        {
+          "name": "is",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": "the input stream that will supply the bytes to store in the program.\nCaller is responsible for closing input stream upon return."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.mem.FileBytes",
+        "type_short": "FileBytes",
+        "comment": "a FileBytes that was created to access the bytes."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an IOException saving the bytes to the program database."
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled this operation. Note: the database will\nbe stable, but the buffers may contain 0s instead of the actual bytes."
+        }
+      ]
+    },
+    {
+      "name": "getAllFileBytes",
+      "comment": "Returns a list of all the stored original file bytes objects",
+      "javadoc": "Returns a list of all the stored original file bytes objects\n@return a list of all the stored original file bytes objects",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.database.mem.FileBytes\u003e",
+        "type_short": "List",
+        "comment": "a list of all the stored original file bytes objects"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteFileBytes",
+      "comment": "Deletes a stored sequence of file bytes.  The file bytes can only be deleted if there\nare no memory block references to the file bytes.",
+      "javadoc": "Deletes a stored sequence of file bytes.  The file bytes can only be deleted if there\nare no memory block references to the file bytes.\n@param fileBytes the FileBytes for the file bytes to be deleted.\n@return true if the FileBytes was deleted.  If any memory blocks are referenced by this \nFileBytes or it is invalid then it will not be deleted and false will be returned.\n@throws IOException if there was an error updating the database.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fileBytes",
+          "type_long": "ghidra.program.database.mem.FileBytes",
+          "type_short": "FileBytes",
+          "comment": "the FileBytes for the file bytes to be deleted."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the FileBytes was deleted.  If any memory blocks are referenced by this \nFileBytes or it is invalid then it will not be deleted and false will be returned."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there was an error updating the database."
+        }
+      ]
+    },
+    {
+      "name": "getAddressSourceInfo",
+      "comment": "Returns information (AddressSourceInfo) about the byte source at the given address.",
+      "javadoc": "Returns information ({@link AddressSourceInfo}) about the byte source at the given address.\n@param address the address to query. Returns null if the address is not in memory.\n@return information ({@link AddressSourceInfo}) about the byte source at the given address or\nnull if the address is not in memory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address to query. Returns null if the address is not in memory."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.mem.AddressSourceInfo",
+        "type_short": "AddressSourceInfo",
+        "comment": "information (AddressSourceInfo) about the byte source at the given address or\nnull if the address is not in memory."
+      },
+      "throws": []
+    },
+    {
+      "name": "isValidMemoryBlockName",
+      "comment": "Validate the given block name: cannot be null, cannot be an empty string, \ncannot contain control characters (ASCII 0..0x19).\n\nNOTE: When producing an overlay memory space which corresponds to a block, the space\nname will be modified to be consistent with address space name restrictions\nand to ensure uniqueness.",
+      "javadoc": "Validate the given block name: cannot be null, cannot be an empty string, \ncannot contain control characters (ASCII 0..0x19).\n\u003cBR\u003e\nNOTE: When producing an overlay memory space which corresponds to a block, the space\nname will be modified to be consistent with address space name restrictions\nand to ensure uniqueness.\n@param name memory block name\n@return true if name is valid else false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "memory block name"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if name is valid else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "locateAddressesForFileOffset",
+      "comment": "Gets a List of Address that correspond to the given file offset.",
+      "javadoc": "Gets a {@link List} of {@link Address addresses} that correspond to the given file offset.\n@param fileOffset the file offset that will be used to locate the corresponding memory \n  addresses\n@return a {@link List} of {@link Address}es that are associated with the provided file offset",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fileOffset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the file offset that will be used to locate the corresponding memory \n  addresses"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.address.Address\u003e",
+        "type_short": "List",
+        "comment": "a List of Addresses that are associated with the provided file offset"
+      },
+      "throws": []
+    },
+    {
+      "name": "locateAddressesForFileBytesOffset",
+      "comment": "Gets a list of addresses where the byte at the given offset\nfrom the given FileBytes was loaded into memory.",
+      "javadoc": "Gets a list of addresses where the byte at the given offset\nfrom the given FileBytes was loaded into memory.\n@param offset the file offset in the given FileBytes of the byte that is to be \nlocated in memory\n@param fileBytes the FileBytesobject whose byte is to be located in memory\n@return a list of addresses that are associated with the given\nFileBytes and offset",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fileBytes",
+          "type_long": "ghidra.program.database.mem.FileBytes",
+          "type_short": "FileBytes",
+          "comment": "the FileBytesobject whose byte is to be located in memory"
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the file offset in the given FileBytes of the byte that is to be \nlocated in memory"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.address.Address\u003e",
+        "type_short": "List",
+        "comment": "a list of addresses that are associated with the given\nFileBytes and offset"
+      },
+      "throws": []
+    }
+  ]
+}

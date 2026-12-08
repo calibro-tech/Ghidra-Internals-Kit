@@ -1,0 +1,1181 @@
+{
+  "name": "PcodeArithmetic",
+  "comment": "An interface that defines arithmetic p-code operations on values of type .\n\nSee BytesPcodeArithmetic for the typical pattern when implementing an arithmetic. There\nare generally two cases: 1) Where endianness matters, 2) Where endianness does not matter. The\nfirst is typical. The implementation should be an Enum with two constants, one for the\nbig endian implementation, and one for the little endian implementation. The class should also\nprovide static methods:  for getting the correct one based\non endianness, and  for getting the correct one given a\nlanguage. If endianness does not matter, then the implementation should follow a singleton\npattern. See notes on #getEndian() for the endian-agnostic case.",
+  "javadoc": "An interface that defines arithmetic p-code operations on values of type {@code T}.\n\u003cp\u003e\nSee {@link BytesPcodeArithmetic} for the typical pattern when implementing an arithmetic. There\nare generally two cases: 1) Where endianness matters, 2) Where endianness does not matter. The\nfirst is typical. The implementation should be an {@link Enum} with two constants, one for the\nbig endian implementation, and one for the little endian implementation. The class should also\nprovide static methods: {@code forEndian(boolean isBigEndian)} for getting the correct one based\non endianness, and {@code forLanguage(Language language)} for getting the correct one given a\nlanguage. If endianness does not matter, then the implementation should follow a singleton\npattern. See notes on {@link #getEndian()} for the endian-agnostic case.\n@param \u003cT\u003e the type of values operated on",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [
+    {
+      "name": "SIZEOF_SIZEOF",
+      "comment": "The number of bytes needed to encode the size (in bytes) of any value",
+      "javadoc": "The number of bytes needed to encode the size (in bytes) of any value",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "8"
+    }
+  ],
+  "methods": [
+    {
+      "name": "getDomain",
+      "comment": "Get the type of values over which this arithmetic operates.",
+      "javadoc": "Get the type of values over which this arithmetic operates.\n@return the domain",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cT\u003e",
+        "type_short": "Class",
+        "comment": "the domain"
+      },
+      "throws": []
+    },
+    {
+      "name": "getEndian",
+      "comment": "Get the endianness of this arithmetic\n\nOften T is a byte array, or at least represents one abstractly. Ideally, it is an array where\neach element is an abstraction of a byte. If that is the case, then the arithmetic likely has\nto interpret those bytes as integral values according to an endianness. This should return\nthat endianness.\n\nIf the abstraction has no notion of endianness, return null. In that case, the both\n#fromConst(BigInteger, int, boolean) and #fromConst(long, int) must be\noverridden. Furthermore, unless #toConcrete(Object, Purpose) is guaranteed to throw\nan exception, then #toBigInteger(Object, Purpose) and\n#toLong(Object, Purpose) must also be overridden.",
+      "javadoc": "Get the endianness of this arithmetic\n\u003cp\u003e\nOften T is a byte array, or at least represents one abstractly. Ideally, it is an array where\neach element is an abstraction of a byte. If that is the case, then the arithmetic likely has\nto interpret those bytes as integral values according to an endianness. This should return\nthat endianness.\n\u003cp\u003e\nIf the abstraction has no notion of endianness, return null. In that case, the both\n{@link #fromConst(BigInteger, int, boolean)} and {@link #fromConst(long, int)} must be\noverridden. Furthermore, unless {@link #toConcrete(Object, Purpose)} is guaranteed to throw\nan exception, then {@link #toBigInteger(Object, Purpose)} and\n{@link #toLong(Object, Purpose)} must also be overridden.\n@return the endianness or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Endian",
+        "type_short": "Endian",
+        "comment": "the endianness or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "unaryOp",
+      "comment": "Apply a unary operator to the given input\n\nNote the sizes of variables are given, because values don\u0027t necessarily have an intrinsic\nsize. For example, a BigInteger may have a minimum encoding size, but that does not\nnecessarily reflect the size of the variable from which is was read.",
+      "javadoc": "Apply a unary operator to the given input\n\u003cp\u003e\nNote the sizes of variables are given, because values don\u0027t necessarily have an intrinsic\nsize. For example, a {@link BigInteger} may have a minimum encoding size, but that does not\nnecessarily reflect the size of the variable from which is was read.\n@implNote {@link OpBehaviorFactory#getOpBehavior(int)} for the given opcode is guaranteed to\n          return a derivative of {@link UnaryOpBehavior}.\n@param opcode the p-code opcode\n@param sizeout the size (in bytes) of the output variable\n@param sizein1 the size (in bytes) of the input variable\n@param in1 the input value\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "opcode",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the p-code opcode"
+        },
+        {
+          "name": "sizeout",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the output variable"
+        },
+        {
+          "name": "sizein1",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the input variable"
+        },
+        {
+          "name": "in1",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the input value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "unaryOp",
+      "comment": "Apply a unary operator to the given input\n\nThis provides the full p-code op, allowing deeper inspection of the code. For example, an\narithmetic may wish to distinguish immediate (constant) values from variables. By default,\nthis unpacks the details and defers to #unaryOp(int, int, int, Object).",
+      "javadoc": "Apply a unary operator to the given input\n\u003cp\u003e\nThis provides the full p-code op, allowing deeper inspection of the code. For example, an\narithmetic may wish to distinguish immediate (constant) values from variables. By default,\nthis unpacks the details and defers to {@link #unaryOp(int, int, int, Object)}.\n@implNote {@link OpBehaviorFactory#getOpBehavior(int)} for the given opcode is guaranteed to\n          return a derivative of {@link UnaryOpBehavior}.\n@param op the operation\n@param in1 the input value\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the operation"
+        },
+        {
+          "name": "in1",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the input value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "binaryOp",
+      "comment": "Apply a binary operator to the given inputs\n\nNote the sizes of variables are given, because values don\u0027t necessarily have an intrinsic\nsize. For example, a BigInteger may have a minimum encoding size, but that does not\nnecessarily reflect the size of the variable from which is was read.",
+      "javadoc": "Apply a binary operator to the given inputs\n\u003cp\u003e\nNote the sizes of variables are given, because values don\u0027t necessarily have an intrinsic\nsize. For example, a {@link BigInteger} may have a minimum encoding size, but that does not\nnecessarily reflect the size of the variable from which is was read.\n@implNote {@link OpBehaviorFactory#getOpBehavior(int)} for the given opcode is guaranteed to\n          return a derivative of {@link BinaryOpBehavior}.\n@param opcode the operation\u0027s opcode. See {@link PcodeOp}.\n@param sizeout the size (in bytes) of the output variable\n@param sizein1 the size (in bytes) of the first (left) input variable\n@param in1 the first (left) input value\n@param sizein2 the size (in bytes) of the second (right) input variable\n@param in2 the second (right) input value\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "opcode",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the operation\u0027s opcode. See PcodeOp."
+        },
+        {
+          "name": "sizeout",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the output variable"
+        },
+        {
+          "name": "sizein1",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the first (left) input variable"
+        },
+        {
+          "name": "in1",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the first (left) input value"
+        },
+        {
+          "name": "sizein2",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the second (right) input variable"
+        },
+        {
+          "name": "in2",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the second (right) input value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "binaryOp",
+      "comment": "Apply a binary operator to the given input\n\nThis provides the full p-code op, allowing deeper inspection of the code. For example, an\narithmetic may wish to distinguish immediate (constant) values from variables. By default,\nthis unpacks the details and defers to #binaryOp(int, int, int, Object, int, Object).",
+      "javadoc": "Apply a binary operator to the given input\n\u003cp\u003e\nThis provides the full p-code op, allowing deeper inspection of the code. For example, an\narithmetic may wish to distinguish immediate (constant) values from variables. By default,\nthis unpacks the details and defers to {@link #binaryOp(int, int, int, Object, int, Object)}.\n@implNote {@link OpBehaviorFactory#getOpBehavior(int)} for the given opcode is guaranteed to\n          return a derivative of {@link BinaryOpBehavior}.\n@param op the operation\n@param in1 the first (left) input value\n@param in2 the second (right) input value\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the operation"
+        },
+        {
+          "name": "in1",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the first (left) input value"
+        },
+        {
+          "name": "in2",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the second (right) input value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "ptrAdd",
+      "comment": "Apply the PcodeOp#PTRADD operator to the given inputs\n\nThe \"pointer add\" op takes three operands: base, index, size; and is used as a more compact\nrepresentation of array index address computation. The  operand must be constant.\nSuppose  is an array whose elements are  bytes each, and the address\nof its first element is . The decompiler would likely render the\nPcodeOp#PTRADD op as . An equivalent SLEIGH expression is\n.\n\nNOTE: This op is always a result of decompiler simplification, not low p-code generation, and\nso are not ordinarily used by a PcodeExecutor.",
+      "javadoc": "Apply the {@link PcodeOp#PTRADD} operator to the given inputs\n\u003cp\u003e\nThe \"pointer add\" op takes three operands: base, index, size; and is used as a more compact\nrepresentation of array index address computation. The {@code size} operand must be constant.\nSuppose {@code arr} is an array whose elements are {@code size} bytes each, and the address\nof its first element is {@code base}. The decompiler would likely render the\n{@link PcodeOp#PTRADD} op as {@code \u0026arr[index]}. An equivalent SLEIGH expression is\n{@code base + index*size}.\n\u003cp\u003e\nNOTE: This op is always a result of decompiler simplification, not low p-code generation, and\nso are not ordinarily used by a {@link PcodeExecutor}.\n@param sizeout the size (in bytes) of the output variable\n@param sizeinBase the size (in bytes) of the variable used for the array\u0027s base address\n@param inBase the value used as the array\u0027s base address\n@param sizeinIndex the size (in bytes) of the variable used for the index\n@param inIndex the value used as the index\n@param inSize the size of each array element in bytes\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sizeout",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the output variable"
+        },
+        {
+          "name": "sizeinBase",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable used for the array\u0027s base address"
+        },
+        {
+          "name": "inBase",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the array\u0027s base address"
+        },
+        {
+          "name": "sizeinIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable used for the index"
+        },
+        {
+          "name": "inIndex",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the index"
+        },
+        {
+          "name": "inSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of each array element in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "ptrSub",
+      "comment": "Apply the PcodeOp#PTRSUB operator to the given inputs\n\nThe \"pointer subfield\" op takes two operands: base, offset; and is used as a more specific\nrepresentation of structure field address computation. Its behavior is exactly equivalent to\nPcodeOp#INT_ADD. Suppose  is a structure pointer with a field \nlocated  bytes into the structure, and  has the value .\nThe decompiler would likely render the PcodeOp#PTRSUB op as . An\nequivalent SLEIGH expression is .\n\nNOTE: This op is always a result of decompiler simplification, not low p-code generation, and\nso are not ordinarily used by a PcodeExecutor.",
+      "javadoc": "Apply the {@link PcodeOp#PTRSUB} operator to the given inputs\n\u003cp\u003e\nThe \"pointer subfield\" op takes two operands: base, offset; and is used as a more specific\nrepresentation of structure field address computation. Its behavior is exactly equivalent to\n{@link PcodeOp#INT_ADD}. Suppose {@code st} is a structure pointer with a field {@code f}\nlocated {@code inOffset} bytes into the structure, and {@code st} has the value {@code base}.\nThe decompiler would likely render the {@link PcodeOp#PTRSUB} op as {@code \u0026st-\u003ef}. An\nequivalent SLEIGH expression is {@code base + offset}.\n\u003cp\u003e\nNOTE: This op is always a result of decompiler simplification, not low p-code generation, and\nso are not ordinarily used by a {@link PcodeExecutor}.\n@param sizeout the size (in bytes) of the output variable\n@param sizeinBase the size (in bytes) of the variable used for the structure\u0027s base address\n@param inBase the value used as the structure\u0027s base address\n@param sizeinOffset the size (in bytes) of the variable used for the offset\n@param inOffset the value used as the offset\n@return the output value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sizeout",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the output variable"
+        },
+        {
+          "name": "sizeinBase",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable used for the structure\u0027s base address"
+        },
+        {
+          "name": "inBase",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the structure\u0027s base address"
+        },
+        {
+          "name": "sizeinOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable used for the offset"
+        },
+        {
+          "name": "inOffset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the offset"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "modBeforeStore",
+      "comment": "Apply any modifications before a value is stored\n\nThis implements any abstractions associated with PcodeOp#STORE. This is called on the\noffset and the value before the value is actually stored into the state. NOTE: STORE\nops always quantize the offset.",
+      "javadoc": "Apply any modifications before a value is stored\n\u003cp\u003e\nThis implements any abstractions associated with {@link PcodeOp#STORE}. This is called on the\noffset and the value before the value is actually stored into the state. \u003cb\u003eNOTE:\u003c/b\u003e STORE\nops always quantize the offset.\n@param sizeinOffset the size (in bytes) of the variable used for indirection\n@param space the address space\n@param inOffset the value used as the address (or offset)\n@param sizeinValue the size (in bytes) of the variable to store and of the output variable\n@param inValue the value to store\n@return the modified value to store",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sizeinOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable used for indirection"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        },
+        {
+          "name": "inOffset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the address (or offset)"
+        },
+        {
+          "name": "sizeinValue",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable to store and of the output variable"
+        },
+        {
+          "name": "inValue",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value to store"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the modified value to store"
+      },
+      "throws": []
+    },
+    {
+      "name": "modBeforeStore",
+      "comment": "Apply any modifications before a value is stored\n\nThis provides the full p-code op, allowing deeper inspection of the code. NOTE: STORE\nops always quantize the offset.",
+      "javadoc": "Apply any modifications before a value is stored\n\u003cp\u003e\nThis provides the full p-code op, allowing deeper inspection of the code. \u003cb\u003eNOTE:\u003c/b\u003e STORE\nops always quantize the offset.\n@param op the operation\n@param space the address space\n@param inOffset the value used as the offset\n@param inValue the value to store\n@return the modified value to store",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the operation"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        },
+        {
+          "name": "inOffset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the offset"
+        },
+        {
+          "name": "inValue",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value to store"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the modified value to store"
+      },
+      "throws": []
+    },
+    {
+      "name": "modAfterLoad",
+      "comment": "Apply any modifications after a value is loaded\n\nThis implements any abstractions associated with PcodeOp#LOAD. This is called on the\naddress/offset and the value after the value is actually loaded from the state. NOTE:\nLOAD ops always quantize the offset.",
+      "javadoc": "Apply any modifications after a value is loaded\n\u003cp\u003e\nThis implements any abstractions associated with {@link PcodeOp#LOAD}. This is called on the\naddress/offset and the value after the value is actually loaded from the state. \u003cb\u003eNOTE:\u003c/b\u003e\nLOAD ops always quantize the offset.\n@param sizeinOffset the size (in bytes) of the variable used for indirection\n@param space the address space\n@param inOffset the value used as the offset\n@param sizeinValue the size (in bytes) of the variable loaded and of the output variable\n@param inValue the value loaded\n@return the modified value loaded",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sizeinOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable used for indirection"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        },
+        {
+          "name": "inOffset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the offset"
+        },
+        {
+          "name": "sizeinValue",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable loaded and of the output variable"
+        },
+        {
+          "name": "inValue",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value loaded"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the modified value loaded"
+      },
+      "throws": []
+    },
+    {
+      "name": "modAfterLoad",
+      "comment": "Apply any modifications after a value is loaded\n\nThis provides the full p-code op, allowing deeper inspection of the code. NOTE: LOAD\nops always quantize the offset.",
+      "javadoc": "Apply any modifications after a value is loaded\n\u003cp\u003e\nThis provides the full p-code op, allowing deeper inspection of the code. \u003cb\u003eNOTE:\u003c/b\u003e LOAD\nops always quantize the offset.\n@param op the operation\n@param space the address space\n@param inOffset the value used as the offset\n@param inValue the value loaded\n@return the modified value loaded",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the operation"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        },
+        {
+          "name": "inOffset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value used as the offset"
+        },
+        {
+          "name": "inValue",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value loaded"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the modified value loaded"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert the given constant concrete value to type  having the same size.",
+      "javadoc": "Convert the given constant concrete value to type {@code T} having the same size.\n@param value the constant value\n@return the value as a {@code T}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the constant value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value as a "
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert a  to , with unsigned extension",
+      "javadoc": "Convert a {@code byte} to {@code T}, with unsigned extension\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "byte",
+          "type_short": "byte",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConstSigned",
+      "comment": "Convert a  to , with signed extension",
+      "javadoc": "Convert a {@code byte} to {@code T}, with signed extension\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "byte",
+          "type_short": "byte",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert a  to , with unsigned extension",
+      "javadoc": "Convert a {@code short} to {@code T}, with unsigned extension\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "short",
+          "type_short": "short",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConstSigned",
+      "comment": "Convert a  to , with signed extension",
+      "javadoc": "Convert a {@code short} to {@code T}, with signed extension\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "short",
+          "type_short": "short",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert an  to , with unsigned extension",
+      "javadoc": "Convert an {@code int} to {@code T}, with unsigned extension\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConstSigned",
+      "comment": "Convert an  to , with signed extension",
+      "javadoc": "Convert an {@code int} to {@code T}, with signed extension\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert the given constant concrete value to type  having the given size, with\nunsigned extension.\n\nNote that the size may not be applicable to . It is given to ensure the value can be\nheld in a variable of that size when passed to downstream operators or stored in the executor\nstate.",
+      "javadoc": "Convert the given constant concrete value to type {@code T} having the given size, with\nunsigned extension.\n\u003cp\u003e\nNote that the size may not be applicable to {@code T}. It is given to ensure the value can be\nheld in a variable of that size when passed to downstream operators or stored in the executor\nstate.\n@param value the constant value\n@param size the size (in bytes) of the variable into which the value is to be stored\n@return the value as a {@code T}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable into which the value is to be stored"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value as a "
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConstSigned",
+      "comment": "Convert the given constant concrete value to type  having the given size, with\nsigned extension.\n\nNote that the size may not be applicable to . It is given to ensure the value can be\nheld in a variable of that size when passed to downstream operators or stored in the executor\nstate.",
+      "javadoc": "Convert the given constant concrete value to type {@code T} having the given size, with\nsigned extension.\n\u003cp\u003e\nNote that the size may not be applicable to {@code T}. It is given to ensure the value can be\nheld in a variable of that size when passed to downstream operators or stored in the executor\nstate.\n@param value the constant value\n@param size the size (in bytes) of the variable into which the value is to be stored\n@return the value as a {@code T}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable into which the value is to be stored"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value as a "
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert a  to \n\nIf size is not , bytes are truncated or padded with 0s, according to\nmachine endianness.",
+      "javadoc": "Convert a {@code float} to {@code T}\n\u003cp\u003e\nIf size is not {@value Float#BYTES}, bytes are truncated or padded with 0s, according to\nmachine endianness.\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "float",
+          "type_short": "float",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert a  to \n\nIf size is not , bytes are truncated or padded with 0s, according to\nmachine endianness.",
+      "javadoc": "Convert a {@code double} to {@code T}\n\u003cp\u003e\nIf size is not {@value Double#BYTES}, bytes are truncated or padded with 0s, according to\nmachine endianness.\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert a  to \n\n is represented as 1, and  as 0, zero extended to the given size.",
+      "javadoc": "Convert a {@code boolean} to {@code T}\n\u003cp\u003e\n{@code true} is represented as 1, and {@code false} as 0, zero extended to the given size.\n@param value the constant value\n@param size the size in bytes\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert the given constant concrete value to type  having the given size, using\nsigned extension.\n\nNote that the size may not be applicable to . It is given to ensure the value can be\nheld in a variable of that size when passed to downstream operators or stored in the executor\nstate.",
+      "javadoc": "Convert the given constant concrete value to type {@code T} having the given size, using\nsigned extension.\n\u003cp\u003e\nNote that the size may not be applicable to {@code T}. It is given to ensure the value can be\nheld in a variable of that size when passed to downstream operators or stored in the executor\nstate.\n@param value the constant value\n@param size the size (in bytes) of the variable into which the value is to be stored\n@param isContextreg true to indicate the value is from the disassembly context register. If\n           {@code T} represents bytes, and the value is the contextreg, then the bytes are in\n           big endian, no matter the machine language\u0027s endianness.\n@return the value as a {@code T}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "java.math.BigInteger",
+          "type_short": "BigInteger",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable into which the value is to be stored"
+        },
+        {
+          "name": "isContextreg",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to indicate the value is from the disassembly context register. If\n            represents bytes, and the value is the contextreg, then the bytes are in\n           big endian, no matter the machine language\u0027s endianness."
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value as a "
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert the given constant concrete register value to type , using unsigned\nextension",
+      "javadoc": "Convert the given constant concrete register value to type {@code T}, using unsigned\nextension\n@param value the register value\n@return the value as a {@code T}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the register value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value as a "
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert the given constant concrete value to type  having the given size, using\nsigned extension.\n\nThe value is assumed not to be for the disassembly context register.",
+      "javadoc": "Convert the given constant concrete value to type {@code T} having the given size, using\nsigned extension.\n\u003cp\u003e\nThe value is assumed \u003cem\u003enot\u003c/em\u003e to be for the disassembly context register.\n@see #fromConst(BigInteger, int, boolean)\n@param value the constant value\n@param size the size (in bytes) of the variable into which the value is to be stored\n@return the value as a {@code T}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "java.math.BigInteger",
+          "type_short": "BigInteger",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes) of the variable into which the value is to be stored"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value as a "
+      },
+      "throws": []
+    },
+    {
+      "name": "fromConst",
+      "comment": "Convert the given concrete address to type , using unsigned extension.\n\nThe value will have the pointer size of the address\u0027 space. Other than deriving that size,\nthe returned value has nothing to do with the address space.",
+      "javadoc": "Convert the given concrete address to type {@code T}, using unsigned extension.\n\u003cp\u003e\nThe value will have the pointer size of the address\u0027 space. Other than deriving that size,\nthe returned value has nothing to do with the address space.\n@param address the address\n@return the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toConcrete",
+      "comment": "Convert, if possible, the given abstract value to a concrete byte array",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete byte array\n@param value the abstract value\n@param purpose the purpose for which the emulator needs a concrete value\n@return the array\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the purpose for which the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "isTrue",
+      "comment": "Convert, if possible, the given abstract condition to a concrete boolean value",
+      "javadoc": "Convert, if possible, the given abstract condition to a concrete boolean value\n@param cond the abstract condition\n@param purpose probably {@link Purpose#CONDITION}\n@return the boolean value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cond",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract condition"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "probably Purpose#CONDITION"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "the boolean value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toRegisterValue",
+      "comment": "Convert, if possible, the given abstract value to a concrete register value",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete register value\n@param register the register\n@param value the abstract value\n@param purpose the reason why the emulator needs a concrete value\n@return the concrete value\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "register",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": "the register"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": "the concrete value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toBigInteger",
+      "comment": "Convert, if possible, the given abstract value to a concrete big integer\n\nIf the conversion is not possible, throw an exception.",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete big integer\n\u003cp\u003e\nIf the conversion is not possible, throw an exception.\n@param value the abstract value\n@param purpose the reason why the emulator needs a concrete value\n@return the concrete value\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "java.math.BigInteger",
+        "type_short": "BigInteger",
+        "comment": "the concrete value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toLong",
+      "comment": "Convert, if possible, the given abstract value to a concrete long, using unsigned extension.\n\nIf the conversion is not possible, throw an exception.",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete long, using unsigned extension.\n\u003cp\u003e\nIf the conversion is not possible, throw an exception.\n@param value the abstract value\n@param purpose the reason why the emulator needs a concrete value\n@return the concrete value\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the concrete value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toLongSigned",
+      "comment": "Convert, if possible, the given abstract value to a concrete long, using signed extension.\n\nIf the conversion is not possible, throw an exception.",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete long, using signed extension.\n\u003cp\u003e\nIf the conversion is not possible, throw an exception.\n@param value the abstract value\n@param purpose the reason why the emulator needs a concrete value\n@return the concrete value\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the concrete value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toFloat",
+      "comment": "Convert, if possible, the given abstract value to a concrete float\n\nIf value does not have size , it is truncated or padded, according to\nmachine endianness, before the raw bits are converted to a float.",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete float\n\u003cp\u003e\nIf value does not have size {@value Float#BYTES}, it is truncated or padded, according to\nmachine endianness, before the raw bits are converted to a float.\n@param value the abstract value\n@param purpose the reason why the emulator needs a concrete value\n@return the concrete value\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "float",
+        "type_short": "float",
+        "comment": "the concrete value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toDouble",
+      "comment": "Convert, if possible, the given abstract value to a concrete double\n\nIf value does not have size , it is truncated or padded, according to\nmachine endianness, before the raw bits are converted to a double.",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete double\n\u003cp\u003e\nIf value does not have size {@value Double#BYTES}, it is truncated or padded, according to\nmachine endianness, before the raw bits are converted to a double.\n@param value the abstract value\n@param purpose the reason why the emulator needs a concrete value\n@return the concrete value\n@throws ConcretionError if the value cannot be made concrete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "double",
+        "type_short": "double",
+        "comment": "the concrete value"
+      },
+      "throws": []
+    },
+    {
+      "name": "toAddress",
+      "comment": "Convert, if possible, the given abstract value to a concrete address in the given space",
+      "javadoc": "Convert, if possible, the given abstract value to a concrete address in the given space\n@param value the abstract value\n@param space the destination address space\n@param purpose the reason why the emulator needs a concrete value\n@return the address",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the destination address space"
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": "the reason why the emulator needs a concrete value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address"
+      },
+      "throws": []
+    },
+    {
+      "name": "sizeOf",
+      "comment": "Get the size in bytes, if possible, of the given abstract value\n\nIf the abstract value does not conceptually have a size, throw an exception.",
+      "javadoc": "Get the size in bytes, if possible, of the given abstract value\n\u003cp\u003e\nIf the abstract value does not conceptually have a size, throw an exception.\n@param value the abstract value\n@return the size in bytes",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the size in bytes"
+      },
+      "throws": []
+    },
+    {
+      "name": "sizeOfAbstract",
+      "comment": "Get the size in bytes, if possible, of the given abstract value, as an abstract value\n\nThe returned size should have a size of #SIZEOF_SIZEOF.",
+      "javadoc": "Get the size in bytes, if possible, of the given abstract value, as an abstract value\n\u003cp\u003e\nThe returned size should have a size of {@link #SIZEOF_SIZEOF}.\n@param value the abstract value\n@return the size in bytes, as an abstract value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the abstract value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the size in bytes, as an abstract value"
+      },
+      "throws": []
+    }
+  ]
+}

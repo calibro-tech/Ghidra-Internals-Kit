@@ -1,0 +1,165 @@
+{
+  "name": "TaintPieceHandler",
+  "comment": "The piece handler for TaintVec\n\n\nThis contains the logic for integrating the Taint emulator with traces. That is, it is the\nmechanism that loads previous taint analysis from a trace and stores new results back into the\ntrace. The object passed into these methods as  is almost certainly a\nTaintPcodeExecutorStatePiece, but not necessarily. As a matter of best practice, it\nshould not be necessary to cast. The given PcodeExecutorStatePiece interface should be\nsufficient as internals can often be reached via\nPcodeExecutorStatePiece#getVarInternal(AddressSpace, long, int, Reason).",
+  "javadoc": "The piece handler for {@link TaintVec}\n\n\u003cp\u003e\nThis contains the logic for integrating the Taint emulator with traces. That is, it is the\nmechanism that loads previous taint analysis from a trace and stores new results back into the\ntrace. The object passed into these methods as {@code piece} is almost certainly a\n{@link TaintPcodeExecutorStatePiece}, but not necessarily. As a matter of best practice, it\nshould not be necessary to cast. The given {@link PcodeExecutorStatePiece} interface should be\nsufficient as internals can often be reached via\n{@link PcodeExecutorStatePiece#getVarInternal(AddressSpace, long, int, Reason)}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.exec.trace.TraceEmulationIntegration.AbstractPropertyBasedPieceHandler",
+  "fields": [
+    {
+      "name": "NAME",
+      "comment": "The name we will use for the property map",
+      "javadoc": "The name we will use for the property map",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Taint\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressDomain",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cbyte[]\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValueDomain",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cghidra.taint.model.TaintVec\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPropertyName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPropertyType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cjava.lang.String\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "decodeFrom",
+      "comment": "\n\nThe super class takes care of visiting each property map entry that may be involved. This\nmethod gets invoked for each one found, identifying the range to which the property value\napplies and the value itself. IMPORTANT: This implementation must still ensure it only\nmodifies addresses that are not yet initialized. The set of such addresses is given by\n. Thus, we have the if-else to determine whether or not the found property entry\nis wholly contained within that limit. If not, then we have to piecemeal it.\n\nTo insert each resulting entry into the state piece, we use\nPcodeExecutorStatePiece#setVarInternal(AddressSpace, long, int, Object), so that we\ndo not issue any follow-on callbacks.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThe super class takes care of visiting each property map entry that may be involved. This\nmethod gets invoked for each one found, identifying the range to which the property value\napplies and the value itself. \u003cb\u003eIMPORTANT:\u003c/b\u003e This implementation must still ensure it only\nmodifies addresses that are not yet initialized. The set of such addresses is given by\n{@code limit}. Thus, we have the if-else to determine whether or not the found property entry\nis wholly contained within that limit. If not, then we have to piecemeal it.\n\u003cp\u003e\nTo insert each resulting entry into the state piece, we use\n{@link PcodeExecutorStatePiece#setVarInternal(AddressSpace, long, int, Object)}, so that we\ndo not issue any follow-on callbacks.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cbyte[],ghidra.taint.model.TaintVec\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "limit",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "propertyValue",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeInto",
+      "comment": "\n\nThe super class takes care of iterating over the entries in the state piece, using\nPcodeExecutorStatePiece#getNextEntryInternal(AddressSpace, long). In our case, since\nwe coalesce identically-tainted contiguous bytes, serialization is fairly straightforward.\nThe one nuances is that we\u0027d rather not waste entries for addresses without any taint, and so\nwe check for that and use  instead, which will cause the shim to clear the\nproperty on those addresses.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThe super class takes care of iterating over the entries in the state piece, using\n{@link PcodeExecutorStatePiece#getNextEntryInternal(AddressSpace, long)}. In our case, since\nwe coalesce identically-tainted contiguous bytes, serialization is fairly straightforward.\nThe one nuances is that we\u0027d rather not waste entries for addresses without any taint, and so\nwe check for that and use {@code null} instead, which will cause the shim to clear the\nproperty on those addresses.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "property",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTracePropertyAccess\u003cjava.lang.String\u003e",
+          "type_short": "PcodeTracePropertyAccess",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1038 @@
+{
+  "name": "DomainObjectAdapter",
+  "comment": "An abstract class that provides default behavior for DomainObject(s), specifically it handles\nlisteners and change status; the derived class must provide the getDescription() method.",
+  "javadoc": "An abstract class that provides default behavior for DomainObject(s), specifically it handles\nlisteners and change status; the derived class must provide the getDescription() method.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.framework.model.DomainObject"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEFAULT_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"untitled\""
+    },
+    {
+      "name": "contentHandlerTypeMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.HashMap\u003cjava.lang.String,ghidra.framework.data.ContentHandler\u003c?\u003e\u003e",
+      "type_short": "HashMap",
+      "constant_value": null
+    },
+    {
+      "name": "contentHandlerClassMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.HashMap\u003cjava.lang.Class\u003c?\u003e,ghidra.framework.data.ContentHandler\u003c?\u003e\u003e",
+      "type_short": "HashMap",
+      "constant_value": null
+    },
+    {
+      "name": "contentHandlerUpdateListener",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "javax.swing.event.ChangeListener",
+      "type_short": "ChangeListener",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "domainFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.model.DomainFile",
+      "type_short": "DomainFile",
+      "constant_value": null
+    },
+    {
+      "name": "docs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.data.DomainObjectChangeSupport",
+      "type_short": "DomainObjectChangeSupport",
+      "constant_value": null
+    },
+    {
+      "name": "changeSupportMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.framework.model.EventQueueID,ghidra.framework.data.DomainObjectChangeSupport\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "eventsEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "closeListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.datastruct.ListenerSet\u003cghidra.framework.model.DomainObjectClosedListener\u003e",
+      "type_short": "ListenerSet",
+      "constant_value": null
+    },
+    {
+      "name": "fileChangeListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.datastruct.ListenerSet\u003cghidra.framework.data.DomainObjectFileListener\u003e",
+      "type_short": "ListenerSet",
+      "constant_value": null
+    },
+    {
+      "name": "consumers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.ArrayList\u003cjava.lang.Object\u003e",
+      "type_short": "ArrayList",
+      "constant_value": null
+    },
+    {
+      "name": "metadata",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "changed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "temporary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.Lock",
+      "type_short": "Lock",
+      "constant_value": null
+    },
+    {
+      "name": "modificationNumber",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new DomainObjectAdapter. If construction of this object fails, be sure to release\nwith consumer.",
+      "javadoc": "Construct a new DomainObjectAdapter. If construction of this object fails, be sure to release\nwith consumer.\n@param name name of the object\n@param timeInterval the time (in milliseconds) to wait before the event queue is flushed. \n\t\t\tIf a new event comes in before the time expires the timer is reset.\n@param consumer the object that created this domain object",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of the object"
+        },
+        {
+          "name": "timeInterval",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the time (in milliseconds) to wait before the event queue is flushed. \n\t\t\tIf a new event comes in before the time expires the timer is reset."
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the object that created this domain object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidate",
+      "comment": "Invalidates any caching in a program and generate a DomainObjectEvent#RESTORED\nevent. \nNOTE: Over-using this method can adversely affect system performance.",
+      "javadoc": "Invalidates any caching in a program and generate a {@link DomainObjectEvent#RESTORED}\nevent. \nNOTE: Over-using this method can adversely affect system performance.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "release",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.Lock",
+        "type_short": "Lock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomainFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAssociatedUserFilesystem",
+      "comment": "Returns the hidden user-filesystem associated with this objects domain file, or null if\nunknown.",
+      "javadoc": "Returns the hidden user-filesystem associated with this objects domain file, or null if\nunknown.\n@return user data file system",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.store.FileSystem",
+        "type_short": "FileSystem",
+        "comment": "user data file system"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearDomainObj",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setTemporary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isTemporary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDomainFile",
+      "comment": "Set the DomainFile associated with this instance.",
+      "javadoc": "Set the {@link DomainFile} associated with this instance.\n@param df domain file\n@throws DomainObjectException if a severe failure occurs during the operation.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "df",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": "domain file"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.model.DomainObjectException",
+          "type_short": "DomainObjectException",
+          "comment": "if a severe failure occurs during the operation."
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "flushEvents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getChangeStatus",
+      "comment": "Return \"changed\" status",
+      "javadoc": "Return \"changed\" status\n@return true if this object has changed",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this object has changed"
+      },
+      "throws": []
+    },
+    {
+      "name": "addListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "ghidra.framework.model.DomainObjectListener",
+          "type_short": "DomainObjectListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "ghidra.framework.model.DomainObjectListener",
+          "type_short": "DomainObjectListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addCloseListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainObjectClosedListener",
+          "type_short": "DomainObjectClosedListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeCloseListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainObjectClosedListener",
+          "type_short": "DomainObjectClosedListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addDomainFileListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.data.DomainObjectFileListener",
+          "type_short": "DomainObjectFileListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeDomainFileListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.data.DomainObjectFileListener",
+          "type_short": "DomainObjectFileListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createPrivateEventQueue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainObjectListener",
+          "type_short": "DomainObjectListener",
+          "comment": ""
+        },
+        {
+          "name": "maxDelay",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.EventQueueID",
+        "type_short": "EventQueueID",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removePrivateEventQueue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "ghidra.framework.model.EventQueueID",
+          "type_short": "EventQueueID",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "flushPrivateEventQueue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "ghidra.framework.model.EventQueueID",
+          "type_short": "EventQueueID",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDescription",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fireEvent",
+      "comment": "Fires the specified event.",
+      "javadoc": "Fires the specified event.\n@param ev event to fire",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ev",
+          "type_long": "ghidra.framework.model.DomainObjectChangeRecord",
+          "type_short": "DomainObjectChangeRecord",
+          "comment": "event to fire"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setEventsEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "v",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSendingEvents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasExclusiveAccess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkExclusiveAccess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addConsumer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasConsumers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsedBy",
+      "comment": "Returns true if the given consumer is using this object.",
+      "javadoc": "Returns true if the given consumer is using this object.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConsumerList",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.ArrayList\u003cjava.lang.Object\u003e",
+        "type_short": "ArrayList",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContentHandler",
+      "comment": "Get the ContentHandler associated with the specified content-type.",
+      "javadoc": "Get the {@link ContentHandler} associated with the specified content-type.\n@param contentType domain object content type\n@return content handler\n@throws IOException if no content handler can be found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "contentType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain object content type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.ContentHandler\u003c?\u003e",
+        "type_short": "ContentHandler",
+        "comment": "content handler"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if no content handler can be found"
+        }
+      ]
+    },
+    {
+      "name": "getContentHandler",
+      "comment": "Get the ContentHandler associated with the specified domain object class",
+      "javadoc": "Get the {@link ContentHandler} associated with the specified domain object class\n@param dobjClass domain object class\n@return content handler\n@throws IOException if no content handler can be found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dobjClass",
+          "type_long": "java.lang.Class\u003c? extends ghidra.framework.model.DomainObject\u003e",
+          "type_short": "Class",
+          "comment": "domain object class"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.ContentHandler\u003c?\u003e",
+        "type_short": "ContentHandler",
+        "comment": "content handler"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if no content handler can be found"
+        }
+      ]
+    },
+    {
+      "name": "getContentHandler",
+      "comment": "Get the ContentHandler associated with the specified domain object",
+      "javadoc": "Get the {@link ContentHandler} associated with the specified domain object\n@param dobj domain object\n@return content handler\n@throws IOException if no content handler can be found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dobj",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": "domain object"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.ContentHandler\u003c?\u003e",
+        "type_short": "ContentHandler",
+        "comment": "content handler"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if no content handler can be found"
+        }
+      ]
+    },
+    {
+      "name": "getContentHandlers",
+      "comment": "Get all ContentHandlers",
+      "javadoc": "Get all {@link ContentHandler}s\n@return collection of content handlers",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.framework.data.ContentHandler\u003c?\u003e\u003e",
+        "type_short": "Set",
+        "comment": "collection of content handlers"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkContentHandlerMaps",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initContentHandlerMaps",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMetadata",
+      "comment": "Get updated unmodifiable copy of ordered-metadata map.\n\nNOTE: The method implementation must guard against concurrent access\nand iterations over returned map instance.",
+      "javadoc": "Get updated unmodifiable copy of ordered-metadata map.\n\u003cp\u003e\nNOTE: The method implementation must guard against concurrent access\nand iterations over returned map instance.\n@return unmodifiable copy of metadata map",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "unmodifiable copy of metadata map"
+      },
+      "throws": []
+    },
+    {
+      "name": "getModificationNumber",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fatalErrorOccurred",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

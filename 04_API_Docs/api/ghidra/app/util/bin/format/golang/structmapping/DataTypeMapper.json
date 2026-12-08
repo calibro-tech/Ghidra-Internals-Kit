@@ -1,0 +1,863 @@
+{
+  "name": "DataTypeMapper",
+  "comment": "Information about StructureMapping classes and their metadata.\n\nTo use the full might and majesty of StructureMapping, a DataTypeMapper must be created. It\nmust be able to #addArchiveSearchCategoryPath(CategoryPath...) \n(#addProgramSearchCategoryPath(CategoryPath...)) the Ghidra structure data\ntypes being used, and it must #registerStructure(Class, DataTypeMapperContext) about\nall classes that are going to participate during deserialization and markup.\n\nStructure mapped classes can receive a reference to the specific DataTypeMapper type that \ncreated them by declaring a  field, and tagging it with \nthe @ContextField annotation:\n\n\nclass MyDataTypeMapper extends DataTypeMapper {\n public MyDataTypeMapper() {\n   ...\n  registerStructure(MyDataType.class);\n }\n public void foo() { ... }\n}\n\nStructureMapping(structureName \u003d \"mydatatype\")\nclass MyDataType {\n\n ContextField\n private MyDataTypeMapper myDataTypeMapper;\n \n ContextField\n private StructureContextMyDataType context;\n\n FieldMapping\n private long someField;\n\nvoid bar() {\n context.getDataTypeMapper().getProgram(); // can only access methods defined on base DataTypeMapper type\n myDataTypeMapper.foo(); // same context as previous line, but typed correctly\n...\n",
+  "javadoc": "Information about {@link StructureMapping} classes and their metadata.\n\u003cp\u003e\nTo use the full might and majesty of StructureMapping\u0026trade;, a DataTypeMapper must be created. It\nmust be able to {@link #addArchiveSearchCategoryPath(CategoryPath...) find} \n({@link #addProgramSearchCategoryPath(CategoryPath...) more find}) the Ghidra structure data\ntypes being used, and it must {@link #registerStructure(Class, DataTypeMapperContext) know} about\nall classes that are going to participate during deserialization and markup.\n\u003cp\u003e\nStructure mapped classes can receive a reference to the specific DataTypeMapper type that \ncreated them by declaring a {@code DataTypeMapper} field, and tagging it with \nthe @{@link ContextField} annotation:\n\n\u003cpre\u003e\nclass MyDataTypeMapper extends DataTypeMapper {\n public MyDataTypeMapper() {\n   ...\n  registerStructure(MyDataType.class);\n }\n public void foo() { ... }\n}\n\n\u0026#64;StructureMapping(structureName \u003d \"mydatatype\")\nclass MyDataType {\n\n \u0026#64;ContextField\n private MyDataTypeMapper myDataTypeMapper;\n \n \u0026#64;ContextField\n private StructureContext\u0026lt;MyDataType\u0026gt; context;\n\n \u0026#64;FieldMapping\n private long someField;\n\nvoid bar() {\n context.getDataTypeMapper().getProgram(); // can only access methods defined on base DataTypeMapper type\n myDataTypeMapper.foo(); // same context as previous line, but typed correctly\n...\n\u003c/pre\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.lang.AutoCloseable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "programDTM",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.data.DataTypeManager",
+      "type_short": "DataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "archiveDTM",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.data.DataTypeManager",
+      "type_short": "DataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "programSearchCPs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.List\u003cghidra.program.model.data.CategoryPath\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "archiveSearchCPs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.List\u003cghidra.program.model.data.CategoryPath\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "mappingInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Class\u003c?\u003e,ghidra.app.util.bin.format.golang.structmapping.StructureMappingInfo\u003c?\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Creates and initializes a DataTypeMapper.",
+      "javadoc": "Creates and initializes a DataTypeMapper.\n@param program the {@link Program} that will contain the deserialized data\n@param archiveGDT path to a gdt data type archive that will be searched when\na {@link #getType(String, Class)} is called, or {@code null} if no archive\n@throws IOException if error opening data type archive",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the Program that will contain the deserialized data"
+        },
+        {
+          "name": "archiveGDT",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "path to a gdt data type archive that will be searched when\na #getType(String, Class) is called, or  if no archive"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error opening data type archive"
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultVariableLengthStructCategoryPath",
+      "comment": "CategoryPath location (in the program) where new data types will be created to represent\nvariable length structures.",
+      "javadoc": "CategoryPath location (in the program) where new data types will be created to represent\nvariable length structures.\n@return {@link CategoryPath}, default is ROOT",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": "CategoryPath, default is ROOT"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgram",
+      "comment": "Returns the program.",
+      "javadoc": "Returns the program.\n@return ghidra {@link Program}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": "ghidra Program"
+      },
+      "throws": []
+    },
+    {
+      "name": "createMarkupSession",
+      "comment": "Creates a MarkupSession that is controlled by the specified TaskMonitor.",
+      "javadoc": "Creates a {@link MarkupSession} that is controlled by the specified {@link TaskMonitor}.\n@param monitor {@link TaskMonitor}\n@return new {@link MarkupSession}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.structmapping.MarkupSession",
+        "type_short": "MarkupSession",
+        "comment": "new MarkupSession"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataConverter",
+      "comment": "Returns a DataConverter appropriate for the current program.",
+      "javadoc": "Returns a {@link DataConverter} appropriate for the current program.\n@return {@link DataConverter}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.DataConverter",
+        "type_short": "DataConverter",
+        "comment": "DataConverter"
+      },
+      "throws": []
+    },
+    {
+      "name": "addProgramSearchCategoryPath",
+      "comment": "Adds category paths to a search list, used when looking for a data type.\n\nSee #getType(String, Class).",
+      "javadoc": "Adds category paths to a search list, used when looking for a data type.\n\u003cp\u003e\nSee {@link #getType(String, Class)}.\n@param paths vararg list of {@link CategoryPath}s",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "ghidra.program.model.data.CategoryPath[]",
+          "type_short": "ghidra.program.model.data.CategoryPath[]",
+          "comment": "vararg list of CategoryPaths"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addArchiveSearchCategoryPath",
+      "comment": "Adds category paths to a search list, used when looking for a data type.\n\nSee #getType(String, Class).",
+      "javadoc": "Adds category paths to a search list, used when looking for a data type.\n\u003cp\u003e\nSee {@link #getType(String, Class)}.\n@param paths vararg list of {@link CategoryPath}s",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "ghidra.program.model.data.CategoryPath[]",
+          "type_short": "ghidra.program.model.data.CategoryPath[]",
+          "comment": "vararg list of CategoryPaths"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "registerStructure",
+      "comment": "Registers a class that has StructureMapping information.",
+      "javadoc": "Registers a class that has {@link StructureMapping structure mapping} information.\n@param \u003cT\u003e structure mapped class type\n@param clazz class that represents a structure, marked with {@link StructureMapping} \nannotation\n@param context {@link DataTypeMapperContext}\n@throws IOException if the class\u0027s Ghidra structure data type could not be found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "class that represents a structure, marked with StructureMapping \nannotation"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.app.util.bin.format.golang.structmapping.DataTypeMapperContext",
+          "type_short": "DataTypeMapperContext",
+          "comment": "DataTypeMapperContext"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the class\u0027s Ghidra structure data type could not be found"
+        }
+      ]
+    },
+    {
+      "name": "registerStructures",
+      "comment": "Registers the specified StructureMapping classes.",
+      "javadoc": "Registers the specified {@link StructureMapping structure mapping} classes.\n@param classes list of classes to register\n@param context {@link DataTypeMapperContext}\n@throws IOException if a class\u0027s Ghidra structure data type could not be found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "classes",
+          "type_long": "java.util.List\u003cjava.lang.Class\u003c?\u003e\u003e",
+          "type_short": "List",
+          "comment": "list of classes to register"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.app.util.bin.format.golang.structmapping.DataTypeMapperContext",
+          "type_short": "DataTypeMapperContext",
+          "comment": "DataTypeMapperContext"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a class\u0027s Ghidra structure data type could not be found"
+        }
+      ]
+    },
+    {
+      "name": "getStructureMappingInfo",
+      "comment": "Returns the StructureMappingInfo for a class (that has already been registered).",
+      "javadoc": "Returns the {@link StructureMappingInfo} for a class (that has already been registered).\n@param \u003cT\u003e structure mapped class type\n@param clazz the class\n@return {@link StructureMappingInfo} for the specified class, or null if the class was\nnot previously {@link #registerStructure(Class, DataTypeMapperContext) registered}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the class"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.structmapping.StructureMappingInfo\u003cT\u003e",
+        "type_short": "StructureMappingInfo",
+        "comment": "StructureMappingInfo for the specified class, or null if the class was\nnot previously #registerStructure(Class, DataTypeMapperContext)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStructureMappingInfo",
+      "comment": "Returns the StructureMappingInfo for an object instance.",
+      "javadoc": "Returns the {@link StructureMappingInfo} for an object instance.\n@param \u003cT\u003e structure mapped class type\n@param structureInstance an instance of a previously registered \n{@link StructureMapping structure mapping} class, or null\n@return {@link StructureMappingInfo} for the instance, or null if the class was\nnot previously {@link #registerStructure(Class, DataTypeMapperContext) registered}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureInstance",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "an instance of a previously registered \nStructureMapping class, or null"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.structmapping.StructureMappingInfo\u003cT\u003e",
+        "type_short": "StructureMappingInfo",
+        "comment": "StructureMappingInfo for the instance, or null if the class was\nnot previously #registerStructure(Class, DataTypeMapperContext)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStructureDataType",
+      "comment": "Returns a Ghidra structure data type representing the specified class.",
+      "javadoc": "Returns a Ghidra structure data type representing the specified class.\n@param clazz a structure mapped class\n@return {@link Structure} data type, or null if the class was a struct with variable length\nfields",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "a structure mapped class"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": "Structure data type, or null if the class was a struct with variable length\nfields"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStructureDataTypeName",
+      "comment": "Returns the name of the Ghidra structure that has been registered for the specified\nstructure mapped class.",
+      "javadoc": "Returns the name of the Ghidra structure that has been registered for the specified\nstructure mapped class.\n@param clazz a structure mapped class\n@return name of the corresponding Ghidra structure data type, or null if class was not\nregistered",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "a structure mapped class"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name of the corresponding Ghidra structure data type, or null if class was not\nregistered"
+      },
+      "throws": []
+    },
+    {
+      "name": "getType",
+      "comment": "Returns a named DataType, searching the registered \n#addProgramSearchCategoryPath(CategoryPath...)\nand #addArchiveSearchCategoryPath(CategoryPath...) category paths.\n\nDataTypes that were found in the attached archive gdt manager will be copied into the\nprogram\u0027s data type manager before being returned.",
+      "javadoc": "Returns a named {@link DataType}, searching the registered \n{@link #addProgramSearchCategoryPath(CategoryPath...) program}\nand {@link #addArchiveSearchCategoryPath(CategoryPath...) archive} category paths.\n\u003cp\u003e\nDataTypes that were found in the attached archive gdt manager will be copied into the\nprogram\u0027s data type manager before being returned.\n@param \u003cT\u003e DataType or derived type\n@param name {@link DataType} name\n@param clazz expected DataType class\n@return DataType or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "DataType name"
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "expected DataType class"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "DataType or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getType",
+      "comment": "Returns a named DataType, searching the registered\n#addProgramSearchCategoryPath(CategoryPath...)\nand #addArchiveSearchCategoryPath(CategoryPath...) category paths.\n\nDataTypes that were found in the attached archive gdt manager will be copied into the\nprogram\u0027s data type manager before being returned.",
+      "javadoc": "Returns a named {@link DataType}, searching the registered\n{@link #addProgramSearchCategoryPath(CategoryPath...) program}\nand {@link #addArchiveSearchCategoryPath(CategoryPath...) archive} category paths.\n\u003cp\u003e\nDataTypes that were found in the attached archive gdt manager will be copied into the\nprogram\u0027s data type manager before being returned.\n@param \u003cT\u003e DataType or derived type\n@param names list containing the data type name and any alternates\n@param clazz expected DataType class\n@return DataType or null if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "names",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": "list containing the data type name and any alternates"
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "expected DataType class"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "DataType or null if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeOrDefault",
+      "comment": "Returns a named DataType, searching the registered\n#addProgramSearchCategoryPath(CategoryPath...)\nand #addArchiveSearchCategoryPath(CategoryPath...) category paths.\n\nDataTypes that were found in the attached archive gdt manager will be copied into the\nprogram\u0027s data type manager before being returned.",
+      "javadoc": "Returns a named {@link DataType}, searching the registered\n{@link #addProgramSearchCategoryPath(CategoryPath...) program}\nand {@link #addArchiveSearchCategoryPath(CategoryPath...) archive} category paths.\n\u003cp\u003e\nDataTypes that were found in the attached archive gdt manager will be copied into the\nprogram\u0027s data type manager before being returned.\n@param \u003cT\u003e DataType or derived type\n@param name {@link DataType} name\n@param clazz expected DataType class\n@param defaultValue value to return if the requested data type was not found\n@return DataType or {@code defaultValue} if not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "DataType name"
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "expected DataType class"
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "value to return if the requested data type was not found"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "DataType or  if not found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDTM",
+      "comment": "Returns the program\u0027s data type manager.",
+      "javadoc": "Returns the program\u0027s data type manager.\n@return program\u0027s {@link DataTypeManager}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataTypeManager",
+        "type_short": "DataTypeManager",
+        "comment": "program\u0027s DataTypeManager"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStructureContextOfInstance",
+      "comment": "Returns the StructureContext of a structure mapped instance.",
+      "javadoc": "Returns the {@link StructureContext} of a structure mapped instance.\n@param \u003cT\u003e java type of a class that is structure mapped\n@param structureInstance an existing instance of type T\n@return {@link StructureContext} of the instance, or null if instance was null or not\na structure mapped object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureInstance",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "an existing instance of type T"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.structmapping.StructureContext\u003cT\u003e",
+        "type_short": "StructureContext",
+        "comment": "StructureContext of the instance, or null if instance was null or not\na structure mapped object"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressOfStructure",
+      "comment": "Attempts to convert an instance of an object (that represents a chunk of memory in\nthe program) into its Address.",
+      "javadoc": "Attempts to convert an instance of an object (that represents a chunk of memory in\nthe program) into its Address.\n@param \u003cT\u003e type of the object\n@param structureInstance instance of an object that represents something in the program\u0027s\nmemory\n@return {@link Address} of the object, or null if not found or not a supported object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureInstance",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "instance of an object that represents something in the program\u0027s\nmemory"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "Address of the object, or null if not found or not a supported object"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxAddressOfStructure",
+      "comment": "Returns the address of the last byte of a structure.",
+      "javadoc": "Returns the address of the last byte of a structure.\n@param \u003cT\u003e type of object\n@param structureInstance instance of an object that represents something in the program\u0027s\nmemory\n@return {@link Address} of the last byte of the object, or null if not found \nor not a supported object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureInstance",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "instance of an object that represents something in the program\u0027s\nmemory"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "Address of the last byte of the object, or null if not found \nor not a supported object"
+      },
+      "throws": []
+    },
+    {
+      "name": "readStructure",
+      "comment": "Reads a structure mapped object from the current position of the specified BinaryReader.",
+      "javadoc": "Reads a structure mapped object from the current position of the specified BinaryReader.\n@param \u003cT\u003e type of object\n@param structureClass structure mapped object class\n@param structReader {@link BinaryReader} positioned at the start of an object\n@return new object instance of type T\n@throws IOException if error reading\n@throws IllegalArgumentException if specified structureClass is not valid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "structure mapped object class"
+        },
+        {
+          "name": "structReader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": "BinaryReader positioned at the start of an object"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "new object instance of type T"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading"
+        }
+      ]
+    },
+    {
+      "name": "readStructure",
+      "comment": "Reads a structure mapped object from the current position of the specified BinaryReader.",
+      "javadoc": "Reads a structure mapped object from the current position of the specified BinaryReader.\n@param \u003cT\u003e type of object\n@param structureClass structure mapped object class\n@param containingFieldDataType optional, data type of the structure field that contained the\nobject instance that is being read (may be different than the data type that was specified in\nthe matching {@link StructureMappingInfo})\n@param structReader {@link BinaryReader} positioned at the start of an object\n@return new object instance of type T\n@throws IOException if error reading\n@throws IllegalArgumentException if specified structureClass is not valid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "structure mapped object class"
+        },
+        {
+          "name": "containingFieldDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "optional, data type of the structure field that contained the\nobject instance that is being read (may be different than the data type that was specified in\nthe matching StructureMappingInfo)"
+        },
+        {
+          "name": "structReader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": "BinaryReader positioned at the start of an object"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "new object instance of type T"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading"
+        }
+      ]
+    },
+    {
+      "name": "readStructure",
+      "comment": "Reads a structure mapped object from the specified position of the program.",
+      "javadoc": "Reads a structure mapped object from the specified position of the program.\n@param \u003cT\u003e type of object\n@param structureClass structure mapped object class\n@param position of object\n@return new object instance of type T\n@throws IOException if error reading\n@throws IllegalArgumentException if specified structureClass is not valid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "structure mapped object class"
+        },
+        {
+          "name": "position",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "of object"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "new object instance of type T"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading"
+        }
+      ]
+    },
+    {
+      "name": "readStructure",
+      "comment": "Reads a structure mapped object from the specified Address of the program.",
+      "javadoc": "Reads a structure mapped object from the specified Address of the program.\n@param \u003cT\u003e type of object\n@param structureClass structure mapped object class\n@param address location of object\n@return new object instance of type T\n@throws IOException if error reading\n@throws IllegalArgumentException if specified structureClass is not valid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "structure mapped object class"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "location of object"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "new object instance of type T"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading"
+        }
+      ]
+    },
+    {
+      "name": "getReader",
+      "comment": "Creates a BinaryReader, at the specified position.",
+      "javadoc": "Creates a {@link BinaryReader}, at the specified position.\n@param position location in the program\n@return new {@link BinaryReader}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "position",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "location in the program"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.BinaryReader",
+        "type_short": "BinaryReader",
+        "comment": "new BinaryReader"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataAddress",
+      "comment": "Converts an offset into an Address.",
+      "javadoc": "Converts an offset into an Address.\n@param offset numeric offset\n@return {@link Address}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "numeric offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "Address"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeAddress",
+      "comment": "Converts an offset into an Address.",
+      "javadoc": "Converts an offset into an Address.\n@param offset numeric offset\n@return {@link Address}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "numeric offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "Address"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createProgramReader",
+      "comment": "Creates a new BinaryReader that reads bytes from the current program\u0027s memory image.\n\nAddress offsets and index offsets in the BinaryReader should be synonymous.",
+      "javadoc": "Creates a new BinaryReader that reads bytes from the current program\u0027s memory image.\n\u003cp\u003e\nAddress offsets and index offsets in the BinaryReader should be synonymous.\n@return new BinaryReader",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.BinaryReader",
+        "type_short": "BinaryReader",
+        "comment": "new BinaryReader"
+      },
+      "throws": []
+    },
+    {
+      "name": "findType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "searchList",
+          "type_long": "java.util.List\u003cghidra.program.model.data.CategoryPath\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createStructureContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "structureClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "containingFieldDataType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.structmapping.StructureContext\u003cT\u003e",
+        "type_short": "StructureContext",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createArtificialStructureContext",
+      "comment": "Creates an artificial structure context to be used in some limited situations.",
+      "javadoc": "Creates an artificial structure context to be used in some limited situations.\n@param \u003cT\u003e type of structure mapped object\n@param structureClass class of structure mapped object\n@return new {@link StructureContext}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "structureClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "class of structure mapped object"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.structmapping.StructureContext\u003cT\u003e",
+        "type_short": "StructureContext",
+        "comment": "new StructureContext"
+      },
+      "throws": []
+    }
+  ]
+}

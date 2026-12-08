@@ -1,0 +1,672 @@
+{
+  "name": "DWARFFunctionImporter",
+  "comment": "Iterates through all DIEAs in a DWARFProgram and creates Ghidra functions\nand variables.",
+  "javadoc": "Iterates through all DIEAs in a {@link DWARFProgram} and creates Ghidra functions\nand variables.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "INLINE_FUNC_SHORT_LEN",
+      "comment": "Inline funcs shorter than this value receive comments at EOL instead of PRE\n(ie. inline funcs that reduce down to a single operand or operand value)",
+      "javadoc": "Inline funcs shorter than this value receive comments at EOL instead of PRE\n(ie. inline funcs that reduce down to a single operand or operand value)",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "8"
+    },
+    {
+      "name": "prog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFProgram",
+      "type_short": "DWARFProgram",
+      "constant_value": null
+    },
+    {
+      "name": "currentProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "dwarfDTM",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeManager",
+      "type_short": "DWARFDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "importOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFImportOptions",
+      "type_short": "DWARFImportOptions",
+      "constant_value": null
+    },
+    {
+      "name": "importSummary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFImportSummary",
+      "type_short": "DWARFImportSummary",
+      "constant_value": null
+    },
+    {
+      "name": "rootModule",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.ProgramModule",
+      "type_short": "ProgramModule",
+      "constant_value": null
+    },
+    {
+      "name": "processedOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cjava.lang.Long\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "functionsProcessed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.program.model.address.Address\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "variablesProcesesed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.program.model.address.Address\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "hasDWARFProgModule",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "prog",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "progModuleName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prog",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFProgram",
+          "type_short": "DWARFProgram",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "shouldProcess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "importFunctions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "markAllChildrenAsProcessed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "die",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DebugInfoEntry",
+          "type_short": "DebugInfoEntry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processSubprogram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "decorateFunctionWithAlternateInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dfunc",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFFunction",
+          "type_short": "DWARFFunction",
+          "comment": ""
+        },
+        {
+          "name": "gfunc",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "funcDef",
+          "type_long": "ghidra.program.model.data.FunctionDefinition",
+          "type_short": "FunctionDefinition",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "decorateFunctionWithDWARFInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dfunc",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFFunction",
+          "type_short": "DWARFFunction",
+          "comment": ""
+        },
+        {
+          "name": "origFuncDef",
+          "type_long": "ghidra.program.model.data.FunctionDefinition",
+          "type_short": "FunctionDefinition",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processFuncChildren",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "dfunc",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFFunction",
+          "type_short": "DWARFFunction",
+          "comment": ""
+        },
+        {
+          "name": "offsetFromFuncStart",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "outputGlobal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "globalVar",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFVariable",
+          "type_short": "DWARFVariable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processLexicalBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "dfunc",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFFunction",
+          "type_short": "DWARFFunction",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "processInlinedSubroutine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "dfunc",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFFunction",
+          "type_short": "DWARFFunction",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "addCommentsForInlineFunc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "appendComment",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "commentType",
+          "type_long": "ghidra.program.model.listing.CommentType",
+          "type_short": "CommentType",
+          "comment": ""
+        },
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "sep",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "appendPlateComment",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "prefix",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setExternalEntryPoint",
+      "comment": "Set external entry point.  If declared external add as entry pointer, otherwise\nclear as entry point if previously addeds.",
+      "javadoc": "Set external entry point.  If declared external add as entry pointer, otherwise\nclear as entry point if previously addeds.\n@param external true if declared external and false otherwise\n@param address address of the entry point",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "external",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if declared external and false otherwise"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "address of the entry point"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "moveIntoFragment",
+      "comment": "Move an address range into a fragment.",
+      "javadoc": "Move an address range into a fragment.\n@param name name of the fragment\n@param addrs set of addresses that belong to the item\n@param fileName source filename that contained the item",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of the fragment"
+        },
+        {
+          "name": "addrs",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "set of addresses that belong to the item"
+        },
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "source filename that contained the item"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processLabel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

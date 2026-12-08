@@ -1,0 +1,1269 @@
+{
+  "name": "ThemeManager",
+  "comment": "This class manages application themes and their values. The ThemeManager is an abstract\nbase class that has two concrete subclasses (and others for testing purposes) -\nStubThemeManager and ApplicationThememManager. The StubThemeManager exists as a placeholder\nuntil the ApplicationThemeManager is installed via ApplicationThemeManager#initialize().\n\nThe basic idea is that all the colors, fonts, and icons used in an application should be\naccessed indirectly via an \"id\" string. Then the actual color, font, or icon can be changed\nwithout changing the source code. The default mapping of the id strings to a value is defined\nin  files which are dynamically discovered by searching the module\u0027s\ndata directory. Also, these files can optionally define a dark default value for an id which\nwould replace the standard default value in the event that the current theme specifies that it\nis a dark theme. Themes are used to specify the application\u0027s LookAndFeel, whether or\nnot it is dark, and any customized values for colors, fonts, or icons. There are several\n\"built-in\" themes, one for each supported LookAndFeel, but additional themes can\nbe defined and stored in the users application home directory as a  file.\n\nClients that just need to access the colors, fonts, and icons from the theme can use the\nconvenience methods in the Gui class.  Clients that need to directly manipulate the\nthemes and values will need to directly use the ThemeManager which and be retrieved using the\nstatic #getInstance() method.",
+  "javadoc": "This class manages application themes and their values. The ThemeManager is an abstract\nbase class that has two concrete subclasses (and others for testing purposes) -\nStubThemeManager and ApplicationThememManager. The StubThemeManager exists as a placeholder\nuntil the ApplicationThemeManager is installed via {@link ApplicationThemeManager#initialize()}.\n\u003cP\u003e\nThe basic idea is that all the colors, fonts, and icons used in an application should be\naccessed indirectly via an \"id\" string. Then the actual color, font, or icon can be changed\nwithout changing the source code. The default mapping of the id strings to a value is defined\nin {@code \u003cname\u003e.theme.properties} files which are dynamically discovered by searching the module\u0027s\ndata directory. Also, these files can optionally define a dark default value for an id which\nwould replace the standard default value in the event that the current theme specifies that it\nis a dark theme. Themes are used to specify the application\u0027s {@link LookAndFeel}, whether or\nnot it is dark, and any customized values for colors, fonts, or icons. There are several\n\"built-in\" themes, one for each supported {@link LookAndFeel}, but additional themes can\nbe defined and stored in the users application home directory as a {@code \u003cname\u003e.theme} file.\n\u003cP\u003e\nClients that just need to access the colors, fonts, and icons from the theme can use the\nconvenience methods in the {@link Gui} class.  Clients that need to directly manipulate the\nthemes and values will need to directly use the ThemeManager which and be retrieved using the\nstatic {@link #getInstance()} method.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "THEME_DIR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"themes\""
+    },
+    {
+      "name": "DEFAULT_FONT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.awt.Font",
+      "type_short": "Font",
+      "constant_value": null
+    },
+    {
+      "name": "DEFAULT_COLOR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.awt.Color",
+      "type_short": "Color",
+      "constant_value": null
+    },
+    {
+      "name": "MIN_FONT_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "3"
+    },
+    {
+      "name": "INSTANCE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "generic.theme.ThemeManager",
+      "type_short": "ThemeManager",
+      "constant_value": null
+    },
+    {
+      "name": "activeTheme",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.GTheme",
+      "type_short": "GTheme",
+      "constant_value": null
+    },
+    {
+      "name": "activeLafType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.LafType",
+      "type_short": "LafType",
+      "constant_value": null
+    },
+    {
+      "name": "useDarkDefaults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "javaDefaults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.GThemeValueMap",
+      "type_short": "GThemeValueMap",
+      "constant_value": null
+    },
+    {
+      "name": "currentValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.GThemeValueMap",
+      "type_short": "GThemeValueMap",
+      "constant_value": null
+    },
+    {
+      "name": "applicationDefaults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.theme.ApplicationThemeDefaults",
+      "type_short": "ApplicationThemeDefaults",
+      "constant_value": null
+    },
+    {
+      "name": "themeListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.datastruct.WeakSet\u003cgeneric.theme.ThemeListener\u003e",
+      "type_short": "WeakSet",
+      "constant_value": null
+    },
+    {
+      "name": "isUpdating",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getInstance",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.ThemeManager",
+        "type_short": "ThemeManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadApplicationDefaults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.ApplicationThemeDefaults",
+        "type_short": "ApplicationThemeDefaults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "installInGui",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildCurrentValues",
+      "comment": "This method is called to create the internal set of theme value used by the application. To\ndo this, we use a layered approach to install values, with the last values added overwriting\nany pre-existing values with the same key.  The values are added in the following order:\n\njava defaults -\u003e light values -\u003e dark values -\u003e look and feel values -\u003e property file values -\u003e theme values\n\n\nAt the point this method is called, this is the state of these various values:\n\n    The \u0027javaValues\u0027 are normalized in the form of \u0027laf.font.TextArea\u0027\n    \n    The \u0027applicationDefaults\u0027 contains values loaded from the \n    files:\n    \n    font.listing.base\n    font.monospaced\n    [color]Viewport.background \u003d color.bg\n    [laf.font]TextArea.font \u003d font.monospaced\n    [laf.boolean]Button.rollover \u003d true\n    \n    \n    The \u0027activeTheme\u0027 values are those loaded by the current theme, which has any changes\n    made to the default values\n    \n",
+      "javadoc": "This method is called to create the internal set of theme value used by the application. To\ndo this, we use a layered approach to install values, with the last values added overwriting\nany pre-existing values with the same key.  The values are added in the following order:\n\u003cpre\u003e\njava defaults -\u003e light values -\u003e dark values -\u003e look and feel values -\u003e property file values -\u003e theme values\n\u003c/pre\u003e\n\u003cp\u003e\nAt the point this method is called, this is the state of these various values:\n\u003cul\u003e\n    \u003cli\u003eThe \u0027javaValues\u0027 are normalized in the form of \u0027laf.font.TextArea\u0027\n    \u003c/li\u003e\n    \u003cli\u003eThe \u0027applicationDefaults\u0027 contains values loaded from the {@code theme.properties}\n    files:\n    \u003cpre\u003e\n    font.listing.base\n    font.monospaced\n    [color]Viewport.background \u003d color.bg\n    [laf.font]TextArea.font \u003d font.monospaced\n    [laf.boolean]Button.rollover \u003d true\n    \u003c/pre\u003e\n    \u003c/li\u003e\n    \u003cli\u003eThe \u0027activeTheme\u0027 values are those loaded by the current theme, which has any changes\n    made to the default values\n    \u003c/li\u003e\n\u003c/ul\u003e",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restoreThemeValues",
+      "comment": "Restores all the current application back to the values as specified by the active theme.\nIn other words, reverts any changes to the active theme that haven\u0027t been saved.",
+      "javadoc": "Restores all the current application back to the values as specified by the active theme.\nIn other words, reverts any changes to the active theme that haven\u0027t been saved.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restoreColor",
+      "comment": "Restores the current color value for the given color id to the value established by the\ncurrent theme.",
+      "javadoc": "Restores the current color value for the given color id to the value established by the\ncurrent theme.\n@param id the color id to restore back to the original theme value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the color id to restore back to the original theme value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restoreFont",
+      "comment": "Restores the current font value for the given font id to the value established by the\ncurrent theme.",
+      "javadoc": "Restores the current font value for the given font id to the value established by the\ncurrent theme.\n@param id the font id to restore back to the original theme value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the font id to restore back to the original theme value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restoreIcon",
+      "comment": "Restores the current icon value for the given icon id to the value established by the\ncurrent theme.",
+      "javadoc": "Restores the current icon value for the given icon id to the value established by the\ncurrent theme.\n@param id the icon id to restore back to the original theme value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the icon id to restore back to the original theme value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isChangedColor",
+      "comment": "Returns true if the color associated with the given id has been changed from the current\ntheme value for that id.",
+      "javadoc": "Returns true if the color associated with the given id has been changed from the current\ntheme value for that id.\n@param id the color id to check if it has been changed\n@return true if the color associated with the given id has been changed from the current\ntheme value for that id.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the color id to check if it has been changed"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the color associated with the given id has been changed from the current\ntheme value for that id."
+      },
+      "throws": []
+    },
+    {
+      "name": "isChangedFont",
+      "comment": "Returns true if the font associated with the given id has been changed from the current\ntheme value for that id.",
+      "javadoc": "Returns true if the font associated with the given id has been changed from the current\ntheme value for that id.\n@param id the font id to check if it has been changed\n@return true if the font associated with the given id has been changed from the current\ntheme value for that id.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the font id to check if it has been changed"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the font associated with the given id has been changed from the current\ntheme value for that id."
+      },
+      "throws": []
+    },
+    {
+      "name": "isChangedIcon",
+      "comment": "Returns true if the Icon associated with the given id has been changed from the current\ntheme value for that id.",
+      "javadoc": "Returns true if the Icon associated with the given id has been changed from the current\ntheme value for that id.\n@param id the Icon id to check if it has been changed\n@return true if the Icon associated with the given id has been changed from the current\ntheme value for that id.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the Icon id to check if it has been changed"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the Icon associated with the given id has been changed from the current\ntheme value for that id."
+      },
+      "throws": []
+    },
+    {
+      "name": "setTheme",
+      "comment": "Sets the application\u0027s active theme to the given theme.",
+      "javadoc": "Sets the application\u0027s active theme to the given theme.\n@param theme the theme to make active",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "theme",
+          "type_long": "generic.theme.GTheme",
+          "type_short": "GTheme",
+          "comment": "the theme to make active"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setLookAndFeel",
+      "comment": "Sets the current LookAndFeel. This is used by theme editors to allow users to\nsee the effects of changing LookAndFeels when configuring a theme. Setting this different\nfrom the activeTheme\u0027s LookAndFeel setting means that the current theme is in an unsaved\nstate and causes the #hasThemeChanges() method to return true.",
+      "javadoc": "Sets the current {@link LookAndFeel}. This is used by theme editors to allow users to\nsee the effects of changing LookAndFeels when configuring a theme. Setting this different\nfrom the activeTheme\u0027s LookAndFeel setting means that the current theme is in an unsaved\nstate and causes the {@link #hasThemeChanges()} method to return true.\n@param lafType the {@link LafType} to set the LookAndFeel to\n@param useDarkDefaults true if the application should used dark defaults with this\nLookAndFeel",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lafType",
+          "type_long": "generic.theme.LafType",
+          "type_short": "LafType",
+          "comment": "the LafType to set the LookAndFeel to"
+        },
+        {
+          "name": "useDarkDefaults",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the application should used dark defaults with this\nLookAndFeel"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addTheme",
+      "comment": "Adds the given theme to set of all themes.",
+      "javadoc": "Adds the given theme to set of all themes.\n@param newTheme the theme to add",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newTheme",
+          "type_long": "generic.theme.GTheme",
+          "type_short": "GTheme",
+          "comment": "the theme to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteTheme",
+      "comment": "Removes the theme from the set of all themes. Also, if the theme has an associated\nfile, the file will be deleted.",
+      "javadoc": "Removes the theme from the set of all themes. Also, if the theme has an associated\nfile, the file will be deleted.\n@param theme the theme to delete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "theme",
+          "type_long": "generic.theme.GTheme",
+          "type_short": "GTheme",
+          "comment": "the theme to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllThemes",
+      "comment": "Returns a set of all known themes.",
+      "javadoc": "Returns a set of all known themes.\n@return a set of all known themes.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cgeneric.theme.GTheme\u003e",
+        "type_short": "Set",
+        "comment": "a set of all known themes."
+      },
+      "throws": []
+    },
+    {
+      "name": "getSupportedThemes",
+      "comment": "Returns a set of all known themes that are supported on the current platform.",
+      "javadoc": "Returns a set of all known themes that are supported on the current platform.\n@return a set of all known themes that are supported on the current platform.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cgeneric.theme.GTheme\u003e",
+        "type_short": "List",
+        "comment": "a set of all known themes that are supported on the current platform."
+      },
+      "throws": []
+    },
+    {
+      "name": "getActiveTheme",
+      "comment": "Returns the active theme.",
+      "javadoc": "Returns the active theme.\n@return the active theme.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GTheme",
+        "type_short": "GTheme",
+        "comment": "the active theme."
+      },
+      "throws": []
+    },
+    {
+      "name": "getLookAndFeelType",
+      "comment": "Returns the LafType for the currently active LookAndFeel",
+      "javadoc": "Returns the {@link LafType} for the currently active {@link LookAndFeel}\n@return the {@link LafType} for the currently active {@link LookAndFeel}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.LafType",
+        "type_short": "LafType",
+        "comment": "the LafType for the currently active LookAndFeel"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTheme",
+      "comment": "Returns the known theme that has the given name.",
+      "javadoc": "Returns the known theme that has the given name.\n@param themeName the name of the theme to retrieve\n@return the known theme that has the given name",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "themeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the theme to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "generic.theme.GTheme",
+        "type_short": "GTheme",
+        "comment": "the known theme that has the given name"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCurrentValues",
+      "comment": "Returns a GThemeValueMap of all current theme values including unsaved changes to the\ntheme.",
+      "javadoc": "Returns a {@link GThemeValueMap} of all current theme values including unsaved changes to the\ntheme.\n@return a {@link GThemeValueMap} of all current theme values",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "a GThemeValueMap of all current theme values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getThemeValues",
+      "comment": "Returns the theme values as defined by the current theme, ignoring any unsaved changes that\nare currently applied to the application.",
+      "javadoc": "Returns the theme values as defined by the current theme, ignoring any unsaved changes that\nare currently applied to the application.\n@return the theme values as defined by the current theme, ignoring any unsaved changes that\nare currently applied to the application",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "the theme values as defined by the current theme, ignoring any unsaved changes that\nare currently applied to the application"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNonDefaultValues",
+      "comment": "Returns a GThemeValueMap contains all values that differ from the default\nvalues (values defined by the LookAndFeel or in the theme.properties files.",
+      "javadoc": "Returns a {@link GThemeValueMap} contains all values that differ from the default\nvalues (values defined by the {@link LookAndFeel} or in the theme.properties files.\n@return a {@link GThemeValueMap} contains all values that differ from the defaults.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "a GThemeValueMap contains all values that differ from the defaults."
+      },
+      "throws": []
+    },
+    {
+      "name": "getColor",
+      "comment": "Returns the Color registered for the given id. Will output an error message if\nthe id can\u0027t be resolved.",
+      "javadoc": "Returns the {@link Color} registered for the given id. Will output an error message if\nthe id can\u0027t be resolved.\n@param id the id to get the direct color for\n@return the {@link Color} registered for the given id.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to get the direct color for"
+        }
+      ],
+      "return": {
+        "type_long": "java.awt.Color",
+        "type_short": "Color",
+        "comment": "the Color registered for the given id."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFont",
+      "comment": "Returns the current Font associated with the given id. A default font will be\nreturned if the font can\u0027t be resolved and an error message will be printed to the console.",
+      "javadoc": "Returns the current {@link Font} associated with the given id. A default font will be\nreturned if the font can\u0027t be resolved and an error message will be printed to the console.\n@param id the id for the desired font\n@return the current {@link Font} associated with the given id.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id for the desired font"
+        }
+      ],
+      "return": {
+        "type_long": "java.awt.Font",
+        "type_short": "Font",
+        "comment": "the current Font associated with the given id."
+      },
+      "throws": []
+    },
+    {
+      "name": "getIcon",
+      "comment": "Returns the Icon registered for the given id. If no icon is registered for the id,\nthe default icon will be returned and an error message will be dumped to the console",
+      "javadoc": "Returns the Icon registered for the given id. If no icon is registered for the id,\nthe default icon will be returned and an error message will be dumped to the console\n@param id the id to get the registered icon for\n@return the actual icon registered for the given id",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to get the registered icon for"
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.Icon",
+        "type_short": "Icon",
+        "comment": "the actual icon registered for the given id"
+      },
+      "throws": []
+    },
+    {
+      "name": "setFont",
+      "comment": "Updates the current font for the given id.",
+      "javadoc": "Updates the current font for the given id.\n@param id the font id to update to the new color\n@param font the new font for the id",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the font id to update to the new color"
+        },
+        {
+          "name": "font",
+          "type_long": "java.awt.Font",
+          "type_short": "Font",
+          "comment": "the new font for the id"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFont",
+      "comment": "Updates the current value for the font id in the newValue",
+      "javadoc": "Updates the current value for the font id in the newValue\n@param newValue the new {@link FontValue} to install in the current values.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newValue",
+          "type_long": "generic.theme.FontValue",
+          "type_short": "FontValue",
+          "comment": "the new FontValue to install in the current values."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setColor",
+      "comment": "Updates the current color for the given id.",
+      "javadoc": "Updates the current color for the given id.\n@param id the color id to update to the new color\n@param color the new color for the id",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the color id to update to the new color"
+        },
+        {
+          "name": "color",
+          "type_long": "java.awt.Color",
+          "type_short": "Color",
+          "comment": "the new color for the id"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setColor",
+      "comment": "Updates the current value for the color id in the newValue",
+      "javadoc": "Updates the current value for the color id in the newValue\n@param newValue the new {@link ColorValue} to install in the current values.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newValue",
+          "type_long": "generic.theme.ColorValue",
+          "type_short": "ColorValue",
+          "comment": "the new ColorValue to install in the current values."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setIcon",
+      "comment": "Updates the current Icon for the given id.",
+      "javadoc": "Updates the current {@link Icon} for the given id.\n@param id the icon id to update to the new icon\n@param icon the new {@link Icon} for the id",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the icon id to update to the new icon"
+        },
+        {
+          "name": "icon",
+          "type_long": "javax.swing.Icon",
+          "type_short": "Icon",
+          "comment": "the new Icon for the id"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setIcon",
+      "comment": "Updates the current value for the Icon id in the newValue",
+      "javadoc": "Updates the current value for the {@link Icon} id in the newValue\n@param newValue the new {@link IconValue} to install in the current values.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newValue",
+          "type_long": "generic.theme.IconValue",
+          "type_short": "IconValue",
+          "comment": "the new IconValue to install in the current values."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getJavaDefaults",
+      "comment": "Returns the GThemeValueMap containing all the default theme values defined by the\ncurrent LookAndFeel.",
+      "javadoc": "Returns the {@link GThemeValueMap} containing all the default theme values defined by the\ncurrent {@link LookAndFeel}.\n@return the {@link GThemeValueMap} containing all the default theme values defined by the\ncurrent {@link LookAndFeel}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "the GThemeValueMap containing all the default theme values defined by the\ncurrent LookAndFeel"
+      },
+      "throws": []
+    },
+    {
+      "name": "getApplicationDarkDefaults",
+      "comment": "Returns the GThemeValueMap containing all the dark default values defined\nin theme.properties files. Note that dark defaults includes light defaults that haven\u0027t\nbeen overridden by a dark default with the same id.",
+      "javadoc": "Returns the {@link GThemeValueMap} containing all the dark default values defined\nin theme.properties files. Note that dark defaults includes light defaults that haven\u0027t\nbeen overridden by a dark default with the same id.\n@return the {@link GThemeValueMap} containing all the dark values defined in\ntheme.properties files",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "the GThemeValueMap containing all the dark values defined in\ntheme.properties files"
+      },
+      "throws": []
+    },
+    {
+      "name": "getApplicationLightDefaults",
+      "comment": "Returns the GThemeValueMap containing all the standard default values defined\nin theme.properties files.",
+      "javadoc": "Returns the {@link GThemeValueMap} containing all the standard default values defined\nin theme.properties files.\n@return the {@link GThemeValueMap} containing all the standard values defined in\ntheme.properties files",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "the GThemeValueMap containing all the standard values defined in\ntheme.properties files"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaults",
+      "comment": "Returns a GThemeValueMap containing all default values for the current theme. It\nis a combination of application defined defaults and java LookAndFeel defaults.",
+      "javadoc": "Returns a {@link GThemeValueMap} containing all default values for the current theme. It\nis a combination of application defined defaults and java {@link LookAndFeel} defaults.\n@return the current set of defaults.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GThemeValueMap",
+        "type_short": "GThemeValueMap",
+        "comment": "the current set of defaults."
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsingAquaUI",
+      "comment": "Returns true if the given UI object is using the Aqua Look and Feel.",
+      "javadoc": "Returns true if the given UI object is using the Aqua Look and Feel.\n@param UI the UI to examine.  (This parameter is ignored)\n@return true if the UI is using Aqua\n@deprecated use {@link #isUsingAquaUI()}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "UI",
+          "type_long": "javax.swing.plaf.ComponentUI",
+          "type_short": "ComponentUI",
+          "comment": "the UI to examine.  (This parameter is ignored)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the UI is using Aqua"
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsingAquaUI",
+      "comment": "Returns true if the current UI is using the Aqua Look and Feel.",
+      "javadoc": "Returns true if the current UI is using the Aqua Look and Feel.\n@return true if the UI is using Aqua",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the UI is using Aqua"
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsingFlatUI",
+      "comment": "Returns true if the current UI is the FlatLaf Dark or FlatLaf Light Look and Feel.",
+      "javadoc": "Returns true if the current UI is the FlatLaf Dark or FlatLaf Light Look and Feel.\n@return true if the current UI is the FlatLaf Dark or FlatLaf Light Look and Feel",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the current UI is the FlatLaf Dark or FlatLaf Light Look and Feel"
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsingNimbusUI",
+      "comment": "Returns true if \u0027Nimbus\u0027 is the current Look and Feel",
+      "javadoc": "Returns true if \u0027Nimbus\u0027 is the current Look and Feel\n@return true if \u0027Nimbus\u0027 is the current Look and Feel",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if \u0027Nimbus\u0027 is the current Look and Feel"
+      },
+      "throws": []
+    },
+    {
+      "name": "addThemeListener",
+      "comment": "Adds a ThemeListener to be notified of theme changes.",
+      "javadoc": "Adds a {@link ThemeListener} to be notified of theme changes.\n@param listener the listener to be notified",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "generic.theme.ThemeListener",
+          "type_short": "ThemeListener",
+          "comment": "the listener to be notified"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeThemeListener",
+      "comment": "Removes the given ThemeListener from the list of listeners to be notified of\ntheme changes.",
+      "javadoc": "Removes the given {@link ThemeListener} from the list of listeners to be notified of\ntheme changes.\n@param listener the listener to be removed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "generic.theme.ThemeListener",
+          "type_short": "ThemeListener",
+          "comment": "the listener to be removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasThemeChanges",
+      "comment": "Returns true if there are any unsaved changes to the current theme.",
+      "javadoc": "Returns true if there are any unsaved changes to the current theme.\n@return true if there are any unsaved changes to the current theme.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there are any unsaved changes to the current theme."
+      },
+      "throws": []
+    },
+    {
+      "name": "hasThemeValueChanges",
+      "comment": "Returns true if any theme values have changed.  This does not take into account the current\nLook and Feel.   Use #hasThemeChanges() to also account for changes to the Look and\nFeel.",
+      "javadoc": "Returns true if any theme values have changed.  This does not take into account the current\nLook and Feel.   Use {@link #hasThemeChanges()} to also account for changes to the Look and\nFeel.\n@return true if any theme values have changed",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if any theme values have changed"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasColor",
+      "comment": "Returns true if an color for the given Id has been defined",
+      "javadoc": "Returns true if an color for the given Id has been defined\n@param id the id to check for an existing color.\n@return true if an color for the given Id has been defined",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to check for an existing color."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if an color for the given Id has been defined"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasFont",
+      "comment": "Returns true if an font for the given Id has been defined",
+      "javadoc": "Returns true if an font for the given Id has been defined\n@param id the id to check for an existing font.\n@return true if an font for the given Id has been defined",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to check for an existing font."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if an font for the given Id has been defined"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasIcon",
+      "comment": "Returns true if an icon for the given Id has been defined",
+      "javadoc": "Returns true if an icon for the given Id has been defined\n@param id the id to check for an existing icon.\n@return true if an icon for the given Id has been defined",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id to check for an existing icon."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if an icon for the given Id has been defined"
+      },
+      "throws": []
+    },
+    {
+      "name": "registerFont",
+      "comment": "Binds the component to the font identified by the given font id. Whenever the font for\nthe font id changes, the component will updated with the new font.",
+      "javadoc": "Binds the component to the font identified by the given font id. Whenever the font for\nthe font id changes, the component will updated with the new font.\n@param component the component to set/update the font\n@param fontId the id of the font to register with the given component",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "component",
+          "type_long": "java.awt.Component",
+          "type_short": "Component",
+          "comment": "the component to set/update the font"
+        },
+        {
+          "name": "fontId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id of the font to register with the given component"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "registerFont",
+      "comment": "Binds the component to the font identified by the given font id. Whenever the font for\nthe font id changes, the component will updated with the new font.\n\nThis method is fairly niche and should not be called by most clients.  Instead, call\n#registerFont(Component, String).",
+      "javadoc": "Binds the component to the font identified by the given font id. Whenever the font for\nthe font id changes, the component will updated with the new font.\n\u003cp\u003e\nThis method is fairly niche and should not be called by most clients.  Instead, call\n{@link #registerFont(Component, String)}.\n@param component the component to set/update the font\n@param fontId the id of the font to register with the given component\n@param fontStyle the font style",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "component",
+          "type_long": "java.awt.Component",
+          "type_short": "Component",
+          "comment": "the component to set/update the font"
+        },
+        {
+          "name": "fontId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id of the font to register with the given component"
+        },
+        {
+          "name": "fontStyle",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the font style"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unRegisterFont",
+      "comment": "Removes the component and font id binding made in a previous call to \n#registerFont(Component, String).",
+      "javadoc": "Removes the component and font id binding made in a previous call to \n{@link #registerFont(Component, String)}.\n@param component the component to remove\n@param fontId the id of the font previously registered",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "component",
+          "type_long": "javax.swing.JComponent",
+          "type_short": "JComponent",
+          "comment": "the component to remove"
+        },
+        {
+          "name": "fontId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the id of the font previously registered"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDarkTheme",
+      "comment": "Returns true if the current theme use dark default values.",
+      "javadoc": "Returns true if the current theme use dark default values.\n@return true if the current theme use dark default values.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the current theme use dark default values."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultTheme",
+      "comment": "Returns the default theme for the current platform.",
+      "javadoc": "Returns the default theme for the current platform.\n@return the default theme for the current platform.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.theme.GTheme",
+        "type_short": "GTheme",
+        "comment": "the default theme for the current platform."
+      },
+      "throws": []
+    },
+    {
+      "name": "isUpdatingTheme",
+      "comment": "Returns true if the theme system is in the process of updating",
+      "javadoc": "Returns true if the theme system is in the process of updating\n@return true if the theme system is in the process of updating",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the theme system is in the process of updating"
+      },
+      "throws": []
+    },
+    {
+      "name": "update",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "callback",
+          "type_long": "utility.function.Callback",
+          "type_short": "Callback",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyThemeChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "event",
+          "type_long": "generic.theme.ThemeEvent",
+          "type_short": "ThemeEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "error",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "message",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "adjustFonts",
+      "comment": "Adjust the size of all fonts by the given amount.",
+      "javadoc": "Adjust the size of all fonts by the given amount.\n@param amount the number to add to the current font size;",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "amount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number to add to the current font size;"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setBlinkingCursors",
+      "comment": "Sets application\u0027s blinking cursor state. This will affect all JTextFields, JTextAreas, \nJTextPanes via UIDefaults. Custom components can also respect this setting by\neither adding a ThemeListener or overriding JComponent#updateUI()\n NOTE: This method is a bit odd here as it doesn\u0027t really apply to a theme. But it\nrequires manipulation of the look and feel which is managed by the theme. If other \napplication level properties  come along and also require changing the UIDefaults, \nperhaps a more general solution might be to add a way for clients to register a callback\nso that they get a chance to change the UIDefaults map as the look and feel is loaded.",
+      "javadoc": "Sets application\u0027s blinking cursor state. This will affect all JTextFields, JTextAreas, \nJTextPanes via {@link UIDefaults}. Custom components can also respect this setting by\neither adding a {@link ThemeListener} or overriding {@link JComponent#updateUI()}\n\u003cP\u003e NOTE: This method is a bit odd here as it doesn\u0027t really apply to a theme. But it\nrequires manipulation of the look and feel which is managed by the theme. If other \napplication level properties  come along and also require changing the UIDefaults, \nperhaps a more general solution might be to add a way for clients to register a callback\nso that they get a chance to change the UIDefaults map as the look and feel is loaded.\n@param b true for blinking text cursors, false for non-blinking text cursors",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true for blinking text cursors, false for non-blinking text cursors"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBlinkingCursors",
+      "comment": "Returns true if the application should allow blinking cursors, false otherwise. Custom\ncomponents can use this method to determine if they should have a blinking cursor or not.",
+      "javadoc": "Returns true if the application should allow blinking cursors, false otherwise. Custom\ncomponents can use this method to determine if they should have a blinking cursor or not.\n@return true if the application should allow blinking cursors, false otherwise.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the application should allow blinking cursors, false otherwise."
+      },
+      "throws": []
+    }
+  ]
+}

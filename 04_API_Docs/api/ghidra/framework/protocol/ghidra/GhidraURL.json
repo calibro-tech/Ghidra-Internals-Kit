@@ -1,0 +1,1031 @@
+{
+  "name": "GhidraURL",
+  "comment": "Utility class which provides support for creating Ghidra local project and remote repository\nURLs.  Valid Ghidra URL forms include:\n\n\n\n\n\n\nNOTE: [ext:] corresponds to an optional Ghidra server extension protocol if supported.  \nThis requires a corresponding GhidraProtocolHandler extension.  Helper methods within\nthis utility are not provided for forming such URLs.  A separate GhidraExtURL utility \nshould be established if such a protocol extension is established or used.  It is assumed that\nany such extension utilizing a compliant hierarchical URL which appears as an opaque URI element\nwithin the Ghidra URL.\n\nVarious system path utilities are also provided in support of local Ghidra project URLs and\nProjectLocator. \n\nNOTE: Avoid using URL#getRef() which returns the encoded refereance fragment as it\nappears in the URL.  The proper technique is to use .\nAlternatively, the method #getDecodedReference(URL) may be used.  Encoding of space\ncharacter in URL reference can be inconsistent.  URI encodes space as  while \nsome other implementation may encode space as \u0027+\u0027.  Creation and decoding of Ghidra URLs\nshould use this utility class to ensure proper round-trip encode/decode.",
+  "javadoc": "Utility class which provides support for creating Ghidra local project and remote repository\nURLs.  Valid Ghidra URL forms include:\n\u003cul\u003e\n\u003cli\u003e{@literal ghidra:[ext:]//\u003chost\u003e:\u003cport\u003e/\u003crepository-name\u003e[/\u003cfolder-path\u003e]/[\u003cfolderItemName\u003e[#ref]]}\u003c/li\u003e\n\u003cli\u003e{@literal ghidra:/[X:/]\u003cproject-path\u003e/\u003cproject-name\u003e[?[/\u003cfolder-path\u003e]/[\u003cfolderItemName\u003e[#ref]]]}\u003c/li\u003e\n\u003cli\u003e{@literal ghidra:////UNCServer/UNCshare/\u003cproject-name\u003e[?[/\u003cfolder-path\u003e]/[\u003cfolderItemName\u003e[#ref]]]}\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\nNOTE: [ext:] corresponds to an optional Ghidra server extension protocol if supported.  \nThis requires a corresponding {@link GhidraProtocolHandler} extension.  Helper methods within\nthis utility are not provided for forming such URLs.  A separate GhidraExtURL utility \nshould be established if such a protocol extension is established or used.  It is assumed that\nany such extension utilizing a compliant hierarchical URL which appears as an opaque URI element\nwithin the Ghidra URL.\n\u003cp\u003e\nVarious system path utilities are also provided in support of local Ghidra project URLs and\n{@link ProjectLocator}. \n\u003cp\u003e\nNOTE: Avoid using {@link URL#getRef()} which returns the encoded refereance fragment as it\nappears in the URL.  The proper technique is to use {@code URL.toURI().getFragment()}.\nAlternatively, the method {@link #getDecodedReference(URL)} may be used.  Encoding of space\ncharacter in URL reference can be inconsistent.  URI encodes space as {@code %20} while \nsome other implementation may encode space as \u0027+\u0027.  Creation and decoding of Ghidra URLs\nshould use this utility class to ensure proper round-trip encode/decode.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "PROTOCOL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra\""
+    },
+    {
+      "name": "PROTOCOL_URL_START",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra:\""
+    },
+    {
+      "name": "IS_LOCAL_URL_PATTERN",
+      "comment": "A pattern that matches when the URL path is on the local file system.\n\nPattern: \n\t\n\t\t^ghidra:(/[^/]|////)(?![/]).*\n\nExplanation:\n\n\t\t^ghidra:\t\t- starts with \u0027ghidra:\u0027\n\t\t(/|////)    \t- match a single slash or 4 slashes\n\t\t(?![/])\t\t\t- with no following slashes\n     .*\t\t\t\t- any other text\n\t\t\t\t\nExamples:\n\t\n\t\tghidra:/path\t\t- matches\n\t\tghidra:////path\t\t- matches\n\t\tghidra://path\t\t- does not match",
+      "javadoc": "A pattern that matches when the URL path is on the local file system.\n\u003cP\u003e\nPattern: \n\t\n\t\t^ghidra:(/[^/]|////)(?![/]).*\n\nExplanation:\n\n\t\t^ghidra:\t\t- starts with \u0027ghidra:\u0027\n\t\t(/|////)    \t- match a single slash or 4 slashes\n\t\t(?![/])\t\t\t- with no following slashes\n     .*\t\t\t\t- any other text\n\t\t\t\t\nExamples:\n\t\n\t\tghidra:/path\t\t- matches\n\t\tghidra:////path\t\t- matches\n\t\tghidra://path\t\t- does not match",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "STARTS_WITH_TWO_FORWARD_SLASHES_PATTERN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "WINDOWS_DRIVE_PATH_PATTERN",
+      "comment": "A pattern which matches a Windows path specification with a drive letter, optional \u0027/\u0027 prefix\nand optional trailing path.\ne.g., /C:, C:, /C:/path, C:/path",
+      "javadoc": "A pattern which matches a Windows path specification with a drive letter, optional \u0027/\u0027 prefix\nand optional trailing path.\ne.g., /C:, C:, /C:/path, C:/path",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "UNC_PATH_PATTERN",
+      "comment": "A pattern that matches a UNC path which include a server and share name.\ne.g., //server/share/a/b",
+      "javadoc": "A pattern that matches a UNC path which include a server and share name.\ne.g., //server/share/a/b",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "MARKER_FILE_EXTENSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".gpr\""
+    },
+    {
+      "name": "PROJECT_DIRECTORY_EXTENSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".rep\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "localProjectExists",
+      "comment": "Determine if the specified URL refers to a local project and\nit exists.",
+      "javadoc": "Determine if the specified URL refers to a local project and\nit exists.\n@param url Ghidra URL\n@return true if specified URL refers to a local project and\nit exists.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if specified URL refers to a local project and\nit exists."
+      },
+      "throws": []
+    },
+    {
+      "name": "isGhidraURL",
+      "comment": "Determine if the specified string appears to be a possible Ghidra URL\n(starts with \"ghidra:\").",
+      "javadoc": "Determine if the specified string appears to be a possible Ghidra URL\n(starts with \"ghidra:\").\n@param str string to be checked\n@return true if string is possible Ghidra URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "str",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if string is possible Ghidra URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "isGhidraURL",
+      "comment": "Tests if the given url is using the Ghidra protocol.",
+      "javadoc": "Tests if the given url is using the Ghidra protocol.\n@param url the url to test\n@return true if the url is using the Ghidra protocol",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "the url to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the url is using the Ghidra protocol"
+      },
+      "throws": []
+    },
+    {
+      "name": "isLocalURL",
+      "comment": "Determine if URL string uses a local Ghidra project URL format (e.g., ).\nExtensive validation is not performed.  This method is intended to differentiate\nfrom a server URL only.",
+      "javadoc": "Determine if URL string uses a local Ghidra project URL format (e.g., {@code ghidra:/path...}).\nExtensive validation is not performed.  This method is intended to differentiate\nfrom a server URL only.\n@param str URL string\n@return true if string appears to be local Ghidra URL, else false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "str",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "URL string"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if string appears to be local Ghidra URL, else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isLocalURL",
+      "comment": "Determine if URL string uses a local Ghidra project URL format (e.g., ).\nExtensive validation is not performed.  This method is intended to differentiate\nfrom a server URL only.",
+      "javadoc": "Determine if URL string uses a local Ghidra project URL format (e.g., {@code ghidra:/path...}).\nExtensive validation is not performed.  This method is intended to differentiate\nfrom a server URL only.\n@param url URL\n@return true if specified URL refers to a local Ghidra project (ghidra:/path/projectName...)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "URL"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if specified URL refers to a local Ghidra project (ghidra:/path/projectName...)"
+      },
+      "throws": []
+    },
+    {
+      "name": "isServerURL",
+      "comment": "Determine if a URL string corresponds to a remote Ghidra server URL \n(e.g., , ). \nExtensive validation is not performed.  This method is intended to differentiate between a \nlocal and remote Ghidra URL only.",
+      "javadoc": "Determine if a URL string corresponds to a remote Ghidra server URL \n(e.g., {@code ghidra://host...}, {@code ghidra:\u003cextension\u003e://host...}). \nExtensive validation is not performed.  This method is intended to differentiate between a \nlocal and remote Ghidra URL only.\n@param str URL string\n@return true if string appears to be remote server Ghidra URL, else false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "str",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "URL string"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if string appears to be remote server Ghidra URL, else false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isWindowsOnlyPath",
+      "comment": "Determine if the specified path is only valid on a Windows platform.  Such paths contain\neither a drive specification or UNC path (e.g., C:\\, /C:/, //server/..., \\\\server\\..).\nNOTE: This does not check for existence of the specified path.",
+      "javadoc": "Determine if the specified path is only valid on a Windows platform.  Such paths contain\neither a drive specification or UNC path (e.g., C:\\, /C:/, //server/..., \\\\server\\..).\nNOTE: This does not check for existence of the specified path.\n@param path file path specification\n@return true if path is only valid when used on a Windows system.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file path specification"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if path is only valid when used on a Windows system."
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectStorageLocator",
+      "comment": "Get the project locator which corresponds to the specified local project URL.\nConfirm local project URL with #isLocalURL(URL) prior to method use.",
+      "javadoc": "Get the project locator which corresponds to the specified local project URL.\nConfirm local project URL with {@link #isLocalURL(URL)} prior to method use.\n@param localProjectURL local Ghidra project URL\n@return project locator or null if invalid path specified\n@throws IllegalArgumentException URL is not a valid \n{@link #isLocalURL(URL) local project URL}.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "localProjectURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "local Ghidra project URL"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.ProjectLocator",
+        "type_short": "ProjectLocator",
+        "comment": "project locator or null if invalid path specified"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLocalProjectContentPath",
+      "comment": "the URL-decoded project content path contained within the query portion of\na local Ghidra URL.  The root folder will be returned if no path was specified.",
+      "javadoc": "{@return the URL-decoded project content path contained within the query portion of\na local Ghidra URL.  The root folder will be returned if no path was specified.}\n@param uri GhidraURL in URI form.\n@throws URISyntaxException if a URI interpretation/parse fails",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "uri",
+          "type_long": "java.net.URI",
+          "type_short": "URI",
+          "comment": "GhidraURL in URI form."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.net.URISyntaxException",
+          "type_short": "URISyntaxException",
+          "comment": "if a URI interpretation/parse fails"
+        }
+      ]
+    },
+    {
+      "name": "getServerURIPath",
+      "comment": "the URL-decoded path contained within the specified URI.\nNOTE: This will include the repository name included within the path.",
+      "javadoc": "{@return the URL-decoded path contained within the specified URI.}\nNOTE: This will include the repository name included within the path.\n@param uri GhidraURL in URI form.\n@throws URISyntaxException if a URI interpretation/parse fails",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "uri",
+          "type_long": "java.net.URI",
+          "type_short": "URI",
+          "comment": "GhidraURL in URI form."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.net.URISyntaxException",
+          "type_short": "URISyntaxException",
+          "comment": "if a URI interpretation/parse fails"
+        }
+      ]
+    },
+    {
+      "name": "getDecodedReference",
+      "comment": "Get the URL-decoded reference fragment from the URL or null\n\nNOTE: Avoid using URL#getRef() which returns the encoded refereance fragment as it\nappears in the URL.",
+      "javadoc": "{@return Get the URL-decoded reference fragment from the URL or null}\n\u003cp\u003e\nNOTE: Avoid using {@link URL#getRef()} which returns the encoded refereance fragment as it\nappears in the URL.\n@param url URL or null if no ref or URL failure occurs",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "URL or null if no ref or URL failure occurs"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRepositoryName",
+      "comment": "Get the shared repository name associated with a repository URL or null\nif not applicable.  For Ghidra URL extensions it is assumed that the first path element\ncorresponds to the repository name.",
+      "javadoc": "Get the shared repository name associated with a repository URL or null\nif not applicable.  For Ghidra URL extensions it is assumed that the first path element\ncorresponds to the repository name.\n@param url Ghidra URL for shared project resource\n@return repository name or null if not applicable to URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL for shared project resource"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "repository name or null if not applicable to URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "isServerRepositoryURL",
+      "comment": "Determine if the specified URL is any type of server \"repository\" URL.\nNo checking is performed as to the existence of the server or repository.\n\nNOTE: ghidra protocol extensions are not currently supported (e.g., ghidra:http://...).",
+      "javadoc": "Determine if the specified URL is any type of server \"repository\" URL.\nNo checking is performed as to the existence of the server or repository.\n\u003cp\u003e\nNOTE: ghidra protocol extensions are not currently supported (e.g., ghidra:http://...).\n@param url Ghidra URL\n@return true if specified URL refers to a Ghidra server \nrepository (ghidra://host/repositoryNAME/path...)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if specified URL refers to a Ghidra server \nrepository (ghidra://host/repositoryNAME/path...)"
+      },
+      "throws": []
+    },
+    {
+      "name": "isServerURL",
+      "comment": "Determine if the specified URL is any type of supported server Ghidra URL.\nIf a Ghidra server extension URL is specified the corresponding GhidraProtocolHandler\nextension must be present or false will be returned.",
+      "javadoc": "Determine if the specified URL is any type of supported server Ghidra URL.\nIf a Ghidra server extension URL is specified the corresponding {@link GhidraProtocolHandler}\nextension must be present or false will be returned.\n@param url Ghidra URL\n@return true if specified URL refers to a Ghidra server \nrepository (e.g., {@code ghidra://host/repositoryNAME/path...}, \n{@code ghidra:\u003cextension\u003e://host/repositoryNAME/path...})",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if specified URL refers to a Ghidra server \nrepository (e.g., , \n)"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkLocalAbsolutePath",
+      "comment": "Ensure that absolute path is specified and normalize its format (e.g., Windows path\nseparators are converted to \u0027/\u0027).  An absolute path may start with a windows drive \nletter (e.g., c:\\a\\b, c:/a/b, /c:/a/b) or without (e.g., /a/b) or a UNC path \n(e.g., //server/share/a/b, \\\\server\\share\\a\\b).  \n\nFor Windows, the lack of a drive letter is not absolute; although, for consistency with \nLinux we permit this form which on Windows will use the default drive for the process. \nIf path starts with a drive letter (e.g., \"c:/\") it will have a \"/\" prepended \n(e.g., \"/c:/\", both forms are treated the same by the File class under Windows).\n\nPath element naming restrictions are imposed based upon \nNamingUtilities#checkName(String, String) restrictions.  These restrictions\nare imposed to ensure we can easily express the local project path in URL form.",
+      "javadoc": "Ensure that absolute path is specified and normalize its format (e.g., Windows path\nseparators are converted to \u0027/\u0027).  An absolute path may start with a windows drive \nletter (e.g., c:\\a\\b, c:/a/b, /c:/a/b) or without (e.g., /a/b) or a UNC path \n(e.g., //server/share/a/b, \\\\server\\share\\a\\b).  \n\u003cp\u003e\nFor Windows, the lack of a drive letter is not absolute; although, for consistency with \nLinux we permit this form which on Windows will use the default drive for the process. \nIf path starts with a drive letter (e.g., \"c:/\") it will have a \"/\" prepended \n(e.g., \"/c:/\", both forms are treated the same by the {@link File} class under Windows).\n\u003cp\u003e\nPath element naming restrictions are imposed based upon \n{@link NamingUtilities#checkName(String, String)} restrictions.  These restrictions\nare imposed to ensure we can easily express the local project path in URL form.\n@param absolutePath path to be checked and possibly modified.\n@param isDirectory true if returned path should include a trailing \u0027/\u0027\n@return path to be used\n@throws IllegalArgumentException if an invalid path is specified based upon \n{@link NamingUtilities} restrictions.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "absolutePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "path to be checked and possibly modified."
+        },
+        {
+          "name": "isDirectory",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if returned path should include a trailing \u0027/\u0027"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "path to be used"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkValidProjectPath",
+      "comment": "Check for valid project path. See NamingUtilities#checkName(String, String)).",
+      "javadoc": "Check for valid project path. See {@link NamingUtilities#checkName(String, String)}).\n@param path project path to check (using \u0027/\u0027 path separator).\n@param startIndex index at which to start checking immediately after root path separator\n@throws IllegalArgumentException if path contains invalid character",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "project path to check (using \u0027/\u0027 path separator)."
+        },
+        {
+          "name": "startIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "index at which to start checking immediately after root path separator"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toURL",
+      "comment": "Create a Ghidra URL from a string form of a Ghidra URL or local project path.\nThis method can consume strings produced by the getDisplayString method.\n\nNOTE: If a Ghidra URL string is improperly encode (e.g., had been made by simple string\nconcatentaion) an exception may be thrown.  In such situations, a URL re-encoding will be \nattempted but may produce an incorrect URL if partial encoding was used.  The following \ncharacters present in an improperly encoded URL may not handled properly: \n",
+      "javadoc": "Create a Ghidra URL from a string form of a Ghidra URL or local project path.\nThis method can consume strings produced by the getDisplayString method.\n\u003cp\u003e\nNOTE: If a Ghidra URL string is improperly encode (e.g., had been made by simple string\nconcatentaion) an exception may be thrown.  In such situations, a URL re-encoding will be \nattempted but may produce an incorrect URL if partial encoding was used.  The following \ncharacters present in an improperly encoded URL may not handled properly: \n{@code \u0027 \u0027, \u0027?\u0027, \u0027%\u0027, \u0027+\u0027, \u0027\u0026\u0027, \u0027#\u0027, \u0027\u003d\u0027 }\n@param projectPathOrURL {@literal project path (\u003cabsolute-directory\u003e/\u003cproject-name\u003e)} or \nstring form of Ghidra URL.\n@return local Ghidra project URL\n@throws IllegalArgumentException invalid path or URL specified",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "projectPathOrURL",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": " or \nstring form of Ghidra URL."
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local Ghidra project URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "getReformedGhidraURL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "invalidGhidraUrl",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resolve",
+      "comment": "Create a new URL which is resolved from a base Ghidra project or repository URL to which \nthe specified content folder or file path is added along with the optional reference.",
+      "javadoc": "Create a new URL which is resolved from a base Ghidra project or repository URL to which \nthe specified content folder or file path is added along with the optional reference.\n@param ghidraUrl the base Ghidra project or repository URL which will be used as the basis\n           for forming a new Ghidra URL.\n@param projectFilePath an absolute folder or file path within the project (e.g., /a/b/c, \n           may be null for root folder).  Folder paths should end with a \u0027/\u0027 character.\n@param ref optional location reference (may be null) which is appended to URL with a \u0027#\u0027 \n           delimiter.\n@return new resolved URL\n@throws IllegalArgumentException if an invalid Ghidra project or repository URL is specified\n           or an invalid folder/file path is specified.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "the base Ghidra project or repository URL which will be used as the basis\n           for forming a new Ghidra URL."
+        },
+        {
+          "name": "projectFilePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "an absolute folder or file path within the project (e.g., /a/b/c, \n           may be null for root folder).  Folder paths should end with a \u0027/\u0027 character."
+        },
+        {
+          "name": "ref",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "optional location reference (may be null) which is appended to URL with a \u0027#\u0027 \n           delimiter."
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "new resolved URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectURL",
+      "comment": "Get Ghidra URL which corresponds to the local-project or repository with any \nfile path or query details removed.",
+      "javadoc": "Get Ghidra URL which corresponds to the local-project or repository with any \nfile path or query details removed.\n@param ghidraUrl ghidra file/folder URL (server-only URL not permitted)\n@return local-project or repository URL\n@throws IllegalArgumentException if URL does not specify the {@code ghidra} protocol\nor does not properly identify a remote repository or local project.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "ghidra file/folder URL (server-only URL not permitted)"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local-project or repository URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectPathname",
+      "comment": "Get the decoded project content pathname referenced by the specified Ghidra file/folder URL.\nIf path is missing root folder is returned.\n\nNOTE: This project content pathname should not be confused with a local project storage \npath associated with a ProjectLocator or local project Ghidra URL.",
+      "javadoc": "Get the decoded project content pathname referenced by the specified Ghidra file/folder URL.\nIf path is missing root folder is returned.\n\u003cp\u003e\nNOTE: This project content pathname should not be confused with a local project storage \npath associated with a {@link ProjectLocator} or local project Ghidra URL.\n@param ghidraUrl Ghidra local or remote file/folder URL (server-only URL not permitted)\n@return pathname of file or folder\n@throws IllegalArgumentException if an invalid URL is specified",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra local or remote file/folder URL (server-only URL not permitted)"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "pathname of file or folder"
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if an invalid URL is specified"
+        }
+      ]
+    },
+    {
+      "name": "getHostAsIpAddress",
+      "comment": "host name as an IP address if possible, otherwise supplied host string is returned",
+      "javadoc": "{@return host name as an IP address if possible, otherwise supplied host string is returned}\n@param host host name",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "host name"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "forceLocalUNCPathIfNeeded",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolderURL",
+      "comment": "Force the specified URL to specify a folder.  This may be necessary when only folders\nare supported since Ghidra permits both a folder and file to have the same name within\nits parent folder.  This method simply ensures that the URL path ends with a  \ncharacter if needed.",
+      "javadoc": "Force the specified URL to specify a folder.  This may be necessary when only folders\nare supported since Ghidra permits both a folder and file to have the same name within\nits parent folder.  This method simply ensures that the URL path ends with a {@code /} \ncharacter if needed.\n@param ghidraUrl Ghidra URL\n@return ghidra folder URL\n@throws IllegalArgumentException if specified URL is neither a \n{@link #isServerRepositoryURL(URL) valid remote server URL}\nor {@link #isLocalURL(URL) local project URL}.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "ghidra folder URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNormalizedURL",
+      "comment": "Get a normalized URL which eliminates use of host names and optional URL ref\nwhich may prevent direct comparison.  \n\nNOTE: This method is primarily intended to be used when caching based upon\na Ghidra URL.  This method should not be used to transform a URL for\nconnection use since the original hostname FQDN is used during server\ncertificate validation.  Although, it is a good practice for a server \ncertificate to include both FQDN and IP Address as subject alternative\nnames.",
+      "javadoc": "Get a normalized URL which eliminates use of host names and optional URL ref\nwhich may prevent direct comparison.  \n\u003cp\u003e\nNOTE: This method is primarily intended to be used when caching based upon\na Ghidra URL.  This method should not be used to transform a URL for\nconnection use since the original hostname FQDN is used during server\ncertificate validation.  Although, it is a good practice for a server \ncertificate to include both FQDN and IP Address as subject alternative\nnames.\n@param url Ghidra URL\n@return normalized url",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "normalized url"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDisplayString",
+      "comment": "Generate preferred display string for Ghidra URLs.\n\nNOTE: The display-friendly string returned is intended for display use only and should not be \nparsed back into a URL.",
+      "javadoc": "Generate preferred display string for Ghidra URLs.\n\u003cp\u003e\nNOTE: The display-friendly string returned is intended for display use only and should not be \nparsed back into a URL.\n@param url Ghidra URL\n@return formatted URL display string\n@see #toURL(String)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "Ghidra URL"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "formatted URL display string"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to a local Ghidra project\u0027s root folder.\n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain the referenced root DomainFolder.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to a local Ghidra project\u0027s root folder.\n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain the referenced root {@link DomainFolder}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param dirPath absolute path of project location directory\n@param projectName name of project\n@return local Ghidra project URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dirPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "absolute path of project location directory"
+        },
+        {
+          "name": "projectName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of project"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local Ghidra project URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to a local Ghidra project\u0027s root folder.\n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain the referenced root DomainFolder.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to a local Ghidra project\u0027s root folder.\n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain the referenced root {@link DomainFolder}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param projectLocator absolute project location\n@return local Ghidra project root folder URL\n@throws IllegalArgumentException if {@code projectLocator} does not have an absolute location",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "projectLocator",
+          "type_long": "ghidra.framework.model.ProjectLocator",
+          "type_short": "ProjectLocator",
+          "comment": "absolute project location"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local Ghidra project root folder URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to a local Ghidra project with optional project folder/file path\nand optional reference.\n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain either the referenced DomainFolder or DomainFile.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to a local Ghidra project with optional project folder/file path\nand optional reference.\n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain either the referenced {@link DomainFolder} or {@link DomainFile}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param projectLocation absolute path of project location directory\n@param projectName name of project\n@param projectFilePath an absolute folder or file path within the project (e.g., /a/b/c, \n           may be null for root folder).  Folder paths should end with a \u0027/\u0027 character.\n@param ref optional location reference (may be null) which is appended to URL with a \u0027#\u0027 \n           delimiter.\n@return local Ghidra project URL\n@throws IllegalArgumentException if an absolute projectLocation path is not specified",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "projectLocation",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "absolute path of project location directory"
+        },
+        {
+          "name": "projectName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of project"
+        },
+        {
+          "name": "projectFilePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "an absolute folder or file path within the project (e.g., /a/b/c, \n           may be null for root folder).  Folder paths should end with a \u0027/\u0027 character."
+        },
+        {
+          "name": "ref",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "optional location reference (may be null) which is appended to URL with a \u0027#\u0027 \n           delimiter."
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local Ghidra project URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkUncPathForURL",
+      "comment": "Adjust a UNC path starting with exactly 2 forward slashes when used to form a URL.  \nThis handles the case where the user has typed a UNC path (e.g., \\\\server\\share).  \nWe already converted backslashes to forward slashes, so we look for the converted path \nhere (e.g., //server/share).  If we find this case, we update the path to use 4 slashes, \nwhich is used in the formation of a local Ghidra URL.",
+      "javadoc": "Adjust a UNC path starting with exactly 2 forward slashes when used to form a URL.  \nThis handles the case where the user has typed a UNC path (e.g., \\\\server\\share).  \nWe already converted backslashes to forward slashes, so we look for the converted path \nhere (e.g., //server/share).  If we find this case, we update the path to use 4 slashes, \nwhich is used in the formation of a local Ghidra URL.\n@param path the path to check and adjust\n@return the potentially updated path",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the path to check and adjust"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the potentially updated path"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to a Ghidra project with optional project file and ref.\nIf project locator corresponds to a transient project a server URL form will be returned.\n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain either the referenced DomainFolder or DomainFile.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to a Ghidra project with optional project file and ref.\nIf project locator corresponds to a transient project a server URL form will be returned.\n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain either the referenced {@link DomainFolder} or {@link DomainFile}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param projectLocator project locator (local or transient)\n@param projectFilePath file path (e.g., /a/b/c, may be null).  Folder paths should \n           end with a \u0027/\u0027 character.\n@param ref location reference (may be null)\n@return local Ghidra project URL\n@throws IllegalArgumentException if invalid {@code projectFilePath} specified or if URL \n           instantiation fails.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "projectLocator",
+          "type_long": "ghidra.framework.model.ProjectLocator",
+          "type_short": "ProjectLocator",
+          "comment": "project locator (local or transient)"
+        },
+        {
+          "name": "projectFilePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file path (e.g., /a/b/c, may be null).  Folder paths should \n           end with a \u0027/\u0027 character."
+        },
+        {
+          "name": "ref",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "location reference (may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local Ghidra project URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to Ghidra Server repository content.  Path may correspond \nto either a file or folder.  \n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain either the referenced DomainFolder or DomainFile.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to Ghidra Server repository content.  Path may correspond \nto either a file or folder.  \n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain either the referenced {@link DomainFolder} or {@link DomainFile}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param host server host name/address\n@param port optional server port (a value \u0026lt;\u003d 0 refers to the default port)\n@param repositoryName repository name\n@param repositoryPath absolute folder or file path within repository (may be null for root folder).\n           Folder paths should end with a \u0027/\u0027 character.\n@return Ghidra Server repository content URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "server host name/address"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "optional server port (a value \u003d 0 refers to the default port)"
+        },
+        {
+          "name": "repositoryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "repository name"
+        },
+        {
+          "name": "repositoryPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "absolute folder or file path within repository (may be null for root folder).\n           Folder paths should end with a \u0027/\u0027 character."
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "Ghidra Server repository content URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to Ghidra Server repository content.  Path may correspond \nto either a file or folder.  \n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain either the referenced DomainFolder or DomainFile.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to Ghidra Server repository content.  Path may correspond \nto either a file or folder.  \n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain either the referenced {@link DomainFolder} or {@link DomainFile}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param host server host name/address\n@param port optional server port (a value \u0026lt;\u003d 0 refers to the default port)\n@param repositoryName repository name (required)\n@param repositoryPath absolute folder or file path within repository (may be null).\n           Folder paths should end with a \u0027/\u0027 character.\n@param ref reference (may be null)\n@return Ghidra Server repository content URL\n@throws IllegalArgumentException if arguments are specified which cannot be encoded into URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "server host name/address"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "optional server port (a value \u003d 0 refers to the default port)"
+        },
+        {
+          "name": "repositoryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "repository name (required)"
+        },
+        {
+          "name": "repositoryPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "absolute folder or file path within repository (may be null).\n           Folder paths should end with a \u0027/\u0027 character."
+        },
+        {
+          "name": "ref",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "reference (may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "Ghidra Server repository content URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to Ghidra Server repository content.  Path may correspond \nto either a file or folder.  See #makeURL(String, int, String, String, String)\nfor a slightly simpler form when working with just a project folder or file pathname. \n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain either the referenced DomainFolder or DomainFile.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder or file object.",
+      "javadoc": "Create a URL which refers to Ghidra Server repository content.  Path may correspond \nto either a file or folder.  See {@link #makeURL(String, int, String, String, String)}\nfor a slightly simpler form when working with just a project folder or file pathname. \n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain either the referenced {@link DomainFolder} or {@link DomainFile}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder or file object.\n@param host server host name/address\n@param port optional server port (a value \u0026lt;\u003d 0 refers to the default port)\n@param repositoryName repository name (required)\n@param repositoryFolderPath absolute folder path within repository (required).\n@param childName name of a file or folder contained within the specified \n\t\t\t{@code repositoryFolderPath} (required)\n@param ref optional URL ref or null\nFolder paths should end with a \u0027/\u0027 character.\n@return Ghidra Server repository content URL\n@throws IllegalArgumentException if required arguments are blank or invalid",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "server host name/address"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "optional server port (a value \u003d 0 refers to the default port)"
+        },
+        {
+          "name": "repositoryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "repository name (required)"
+        },
+        {
+          "name": "repositoryFolderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "absolute folder path within repository (required)."
+        },
+        {
+          "name": "childName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of a file or folder contained within the specified \n\t\t\t (required)"
+        },
+        {
+          "name": "ref",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "optional URL ref or null\nFolder paths should end with a \u0027/\u0027 character."
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "Ghidra Server repository content URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to Ghidra Server named repository and its root folder.\n\nUpon a successful URL connection, a GhidraURLWrappedContent\ncontent object will be provided from which GhidraURLWrappedContent#getContent(Object)\nmay be invoked to obtain the repository\u0027s root DomainFolder.\n\nNOTE: A proper GhidraURLWrappedContent#release(Object, Object) is mandatory after\nretrieving the wrapped content folder.",
+      "javadoc": "Create a URL which refers to Ghidra Server named repository and its root folder.\n\u003cp\u003e\nUpon a successful URL connection, a {@link GhidraURLWrappedContent}\ncontent object will be provided from which {@link GhidraURLWrappedContent#getContent(Object)}\nmay be invoked to obtain the repository\u0027s root {@link DomainFolder}.\n\u003cp\u003e\nNOTE: A proper {@link GhidraURLWrappedContent#release(Object, Object)} is mandatory after\nretrieving the wrapped content folder.\n@param host server host name/address\n@param port optional server port (a value \u0026lt;\u003d 0 refers to the default port)\n@param repositoryName repository name (required)\n@return Ghidra Server repository URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "server host name/address"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "optional server port (a value \u003d 0 refers to the default port)"
+        },
+        {
+          "name": "repositoryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "repository name (required)"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "Ghidra Server repository URL"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeURL",
+      "comment": "Create a URL which refers to Ghidra Server (i.e., no specific repository).\nUpon successful connection, the returned content type will be a \nRepositoryServerAdapter instance.",
+      "javadoc": "Create a URL which refers to Ghidra Server (i.e., no specific repository).\nUpon successful connection, the returned content type will be a \n{@link RepositoryServerAdapter} instance.\n@param host server host name/address\n@param port optional server port (a value \u0026lt;\u003d 0 refers to the default port)\n@return Ghidra Server URL",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "server host name/address"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "optional server port (a value \u003d 0 refers to the default port)"
+        }
+      ],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "Ghidra Server URL"
+      },
+      "throws": []
+    }
+  ]
+}

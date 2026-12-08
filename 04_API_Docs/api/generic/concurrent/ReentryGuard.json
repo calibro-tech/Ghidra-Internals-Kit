@@ -1,0 +1,140 @@
+{
+  "name": "ReentryGuard",
+  "comment": "A means of detecting and handling reentrant conditions.\n\n\nOne example where this has been applied deals with updating actions upon changes in context. If,\nin the course of determining which actions are enabled, one of the  methods\ndisplays an error dialog, the Swing thread reenters its main loop while that dialog is showing,\nbut before  has returned. This can cause all sorts of unexpected behaviors.\nNamely, a timer could fire, context could change again, etc., and the list of actions being\nupdated may also change. At worst, this could result in many exceptions being thrown, because a\ndata structure has been modified concurrently. At best, if the loop is allowed to finish, there\u0027s\na lot of wasted time updating actions that will never be displayed.\n\n\nIn that example, the loop that updates the actions would be the \"guarded block.\" Any point at\nwhich the list of actions is modified might result in \"reentrant access\" and should be checked.\n\n\nThis class provides a primitive for instrumenting, detecting, and properly reacting to such\nconditions. For example, if the modification should not be allowed at all, the guard can throw an\nexception at the moment of reentrant access. Alternatively, if the modification should be\nallowed, the guard would simply set a flag, then the guarded block can check that flag and\nterminate early.\n\n\nThis implementation is not thread safe. It is designed to check for reentrant access,\nnot concurrent access. The client must ensure that only one thread enters the guarded block or\ncalls #checkAccess() at a time. Otherwise, the behavior is undefined.\n\n\npublic class ActionManager {\n\tprivate final ReentryGuardThrowable reentryGuard \u003d new ReentryGuard() {\n\t\tOverride\n\t\tpublic Throwable violated(boolean nested, Throwable previous) {\n\t\t\tif (previous !\u003d null) {\n\t\t\t\treturn previous;\n\t\t\t}\n\t\t\treturn new Throwable(); // record the stack of the violation\n\t\t}\n\t};\n\tprivate final ListAction actions;\n\n\tpublic void addAction(Action action) {\n\t\t// Notify the guard we\u0027ve committed some reentrant behavior.\n\t\t// Would need to add this to anything that modifies the action list. \n\t\treentryGuard.checkAccess();\n\t\tactions.add(action);\n\t}\n\n\tpublic void updateActions(Context ctx) {\n\t\ttry (Guarded guarded \u003d reentryGuard.enter()) {\n\t\t\t// There is no need to create a copy, since we\u0027ll bail before the next iteration\n\t\t\tfor (Action action : actions) {\n\t\t\t\tboolean enabled \u003d action.isEnabledForContext(ctx);\n\t\t\t\tif (reentryGuard.getViolation() !\u003d null) {\n\t\t\t\t\tbreak; // Actions has been modified. Bail.\n\t\t\t\t\t// NOTE: This leaves the update incomplete.\n\t\t\t\t\t// Something has to call updateActions again.\n\t\t\t\t}\n\t\t\t\tactions.setEnabled(enabled);\n\t\t\t}\n\t\t}\n\t}\n}\n",
+  "javadoc": "A means of detecting and handling reentrant conditions.\n\n\u003cp\u003e\nOne example where this has been applied deals with updating actions upon changes in context. If,\nin the course of determining which actions are enabled, one of the {@code isEnabled} methods\ndisplays an error dialog, the Swing thread reenters its main loop while that dialog is showing,\nbut before {@code isEnabled} has returned. This can cause all sorts of unexpected behaviors.\nNamely, a timer could fire, context could change again, etc., and the list of actions being\nupdated may also change. At worst, this could result in many exceptions being thrown, because a\ndata structure has been modified concurrently. At best, if the loop is allowed to finish, there\u0027s\na lot of wasted time updating actions that will never be displayed.\n\n\u003cp\u003e\nIn that example, the loop that updates the actions would be the \"guarded block.\" Any point at\nwhich the list of actions is modified might result in \"reentrant access\" and should be checked.\n\n\u003cp\u003e\nThis class provides a primitive for instrumenting, detecting, and properly reacting to such\nconditions. For example, if the modification should not be allowed at all, the guard can throw an\nexception at the moment of reentrant access. Alternatively, if the modification should be\nallowed, the guard would simply set a flag, then the guarded block can check that flag and\nterminate early.\n\n\u003cp\u003e\nThis implementation is \u003cem\u003enot\u003c/em\u003e thread safe. It is designed to check for reentrant access,\nnot concurrent access. The client must ensure that only one thread enters the guarded block or\ncalls {@link #checkAccess()} at a time. Otherwise, the behavior is undefined.\n\n\u003cpre\u003e\npublic class ActionManager {\n\tprivate final ReentryGuard\u0026lt;Throwable\u0026gt; reentryGuard \u003d new ReentryGuard\u0026lt;\u0026gt;() {\n\t\t\u0026#64;Override\n\t\tpublic Throwable violated(boolean nested, Throwable previous) {\n\t\t\tif (previous !\u003d null) {\n\t\t\t\treturn previous;\n\t\t\t}\n\t\t\treturn new Throwable(); // record the stack of the violation\n\t\t}\n\t};\n\tprivate final List\u0026lt;Action\u0026gt; actions;\n\n\tpublic void addAction(Action action) {\n\t\t// Notify the guard we\u0027ve committed some reentrant behavior.\n\t\t// Would need to add this to anything that modifies the action list. \n\t\treentryGuard.checkAccess();\n\t\tactions.add(action);\n\t}\n\n\tpublic void updateActions(Context ctx) {\n\t\ttry (Guarded guarded \u003d reentryGuard.enter()) {\n\t\t\t// There is no need to create a copy, since we\u0027ll bail before the next iteration\n\t\t\tfor (Action action : actions) {\n\t\t\t\tboolean enabled \u003d action.isEnabledForContext(ctx);\n\t\t\t\tif (reentryGuard.getViolation() !\u003d null) {\n\t\t\t\t\tbreak; // Actions has been modified. Bail.\n\t\t\t\t\t// NOTE: This leaves the update incomplete.\n\t\t\t\t\t// Something has to call updateActions again.\n\t\t\t\t}\n\t\t\t\tactions.setEnabled(enabled);\n\t\t\t}\n\t\t}\n\t}\n}\n\u003c/pre\u003e\n@param \u003cT\u003e the type used to record information about a violation. It cannot be {@link Void}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "guarded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.concurrent.ReentryGuard.Guarded",
+      "type_short": "Guarded",
+      "constant_value": null
+    },
+    {
+      "name": "inGuarded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "violation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "T",
+      "type_short": "T",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "enter",
+      "comment": "Notify the guard of entry into the guarded block\n\n\nThis should always be used in a  block. This will ensure that the\nguard is notified of exit from the guarded block, even in exceptional circumstances.\n\n\nNOTE: Re-entering the guarded portion is itself a violation.",
+      "javadoc": "Notify the guard of entry into the guarded block\n\n\u003cp\u003e\nThis should always be used in a {@code try-with-resources} block. This will ensure that the\nguard is notified of exit from the guarded block, even in exceptional circumstances.\n\n\u003cp\u003e\nNOTE: Re-entering the guarded portion is itself a violation.\n@return a closeable for notifying the guard of exit from the guarded block, or null if\n        reentering the guarded block",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.concurrent.ReentryGuard.Guarded",
+        "type_short": "Guarded",
+        "comment": "a closeable for notifying the guard of exit from the guarded block, or null if\n        reentering the guarded block"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkAccess",
+      "comment": "Notify the guard of access to some resource used by the guarded block\n\n\nIf the access turns out to be reentrant, i.e., the thread\u0027s current stack includes a frame in\nthe guarded block, this will call #violated(boolean, Object) and record the result.\nIt can be inspected later via #getViolation().",
+      "javadoc": "Notify the guard of access to some resource used by the guarded block\n\n\u003cp\u003e\nIf the access turns out to be reentrant, i.e., the thread\u0027s current stack includes a frame in\nthe guarded block, this will call {@link #violated(boolean, Object)} and record the result.\nIt can be inspected later via {@link #getViolation()}.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "violated",
+      "comment": "Record a violation\n\n\nThis method is called if #checkAccess() or #enter() is called while already\ninside a guarded block. Its return value is stored for later inspection by\n#getViolation(). It\u0027s possible multiple violations occur within one execution of the\nguarded block. The previous return value of this method is provided, if that is the case. To\nrecord only the first violation, this method should just  when it is\nnon-null. To record only the last violation, this method should disregard .\nTo record all violations,  will need to be a collection, and this method will need\nto create and/or append to the collection.",
+      "javadoc": "Record a violation\n\n\u003cp\u003e\nThis method is called if {@link #checkAccess()} or {@link #enter()} is called while already\ninside a guarded block. Its return value is stored for later inspection by\n{@link #getViolation()}. It\u0027s possible multiple violations occur within one execution of the\nguarded block. The previous return value of this method is provided, if that is the case. To\nrecord only the first violation, this method should just {@code return previous} when it is\nnon-null. To record only the last violation, this method should disregard {@code previous}.\nTo record all violations, {@code T} will need to be a collection, and this method will need\nto create and/or append to the collection.\n@param nested true if the violation is a nested call to {@link #enter()}; false if the\n           violation is a call to {@link #checkAccess()}\n@param previous the previous return value of this method, on the occasion of multiple\n           violations\n@return the record of the violation",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nested",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the violation is a nested call to #enter(); false if the\n           violation is a call to #checkAccess()"
+        },
+        {
+          "name": "previous",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the previous return value of this method, on the occasion of multiple\n           violations"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the record of the violation"
+      },
+      "throws": []
+    },
+    {
+      "name": "getViolation",
+      "comment": "Retrieve a violation, if applicable\n\n\nCalling this method outside of a guarded block has undefined behavior.",
+      "javadoc": "Retrieve a violation, if applicable\n\n\u003cp\u003e\nCalling this method outside of a guarded block has undefined behavior.\n@return the violation; or null to indicate no violation",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the violation; or null to indicate no violation"
+      },
+      "throws": []
+    },
+    {
+      "name": "isViolated",
+      "comment": "Check if there is a violation\n\n\nThis is equivalent to checking if #getViolation() returns non-null.",
+      "javadoc": "Check if there is a violation\n\n\u003cp\u003e\nThis is equivalent to checking if {@link #getViolation()} returns non-null.\n@return true if there is a violation.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there is a violation."
+      },
+      "throws": []
+    }
+  ]
+}

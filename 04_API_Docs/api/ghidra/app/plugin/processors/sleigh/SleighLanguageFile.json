@@ -1,0 +1,647 @@
+{
+  "name": "SleighLanguageFile",
+  "comment": "Represents a Sleigh .sla and .slaspec file, and a way to lock them to ensure exclusive access\nwhile checking / updating the files.",
+  "javadoc": "Represents a Sleigh .sla and .slaspec file, and a way to lock them to ensure exclusive access\nwhile checking / updating the files.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "SLASPEC_EXT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".slaspec\""
+    },
+    {
+      "name": "SLA_EXT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".sla\""
+    },
+    {
+      "name": "slaFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.jar.ResourceFile",
+      "type_short": "ResourceFile",
+      "constant_value": null
+    },
+    {
+      "name": "slaSpecFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.jar.ResourceFile",
+      "type_short": "ResourceFile",
+      "constant_value": null
+    },
+    {
+      "name": "lockFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.File",
+      "type_short": "File",
+      "constant_value": null
+    },
+    {
+      "name": "LOCKFILE_LOCK_OFFSET",
+      "comment": "Offset in the lock file of where to place the lock so it doesn\u0027t interfere with\nreading the contents of the file from processes that don\u0027t have the lock (typically only\nan issue on windows).",
+      "javadoc": "Offset in the lock file of where to place the lock so it doesn\u0027t interfere with\nreading the contents of the file from processes that don\u0027t have the lock (typically only\nan issue on windows).",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1000000"
+    },
+    {
+      "name": "RELATIVE_PATHS_PATTERN",
+      "comment": "\nRaw:     .*(\\/|\\\\)\\.\\.?(\\/|\\\\)|\\.(\\/|\\\\)|\\.\\.(\\/|\\\\)\nParts:   .*(\\/|\\\\)\\.\\.?(\\/|\\\\) - optional text followed by a forward or back slash, \n                                 followed by one or two literal dots, followed\n                                 by a forward or back slash\n     OR\n         \\.(\\/|\\\\)             - a literal dot followed by a forward or back slash\n     OR \n         \\.\\.(\\/|\\\\)           - two literal dots followed by a forward or back slash\n",
+      "javadoc": "\u003cpre\u003e\nRaw:     .*(\\/|\\\\)\\.\\.?(\\/|\\\\)|\\.(\\/|\\\\)|\\.\\.(\\/|\\\\)\nParts:   .*(\\/|\\\\)\\.\\.?(\\/|\\\\) - optional text followed by a forward or back slash, \n                                 followed by one or two literal dots, followed\n                                 by a forward or back slash\n     OR\n         \\.(\\/|\\\\)             - a literal dot followed by a forward or back slash\n     OR \n         \\.\\.(\\/|\\\\)           - two literal dots followed by a forward or back slash\n\u003c/pre\u003e",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getLanguageResourceFile",
+      "comment": "Finds a sleigh language file, using search rules specific to sleigh.\n\nIf file is not found in the specific base directory, the entire app install will be searched\nfor a matching file.",
+      "javadoc": "Finds a sleigh language file, using search rules specific to sleigh.\n\u003cp\u003e\nIf file is not found in the specific base directory, the entire app install will be searched\nfor a matching file.\n@param dir base directory where files are typically located\n@param filename name of file, with or without the extension\n@param expectedExtension extension of the specific type of sleigh file, leading dot required.\n  Typically \".sla\", \".slaspec\", \".pspec\", etc.\n@return ResourceFile that exists, never null\n@throws SleighFileException if file is not found or has bad case matching",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "base directory where files are typically located"
+        },
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of file, with or without the extension"
+        },
+        {
+          "name": "expectedExtension",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "extension of the specific type of sleigh file, leading dot required.\n  Typically \".sla\", \".slaspec\", \".pspec\", etc."
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": "ResourceFile that exists, never null"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighFileException",
+          "type_short": "SleighFileException",
+          "comment": "if file is not found or has bad case matching"
+        }
+      ]
+    },
+    {
+      "name": "fromSlaFilename",
+      "comment": "Creates a SleighLanguageFile instance using the language directory and sla filename\nto bootstrap the information about the sla file, slaspec file and lock file.\n\nNOTE: if the sla/slaspec are not found in the specified language directory, the entire \napplication will be searched for the slaspec.",
+      "javadoc": "Creates a {@link SleighLanguageFile} instance using the language directory and sla filename\nto bootstrap the information about the sla file, slaspec file and lock file.\n\u003cp\u003e\nNOTE: if the sla/slaspec are not found in the specified language directory, the entire \napplication will be searched for the slaspec.\n@param dir {@link ResourceFile} language directory that should contain the sla or slaspec\n  file\n@param slaFilename name of the sla file (typically from the ldefs xml value), with optional\n  .sla file extension\n@return {@link SleighLanguageFile}, never null\n@throws SleighFileException if sla and slaspec file can not be found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "ResourceFile language directory that should contain the sla or slaspec\n  file"
+        },
+        {
+          "name": "slaFilename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of the sla file (typically from the ldefs xml value), with optional\n  .sla file extension"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguageFile",
+        "type_short": "SleighLanguageFile",
+        "comment": "SleighLanguageFile, never null"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighFileException",
+          "type_short": "SleighFileException",
+          "comment": "if sla and slaspec file can not be found"
+        }
+      ]
+    },
+    {
+      "name": "fromSlaFilename_UserDir",
+      "comment": "Creates a SleighLanguageFile instance using the language directory and Sleigh\nlanguage file name to bootstrap the information about the slaspec file and lock file.\n\nThe .slaspec file will be found in the location indicated by the slaFilename.\n\nThe actual .sla file will be private to the user and located under the user\u0027s \n.ghidra config directory. (or if single-jar mode, .sla will remain in the jar)",
+      "javadoc": "Creates a {@link SleighLanguageFile} instance using the language directory and Sleigh\nlanguage file name to bootstrap the information about the slaspec file and lock file.\n\u003cp\u003e\nThe .slaspec file will be found in the location indicated by the slaFilename.\n\u003cp\u003e\nThe actual .sla file will be private to the user and located under the user\u0027s \n.ghidra config directory. (or if single-jar mode, .sla will remain in the jar)\n@param dir {@link ResourceFile} language directory containing the slaspec file\n@param slaFilename name of the sla file (typically from the ldefs xml value), with optional\n  .sla file extension\n@return {@link SleighLanguageFile}, never null\n@throws SleighFileException if slaspec is not found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "ResourceFile language directory containing the slaspec file"
+        },
+        {
+          "name": "slaFilename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of the sla file (typically from the ldefs xml value), with optional\n  .sla file extension"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguageFile",
+        "type_short": "SleighLanguageFile",
+        "comment": "SleighLanguageFile, never null"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighFileException",
+          "type_short": "SleighFileException",
+          "comment": "if slaspec is not found"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "slaFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        },
+        {
+          "name": "slaSpecFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        },
+        {
+          "name": "lockFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSlaFile",
+      "comment": "Returns the path of this language\u0027s .sla file.",
+      "javadoc": "Returns the path of this language\u0027s .sla file.\n@return path of the .sla file",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": "path of the .sla file"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSlaSpecFile",
+      "comment": "Returns the path of the .slaspec file.",
+      "javadoc": "Returns the path of the .slaspec file.\n@return .slaspec file",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": ".slaspec file"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canLock",
+      "comment": "Returns true if this language\u0027s files can be locked, or false if they can\u0027t be locked\n(embedded in a .jar file).",
+      "javadoc": "Returns true if this language\u0027s files can be locked, or false if they can\u0027t be locked\n(embedded in a .jar file).\n@return true if this language\u0027s files can be locked",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this language\u0027s files can be locked"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLockFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "withLock",
+      "comment": "Executes a runnable while a lock file is being held.",
+      "javadoc": "Executes a runnable while a lock file is being held.\n@param \u003cE\u003e Exception type thrown by the runnable\n@param timeout maximum amount of time to wait to acquire the lock file.  This timeout does\n  not apply to the Runnable that is executed once the lock is acquired.\n@param monitor {@link TaskMonitor} that will be updated with lock file acquire attempt info\n@param r a runnable that can throw a SleighException\n@throws E if runnable throws E\n@throws IOException IO error acquiring the lock file\n@throws TimeoutException if lock times out",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "timeout",
+          "type_long": "java.time.Duration",
+          "type_short": "Duration",
+          "comment": "maximum amount of time to wait to acquire the lock file.  This timeout does\n  not apply to the Runnable that is executed once the lock is acquired."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor that will be updated with lock file acquire attempt info"
+        },
+        {
+          "name": "r",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguageFile.CheckedRunnable\u003cE\u003e",
+          "type_short": "CheckedRunnable",
+          "comment": "a runnable that can throw a SleighException"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "E",
+          "type_short": "E",
+          "comment": "if runnable throws E"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "IO error acquiring the lock file"
+        },
+        {
+          "type_long": "ghidra.util.exception.TimeoutException",
+          "type_short": "TimeoutException",
+          "comment": "if lock times out"
+        }
+      ]
+    },
+    {
+      "name": "needsCompilation",
+      "comment": "Checks if the sla file needs to be compiled/re-compiled.\n\nConditions: missing .sla, .sla is older than the .slaspec, or the sla format version value\ninside the existing .sla file does not match the current sla format version.\n\nNOTE: this should only be called when holding the lock with \n#withLock(Duration, TaskMonitor, CheckedRunnable)",
+      "javadoc": "Checks if the sla file needs to be compiled/re-compiled.\n\u003cp\u003e\nConditions: missing .sla, .sla is older than the .slaspec, or the sla format version value\ninside the existing .sla file does not match the current sla format version.\n\u003cp\u003e\nNOTE: this should only be called when holding the lock with \n{@link #withLock(Duration, TaskMonitor, CheckedRunnable)}\n@param requiredSlaFormatVersion required sla format version\n@return true if the .sla file needs to be compiled/recompiled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "requiredSlaFormatVersion",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "required sla format version"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the .sla file needs to be compiled/recompiled"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSlaFileStale",
+      "comment": "Returns true if the slaspec file (or any included sinc files) is newer than the current\nsla file, indicating that the sla file should be recompiled.\n\nReturns false if the slaspec or sla files are embedded in a jar (eg. single-jar mode).\n\nNOTE: call this when holding the lock using #withLock(Duration, TaskMonitor, CheckedRunnable)",
+      "javadoc": "Returns true if the slaspec file (or any included sinc files) is newer than the current\nsla file, indicating that the sla file should be recompiled.\n\u003cp\u003e\nReturns false if the slaspec or sla files are embedded in a jar (eg. single-jar mode).\n\u003cp\u003e\nNOTE: call this when holding the lock using {@link #withLock(Duration, TaskMonitor, CheckedRunnable)}\n@return true if slaspec file is newer than the sla file",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if slaspec file is newer than the sla file"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSlaVersion",
+      "comment": "Returns the format version number embedded in the compiled sla file.\n\nNOTE: this should only be called when holding the lock with \n#withLock(Duration, TaskMonitor, CheckedRunnable)",
+      "javadoc": "Returns the format version number embedded in the compiled sla file.\n\u003cp\u003e\nNOTE: this should only be called when holding the lock with \n{@link #withLock(Duration, TaskMonitor, CheckedRunnable)}\n@return format version number embedded in the sla file, or -1 if error reading or \nfile doesn\u0027t exist",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "format version number embedded in the sla file, or -1 if error reading or \nfile doesn\u0027t exist"
+      },
+      "throws": []
+    },
+    {
+      "name": "compileSlaFile",
+      "comment": "Compiles the slaspec file and replaces the sla file with the newly compiled sleigh output.\n\nNOTE: this should only be called when holding the lock with \n#withLock(Duration, TaskMonitor, CheckedRunnable)",
+      "javadoc": "Compiles the slaspec file and replaces the sla file with the newly compiled sleigh output.\n\u003cp\u003e\nNOTE: this should only be called when holding the lock with \n{@link #withLock(Duration, TaskMonitor, CheckedRunnable)}\n@param monitor {@link TaskMonitor}\n@throws SleighException if error occurs during compilation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighException",
+          "type_short": "SleighException",
+          "comment": "if error occurs during compilation"
+        }
+      ]
+    },
+    {
+      "name": "checkedDelete",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "checkedRename",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "srcFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "destFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "discardRelativePath",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "str",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeLockerInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "raf",
+          "type_long": "java.io.RandomAccessFile",
+          "type_short": "RandomAccessFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "tryReadLockerInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "raf",
+          "type_long": "java.io.RandomAccessFile",
+          "type_short": "RandomAccessFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSleighArgsForSlaSpec",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "slaSpecFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "parentDir",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        },
+        {
+          "name": "fileNameOrRelativePath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "extension",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "extension",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tryCreateLockFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "lockFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

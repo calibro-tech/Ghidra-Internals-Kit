@@ -1,0 +1,428 @@
+{
+  "name": "GTimerCache",
+  "comment": "Class for caching key,value entries for a limited time and cache size. Entries in this cache\nwill be removed after the cache duration time has passed. If the cache ever exceeds its capacity,\nthe least recently used entry will be removed.\n\nThis class uses a LinkedHashMap with it ordering mode set to \"access order\". This means\nthat iterating through keys, values, or entries of the map will be presented oldest first. \nInserting or accessing an entry in the map will move the entry to the back of the list, thus\nmaking it the youngest. This means that entries closest to or past expiration will be presented\nfirst. \n\nThis class is designed to be subclassed for two specific cases. The first case is for when \nadditional processing is required when an entry is removed from the cache. This typically would\nbe for cases where resources need to be released, such as closing a File or disposing the object.\nThe second reason to subclass this cache is to get more control of expiring values. Overriding\n#shouldRemoveFromCache(Object, Object), which gets called when an entry\u0027s time\nhas expired, gives the client a chance to decide if the entry should be removed.",
+  "javadoc": "Class for caching key,value entries for a limited time and cache size. Entries in this cache\nwill be removed after the cache duration time has passed. If the cache ever exceeds its capacity,\nthe least recently used entry will be removed.\n\u003cP\u003e\nThis class uses a {@link LinkedHashMap} with it ordering mode set to \"access order\". This means\nthat iterating through keys, values, or entries of the map will be presented oldest first. \nInserting or accessing an entry in the map will move the entry to the back of the list, thus\nmaking it the youngest. This means that entries closest to or past expiration will be presented\nfirst. \n\u003cP\u003e\nThis class is designed to be subclassed for two specific cases. The first case is for when \nadditional processing is required when an entry is removed from the cache. This typically would\nbe for cases where resources need to be released, such as closing a File or disposing the object.\nThe second reason to subclass this cache is to get more control of expiring values. Overriding\n{@link #shouldRemoveFromCache(Object, Object)}, which gets called when an entry\u0027s time\nhas expired, gives the client a chance to decide if the entry should be removed.\n@param \u003cK\u003e the key\n@param \u003cV\u003e the value",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "INITIAL_MAP_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "16"
+    },
+    {
+      "name": "LOAD_FACTOR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "float",
+      "type_short": "float",
+      "constant_value": "0.75"
+    },
+    {
+      "name": "capacity",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "lifetime",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "timerExpiredRunnable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Runnable",
+      "type_short": "Runnable",
+      "constant_value": null
+    },
+    {
+      "name": "map",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cK,ghidra.util.timer.GTimerCache\u003cK,V\u003e.CachedValue\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "timerMonitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.timer.GTimerMonitor",
+      "type_short": "GTimerMonitor",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs new GTimerCache with a duration for cached entries and a maximum\nnumber of entries to cache.",
+      "javadoc": "Constructs new GTimerCache with a duration for cached entries and a maximum\nnumber of entries to cache.\n@param lifetime the duration that a key,value will remain in the cache without being\naccessed (accessing a cached entry resets its time)\n@param capacity the maximum number of entries in the cache before least recently used\nentries are removed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifetime",
+          "type_long": "java.time.Duration",
+          "type_short": "Duration",
+          "comment": "the duration that a key,value will remain in the cache without being\naccessed (accessing a cached entry resets its time)"
+        },
+        {
+          "name": "capacity",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum number of entries in the cache before least recently used\nentries are removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCapacity",
+      "comment": "Sets the capacity for this cache. If this cache currently has more values than the new\ncapacity, oldest values will be removed.",
+      "javadoc": "Sets the capacity for this cache. If this cache currently has more values than the new\ncapacity, oldest values will be removed.\n@param capacity the new capacity for this cache",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "capacity",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the new capacity for this cache"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDuration",
+      "comment": "Sets the duration for keeping cached values.",
+      "javadoc": "Sets the duration for keeping cached values.\n@param duration the length of time to keep a cached value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "duration",
+          "type_long": "java.time.Duration",
+          "type_short": "Duration",
+          "comment": "the length of time to keep a cached value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "put",
+      "comment": "Adds an key,value entry to the cache",
+      "javadoc": "Adds an key,value entry to the cache\n@param key the key with which the value is associated\n@param value the value being cached\n@return The previous value associated with the key or null if no previous value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key with which the value is associated"
+        },
+        {
+          "name": "value",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value being cached"
+        }
+      ],
+      "return": {
+        "type_long": "V",
+        "type_short": "V",
+        "comment": "The previous value associated with the key or null if no previous value"
+      },
+      "throws": []
+    },
+    {
+      "name": "remove",
+      "comment": "Removes the cache entry with the given key.",
+      "javadoc": "Removes the cache entry with the given key.\n@param key the key of the entry to remove\n@return the value removed or null if the key wasn\u0027t in the cache",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key of the entry to remove"
+        }
+      ],
+      "return": {
+        "type_long": "V",
+        "type_short": "V",
+        "comment": "the value removed or null if the key wasn\u0027t in the cache"
+      },
+      "throws": []
+    },
+    {
+      "name": "containsKey",
+      "comment": "Returns true if the cache contains a value for the given key.",
+      "javadoc": "Returns true if the cache contains a value for the given key.\n@param key the key to check if it is in the cache\n@return true if the cache contains a value for the given key",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key to check if it is in the cache"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the cache contains a value for the given key"
+      },
+      "throws": []
+    },
+    {
+      "name": "size",
+      "comment": "Returns the number of entries in the cache.",
+      "javadoc": "Returns the number of entries in the cache.\n@return the number of entries in the cache",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of entries in the cache"
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Returns the value for the given key. Also, resets time the associated with this entry.",
+      "javadoc": "Returns the value for the given key. Also, resets time the associated with this entry.\n@param key the key to retrieve a value\n@return the value for the given key",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key to retrieve a value"
+        }
+      ],
+      "return": {
+        "type_long": "V",
+        "type_short": "V",
+        "comment": "the value for the given key"
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "Clears all the values in the cache. The expired callback will be called for each entry\nthat was in the cache.",
+      "javadoc": "Clears all the values in the cache. The expired callback will be called for each entry\nthat was in the cache.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "valueRemoved",
+      "comment": "Called when an item is being removed from the cache. This method is for use by subclasses \nthat need to do more processing on items as they are removed, such as releasing resources.\n\nNote: this method will always be called from within a synchronized block. Subclasses should\nbe careful if they make any external calls from within this method.",
+      "javadoc": "Called when an item is being removed from the cache. This method is for use by subclasses \nthat need to do more processing on items as they are removed, such as releasing resources.\n\u003cP\u003e\nNote: this method will always be called from within a synchronized block. Subclasses should\nbe careful if they make any external calls from within this method.\n@param key The key of the value being removed\n@param value the value that is being removed",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "The key of the value being removed"
+        },
+        {
+          "name": "value",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value that is being removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "valueAdded",
+      "comment": "Called when an value is being added to the cache. This method is for use by\nsubclasses that need to do more processing on items when they are added to the cache.\n\nNote: this method will always be called from within a synchronized block. Subclasses should\nbe careful if they make any external calls from within this method.",
+      "javadoc": "Called when an value is being added to the cache. This method is for use by\nsubclasses that need to do more processing on items when they are added to the cache.\n\u003cP\u003e\nNote: this method will always be called from within a synchronized block. Subclasses should\nbe careful if they make any external calls from within this method.\n@param key The key of the value being added\n@param value the new value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "The key of the value being added"
+        },
+        {
+          "name": "value",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the new value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "shouldRemoveFromCache",
+      "comment": "Called when an item\u0027s cache time has expired to determine if the item should be removed from\nthe cache. The default behavior is to remove an item when its time has expired. Subclasses can\noverride this method to have more control over expiring value removal.\n\nNote: this method will always be called from within a synchronized block. Subclasses should\nbe careful if they make any external calls from within this method.",
+      "javadoc": "Called when an item\u0027s cache time has expired to determine if the item should be removed from\nthe cache. The default behavior is to remove an item when its time has expired. Subclasses can\noverride this method to have more control over expiring value removal.\n\u003cP\u003e\nNote: this method will always be called from within a synchronized block. Subclasses should\nbe careful if they make any external calls from within this method.\n@param key the key of the item whose time has expired\n@param value the value of the item whose time has expired\n@return true if the item should be removed, false otherwise",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key of the item whose time has expired"
+        },
+        {
+          "name": "value",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the value of the item whose time has expired"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the item should be removed, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "timerExpired",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAndRemoveExpiredValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "eventTime",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.util.timer.GTimerCache\u003cK,V\u003e.CachedValue\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "purgeOrReinstateExpiredValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "expiredValues",
+          "type_long": "java.util.List\u003cghidra.util.timer.GTimerCache\u003cK,V\u003e.CachedValue\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restartTimer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "eventTime",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

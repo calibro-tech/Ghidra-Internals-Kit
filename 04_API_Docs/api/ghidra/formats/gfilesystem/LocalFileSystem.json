@@ -1,0 +1,857 @@
+{
+  "name": "LocalFileSystem",
+  "comment": "A GFileSystem implementation giving access to the user\u0027s operating system\u0027s\nlocal file system.\n\nThis implementation does not have a GFileSystemFactory as\nthis class will be used as the single root filesystem.\n\nClosing() this filesystem does nothing.",
+  "javadoc": "A {@link GFileSystem} implementation giving access to the user\u0027s operating system\u0027s\nlocal file system.\n\u003cp\u003e\nThis implementation does not have a {@link GFileSystemFactory} as\nthis class will be used as the single root filesystem.\n\u003cp\u003e\nClosing() this filesystem does nothing.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.formats.gfilesystem.GFileSystem",
+    "ghidra.formats.gfilesystem.GFileHashProvider"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "FSTYPE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"file\""
+    },
+    {
+      "name": "fsFSRL",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.formats.gfilesystem.FSRLRoot",
+      "type_short": "FSRLRoot",
+      "constant_value": null
+    },
+    {
+      "name": "rootDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.formats.gfilesystem.GFile",
+      "type_short": "GFile",
+      "constant_value": null
+    },
+    {
+      "name": "refManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.formats.gfilesystem.FileSystemRefManager",
+      "type_short": "FileSystemRefManager",
+      "constant_value": null
+    },
+    {
+      "name": "fileFingerprintToMD5Map",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "org.apache.commons.collections4.map.ReferenceMap\u003cghidra.formats.gfilesystem.LocalFileSystem.FileFingerprintRec,java.lang.String\u003e",
+      "type_short": "ReferenceMap",
+      "constant_value": null
+    },
+    {
+      "name": "isWindows",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "makeGlobalRootFS",
+      "comment": "Create a new instance",
+      "javadoc": "Create a new instance\n@return new {@link LocalFileSystem} instance using {@link #FSTYPE} as its FSRL type.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.LocalFileSystem",
+        "type_short": "LocalFileSystem",
+        "comment": "new LocalFileSystem instance using #FSTYPE as its FSRL type."
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRLRoot",
+          "type_short": "FSRLRoot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSameFS",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLocalSubdir",
+      "comment": "Returns true if the FSRL is a local filesystem subdirectory.",
+      "javadoc": "Returns true if the {@link FSRL} is a local filesystem subdirectory.\n@param fsrl {@link FSRL} to test.\n@return boolean true if local filesystem directory.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL to test."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if local filesystem directory."
+      },
+      "throws": []
+    },
+    {
+      "name": "getLocalFile",
+      "comment": "Convert a FSRL that points to this file system into a java File.",
+      "javadoc": "Convert a FSRL that points to this file system into a java {@link File}.\n@param fsrl {@link FSRL}\n@return {@link File}\n@throws IOException if FSRL does not point to this file system",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL"
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": "File"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if FSRL does not point to this file system"
+        }
+      ]
+    },
+    {
+      "name": "getLocalFSRL",
+      "comment": "Converts a File into a FSRL.\n\nNOTE: The given File\u0027s absolute path will be used.",
+      "javadoc": "Converts a {@link File} into a {@link FSRL}.\n\u003cp\u003e\nNOTE: The given {@link File}\u0027s absolute path will be used.\n@param f The {@link File} to convert to an {@link FSRL}\n@return The {@link FSRL}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "The File to convert to an FSRL"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "The FSRL"
+      },
+      "throws": []
+    },
+    {
+      "name": "getGFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isStatic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getListing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "directory",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.formats.gfilesystem.GFile\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileAttributes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.fileinfo.FileAttributes",
+        "type_short": "FileAttributes",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.fileinfo.FileType",
+        "type_short": "FileType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileAttributes",
+      "comment": "Create a FileAttributes container with info about the specified local file.",
+      "javadoc": "Create a {@link FileAttributes} container with info about the specified local file.\n@param f {@link File} to query\n@return {@link FileAttributes} instance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "File to query"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.fileinfo.FileAttributes",
+        "type_short": "FileAttributes",
+        "comment": "FileAttributes instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFSRL",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRLRoot",
+        "type_short": "FSRLRoot",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootDir",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lookup",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "lookup",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRefManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemRefManager",
+        "type_short": "FileSystemRefManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInputStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.InputStream",
+        "type_short": "InputStream",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getInputStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.InputStream",
+        "type_short": "InputStream",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getByteProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.ByteProvider",
+        "type_short": "ByteProvider",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getByteProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.ByteProvider",
+        "type_short": "ByteProvider",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "resolveSymlinks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.GFile",
+        "type_short": "GFile",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMD5Hash",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": ""
+        },
+        {
+          "name": "required",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getMD5Hash",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        },
+        {
+          "name": "required",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "lookupFile",
+      "comment": "Looks up a file, by its string path, using a custom comparator.\n\nIf any element of the path, or the filename are not found, returns a null.\n\nA null custom comparator avoids testing each element of the directory path and instead\nrelies on the native local file system\u0027s name matching.",
+      "javadoc": "Looks up a file, by its string path, using a custom comparator.\n\u003cp\u003e\nIf any element of the path, or the filename are not found, returns a null.\n\u003cp\u003e\nA null custom comparator avoids testing each element of the directory path and instead\nrelies on the native local file system\u0027s name matching.\n@param baseDir optional directory to start lookup at\n@param path String path\n@param nameComp optional {@link Comparator} that will compare filenames, or {@code null} \nto use native local file system lookup (eg. case-insensitive on windows)\n@return File that points to the requested path, or null if file was not present on the\nlocal filesystem (because it doesn\u0027t exist, or the name comparison function rejected it)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "baseDir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "optional directory to start lookup at"
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "String path"
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": "optional Comparator that will compare filenames, or  \nto use native local file system lookup (eg. case-insensitive on windows)"
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": "File that points to the requested path, or null if file was not present on the\nlocal filesystem (because it doesn\u0027t exist, or the name comparison function rejected it)"
+      },
+      "throws": []
+    },
+    {
+      "name": "updateCaseInsensitiveFilePath",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findInDir",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "nameComp",
+          "type_long": "java.util.Comparator\u003cjava.lang.String\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getFilePathParts",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "f",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.io.File\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

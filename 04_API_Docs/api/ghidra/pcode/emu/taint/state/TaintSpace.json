@@ -1,0 +1,247 @@
+{
+  "name": "TaintSpace",
+  "comment": "The storage space for taint sets in a single address space (possibly the register space)\n\n\nThis is the actual implementation of the in-memory storage for taint marks. For a stand-alone\nemulator, this is the full state. For a trace- or Debugger-integrated emulator, this is a cache\nof taints loaded from a trace backing this emulator. (See TaintPieceHandler.) Most\nlikely, that trace is the user\u0027s current trace.",
+  "javadoc": "The storage space for taint sets in a single address space (possibly the register space)\n\n\u003cp\u003e\nThis is the actual implementation of the in-memory storage for taint marks. For a stand-alone\nemulator, this is the full state. For a trace- or Debugger-integrated emulator, this is a cache\nof taints loaded from a trace backing this emulator. (See {@link TaintPieceHandler}.) Most\nlikely, that trace is the user\u0027s current trace.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "space",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.address.AddressSpace",
+      "type_short": "AddressSpace",
+      "constant_value": null
+    },
+    {
+      "name": "piece",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.taint.state.TaintPcodeExecutorStatePiece",
+      "type_short": "TaintPcodeExecutorStatePiece",
+      "constant_value": null
+    },
+    {
+      "name": "taints",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.NavigableMap\u003cjava.lang.Long,ghidra.taint.model.TaintSet\u003e",
+      "type_short": "NavigableMap",
+      "constant_value": null
+    },
+    {
+      "name": "ops",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.NavigableMap\u003cjava.lang.Long,ghidra.program.model.pcode.PcodeOp\u003e",
+      "type_short": "NavigableMap",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.emu.taint.state.TaintPcodeExecutorStatePiece",
+          "type_short": "TaintPcodeExecutorStatePiece",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "set",
+      "comment": "Mark the variable at offset with the given taint sets\n\n\nThis marks possibly several offsets, starting at the given offset. The first taint set in the\nvector is used to mark the given offset, then each subsequent set marks each subsequent\noffset. This is analogous to the manner in which bytes would be \"written\" from a source array\ninto concrete state, starting at a given offset.",
+      "javadoc": "Mark the variable at offset with the given taint sets\n\n\u003cp\u003e\nThis marks possibly several offsets, starting at the given offset. The first taint set in the\nvector is used to mark the given offset, then each subsequent set marks each subsequent\noffset. This is analogous to the manner in which bytes would be \"written\" from a source array\ninto concrete state, starting at a given offset.\n@param offset the starting offset\n@param val the vector of taint sets\n@param cb callbacks to receive emulation events",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the starting offset"
+        },
+        {
+          "name": "val",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the vector of taint sets"
+        },
+        {
+          "name": "cb",
+          "type_long": "ghidra.pcode.exec.PcodeStateCallbacks",
+          "type_short": "PcodeStateCallbacks",
+          "comment": "callbacks to receive emulation events"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInto",
+      "comment": "Retrieve the taint sets for the variable at the given offset\n\n\nThis retrieves as many taint sets as there are elements in the given buffer vector. The first\nelement becomes the taint set at the given offset, then each subsequent element becomes the\ntaint set at each subsequent offset until the vector is filled. This is analogous to the\nmanner in which bytes would be \"read\" from concrete state, starting at a given offset, into a\ndestination array.",
+      "javadoc": "Retrieve the taint sets for the variable at the given offset\n\n\u003cp\u003e\nThis retrieves as many taint sets as there are elements in the given buffer vector. The first\nelement becomes the taint set at the given offset, then each subsequent element becomes the\ntaint set at each subsequent offset until the vector is filled. This is analogous to the\nmanner in which bytes would be \"read\" from concrete state, starting at a given offset, into a\ndestination array.\n@param offset the offset\n@param buf the vector to receive taint sets\n@param reason the reason for reading\n@param cb callbacks to receive emulation events",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset"
+        },
+        {
+          "name": "buf",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the vector to receive taint sets"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        },
+        {
+          "name": "cb",
+          "type_long": "ghidra.pcode.exec.PcodeStateCallbacks",
+          "type_short": "PcodeStateCallbacks",
+          "comment": "callbacks to receive emulation events"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Retrieve the taint sets for the variable at the given offset\n\n\nThis works the same as #getInto(long, TaintVec, Reason, PcodeStateCallbacks), but\ncreates a new vector of the given size, reads the taint sets, and returns the vector.",
+      "javadoc": "Retrieve the taint sets for the variable at the given offset\n\n\u003cp\u003e\nThis works the same as {@link #getInto(long, TaintVec, Reason, PcodeStateCallbacks)}, but\ncreates a new vector of the given size, reads the taint sets, and returns the vector.\n@param offset the offset\n@param size the size of the variable\n@param reason the reason for reading\n@param cb callbacks to receive emulation events\n@return the taint vector for that variable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        },
+        {
+          "name": "cb",
+          "type_long": "ghidra.pcode.exec.PcodeStateCallbacks",
+          "type_short": "PcodeStateCallbacks",
+          "comment": "callbacks to receive emulation events"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the taint vector for that variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegisterValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "registers",
+          "type_long": "java.util.List\u003cghidra.program.model.lang.Register\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.program.model.lang.Register,ghidra.taint.model.TaintVec\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNextEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cjava.lang.Long,ghidra.taint.model.TaintVec\u003e",
+        "type_short": "Entry",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

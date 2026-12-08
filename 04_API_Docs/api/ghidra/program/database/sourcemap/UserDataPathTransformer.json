@@ -1,0 +1,410 @@
+{
+  "name": "UserDataPathTransformer",
+  "comment": "An implementation of SourcePathTransformer that stores transform information using\nProgramUserData.  This means that transform information will be stored locally\nbut not checked in to a shared project.\n\nUse the static method UserDataPathTransformer#getPathTransformer to get the transformer \nfor a program. \n\nSynchronization policy: , , , and\n must be protected.",
+  "javadoc": "An implementation of {@link SourcePathTransformer} that stores transform information using\n{@link ProgramUserData}.  This means that transform information will be stored locally\nbut not checked in to a shared project.\u003cbr\u003e\n\u003cp\u003e\nUse the static method {@link UserDataPathTransformer#getPathTransformer} to get the transformer \nfor a program. \u003cbr\u003e\n\u003cp\u003e\nSynchronization policy: {@code userData}, {@code pathMap}, {@code fileMap}, and\n{@code programsToTransformers} must be protected.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.sourcemap.SourcePathTransformer",
+    "ghidra.framework.model.DomainObjectClosedListener"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "USER_FILE_TRANSFORM_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"USER_FILE_TRANSFORM_\""
+    },
+    {
+      "name": "USER_PATH_TRANSFORM_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"USER_DIRECTORY_TRANSFORM_\""
+    },
+    {
+      "name": "pathMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.TreeMap\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "TreeMap",
+      "constant_value": null
+    },
+    {
+      "name": "fileMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "userData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.ProgramUserData",
+      "type_short": "ProgramUserData",
+      "constant_value": null
+    },
+    {
+      "name": "FILE_SCHEME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"file\""
+    },
+    {
+      "name": "hexFormat",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.HexFormat",
+      "type_short": "HexFormat",
+      "constant_value": null
+    },
+    {
+      "name": "programsToTransformers",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.HashMap\u003cghidra.program.model.listing.Program,ghidra.program.database.sourcemap.UserDataPathTransformer\u003e",
+      "type_short": "HashMap",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getPathTransformer",
+      "comment": "Returns the path transformer for ",
+      "javadoc": "Returns the path transformer for {@code program}\n@param program program\n@return path transformer",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "program"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.sourcemap.SourcePathTransformer",
+        "type_short": "SourcePathTransformer",
+        "comment": "path transformer"
+      },
+      "throws": []
+    },
+    {
+      "name": "validateDirectoryPath",
+      "comment": "Throws an IllegalArgumentException if  is not\na valid, normalized directory path (with forward slashes).",
+      "javadoc": "Throws an {@link IllegalArgumentException} if {@code directory} is not\na valid, normalized directory path (with forward slashes).\n@param directory path to validate",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "directory",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "path to validate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "domainObjectClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dobj",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addFileTransform",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeFileTransform",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addDirectoryTransform",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceDir",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "targetDir",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeDirectoryTransform",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceDir",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTransformedPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        },
+        {
+          "name": "useExistingAsDefault",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTransformRecords",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.sourcemap.SourcePathTransformRecord\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "compareStrings",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "left",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "right",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reloadMaps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "ghidra.program.database.sourcemap.SourceFile",
+          "type_short": "SourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSourceFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sourceFileString",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.database.sourcemap.SourceFile",
+        "type_short": "SourceFile",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

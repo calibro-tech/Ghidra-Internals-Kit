@@ -1,0 +1,1639 @@
+{
+  "name": "GhidraFolderData",
+  "comment": "GhidraFolderData provides the managed object which represents a project folder that \ncorresponds to matched folder paths across both a versioned and private \nfilesystem and viewed as a single folder at the project level.  This class closely mirrors the\nDomainFolder interface and is used by the GhidraFolder implementation; both of which\nrepresent immutable folder references.  Changes made to this folder\u0027s name or path are not reflected \nin old DomainFolder instances and must be re-instantiated following such a change.  \nAny long-term retention of DomainFolder and DomainFile instances requires an \nappropriate change listener to properly discard/reacquire such instances.",
+  "javadoc": "{@link GhidraFolderData} provides the managed object which represents a project folder that \ncorresponds to matched folder paths across both a versioned and private \nfilesystem and viewed as a single folder at the project level.  This class closely mirrors the\n{@link DomainFolder} interface and is used by the {@link GhidraFolder} implementation; both of which\nrepresent immutable folder references.  Changes made to this folder\u0027s name or path are not reflected \nin old {@link DomainFolder} instances and must be re-instantiated following such a change.  \nAny long-term retention of {@link DomainFolder} and {@link DomainFile} instances requires an \nappropriate change listener to properly discard/reacquire such instances.",
+  "static": false,
+  "access": "",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "projectData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.data.DefaultProjectData",
+      "type_short": "DefaultProjectData",
+      "constant_value": null
+    },
+    {
+      "name": "listener",
+      "comment": "Folder change listener - change events only sent if folder is visited\nwhich is set when list of files or folders is requested.",
+      "javadoc": "Folder change listener - change events only sent if folder is visited\nwhich is set when list of files or folders is requested.\n@see #getFileNames()\n@see #getFolderNames()",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.model.DomainFolderChangeListener",
+      "type_short": "DomainFolderChangeListener",
+      "constant_value": null
+    },
+    {
+      "name": "fileSystem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.framework.store.local.LocalFileSystem",
+      "type_short": "LocalFileSystem",
+      "constant_value": null
+    },
+    {
+      "name": "versionedFileSystem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.framework.store.FileSystem",
+      "type_short": "FileSystem",
+      "constant_value": null
+    },
+    {
+      "name": "parent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.data.GhidraFolderData",
+      "type_short": "GhidraFolderData",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "folderList",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "visited",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "fileDataCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.framework.data.GhidraFileData\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "folderDataCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.framework.data.GhidraFolderData\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "folderExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "versionedFolderExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "General constructor reserved for root folder instantiation",
+      "javadoc": "General constructor reserved for root folder instantiation\n@param projectData associated project data instance\n@param listener folder change listener",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "projectData",
+          "type_long": "ghidra.framework.data.DefaultProjectData",
+          "type_short": "DefaultProjectData",
+          "comment": "associated project data instance"
+        },
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainFolderChangeListener",
+          "type_short": "DomainFolderChangeListener",
+          "comment": "folder change listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a folder instance with a specified name and a correpsonding parent folder",
+      "javadoc": "Construct a folder instance with a specified name and a correpsonding parent folder\n@param parent parent folder\n@param name folder name\n@throws FileNotFoundException if folder not found or error occured while checking\nfor its existance",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "parent folder"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "folder name"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.FileNotFoundException",
+          "type_short": "FileNotFoundException",
+          "comment": "if folder not found or error occured while checking\nfor its existance"
+        }
+      ]
+    },
+    {
+      "name": "visited",
+      "comment": "",
+      "javadoc": "@return true if folder has complete list of children",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if folder has complete list of children"
+      },
+      "throws": []
+    },
+    {
+      "name": "mustVisit",
+      "comment": "",
+      "javadoc": "@return true if this folder must be visited when created to ensure that related change\nnotifications are properly conveyed.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this folder must be visited when created to ensure that related change\nnotifications are properly conveyed."
+      },
+      "throws": []
+    },
+    {
+      "name": "getLocalFileSystem",
+      "comment": "",
+      "javadoc": "@return local file system",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFileSystem",
+        "type_short": "LocalFileSystem",
+        "comment": "local file system"
+      },
+      "throws": []
+    },
+    {
+      "name": "getVersionedFileSystem",
+      "comment": "",
+      "javadoc": "@return versioned file system",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.store.FileSystem",
+        "type_short": "FileSystem",
+        "comment": "versioned file system"
+      },
+      "throws": []
+    },
+    {
+      "name": "getUserFileSystem",
+      "comment": "",
+      "javadoc": "@return local user data file system",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LocalFileSystem",
+        "type_short": "LocalFileSystem",
+        "comment": "local user data file system"
+      },
+      "throws": []
+    },
+    {
+      "name": "getChangeListener",
+      "comment": "",
+      "javadoc": "@return folder change listener",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolderChangeListener",
+        "type_short": "DomainFolderChangeListener",
+        "comment": "folder change listener"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectData",
+      "comment": "",
+      "javadoc": "@return project data instance",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.data.DefaultProjectData",
+        "type_short": "DefaultProjectData",
+        "comment": "project data instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectLocator",
+      "comment": "Get the project locator which identifies the system storage\nare for the local file system and other project related resources.",
+      "javadoc": "Get the project locator which identifies the system storage\nare for the local file system and other project related resources.\n@return local project locator",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.ProjectLocator",
+        "type_short": "ProjectLocator",
+        "comment": "local project locator"
+      },
+      "throws": []
+    },
+    {
+      "name": "getParentData",
+      "comment": "",
+      "javadoc": "@return this folder\u0027s parent folder or null if this is the root folder.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolderData",
+        "type_short": "GhidraFolderData",
+        "comment": "this folder\u0027s parent folder or null if this is the root folder."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolderPathData",
+      "comment": "Get folder data for specified absolute or relative folderPath",
+      "javadoc": "Get folder data for specified absolute or relative folderPath\n@param folderPath absolute or relative folder path\n@param lazy if true folder will not be searched for if not already discovered - in\nthis case null will be returned\n@return folder data or null if not found or lazy\u003dtrue and not yet discovered",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "absolute or relative folder path"
+        },
+        {
+          "name": "lazy",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true folder will not be searched for if not already discovered - in\nthis case null will be returned"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolderData",
+        "type_short": "GhidraFolderData",
+        "comment": "folder data or null if not found or lazy\u003dtrue and not yet discovered"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "this folder\u0027s name.  The root folder will return the project or repository name",
+      "javadoc": "{@return this folder\u0027s name.  The root folder will return the project or repository name}",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkFolderLinkConflict",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateFileException",
+          "type_short": "DuplicateFileException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setName",
+      "comment": "Set the name on this domain folder.",
+      "javadoc": "Set the name on this domain folder.\n@param newName domain folder name\n@return renamed domain file (the original DomainFolder object becomes invalid since it is \nimmutable)\n@throws InvalidNameException if newName contains illegal characters\n@throws DuplicateFileException if a folder of folder-link named newName \nalready exists in this files domain folder.\n@throws FileInUseException if any file within this folder or its descendants is \nin-use / checked-out.\n@throws IOException thrown if an IO or access error occurs.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain folder name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolder",
+        "type_short": "GhidraFolder",
+        "comment": "renamed domain file (the original DomainFolder object becomes invalid since it is \nimmutable)"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if newName contains illegal characters"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if an IO or access error occurs."
+        }
+      ]
+    },
+    {
+      "name": "checkInUse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.FileInUseException",
+          "type_short": "FileInUseException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getPathname",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "childName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPathname",
+      "comment": "Returns the full path name to this folder",
+      "javadoc": "Returns the full path name to this folder\n@return the path name",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the path name"
+      },
+      "throws": []
+    },
+    {
+      "name": "isEmpty",
+      "comment": "Determine if this folder contains any sub-folders or domain files.",
+      "javadoc": "Determine if this folder contains any sub-folders or domain files.\n@return true if this folder is empty.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this folder is empty."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileNames",
+      "comment": "Get the list of names for all files contained within this folder.",
+      "javadoc": "Get the list of names for all files contained within this folder.\n@return list of file names",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "list of file names"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolderNames",
+      "comment": "Get the list of names for all subfolders contained within this folder.",
+      "javadoc": "Get the list of names for all subfolders contained within this folder.\n@return list of file names",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "list of file names"
+      },
+      "throws": []
+    },
+    {
+      "name": "fileRenamed",
+      "comment": "Update file list/cache based upon rename of a file.\nIf this folder has been visited the listener will be notified with rename",
+      "javadoc": "Update file list/cache based upon rename of a file.\nIf this folder has been visited the listener will be notified with rename\n@param oldFileName file name prior to rename\n@param newFileName file name after rename",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "oldFileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file name prior to rename"
+        },
+        {
+          "name": "newFileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file name after rename"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fileMoved",
+      "comment": "Update file list/cache based upon change of parent for a file.\nIf this folder or the newParent has been visited the listener will be notified with add/move\ndetails.",
+      "javadoc": "Update file list/cache based upon change of parent for a file.\nIf this folder or the newParent has been visited the listener will be notified with add/move\ndetails.\n@param newParent new parent folder\n@param oldFileName file name prior to move\n@param newFileName file name after move",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "new parent folder"
+        },
+        {
+          "name": "oldFileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file name prior to move"
+        },
+        {
+          "name": "newFileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file name after move"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fileChanged",
+      "comment": "Notification that the specified file has changed due to an add or remove of the\nunderlying local or versioned file.  If this folder has been visited an appropriate\nadd/remove/change notification will be provided to the listener.\nNOTE: Move and Rename situations are not handled",
+      "javadoc": "Notification that the specified file has changed due to an add or remove of the\nunderlying local or versioned file.  If this folder has been visited an appropriate\nadd/remove/change notification will be provided to the listener.\nNOTE: Move and Rename situations are not handled\n@param fileName name of file which has changed",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of file which has changed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "folderChanged",
+      "comment": "Notification that the specified subfolder has changed due to and add or remove of the\nunderlying local or version folder.  If the subfolder previously existed, still exists,\nand had been visited a refresh on the subfolder will be forced, otherwise, if this folder has been \nvisited an appropriate add/remove/change notification will be provided to the listener.  \nNOTE: Care should be taken using this method as all sub-folder cache data may be disposed!\nNOTE: Move and Rename situations are not handled",
+      "javadoc": "Notification that the specified subfolder has changed due to and add or remove of the\nunderlying local or version folder.  If the subfolder previously existed, still exists,\nand had been visited a refresh on the subfolder will be forced, otherwise, if this folder has been \nvisited an appropriate add/remove/change notification will be provided to the listener.  \nNOTE: Care should be taken using this method as all sub-folder cache data may be disposed!\nNOTE: Move and Rename situations are not handled\n@param folderName name of folder which has changed\n@throws IOException if an IO error occurs during associated refresh",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of folder which has changed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs during associated refresh"
+        }
+      ]
+    },
+    {
+      "name": "folderRemoved",
+      "comment": "Remove and dispose specified subfolder data and notify listener of removal\nif this folder has been visited",
+      "javadoc": "Remove and dispose specified subfolder data and notify listener of removal\nif this folder has been visited\n@param folderName name of folder which was removed",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of folder which was removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "Disposes the cached data for this folder and all of its children recursively.",
+      "javadoc": "Disposes the cached data for this folder and all of its children recursively.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateExistenceState",
+      "comment": "Update the values for whether this pathname exists in the private and\nshared file systems.",
+      "javadoc": "Update the values for whether this pathname exists in the private and\nshared file systems.",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "refreshFolders",
+      "comment": "Refresh set of sub-folder names and notify about adds/removes if appropriate",
+      "javadoc": "Refresh set of sub-folder names and notify about adds/removes if appropriate\n@param recursive recurse into visited subfolders if true\n@param notifyAdd true if listener should be notified about newly discovered subfolders\n@param monitor recursion task monitor - break from recursion if cancelled\n@throws IOException if an IO error occurs during the refresh",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "recursive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "recurse into visited subfolders if true"
+        },
+        {
+          "name": "notifyAdd",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if listener should be notified about newly discovered subfolders"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "recursion task monitor - break from recursion if cancelled"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs during the refresh"
+        }
+      ]
+    },
+    {
+      "name": "itemMapOf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "items",
+          "type_long": "T[]",
+          "type_short": "T[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,T\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refreshFiles",
+      "comment": "Refresh set of files and notify about adds/removes if appropriate",
+      "javadoc": "Refresh set of files and notify about adds/removes if appropriate\n@param notifyAdd true if listener should be notified about newly discovered files\n@param monitor return immediately if cancelled\n@throws IOException if an IO error occurs during the refresh",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "notifyAdd",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if listener should be notified about newly discovered files"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "return immediately if cancelled"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs during the refresh"
+        }
+      ]
+    },
+    {
+      "name": "fileRemoved",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refresh",
+      "comment": "Full refresh of names of children is performed.  This method\nshould only be invoked when a full list of folders or\nchildren is requested - which may be in response to \na \"folder changed\" notification.",
+      "javadoc": "Full refresh of names of children is performed.  This method\nshould only be invoked when a full list of folders or\nchildren is requested - which may be in response to \na \"folder changed\" notification.\n@param recursive if true a recursive refresh will be done (force must also be true).\nSub-folders will only be refreshed if they have been visited.\n@param force if true, refresh will be forced regardless\nof visited state, if false refresh is lazy and will not be \nperformed if a previous refresh set the visited state.\n@param monitor recursion task monitor - break from recursion if cancelled\n@throws IOException if an IO error occurs during the refresh",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "recursive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true a recursive refresh will be done (force must also be true).\nSub-folders will only be refreshed if they have been visited."
+        },
+        {
+          "name": "force",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, refresh will be forced regardless\nof visited state, if false refresh is lazy and will not be \nperformed if a previous refresh set the visited state."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "recursion task monitor - break from recursion if cancelled"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs during the refresh"
+        }
+      ]
+    },
+    {
+      "name": "containsFolder",
+      "comment": "Check for existence of subfolder.  If this folder has previously been visited, \nrely on the cached folderList.",
+      "javadoc": "Check for existence of subfolder.  If this folder has previously been visited, \nrely on the cached folderList.\n@param folderName name of folder to look for\n@return true if folder exists, else false\n@throws IOException if an IO error occurs when checking for folder\u0027s existance.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of folder to look for"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if folder exists, else false"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs when checking for folder\u0027s existance."
+        }
+      ]
+    },
+    {
+      "name": "addFolderData",
+      "comment": "Create and add new subfolder data object to cache.  Data will not be created\nif folder does not exist or an IOException occurs.",
+      "javadoc": "Create and add new subfolder data object to cache.  Data will not be created\nif folder does not exist or an IOException occurs.\n@param folderName name of folder to be added\n@return folder data or null if folder does not exist",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of folder to be added"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolderData",
+        "type_short": "GhidraFolderData",
+        "comment": "folder data or null if folder does not exist"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolderData",
+      "comment": "Get folder data for child folder specified by folderName",
+      "javadoc": "Get folder data for child folder specified by folderName\n@param folderName name of folder\n@param lazy if true folder will not be searched for if not already discovered - in\nthis case null will be returned\n@return folder data or null if not found or lazy\u003dtrue and not yet discovered",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of folder"
+        },
+        {
+          "name": "lazy",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true folder will not be searched for if not already discovered - in\nthis case null will be returned"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolderData",
+        "type_short": "GhidraFolderData",
+        "comment": "folder data or null if not found or lazy\u003dtrue and not yet discovered"
+      },
+      "throws": []
+    },
+    {
+      "name": "containsFile",
+      "comment": "Check for existence of file.  If folder previously visited, rely on fileDataCache",
+      "javadoc": "Check for existence of file.  If folder previously visited, rely on fileDataCache\n@param fileName the name of the file to look for\n@return true if this folder contains the fileName, else false\n@throws IOException if an IO error occurs while checking for file existance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the file to look for"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this folder contains the fileName, else false"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs while checking for file existance"
+        }
+      ]
+    },
+    {
+      "name": "addFileData",
+      "comment": "Create and add new file data object to cache.  Data will not be created\nif file does not exist or an IOException occurs.",
+      "javadoc": "Create and add new file data object to cache.  Data will not be created\nif file does not exist or an IOException occurs.\n@param fileName name of file\n@return file data or null if not found\n@throws IOException if an IO error occurs while checking for file existance",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of file"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFileData",
+        "type_short": "GhidraFileData",
+        "comment": "file data or null if not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs while checking for file existance"
+        }
+      ]
+    },
+    {
+      "name": "addFileData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "folderItem",
+          "type_long": "ghidra.framework.store.local.LocalFolderItem",
+          "type_short": "LocalFolderItem",
+          "comment": ""
+        },
+        {
+          "name": "versionedFolderItem",
+          "type_long": "ghidra.framework.store.FolderItem",
+          "type_short": "FolderItem",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFileData",
+        "type_short": "GhidraFileData",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFileData",
+      "comment": "Get file data for child specified by fileName",
+      "javadoc": "Get file data for child specified by fileName\n@param fileName name of file\n@param lazy if true file will not be searched for if not already discovered - in\nthis case null will be returned\n@return file data or null if not found or lazy\u003dtrue and not yet discovered\n@throws IOException if an IO error occurs while checking for file existance",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of file"
+        },
+        {
+          "name": "lazy",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true file will not be searched for if not already discovered - in\nthis case null will be returned"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFileData",
+        "type_short": "GhidraFileData",
+        "comment": "file data or null if not found or lazy\u003dtrue and not yet discovered"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs while checking for file existance"
+        }
+      ]
+    },
+    {
+      "name": "getDomainFile",
+      "comment": "Get the domain file in this folder with the given fileName.",
+      "javadoc": "Get the domain file in this folder with the given fileName.\n@param fileName name of file in this folder to retrieve\n@return domain file or null if there is no file in this folder with the given name.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of file in this folder to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFile",
+        "type_short": "GhidraFile",
+        "comment": "domain file or null if there is no file in this folder with the given name."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomainFolder",
+      "comment": "Get the domain folder in this folder with the given subfolderName.",
+      "javadoc": "Get the domain folder in this folder with the given subfolderName.\n@param subfolderName name of subfolder in this folder to retrieve\n@return domain folder or null if there is no file in this folder with the given name.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "subfolderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of subfolder in this folder to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolder",
+        "type_short": "GhidraFolder",
+        "comment": "domain folder or null if there is no file in this folder with the given name."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomainFolder",
+      "comment": "",
+      "javadoc": "@return a {@link DomainFolder} instance which corresponds to this folder",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolder",
+        "type_short": "GhidraFolder",
+        "comment": "a DomainFolder instance which corresponds to this folder"
+      },
+      "throws": []
+    },
+    {
+      "name": "createFile",
+      "comment": "Add a domain object to this folder.",
+      "javadoc": "Add a domain object to this folder.\n@param fileName domain file name\n@param obj domain object to be stored\n@param monitor progress monitor\n@return domain file created as a result of adding\nthe domain object to this folder\n@throws DuplicateFileException thrown if the file name already exists\n@throws InvalidNameException if name is an empty string\nor if it contains characters other than alphanumerics.\n@throws IOException if IO or access error occurs\n@throws CancelledException if the user cancels the create.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain file name"
+        },
+        {
+          "name": "obj",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": "domain object to be stored"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFile",
+        "type_short": "GhidraFile",
+        "comment": "domain file created as a result of adding\nthe domain object to this folder"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is an empty string\nor if it contains characters other than alphanumerics."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the create."
+        }
+      ]
+    },
+    {
+      "name": "createFile",
+      "comment": "Add a new domain file to this folder.",
+      "javadoc": "Add a new domain file to this folder.\n@param fileName domain file name\n@param packFile packed file containing domain file data\n@param monitor progress monitor\n@return domain file created as a result of adding\nthe domain object to this folder\n@throws DuplicateFileException thrown if the file name already exists\n@throws InvalidNameException if name is an empty string\nor if it contains characters other than alphanumerics.\n@throws IOException if IO or access error occurs\n@throws CancelledException if the user cancels the create.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain file name"
+        },
+        {
+          "name": "packFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "packed file containing domain file data"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFile",
+        "type_short": "GhidraFile",
+        "comment": "domain file created as a result of adding\nthe domain object to this folder"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is an empty string\nor if it contains characters other than alphanumerics."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the create."
+        }
+      ]
+    },
+    {
+      "name": "createFolder",
+      "comment": "Create a subfolder within this folder.",
+      "javadoc": "Create a subfolder within this folder.\n@param folderName sub-folder name\n@return the new folder\n@throws DuplicateFileException if a folder or folder-link with this name already exists\n@throws InvalidNameException if name is an empty string of if it contains characters other \nthan alphanumerics.\n@throws IOException if IO or access error occurs",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "sub-folder name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolderData",
+        "type_short": "GhidraFolderData",
+        "comment": "the new folder"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is an empty string of if it contains characters other \nthan alphanumerics."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "comment": "Deletes this folder, if empty, from the local filesystem",
+      "javadoc": "Deletes this folder, if empty, from the local filesystem\n@throws IOException if IO or access error occurs\n@throws FolderNotEmptyException Thrown if the subfolder is not empty.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        }
+      ]
+    },
+    {
+      "name": "deleteLocalFolderIfEmpty",
+      "comment": "Delete this folder from the local filesystem if empty",
+      "javadoc": "Delete this folder from the local filesystem if empty",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "moveTo",
+      "comment": "Move this folder into the newParent folder.  If connected to a repository\nthis moves both private and repository folders/files.  If not\nconnected, only private folders/files are moved.",
+      "javadoc": "Move this folder into the newParent folder.  If connected to a repository\nthis moves both private and repository folders/files.  If not\nconnected, only private folders/files are moved.\n@param newParent new parent folder within the same project\n@return the newly relocated folder (the original DomainFolder object becomes invalid since \nit is immutable)\n@throws DuplicateFileException if a folder with the same name \nalready exists in newParent folder.\n@throws FileInUseException if this folder or one of its descendants \ncontains a file which is in-use / checked-out.\n@throws IOException thrown if an IO or access error occurs.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "new parent folder within the same project"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolder",
+        "type_short": "GhidraFolder",
+        "comment": "the newly relocated folder (the original DomainFolder object becomes invalid since \nit is immutable)"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if an IO or access error occurs."
+        }
+      ]
+    },
+    {
+      "name": "isAncestor",
+      "comment": "true if the specified folder is an ancestor of this folder\n(i.e., parent, grand-parent, etc.).",
+      "javadoc": "{@return true if the specified folder is an ancestor of this folder\n(i.e., parent, grand-parent, etc.).}\n@param folderData folder to be checked",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderData",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "folder to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasSameProjectOrRepository",
+      "comment": "true if the specified folder is associated with the same project or repository as\nthis folder.",
+      "javadoc": "{@return true if the specified folder is associated with the same project or repository as\nthis folder.}\n@param folderData folder to be checked",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderData",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "folder to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSame",
+      "comment": "true if the specified folder is considered the same as this folder.",
+      "javadoc": "{@return true if the specified folder is considered the same as this folder.}\n@param folderData folder to be checked",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "folderData",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "folder to be checked"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "copyTo",
+      "comment": "Copy this folder into the newParent folder.",
+      "javadoc": "Copy this folder into the newParent folder.\n@param newParent new parent folder\n@param monitor the task monitor\n@return the new copied folder\n@throws DuplicateFileException if a folder or file by\nthis name already exists in the newParent folder\n@throws IOException thrown if an IO or access error occurs.\n@throws CancelledException if task monitor cancelled operation.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "new parent folder"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.data.GhidraFolder",
+        "type_short": "GhidraFolder",
+        "comment": "the new copied folder"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if an IO or access error occurs."
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task monitor cancelled operation."
+        }
+      ]
+    },
+    {
+      "name": "copyToAsLink",
+      "comment": "Create a new link-file in the specified newParent which will reference this folder \n(i.e., linked-folder). Restrictions:\n\nSpecified newParent must reside within a different project since internal linking is\nnot currently supported.\n\nIf this folder is associated with a temporary transient project (i.e., not a locally \nmanaged project) the generated link will refer to the remote folder with a remote\nGhidra URL, otherwise a local project storage path will be used.",
+      "javadoc": "Create a new link-file in the specified newParent which will reference this folder \n(i.e., linked-folder). Restrictions:\n\u003cul\u003e\n\u003cli\u003eSpecified newParent must reside within a different project since internal linking is\nnot currently supported.\u003c/li\u003e\n\u003c/ul\u003e\nIf this folder is associated with a temporary transient project (i.e., not a locally \nmanaged project) the generated link will refer to the remote folder with a remote\nGhidra URL, otherwise a local project storage path will be used.\n@param newParent new parent folder where link-file is to be created\n@param relative if true, and this file is contained within the same active \n{@link ProjectData} instance as {@code newParent}, an internal-project relative path \nfile-link will be created.\n@return newly created domain file which is a folder-link (i.e., link-file).\n@throws IOException if an IO or access error occurs.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.data.GhidraFolderData",
+          "type_short": "GhidraFolderData",
+          "comment": "new parent folder where link-file is to be created"
+        },
+        {
+          "name": "relative",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, and this file is contained within the same active \nProjectData instance as , an internal-project relative path \nfile-link will be created."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "newly created domain file which is a folder-link (i.e., link-file)."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO or access error occurs."
+        }
+      ]
+    },
+    {
+      "name": "createLinkFile",
+      "comment": "Create a link-file within this folder which references the specified file or folder \n within the project specified by .  The link-file \nmay correspond to various types of content (e.g., Program, Trace, Folder, etc.) based upon \nthe specified LinkHandler instance.",
+      "javadoc": "Create a link-file within this folder which references the specified file or folder \n{@code pathname} within the project specified by {@code sourceProjectData}.  The link-file \nmay correspond to various types of content (e.g., Program, Trace, Folder, etc.) based upon \nthe specified {@link LinkHandler} instance.\n@param sourceProjectData referenced content project data within which specified path exists.\nIf this differ\u0027s from this folder\u0027s project a Ghidra URL will be used, otherwise and internal\nlink path reference will be used.\n@param pathname an absolute path of project folder or file within the specified source \nproject data (a Ghidra URL is not permitted)\n@param makeRelative if true, and this file is contained within the same active \n{@link ProjectData} instance as {@code newParent}, an internal-project relative path \nlink-file will be created.\n@param linkFilename name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder.\n@param lh link-file handler used to create specific link-file (see derived implementations\nof {@link LinkHandler} and their public static INSTANCE.\n@return newly created link-file\n@throws IOException if IO error occurs during link creation",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "sourceProjectData",
+          "type_long": "ghidra.framework.model.ProjectData",
+          "type_short": "ProjectData",
+          "comment": "referenced content project data within which specified path exists.\nIf this differ\u0027s from this folder\u0027s project a Ghidra URL will be used, otherwise and internal\nlink path reference will be used."
+        },
+        {
+          "name": "pathname",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "an absolute path of project folder or file within the specified source \nproject data (a Ghidra URL is not permitted)"
+        },
+        {
+          "name": "makeRelative",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, and this file is contained within the same active \nProjectData instance as , an internal-project relative path \nlink-file will be created."
+        },
+        {
+          "name": "linkFilename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder."
+        },
+        {
+          "name": "lh",
+          "type_long": "ghidra.framework.data.LinkHandler\u003c?\u003e",
+          "type_short": "LinkHandler",
+          "comment": "link-file handler used to create specific link-file (see derived implementations\nof LinkHandler and their public static INSTANCE."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "newly created link-file"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs during link creation"
+        }
+      ]
+    },
+    {
+      "name": "createLinkFile",
+      "comment": "Create an external link-file within this folder which references the specified \n and whose content is defined by the specified LinkHandler \ninstance.",
+      "javadoc": "Create an external link-file within this folder which references the specified \n{@code ghidraUrl} and whose content is defined by the specified {@link LinkHandler lh} \ninstance.\n@param ghidraUrl a Ghidra URL which corresponds to a file or a folder based on the designated\n{@link LinkHandler lh} instance.  Only rudimentary URL checks are performed.\n@param linkFilename name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder.\n@param lh link-file handler used to create specific link-file (see derived implementations\nof {@link LinkHandler} and their public static INSTANCE.\n@return newly created link-file\n@throws IOException if IO error occurs during link creation",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a Ghidra URL which corresponds to a file or a folder based on the designated\nLinkHandler instance.  Only rudimentary URL checks are performed."
+        },
+        {
+          "name": "linkFilename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder."
+        },
+        {
+          "name": "lh",
+          "type_long": "ghidra.framework.data.LinkHandler\u003c?\u003e",
+          "type_short": "LinkHandler",
+          "comment": "link-file handler used to create specific link-file (see derived implementations\nof LinkHandler and their public static INSTANCE."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "newly created link-file"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs during link creation"
+        }
+      ]
+    },
+    {
+      "name": "getUniqueName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getRelativePath",
+      "comment": "",
+      "javadoc": "@param normalizedReferencedPathname an absolute normalized folder/file reference path\n\t\t\t(see {@link FileSystem#normalizePath(String)}).\n@param linkParentPathname an absolute Ghidra folder pathname which will be the origin\n\t\t\tof the returned relative path and will be the folder where the lin-file is stored.\n@param isFolderRef true if {@code normalizedReferencedPathname} refers to a folder, else false\n@return relative path\n@throws IllegalArgumentException if referenced path cannot be relativized.  This should not \n\t\t\toccur if absolute normalized path arguments are properly formed and are legal.",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "normalizedReferencedPathname",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "an absolute normalized folder/file reference path\n\t\t\t(see FileSystem#normalizePath(String))."
+        },
+        {
+          "name": "linkParentPathname",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "an absolute Ghidra folder pathname which will be the origin\n\t\t\tof the returned relative path and will be the folder where the lin-file is stored."
+        },
+        {
+          "name": "isFolderRef",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if  refers to a folder, else false"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "relative path"
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if referenced path cannot be relativized.  This should not \n\t\t\toccur if absolute normalized path arguments are properly formed and are legal."
+        }
+      ]
+    },
+    {
+      "name": "getUniqueFileName",
+      "comment": "Generate a non-conflicting file name for this destination folder based upon the specified \npreferred name.\nNOTE: This method is subject to race conditions where returned name could conflict by the\ntime it is actually used or names already present in repository while disconnected, etc.",
+      "javadoc": "Generate a non-conflicting file name for this destination folder based upon the specified \npreferred name.\nNOTE: This method is subject to race conditions where returned name could conflict by the\ntime it is actually used or names already present in repository while disconnected, etc.\n@param preferredName preferred file name\n@param checkFilesAndFolders if true ensure name is unique relative to both files and folders,\nelse unqiue among files only.\n@return non-conflicting file name\n@throws IOException if an IO error occurs during file checks",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "preferredName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "preferred file name"
+        },
+        {
+          "name": "checkFilesAndFolders",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true ensure name is unique relative to both files and folders,\nelse unqiue among files only."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "non-conflicting file name"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs during file checks"
+        }
+      ]
+    },
+    {
+      "name": "privateExists",
+      "comment": "used for testing",
+      "javadoc": "used for testing",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sharedExists",
+      "comment": "used for testing",
+      "javadoc": "used for testing",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

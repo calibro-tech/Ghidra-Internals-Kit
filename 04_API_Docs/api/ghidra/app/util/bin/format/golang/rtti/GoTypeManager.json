@@ -1,0 +1,2100 @@
+{
+  "name": "GoTypeManager",
+  "comment": "Manages all Go RTTI type info, along with their Ghidra data type equivs.",
+  "javadoc": "Manages all Go RTTI type info, along with their Ghidra data type equivs.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "STATIC_GOTYPE_ALIASES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "TYPENAME_SPLITTER_REGEX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "CHAN_TYPENAME_REGEX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "goBinary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.golang.rtti.GoRttiMapper",
+      "type_short": "GoRttiMapper",
+      "constant_value": null
+    },
+    {
+      "name": "dtm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.DataTypeManager",
+      "type_short": "DataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "apiSnapshot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot",
+      "type_short": "GoApiSnapshot",
+      "constant_value": null
+    },
+    {
+      "name": "typeOffsetIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "typeNameIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "missingGoTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "defaultClosureType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.Structure",
+      "type_short": "Structure",
+      "constant_value": null
+    },
+    {
+      "name": "defaultMethodWrapperType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.Structure",
+      "type_short": "Structure",
+      "constant_value": null
+    },
+    {
+      "name": "genericDictDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.DataType",
+      "type_short": "DataType",
+      "constant_value": null
+    },
+    {
+      "name": "voidPtrDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.DataType",
+      "type_short": "DataType",
+      "constant_value": null
+    },
+    {
+      "name": "ptrSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "goBinary",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoRttiMapper",
+          "type_short": "GoRttiMapper",
+          "comment": ""
+        },
+        {
+          "name": "apiSnapshot",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot",
+          "type_short": "GoApiSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "Discovers available Go types",
+      "javadoc": "Discovers available Go types\n@param monitor {@link TaskMonitor}\n@throws IOException if error reading data or cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading data or cancelled"
+        }
+      ]
+    },
+    {
+      "name": "markupGoTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "markupSession",
+          "type_long": "ghidra.app.util.bin.format.golang.structmapping.MarkupSession",
+          "type_short": "MarkupSession",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getAlignedEndOfTypeInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "type",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": ""
+        },
+        {
+          "name": "typeStructAlign",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findUnindexedClosureStructTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getTypeRec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "goType",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeRec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "cacheOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDTM",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataTypeManager",
+        "type_short": "DataTypeManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPtrSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.rtti.types.GoType\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sortedTypeRecs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allTypeOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Long\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readTypeUnchecked",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "hasGoType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findGoType",
+      "comment": "Finds a Go type by its go-type name, from the list of discovered Go types.",
+      "javadoc": "Finds a Go type by its go-type name, from the list of discovered Go types.\n@param typeName name string\n@return {@link GoType}, or {@code NULL} if not found\n@throws IOException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name string"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": "GoType, or  if not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "findDataType",
+      "comment": "Finds a Ghidra data type by its go-type name.",
+      "javadoc": "Finds a Ghidra data type by its go-type name.\n@param typeName go type name\n@return Ghidra {@link DataType} corresponding to the requested name, coerced into a\nspecific {@link DataType} subclass, or {@code NULL} if not found\n@throws IOException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": "go type name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "Ghidra DataType corresponding to the requested name, coerced into a\nspecific DataType subclass, or  if not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "findDataType",
+      "comment": "Finds a Ghidra data type by its go-type name.",
+      "javadoc": "Finds a Ghidra data type by its go-type name.\n@param \u003cT\u003e Ghidra DataType generic type specifier\n@param typeName go type name\n@param clazz {@link DataType} class reference\n@return Ghidra {@link DataType} corresponding to the requested name, coerced into a\nspecific {@link DataType} subclass, or {@code NULL} if not found\n@throws IOException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": "go type name"
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "DataType class reference"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "Ghidra DataType corresponding to the requested name, coerced into a\nspecific DataType subclass, or  if not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "findDataType",
+      "comment": "Finds a Ghidra data type by its go-type name.",
+      "javadoc": "Finds a Ghidra data type by its go-type name.\n@param typeName go type name\n@return Ghidra {@link DataType} corresponding to the requested name, \nor {@code NULL} if not found\n@throws IOException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "go type name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "Ghidra DataType corresponding to the requested name, \nor  if not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "findDataType",
+      "comment": "Finds a Ghidra data type by its go-type name.",
+      "javadoc": "Finds a Ghidra data type by its go-type name.\n@param \u003cT\u003e Ghidra DataType generic type specifier\n@param typeName go type name\n@param clazz {@link DataType} class reference\n@return Ghidra {@link DataType} corresponding to the requested name, coerced into a\nspecific {@link DataType} subclass, or {@code NULL} if not found\n@throws IOException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "go type name"
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "DataType class reference"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "Ghidra DataType corresponding to the requested name, coerced into a\nspecific DataType subclass, or  if not found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "getDataType",
+      "comment": "Returns a Ghidra data type by its go-type name.",
+      "javadoc": "Returns a Ghidra data type by its go-type name.\n@param typeName go type name\n@return Ghidra {@link DataType} corresponding to the requested name, never {@code NULL}\n@throws IOException if error or not found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "go type name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "Ghidra DataType corresponding to the requested name, never "
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error or not found"
+        }
+      ]
+    },
+    {
+      "name": "newTypeRecFromDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findTypeRec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "extractArraySize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "arrayStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "convertApiTypeDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "typeDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoTypeDef",
+          "type_short": "GoTypeDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "convertFuncDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "func",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoFuncTypeDef",
+          "type_short": "GoFuncTypeDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "convertIfaceDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "iface",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoInterfaceDef",
+          "type_short": "GoInterfaceDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "convertBasicDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "basicDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoBasicDef",
+          "type_short": "GoBasicDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeBasicType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "kind",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoKind",
+          "type_short": "GoKind",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "convertAliasDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "aliasDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoAliasDef",
+          "type_short": "GoAliasDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "convertStructDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "structDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoStructDef",
+          "type_short": "GoStructDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "splitTypeName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String[]",
+        "type_short": "java.lang.String[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getClosureTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.rtti.types.GoType\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMethodWrapperClosureTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.rtti.types.GoType\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getType",
+      "comment": "GoType for the specified offset (example: GoStructType, GoArrayType, etc)",
+      "javadoc": "{@return {@link GoType} for the specified offset (example: GoStructType, GoArrayType, etc)}\n@param offset absolute position of a Go type\n@throws IOException if error reading",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "absolute position of a Go type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error reading"
+        }
+      ]
+    },
+    {
+      "name": "getType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "cacheOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getTypeUnchecked",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getVoidPtrDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeName",
+      "comment": "string name, with a fallback if the specified offset was invalid",
+      "javadoc": "{@return string name, with a fallback if the specified offset was invalid}\n@param offset offset of the gotype RTTI record",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "offset of the gotype RTTI record"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "type",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInterfacesImplementedByType",
+      "comment": "list of interfaces that the specified type has implemented",
+      "javadoc": "{@return list of interfaces that the specified type has implemented}\n@param type GoType",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "type",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": "GoType"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.rtti.GoItab\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypesThatImplementInterface",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iface",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoInterfaceType",
+          "type_short": "GoInterfaceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.util.bin.format.golang.rtti.GoItab\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resolveTypeOff",
+      "comment": "Returns the GoType corresponding to an offset that is relative to the controlling\nGoModuledata\u0027s typesOffset.",
+      "javadoc": "Returns the {@link GoType} corresponding to an offset that is relative to the controlling\nGoModuledata\u0027s typesOffset.\n@param ptrInModule the address of the structure that contains the offset that needs to be\ncalculated.  The containing-structure\u0027s address is important because it indicates which\nGoModuledata is the \u0027parent\u0027\n@param off offset\n@return {@link GoType}, or {@code NULL} if offset is special value 0 or -1\n@throws IOException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ptrInModule",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the address of the structure that contains the offset that needs to be\ncalculated.  The containing-structure\u0027s address is important because it indicates which\nGoModuledata is the \u0027parent\u0027"
+        },
+        {
+          "name": "off",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": "GoType, or  if offset is special value 0 or -1"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "cacheRecoveredDataType",
+      "comment": "Inserts a mapping between a GoType and a \nDataType.\n\nUseful to prepopulate the data type mapping before recursing into contained/referenced types\nthat might be self-referencing.",
+      "javadoc": "Inserts a mapping between a {@link GoType Go type} and a \n{@link DataType ghidra data type}.\n\u003cp\u003e\nUseful to prepopulate the data type mapping before recursing into contained/referenced types\nthat might be self-referencing.\n@param typ {@link GoType Go type}\n@param dt {@link DataType Ghidra type}\n@throws IOException if Go type struct is not a valid struct mapped instance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typ",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": "GoType"
+        },
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "DataType"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if Go type struct is not a valid struct mapped instance"
+        }
+      ]
+    },
+    {
+      "name": "cacheDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+        "type_short": "TypeRec",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "recoverGhidraDataTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "recoverPlainDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "kind",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoKind",
+          "type_short": "GoKind",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "buildStringStruct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataType",
+      "comment": "Returns a DataType that represents the GoType, \nusing a cache of already recovered types to eliminate extra work and self recursion.",
+      "javadoc": "Returns a {@link DataType Ghidra data type} that represents the {@link GoType Go type}, \nusing a cache of already recovered types to eliminate extra work and self recursion.\n@param typ the {@link GoType} to convert\n@return Ghidra {@link DataType}\n@throws IOException if Go type struct is not a valid struct mapped instance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typ",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": "the GoType to convert"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "Ghidra DataType"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if Go type struct is not a valid struct mapped instance"
+        }
+      ]
+    },
+    {
+      "name": "getDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typ",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": ""
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": ""
+        },
+        {
+          "name": "cacheOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.TypeRec",
+          "type_short": "TypeRec",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getCP",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCP",
+      "comment": "category path that should be used to place recovered Go types",
+      "javadoc": "{@return category path that should be used to place recovered Go types}\n@param typ {@link GoType}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typ",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+          "type_short": "GoType",
+          "comment": "GoType"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCP",
+      "comment": "CategoryPath that should be used to place recovered Go types",
+      "javadoc": "{@return {@link CategoryPath} that should be used to place recovered Go types}\n@param symbolName {@link GoSymbolName} to convert to a category path",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "symbolName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": "GoSymbolName to convert to a category path"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.CategoryPath",
+        "type_short": "CategoryPath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSpecializedMapDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "mapTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSpecializedChanDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fullChanTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "elementTypeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGenericSliceDT",
+      "comment": "data type that represents a generic Go slice",
+      "javadoc": "{@return data type that represents a generic Go slice}\n@throws IOException",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createSpecializedSlice",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sliceTypeName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "element",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getGenericDictDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGenericInterfaceDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGenericITabDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMethodClosureType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "recvType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findRecieverType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "symbolName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDefaultClosureType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDefaultMethodWrapperClosureType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFuncMultiReturn",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "returnTypes",
+          "type_long": "java.util.List\u003cghidra.program.model.data.DataType\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSubstitutionType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoType",
+        "type_short": "GoType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getMissingGoTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cjava.lang.String\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "basicTypeDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoBasicDef",
+          "type_short": "GoBasicDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "kind",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoKind",
+          "type_short": "GoKind",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "align",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "aliasDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoAliasDef",
+          "type_short": "GoAliasDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "functypeDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoFuncTypeDef",
+          "type_short": "GoFuncTypeDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ifaceDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoInterfaceDef",
+          "type_short": "GoInterfaceDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "structDef",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoApiSnapshot.GoStructDef",
+          "type_short": "GoStructDef",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.rtti.GoTypeManager.LengthAlignment",
+        "type_short": "LengthAlignment",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createFuncDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "params",
+          "type_long": "java.util.List\u003cghidra.program.model.data.ParameterDefinition\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "returnParams",
+          "type_long": "java.util.List\u003cghidra.program.model.data.ParameterDefinition\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "symbolName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "noReturn",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.FunctionDefinitionDataType",
+        "type_short": "FunctionDefinitionDataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createFuncDef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "params",
+          "type_long": "java.util.List\u003cghidra.program.model.data.ParameterDefinition\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "returnDT",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "symbolName",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.GoSymbolName",
+          "type_short": "GoSymbolName",
+          "comment": ""
+        },
+        {
+          "name": "noReturn",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.FunctionDefinitionDataType",
+        "type_short": "FunctionDefinitionDataType",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

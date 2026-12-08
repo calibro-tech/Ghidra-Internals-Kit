@@ -1,0 +1,161 @@
+{
+  "name": "DecoderForOneStride",
+  "comment": "The decoder for a single stride.\n\nThis starts at a given seed and proceeds linearly until it hits an instruction without fall\nthrough. It may also stop if it encounters an existing entry point or an erroneous user inject.",
+  "javadoc": "The decoder for a single stride.\n\u003cp\u003e\nThis starts at a given seed and proceeds linearly until it hits an instruction without fall\nthrough. It may also stop if it encounters an existing entry point or an erroneous user inject.\n@see JitPassageDecoder",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "decoder",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.decode.JitPassageDecoder",
+      "type_short": "JitPassageDecoder",
+      "constant_value": null
+    },
+    {
+      "name": "passage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOnePassage",
+      "type_short": "DecoderForOnePassage",
+      "constant_value": null
+    },
+    {
+      "name": "start",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+      "type_short": "AddrCtx",
+      "constant_value": null
+    },
+    {
+      "name": "state",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.folding.FoldedState",
+      "type_short": "FoldedState",
+      "constant_value": null
+    },
+    {
+      "name": "instructions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.List\u003cghidra.program.model.listing.Instruction\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "opsForStride",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a stride decoder",
+      "javadoc": "Construct a stride decoder\n@param decoder the thread\u0027s passage decoder\n@param passage the decoder for this specific passage\n@param start the seed to start this stride\n@param state the constant-folding state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "decoder",
+          "type_long": "ghidra.pcode.emu.jit.decode.JitPassageDecoder",
+          "type_short": "JitPassageDecoder",
+          "comment": "the thread\u0027s passage decoder"
+        },
+        {
+          "name": "passage",
+          "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOnePassage",
+          "type_short": "DecoderForOnePassage",
+          "comment": "the decoder for this specific passage"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the seed to start this stride"
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.emu.jit.folding.FoldedState",
+          "type_short": "FoldedState",
+          "comment": "the constant-folding state"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toStride",
+      "comment": "Finish decoding and create the stride",
+      "javadoc": "Finish decoding and create the stride\n@return the stride",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.decode.DecodedStride",
+        "type_short": "DecodedStride",
+        "comment": "the stride"
+      },
+      "throws": []
+    },
+    {
+      "name": "stepAddrCtx",
+      "comment": "\"Step\" the decoder an instruction\n\nThis will attempt to decode the instruction at the given address (and contextreg value). If\nthe given address is already a known entry point (for the entire emulator), then this returns\n and the stride should be terminated. Otherwise, this checks for a user inject or\nthen decodes an instruction. The resulting p-code (which may represent a decode error) is\ninterpreted, and the first op is saved, in case it is targeted by a direct branch. As a\nspecial case, if the inject and/or instruction emits no p-code, we synthesize a\nNopPcodeOp, so that we can enter something into our books.",
+      "javadoc": "\"Step\" the decoder an instruction\n\u003cp\u003e\nThis will attempt to decode the instruction at the given address (and contextreg value). If\nthe given address is already a known entry point (for the entire emulator), then this returns\n{@code null} and the stride should be terminated. Otherwise, this checks for a user inject or\nthen decodes an instruction. The resulting p-code (which may represent a decode error) is\ninterpreted, and the first op is saved, in case it is targeted by a direct branch. As a\nspecial case, if the inject and/or instruction emits no p-code, we synthesize a\n{@link NopPcodeOp nop}, so that we can enter something into our books.\n@param at the address of the instruction to decode\n@return the result",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address of the instruction to decode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOneStride.StepResult",
+        "type_short": "StepResult",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "decode",
+      "comment": "Decode the stride.",
+      "javadoc": "Decode the stride.\n@return the decoded stride",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.decode.DecodedStride",
+        "type_short": "DecodedStride",
+        "comment": "the decoded stride"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1352 @@
+{
+  "name": "AddressRangeMapDB",
+  "comment": "AddressRangeMapDB provides a generic value range map backed by a database table.\nValues can be stored for ranges of addresses. When a value is stored for a range, it replaces\nany previous values for that range. It is kind of like painting. If you first paint a region\nred, but then later paint a region in the middle of the red region green, you end up with\nthree regions - a green region surrounded by two red regions.\n\nThis is implemented by storing records for each contiguous range with the same value.\n\n\t\tThe key is the encoded start address of the range.\n\t\tThe TO_COL column of the record stores the encoded end address of the range.\n\t\tThe VALUE_COL column of the record stores the value for the range.\n\n\nThis implementation is complicated by several issues. \n\n\t   Addresses stored in Ghidra database records are encoded as long keys (see \n\t\t  AddressMap). \n\t\t  Encoded addresses do not necessarily encode to keys that have the same ordering. \n\t      Therefore, all comparisons must be done in address space and not in the encoded space.\n\t\t  Also, record iterators must use the AddressKeyRecordIterator which will return\n\t\t  records in address order versus encoded key order.\n    The default space\u0027s image base can be changed after records have been created. This can\n       cause the address ranges represented by a record to wrap around. For example, suppose\n       the image base is 0 and you paint a range from address 0 to 0x20, which say maps to\n       keys 0 and 20, respectively. Now suppose the image base changes to 0xfffffffe, which \n       means key 0 maps to address 0xfffffffe and key 0x20 maps to address 0x1e,(the addresses\n       have been effectively shifted down by 2). So now the stored record has a start key of\n       0 and an end key of 0x20 which now maps to start address of 0xfffffffe and an end \n       address of 0x1e. For our purposes, it is important that we don\u0027t just flip the start\n       and end address which be a very large range instead of a small range. Instead, we need \n       to interpret that as 2 ranges (0xfffffffe - 0xffffffff) and (0 - 0x1e). So all methods\n       in this class have be coded to handle this special case. To simplify the painting\n       logic, any wrapping record will first be split into two records before painting. However\n       we can only do this during a write operation (when we can make changes). Since the getter\n       methods and iterators cannot modify the database, they have to deal with wrapping\n       records on the fly.\n",
+  "javadoc": "\u003ccode\u003eAddressRangeMapDB\u003c/code\u003e provides a generic value range map backed by a database table.\nValues can be stored for ranges of addresses. When a value is stored for a range, it replaces\nany previous values for that range. It is kind of like painting. If you first paint a region\nred, but then later paint a region in the middle of the red region green, you end up with\nthree regions - a green region surrounded by two red regions.\n\u003cP\u003e\nThis is implemented by storing records for each contiguous range with the same value.\n\u003cul\u003e\n\t\t\u003cli\u003eThe key is the encoded start address of the range.\u003c/li\u003e\n\t\t\u003cli\u003eThe TO_COL column of the record stores the encoded end address of the range.\u003c/li\u003e\n\t\t\u003cli\u003eThe VALUE_COL column of the record stores the value for the range.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cP\u003e\nThis implementation is complicated by several issues. \n\u003col\u003e\n\t   \u003cli\u003eAddresses stored in Ghidra database records are encoded as long keys (see \n\t\t  {@link AddressMap}). \n\t\t  Encoded addresses do not necessarily encode to keys that have the same ordering. \n\t      Therefore, all comparisons must be done in address space and not in the encoded space.\n\t\t  Also, record iterators must use the {@link AddressKeyRecordIterator} which will return\n\t\t  records in address order versus encoded key order.\u003c/li\u003e\n    \u003cli\u003eThe default space\u0027s image base can be changed after records have been created. This can\n       cause the address ranges represented by a record to wrap around. For example, suppose\n       the image base is 0 and you paint a range from address 0 to 0x20, which say maps to\n       keys 0 and 20, respectively. Now suppose the image base changes to 0xfffffffe, which \n       means key 0 maps to address 0xfffffffe and key 0x20 maps to address 0x1e,(the addresses\n       have been effectively shifted down by 2). So now the stored record has a start key of\n       0 and an end key of 0x20 which now maps to start address of 0xfffffffe and an end \n       address of 0x1e. For our purposes, it is important that we don\u0027t just flip the start\n       and end address which be a very large range instead of a small range. Instead, we need \n       to interpret that as 2 ranges (0xfffffffe - 0xffffffff) and (0 - 0x1e). So all methods\n       in this class have be coded to handle this special case. To simplify the painting\n       logic, any wrapping record will first be split into two records before painting. However\n       we can only do this during a write operation (when we can make changes). Since the getter\n       methods and iterators cannot modify the database, they have to deal with wrapping\n       records on the fly.\u003c/li\u003e\n\u003c/ol\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "db.DBListener"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "RANGE_MAP_TABLE_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Range Map - \""
+    },
+    {
+      "name": "TO_COL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "VALUE_COL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "COLUMN_NAMES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String[]",
+      "type_short": "java.lang.String[]",
+      "constant_value": null
+    },
+    {
+      "name": "INDEXED_COLUMNS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int[]",
+      "type_short": "int[]",
+      "constant_value": null
+    },
+    {
+      "name": "dbHandle",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.DBHandle",
+      "type_short": "DBHandle",
+      "constant_value": null
+    },
+    {
+      "name": "addressMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.map.AddressMap",
+      "type_short": "AddressMap",
+      "constant_value": null
+    },
+    {
+      "name": "errHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.util.ErrorHandler",
+      "type_short": "ErrorHandler",
+      "constant_value": null
+    },
+    {
+      "name": "valueField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.Field",
+      "type_short": "Field",
+      "constant_value": null
+    },
+    {
+      "name": "indexed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.Lock",
+      "type_short": "Lock",
+      "constant_value": null
+    },
+    {
+      "name": "tableName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "rangeMapSchema",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.Schema",
+      "type_short": "Schema",
+      "constant_value": null
+    },
+    {
+      "name": "rangeMapTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.Table",
+      "type_short": "Table",
+      "constant_value": null
+    },
+    {
+      "name": "lastValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.stl.Pair\u003cghidra.program.model.address.AddressRange,db.Field\u003e",
+      "type_short": "Pair",
+      "constant_value": null
+    },
+    {
+      "name": "modCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "alreadyCheckedForWrappingRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a generic range map",
+      "javadoc": "Construct a generic range map\n@param dbHandle database handle\n@param addressMap the address map\n@param lock the program lock\n@param name map name used in naming the underlying database table\nThis name must be unique across all range maps\n@param errHandler database error handler\n@param valueField specifies the type for the values stored in this map\n@param indexed if true, values will be indexed allowing use of the \n{@link AddressRangeMapDB#getAddressSet(Field)} method.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbHandle",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "database handle"
+        },
+        {
+          "name": "addressMap",
+          "type_long": "ghidra.program.database.map.AddressMap",
+          "type_short": "AddressMap",
+          "comment": "the address map"
+        },
+        {
+          "name": "lock",
+          "type_long": "ghidra.util.Lock",
+          "type_short": "Lock",
+          "comment": "the program lock"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "map name used in naming the underlying database table\nThis name must be unique across all range maps"
+        },
+        {
+          "name": "errHandler",
+          "type_long": "db.util.ErrorHandler",
+          "type_short": "ErrorHandler",
+          "comment": "database error handler"
+        },
+        {
+          "name": "valueField",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "specifies the type for the values stored in this map"
+        },
+        {
+          "name": "indexed",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, values will be indexed allowing use of the \nAddressRangeMapDB#getAddressSet(Field) method."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "exists",
+      "comment": "Tests if an AddressRangeMap table exists with the given name",
+      "javadoc": "Tests if an AddressRangeMap table exists with the given name\n@param dbHandle the database handle\n@param name the name to test for\n@return true if the a table exists for the given name",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbHandle",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "the database handle"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name to test for"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the a table exists for the given name"
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "Set the name associated with this range map",
+      "javadoc": "Set the name associated with this range map\n@param newName the new name for this range map\n@return true if successful, else false\n@throws DuplicateNameException if there is already range map with that name",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the new name for this range map"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if successful, else false"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": "if there is already range map with that name"
+        }
+      ]
+    },
+    {
+      "name": "isEmpty",
+      "comment": "Returns true if this map is empty",
+      "javadoc": "Returns true if this map is empty\n@return true if this map is empty",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this map is empty"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRecordCount",
+      "comment": "Returns the number of records contained within this map.\nNOTE: This number will be greater or equal to the number of\naddress ranges contained within the map.",
+      "javadoc": "Returns the number of records contained within this map.\nNOTE: This number will be greater or equal to the number of\naddress ranges contained within the map.\n@return record count",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "record count"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValue",
+      "comment": "Returns the value associated with the given address",
+      "javadoc": "Returns the value associated with the given address\n@param address the address of the value\n@return value or null no value exists",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the value"
+        }
+      ],
+      "return": {
+        "type_long": "db.Field",
+        "type_short": "Field",
+        "comment": "value or null no value exists"
+      },
+      "throws": []
+    },
+    {
+      "name": "paintRange",
+      "comment": "Associates the given value with every address from start to end (inclusive)\nAny previous associates are overwritten.",
+      "javadoc": "Associates the given value with every address from start to end (inclusive)\nAny previous associates are overwritten.\n@param startAddress the start address.\n@param endAddress the end address.\n@param value value to be painted, or null for value removal.\n@throws IllegalArgumentException if the start and end addresses are not in the same\naddress space\n@throws IllegalArgumentException if the end address is greater then the start address",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "startAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the start address."
+        },
+        {
+          "name": "endAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the end address."
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "value to be painted, or null for value removal."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "moveAddressRange",
+      "comment": "Move all values within an address range to a new range.",
+      "javadoc": "Move all values within an address range to a new range.\n@param fromAddr the first address of the range to be moved.\n@param toAddr the address where to the range is to be moved.\n@param length the number of addresses to move.\n@param monitor the task monitor.\n@throws CancelledException if the user canceled the operation via the task monitor.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fromAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the first address of the range to be moved."
+        },
+        {
+          "name": "toAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address where to the range is to be moved."
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the number of addresses to move."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user canceled the operation via the task monitor."
+        }
+      ]
+    },
+    {
+      "name": "clearRange",
+      "comment": "Remove values from the given range.",
+      "javadoc": "Remove values from the given range.\n@param startAddr the start address.\n@param endAddr the end address.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "startAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the start address."
+        },
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the end address."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSet",
+      "comment": "Returns set of addresses where a values has been set",
+      "javadoc": "Returns set of addresses where a values has been set\n@return set of addresses where a values has been set",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSet",
+        "type_short": "AddressSet",
+        "comment": "set of addresses where a values has been set"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSet",
+      "comment": "Returns set of addresses where the given value has been set.\nThis method may only be invoked on indexed AddressRangeMapDBs!",
+      "javadoc": "Returns set of addresses where the given value has been set.\nThis method may only be invoked on indexed {@link AddressRangeMapDB}s!\n@param value the value to search for\n@return set of addresses where the given value has been set",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "the value to search for"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSet",
+        "type_short": "AddressSet",
+        "comment": "set of addresses where the given value has been set"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressRanges",
+      "comment": "Returns an address range iterator over all ranges in the map where a value has been set",
+      "javadoc": "Returns an address range iterator over all ranges in the map where a value has been set\n@return AddressRangeIterator that iterates over all occupied ranges in the map",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRangeIterator",
+        "type_short": "AddressRangeIterator",
+        "comment": "AddressRangeIterator that iterates over all occupied ranges in the map"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressRanges",
+      "comment": "Returns an address range iterator over all ranges in the map where a value has been set\nstarting with the given address",
+      "javadoc": "Returns an address range iterator over all ranges in the map where a value has been set\nstarting with the given address\n@param startAddress The address at which to start iterating ranges\n@return AddressRangeIterator that iterates over all occupied ranges in the map from the\ngiven start address",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "startAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "The address at which to start iterating ranges"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRangeIterator",
+        "type_short": "AddressRangeIterator",
+        "comment": "AddressRangeIterator that iterates over all occupied ranges in the map from the\ngiven start address"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressRanges",
+      "comment": "Returns an address range iterator over all ranges in the map where a value has been set\nstarting with the given address and ending with the given end address",
+      "javadoc": "Returns an address range iterator over all ranges in the map where a value has been set\nstarting with the given address and ending with the given end address\n@param startAddress the address at which to start iterating ranges\n@param endAddr the address at which to end the iterator\n@return AddressRangeIterator that iterates over all occupied ranges in the map from the\ngiven start address",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "startAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address at which to start iterating ranges"
+        },
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address at which to end the iterator"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRangeIterator",
+        "type_short": "AddressRangeIterator",
+        "comment": "AddressRangeIterator that iterates over all occupied ranges in the map from the\ngiven start address"
+      },
+      "throws": []
+    },
+    {
+      "name": "dbRestored",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dbClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tableDeleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        },
+        {
+          "name": "table",
+          "type_long": "db.Table",
+          "type_short": "Table",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tableAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        },
+        {
+          "name": "table",
+          "type_long": "db.Table",
+          "type_short": "Table",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "Deletes the database table used to store this range map.",
+      "javadoc": "Deletes the database table used to store this range map.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidate",
+      "comment": "Notification that something may have changed (undo/redo/image base change) and we need\nto invalidate our cache and possibly have a wrapping record again.",
+      "javadoc": "Notification that something may have changed (undo/redo/image base change) and we need\nto invalidate our cache and possibly have a wrapping record again.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressRangeContaining",
+      "comment": "Returns the bounding address range for the given address where all addresses in that\nrange have the same value (this also works for now value. i.e finding a gap)",
+      "javadoc": "Returns the bounding address range for the given address where all addresses in that\nrange have the same value (this also works for now value. i.e finding a gap)\n@param address the address to find a range for\n@return an address range that contains the given address and has all the same value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address to find a range for"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": "an address range that contains the given address and has all the same value"
+      },
+      "throws": []
+    },
+    {
+      "name": "findValueRangeContainingAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findGapRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressRange",
+        "type_short": "AddressRange",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getRangesForRecord",
+      "comment": "Returns a list of AddressRanges that this record represents. This record\u0027s key is the \nencoded start key and it \"TO_COL\" has the end address key. But since a non-zero image base\ncan cause that key range to be backwards in address space which means it represents a range\nthat starts in the upper addresses and then \"wraps\" to a lower address, resulting in two\naddress ranges, one and the bottom of the address space and one at the top of the address\nspace.",
+      "javadoc": "Returns a list of AddressRanges that this record represents. This record\u0027s key is the \nencoded start key and it \"TO_COL\" has the end address key. But since a non-zero image base\ncan cause that key range to be backwards in address space which means it represents a range\nthat starts in the upper addresses and then \"wraps\" to a lower address, resulting in two\naddress ranges, one and the bottom of the address space and one at the top of the address\nspace.\n@param record a record that represents a contiguous range (in key space) of same values\n@return a list of AddressRanges that this record represents.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "a record that represents a contiguous range (in key space) of same values"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.address.AddressRange\u003e",
+        "type_short": "List",
+        "comment": "a list of AddressRanges that this record represents."
+      },
+      "throws": []
+    },
+    {
+      "name": "doPaintRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "paintStart",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "paintEnd",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "splitAddressWrappingRecordIfExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "checkRecordBeforeRange",
+      "comment": "Checks the record before our paint to see how it is affected. Returns a possible new start\naddress for our paint if it gets merged. Returns null if it turns out we don\u0027t need to\npaint at all.",
+      "javadoc": "Checks the record before our paint to see how it is affected. Returns a possible new start\naddress for our paint if it gets merged. Returns null if it turns out we don\u0027t need to\npaint at all.\n@param paintStart the start of the paint range\n@param paintEnd the end of the paint range\n@param value the value to associate with the range\n@return a new start address for the paint or null if we don\u0027t need to paint at all\n@throws IOException if a database I/O exception occurs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "paintStart",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the start of the paint range"
+        },
+        {
+          "name": "paintEnd",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the end of the paint range"
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "the value to associate with the range"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "a new start address for the paint or null if we don\u0027t need to paint at all"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O exception occurs"
+        }
+      ]
+    },
+    {
+      "name": "fixupIntersectingRecords",
+      "comment": "Removes any records that are being painted over and maybe merges with or truncates the\nlast record that starts in our paint range",
+      "javadoc": "Removes any records that are being painted over and maybe merges with or truncates the\nlast record that starts in our paint range\n@param startAddr the start of the paint range\n@param endAddr the end of the paint range\n@param value the value we are painting\n@return the new end address for our paint. if we find a record with our value that\nextends past our end, we delete it and extend our end range.\n@throws IOException if a database I/O error occurs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "startAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the start of the paint range"
+        },
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the end of the paint range"
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "the value we are painting"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the new end address for our paint. if we find a record with our value that\nextends past our end, we delete it and extend our end range."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a database I/O error occurs"
+        }
+      ]
+    },
+    {
+      "name": "possiblyMergeWithNextRecord",
+      "comment": "checks if there is a record just past our paint region that we can merge with. If we find\none, delete it and adjust our end address to its end address",
+      "javadoc": "checks if there is a record just past our paint region that we can merge with. If we find\none, delete it and adjust our end address to its end address\n@param endAddr the end of our paint region\n@param value the value we are painting\n@return the new end address for our paint",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the end of our paint region"
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": "the value we are painting"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the new end address for our paint"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "clearCache",
+      "comment": "Clears the \"last range\" cache",
+      "javadoc": "Clears the \"last range\" cache",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressWrappingRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "db.DBRecord",
+        "type_short": "DBRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getStartAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.Field",
+        "type_short": "Field",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEndAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "startAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findRecordContaining",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.DBRecord",
+        "type_short": "DBRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "recordContainsAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRecordAfter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.DBRecord",
+        "type_short": "DBRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getRecordAtOrBefore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.DBRecord",
+        "type_short": "DBRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getRecordBefore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.DBRecord",
+        "type_short": "DBRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getAddressMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.database.map.AddressMap",
+        "type_short": "AddressMap",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "db.Table",
+        "type_short": "Table",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.Lock",
+        "type_short": "Lock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dbError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

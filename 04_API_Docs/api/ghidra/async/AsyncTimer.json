@@ -1,0 +1,82 @@
+{
+  "name": "AsyncTimer",
+  "comment": "A timer for asynchronous scheduled tasks\n\n\nThis object provides a futures which complete at specified times. This is useful for pausing amid\na chain of callback actions, i.e., between iterations of a loop. A critical tenant of\nasynchronous reactive programming is to never block a thread, at least not for an indefinite\nperiod of time. If an action blocks, it may prevent completion of other tasks in its executor\u0027s\nqueue, possibly resulting in deadlock. An easy and tempting way to accidentally block is to call\nObject#wait() or Thread#sleep(long) when trying to wait for a specific period of\ntime. Unfortunately, this does not just block the chain, but blocks the thread. Java provides a\nTimer, but its Futures are not CompletableFutures. The same is true of\nScheduledThreadPoolExecutor.\n\n\nA delay is achieved using #mark(), then Mark#after(long).\n\n\nfuture.thenCompose(__ -\u003e timer.mark().after(1000))\n\n\n\n#mark() marks the current system time; all calls to the mark\u0027s Mark#after(long)\nschedule futures relative to this mark. Scheduling a timed sequence of actions is best\naccomplished using times relative to a single mark. For example:\n\n\nMark mark \u003d timer.mark();\nmark.after(1000).thenCompose(__ -\u003e {\n\tdoTaskAtOneSecond();\n\treturn mark.after(2000);\n}).thenAccept(__ -\u003e {\n\tdoTaskAtTwoSeconds();\n});\n\n\n\nThis provides slightly more precise scheduling than delaying for a fixed period between tasks.\nConsider a second example:\n\n\nLike Timer, each AsyncTimer is backed by a single thread which uses\nObject#wait() to implement its timing. Thus, this is not suitable for real-time\napplications. Unlike Timer, the backing thread is always a daemon. It will not prevent\nprocess termination. If a task is long running, the sequence should queue it on another executor,\nperhaps using CompletableFuture#supplyAsync(Supplier, Executor). Otherwise, other\nscheduled tasks may be inordinately delayed.",
+  "javadoc": "A timer for asynchronous scheduled tasks\n\n\u003cp\u003e\nThis object provides a futures which complete at specified times. This is useful for pausing amid\na chain of callback actions, i.e., between iterations of a loop. A critical tenant of\nasynchronous reactive programming is to never block a thread, at least not for an indefinite\nperiod of time. If an action blocks, it may prevent completion of other tasks in its executor\u0027s\nqueue, possibly resulting in deadlock. An easy and tempting way to accidentally block is to call\n{@link Object#wait()} or {@link Thread#sleep(long)} when trying to wait for a specific period of\ntime. Unfortunately, this does not just block the chain, but blocks the thread. Java provides a\n{@link Timer}, but its {@link Future}s are not {@link CompletableFuture}s. The same is true of\n{@link ScheduledThreadPoolExecutor}.\n\n\u003cp\u003e\nA delay is achieved using {@link #mark()}, then {@link Mark#after(long)}.\n\n\u003cpre\u003e\nfuture.thenCompose(__ -\u003e timer.mark().after(1000))\n\u003c/pre\u003e\n\n\u003cp\u003e\n{@link #mark()} marks the current system time; all calls to the mark\u0027s {@link Mark#after(long)}\nschedule futures relative to this mark. Scheduling a timed sequence of actions is best\naccomplished using times relative to a single mark. For example:\n\n\u003cpre\u003e\nMark mark \u003d timer.mark();\nmark.after(1000).thenCompose(__ -\u003e {\n\tdoTaskAtOneSecond();\n\treturn mark.after(2000);\n}).thenAccept(__ -\u003e {\n\tdoTaskAtTwoSeconds();\n});\n\u003c/pre\u003e\n\n\u003cp\u003e\nThis provides slightly more precise scheduling than delaying for a fixed period between tasks.\nConsider a second example:\n\n\u003cp\u003e\nLike {@link Timer}, each {@link AsyncTimer} is backed by a single thread which uses\n{@link Object#wait()} to implement its timing. Thus, this is not suitable for real-time\napplications. Unlike {@link Timer}, the backing thread is always a daemon. It will not prevent\nprocess termination. If a task is long running, the sequence should queue it on another executor,\nperhaps using {@link CompletableFuture#supplyAsync(Supplier, Executor)}. Otherwise, other\nscheduled tasks may be inordinately delayed.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEFAULT_TIMER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.async.AsyncTimer",
+      "type_short": "AsyncTimer",
+      "constant_value": null
+    },
+    {
+      "name": "thread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.concurrent.ExecutorService",
+      "type_short": "ExecutorService",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a new timer\n\n\nExcept to reduce contention among threads, most applications need only create one timer\ninstance. See AsyncTimer#DEFAULT_TIMER.",
+      "javadoc": "Create a new timer\n\n\u003cp\u003e\nExcept to reduce contention among threads, most applications need only create one timer\ninstance. See {@link AsyncTimer#DEFAULT_TIMER}.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "atSystemTime",
+      "comment": "Schedule a task to run when System#currentTimeMillis() has passed a given time\n\n\nThis method returns immediately, giving a future result. The future completes \"soon after\"\nthe current system time passes the given time in milliseconds. There is some minimal\noverhead, but the scheduler endeavors to complete the future as close to the given time as\npossible. The actual scheduled time will not precede the requested time.",
+      "javadoc": "Schedule a task to run when {@link System#currentTimeMillis()} has passed a given time\n\n\u003cp\u003e\nThis method returns immediately, giving a future result. The future completes \"soon after\"\nthe current system time passes the given time in milliseconds. There is some minimal\noverhead, but the scheduler endeavors to complete the future as close to the given time as\npossible. The actual scheduled time will not precede the requested time.\n@param timeMillis the time after which the returned future completes\n@return a future that completes soon after the given time",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "timeMillis",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the time after which the returned future completes"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future that completes soon after the given time"
+      },
+      "throws": []
+    },
+    {
+      "name": "mark",
+      "comment": "Mark the current system time",
+      "javadoc": "Mark the current system time\n@return this same timer",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.async.AsyncTimer.Mark",
+        "type_short": "Mark",
+        "comment": "this same timer"
+      },
+      "throws": []
+    }
+  ]
+}

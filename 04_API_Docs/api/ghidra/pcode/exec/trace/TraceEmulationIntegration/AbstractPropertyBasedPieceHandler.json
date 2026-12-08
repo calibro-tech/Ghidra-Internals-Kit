@@ -1,0 +1,350 @@
+{
+  "name": "AbstractPropertyBasedPieceHandler",
+  "comment": "An abstract implementation of PieceHandler that seeks to simplify integration of\nabstract domains where the state is serialized into a trace\u0027s property map.\n\n\nGenerally, such abstract domains should follow a byte-wise access pattern. That is, it should\nbe capable of reading and writing to overlapping variables. This implementation is aimed at\nthat pattern. The state piece will need to implement at least\nPcodeExecutorStatePiece#getNextEntryInternal(AddressSpace, long). Each state entry\nshould be serialized as an entry at the same address and size in the property map.\nUninitialized reads should search the full range for any applicable entries. Entries may need\nto be subpieced, depending on what part of the state is already initialized.\n\n\nIf the address domain is also abstract, the recommended pattern is to attempt to concretize\nit (see PcodeArithmetic#toAddress(Object, AddressSpace, Purpose)) and delegate to the\nconcrete callback. Failing that, you must choose some other means of storing the state. Our\ncurrent recommendation is to use Address#NO_ADDRESS in a string map, where you can\nserialize any number of (address, value) pairs. This will not work for thread-local states,\nbut it is unlikely you should encounter non-concretizable addresses in a thread-local state.",
+  "javadoc": "An abstract implementation of {@link PieceHandler} that seeks to simplify integration of\nabstract domains where the state is serialized into a trace\u0027s property map.\n\n\u003cp\u003e\nGenerally, such abstract domains should follow a byte-wise access pattern. That is, it should\nbe capable of reading and writing to overlapping variables. This implementation is aimed at\nthat pattern. The state piece will need to implement at least\n{@link PcodeExecutorStatePiece#getNextEntryInternal(AddressSpace, long)}. Each state entry\nshould be serialized as an entry at the same address and size in the property map.\nUninitialized reads should search the full range for any applicable entries. Entries may need\nto be subpieced, depending on what part of the state is already initialized.\n\n\u003cp\u003e\nIf the address domain is also abstract, the recommended pattern is to attempt to concretize\nit (see {@link PcodeArithmetic#toAddress(Object, AddressSpace, Purpose)}) and delegate to the\nconcrete callback. Failing that, you must choose some other means of storing the state. Our\ncurrent recommendation is to use {@link Address#NO_ADDRESS} in a string map, where you can\nserialize any number of (address, value) pairs. This will not work for thread-local states,\nbut it is unlikely you should encounter non-concretizable addresses in a thread-local state.\n@param \u003cA\u003e the address domain\n@param \u003cT\u003e the value domain\n@param \u003cP\u003e the type of values in the property map, often {@link String}",
+  "static": true,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.exec.trace.TraceEmulationIntegration.PieceHandler"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPropertyName",
+      "comment": "Get the name of the property map.\n\n\nThis should be unique among all possible domains. Nor should it collide with map names\nused for other purposes.",
+      "javadoc": "Get the name of the property map.\n\n\u003cp\u003e\nThis should be unique among all possible domains. Nor should it collide with map names\nused for other purposes.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPropertyType",
+      "comment": "Get the type of values in the property map",
+      "javadoc": "Get the type of values in the property map\n@return the type, often {@link String}{@code .class}",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Class\u003cP\u003e",
+        "type_short": "Class",
+        "comment": "the type, often String"
+      },
+      "throws": []
+    },
+    {
+      "name": "decodeFrom",
+      "comment": "Decode a property entry and set appropriate variable(s) in the piece\n\nThe found property entry may cover more addresses than are actually required, either\nbecause they\u0027ve not been requested or because the value has already been set. Writing a\nvalue that wasn\u0027t requested isn\u0027t too bad, but writing one that was already initialized\ncould be catastrophic.",
+      "javadoc": "Decode a property entry and set appropriate variable(s) in the piece\n\u003cp\u003e\nThe found property entry may cover more addresses than are actually required, either\nbecause they\u0027ve not been requested or because the value has already been set. Writing a\nvalue that wasn\u0027t requested isn\u0027t too bad, but writing one that was already initialized\ncould be catastrophic.\n@param piece the piece with uninitialized variables to decode from a property\n@param limit the portion that is requested and uninitialized. \u003cb\u003eDO NOT\u003c/b\u003e initialize\n           any address outside of this set.\n@param range the range covered by the found property entry\n@param propertyValue the value of the property entry",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the piece with uninitialized variables to decode from a property"
+        },
+        {
+          "name": "limit",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the portion that is requested and uninitialized. DO NOT initialize\n           any address outside of this set."
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range covered by the found property entry"
+        },
+        {
+          "name": "propertyValue",
+          "type_long": "P",
+          "type_short": "P",
+          "comment": "the value of the property entry"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeInto",
+      "comment": "Encode a variable\u0027s value into a property entry",
+      "javadoc": "Encode a variable\u0027s value into a property entry\n@param property the property map (access shim)\n@param range the variable\u0027s address range (this may optionally be coalesced from several\n           variables by the piece\u0027s internals)\n@param value the variable\u0027s value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "property",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTracePropertyAccess\u003cP\u003e",
+          "type_short": "PcodeTracePropertyAccess",
+          "comment": "the property map (access shim)"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the variable\u0027s address range (this may optionally be coalesced from several\n           variables by the piece\u0027s internals)"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the variable\u0027s value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "writer",
+          "type_long": "ghidra.pcode.exec.trace.TraceEmulationIntegration.Writer",
+          "type_short": "Writer",
+          "comment": ""
+        },
+        {
+          "name": "acc",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceDataAccess",
+          "type_short": "PcodeTraceDataAccess",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003c?\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "abstractReadUninit",
+      "comment": "\n\nThis should be overridden by developers needing to store abstract state into the trace.\nConventionally, if the address cannot be made concrete (see\nPcodeArithmetic#toLong(Object, Purpose)), then it should be stored at\nAddress#NO_ADDRESS. It is up to the developer to determine how to (de)serialize\nall of the abstract states.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis should be overridden by developers needing to store abstract state into the trace.\nConventionally, if the address cannot be made concrete (see\n{@link PcodeArithmetic#toLong(Object, Purpose)}), then it should be stored at\n{@link Address#NO_ADDRESS}. It is up to the developer to determine how to (de)serialize\nall of the abstract states.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "writer",
+          "type_long": "ghidra.pcode.exec.trace.TraceEmulationIntegration.Writer",
+          "type_short": "Writer",
+          "comment": ""
+        },
+        {
+          "name": "acc",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceDataAccess",
+          "type_short": "PcodeTraceDataAccess",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003c?\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeDown",
+      "comment": "\n\nThis method handles serializing the concrete portion and associating the states to their\nrespective addresses in the property. Handlers needing to serialize abstracts portions\nmust both implement the means of tracking what has been written (see\n#abstractWritten(Writer, PcodeTraceDataAccess, AddressSet, PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)),\nand the placement of that state information into the property. The latter is accomplished\nby overriding this method, taking care to invoke the super method for the concrete\nportion.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis method handles serializing the concrete portion and associating the states to their\nrespective addresses in the property. Handlers needing to serialize abstracts portions\nmust both implement the means of tracking what has been written (see\n{@link #abstractWritten(Writer, PcodeTraceDataAccess, AddressSet, PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}),\nand the placement of that state information into the property. The latter is accomplished\nby overriding this method, taking care to invoke the super method for the concrete\nportion.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "writer",
+          "type_long": "ghidra.pcode.exec.trace.TraceEmulationIntegration.TraceWriter",
+          "type_short": "TraceWriter",
+          "comment": ""
+        },
+        {
+          "name": "into",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceAccess",
+          "type_short": "PcodeTraceAccess",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003c?\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "written",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "abstractWritten",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "writer",
+          "type_long": "ghidra.pcode.exec.trace.TraceEmulationIntegration.Writer",
+          "type_short": "Writer",
+          "comment": ""
+        },
+        {
+          "name": "acc",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceDataAccess",
+          "type_short": "PcodeTraceDataAccess",
+          "comment": ""
+        },
+        {
+          "name": "written",
+          "type_long": "ghidra.program.model.address.AddressSet",
+          "type_short": "AddressSet",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003c?\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

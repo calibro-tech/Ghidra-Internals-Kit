@@ -1,0 +1,746 @@
+{
+  "name": "ExeTable",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.features.bsim.query.client.tables.SQLComplexTable",
+  "fields": [
+    {
+      "name": "TABLE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"exetable\""
+    },
+    {
+      "name": "CREATE_STMT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"CREATE TABLE exetable (id SERIAL PRIMARY KEY,md5 TEXT UNIQUE,name_exec TEXT,architecture INTEGER, name_compiler INTEGER,ingest_date TIMESTAMP WITH TIME ZONE,repository INTEGER, path INTEGER)\""
+    },
+    {
+      "name": "INSERT_STMT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"INSERT INTO exetable (id,md5,name_exec,architecture,name_compiler,ingest_date,repository,path) VALUES(DEFAULT,?,?,?,?,?,?,?) \""
+    },
+    {
+      "name": "SELECT_BY_NAME_STMT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SELECT ALL id,md5,name_exec,architecture,name_compiler,extract(epoch from ingest_date),repository,path FROM exetable WHERE name_exec \u003d ?  LIMIT ?\""
+    },
+    {
+      "name": "SELECT_BY_ID_STMT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SELECT ALL id,md5,name_exec,architecture,name_compiler,extract(epoch from ingest_date),repository,path FROM exetable WHERE id \u003d ?\""
+    },
+    {
+      "name": "SELECT_BY_MD5_STMT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SELECT ALL id,md5,name_exec,architecture,name_compiler,extract(epoch from ingest_date),repository,path FROM exetable WHERE md5 \u003d ?\""
+    },
+    {
+      "name": "archtable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+      "type_short": "SQLStringTable",
+      "constant_value": null
+    },
+    {
+      "name": "compilertable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+      "type_short": "SQLStringTable",
+      "constant_value": null
+    },
+    {
+      "name": "repositorytable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+      "type_short": "SQLStringTable",
+      "constant_value": null
+    },
+    {
+      "name": "pathtable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+      "type_short": "SQLStringTable",
+      "constant_value": null
+    },
+    {
+      "name": "exeCategoryTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.ExeToCategoryTable",
+      "type_short": "ExeToCategoryTable",
+      "constant_value": null
+    },
+    {
+      "name": "insertRowStatement",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.CachedStatement\u003cjava.sql.PreparedStatement\u003e",
+      "type_short": "CachedStatement",
+      "constant_value": null
+    },
+    {
+      "name": "selectByIdStatement",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.CachedStatement\u003cjava.sql.PreparedStatement\u003e",
+      "type_short": "CachedStatement",
+      "constant_value": null
+    },
+    {
+      "name": "selectByMd5Statement",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.CachedStatement\u003cjava.sql.PreparedStatement\u003e",
+      "type_short": "CachedStatement",
+      "constant_value": null
+    },
+    {
+      "name": "selectByNameStatement",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.client.tables.CachedStatement\u003cjava.sql.PreparedStatement\u003e",
+      "type_short": "CachedStatement",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param archtable the architecture table\n@param compilertable the compiler table\n@param repositorytable the repository table\n@param pathtable the path table\n@param exeCategoryTable the category table",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "archtable",
+          "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+          "type_short": "SQLStringTable",
+          "comment": "the architecture table"
+        },
+        {
+          "name": "compilertable",
+          "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+          "type_short": "SQLStringTable",
+          "comment": "the compiler table"
+        },
+        {
+          "name": "repositorytable",
+          "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+          "type_short": "SQLStringTable",
+          "comment": "the repository table"
+        },
+        {
+          "name": "pathtable",
+          "type_long": "ghidra.features.bsim.query.client.tables.SQLStringTable",
+          "type_short": "SQLStringTable",
+          "comment": "the path table"
+        },
+        {
+          "name": "exeCategoryTable",
+          "type_long": "ghidra.features.bsim.query.client.tables.ExeToCategoryTable",
+          "type_short": "ExeToCategoryTable",
+          "comment": "the category table"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "create",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "st",
+          "type_long": "java.sql.Statement",
+          "type_short": "Statement",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "drop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "st",
+          "type_long": "java.sql.Statement",
+          "type_short": "Statement",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "extractExecutableRow",
+      "comment": "Pulls information out of the given ExecutableRow object into the given\nResultSet",
+      "javadoc": "Pulls information out of the given {@link ExecutableRow} object into the given\n{@link ResultSet}\n@param pgres the result set\n@param res the executable row\n@throws SQLException if there is a problem parsing the result set",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "pgres",
+          "type_long": "java.sql.ResultSet",
+          "type_short": "ResultSet",
+          "comment": "the result set"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.features.bsim.query.client.tables.ExeTable.ExecutableRow",
+          "type_short": "ExecutableRow",
+          "comment": "the executable row"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem parsing the result set"
+        }
+      ]
+    },
+    {
+      "name": "extractExecutableRows",
+      "comment": "Creates ExecutableRecord objects from ResultSet and stores\nthem in the given list.",
+      "javadoc": "Creates {@link ExecutableRecord} objects from {@link ResultSet} and stores\nthem in the given list.\n@param rs the result set\n@param vecres the list of executable records\n@param res the description manager\n@param max the max number of rows to return\n@return the number of rows returned\n@throws SQLException if there is an problem parsing the result set\n@throws LSHException if there is an problem creating the executable record",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rs",
+          "type_long": "java.sql.ResultSet",
+          "type_short": "ResultSet",
+          "comment": "the result set"
+        },
+        {
+          "name": "vecres",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.ExecutableRecord\u003e",
+          "type_short": "List",
+          "comment": "the list of executable records"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "the description manager"
+        },
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the max number of rows to return"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of rows returned"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is an problem parsing the result set"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there is an problem creating the executable record"
+        }
+      ]
+    },
+    {
+      "name": "makeExecutableRecord",
+      "comment": "Make an ExecutableRecord within the DescriptionManager container, given\ndatabase row information",
+      "javadoc": "Make an ExecutableRecord within the DescriptionManager container, given\ndatabase row information\n@param manager is the DescriptionManager that will contain the new record\n@param row is the columnar values for the executable from the database\n@return the new ExecutableRecord\n@throws SQLException if there is a problem parsing the table objects\n@throws LSHException if there is a problem creating a new exec library or record",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the DescriptionManager that will contain the new record"
+        },
+        {
+          "name": "row",
+          "type_long": "ghidra.features.bsim.query.client.tables.ExeTable.ExecutableRow",
+          "type_short": "ExecutableRow",
+          "comment": "is the columnar values for the executable from the database"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the new ExecutableRecord"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem parsing the table objects"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there is a problem creating a new exec library or record"
+        }
+      ]
+    },
+    {
+      "name": "querySingleExecutable",
+      "comment": "Query for a unique executable based on -name- and possibly other metadata",
+      "javadoc": "Query for a unique executable based on -name- and possibly other metadata\n@param manage the container to store the result\n@param name the name the executable must match\n@param arch the architecture the executable must match (may be zero length)\n@param cname the compiler name the executable must match (may be zero length)\n@return the unique resulting ExecutableRecord or null, if none or more\n        than 1 is found\n@throws SQLException if there is a problem querying for the executable name\n@throws LSHException if there is a problem querying for the executable name or transferring the exec",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "manage",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "the container to store the result"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name the executable must match"
+        },
+        {
+          "name": "arch",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the architecture the executable must match (may be zero length)"
+        },
+        {
+          "name": "cname",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the compiler name the executable must match (may be zero length)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the unique resulting ExecutableRecord or null, if none or more\n        than 1 is found"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem querying for the executable name"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there is a problem querying for the executable name or transferring the exec"
+        }
+      ]
+    },
+    {
+      "name": "queryNameExeMatch",
+      "comment": "Executes a database query to return a list of records matching an executalble name \nfilter.",
+      "javadoc": "Executes a database query to return a list of records matching an executalble name \nfilter.\n@param vecres the list of executable records to populate\n@param res the description manager\n@param nm the name to query for\n@param max the max number of records to return\n@return the number of records returned\n@throws SQLException if there is a problem creating the query statement\n@throws LSHException if there is a problem extracting executable rows",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vecres",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.ExecutableRecord\u003e",
+          "type_short": "List",
+          "comment": "the list of executable records to populate"
+        },
+        {
+          "name": "res",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "the description manager"
+        },
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name to query for"
+        },
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the max number of records to return"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of records returned"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem creating the query statement"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there is a problem extracting executable rows"
+        }
+      ]
+    },
+    {
+      "name": "querySingleExecutableId",
+      "comment": "Query for a single executable based on its exetable -id-",
+      "javadoc": "Query for a single executable based on its exetable -id-\n@param id the exetable id\n@return the executable row\n@throws SQLException if there is a problem creating or executing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the exetable id"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.client.tables.ExeTable.ExecutableRow",
+        "type_short": "ExecutableRow",
+        "comment": "the executable row"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem creating or executing the query"
+        }
+      ]
+    },
+    {
+      "name": "queryMd5ExeMatch",
+      "comment": "Return the executable with matching md5 (if any)",
+      "javadoc": "Return the executable with matching md5 (if any)\n@param md5 the md5 hash to query\n@return the ExecutableRow data or null\n@throws SQLException if there is a problem creating or executing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the md5 hash to query"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.client.tables.ExeTable.ExecutableRow",
+        "type_short": "ExecutableRow",
+        "comment": "the ExecutableRow data or null"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem creating or executing the query"
+        }
+      ]
+    },
+    {
+      "name": "queryExeCount",
+      "comment": "Returns a count of all records in the database matching the filter criteria.",
+      "javadoc": "Returns a count of all records in the database matching the filter criteria.\n@param filterMd5 md5 must contain this\n@param filterExeName exe name must contain this\n@param filterArch if non-zero, force matching architecture id\n@param filterCompilerName if non-zero, force matching compiler id\n@param includeFakes if true, include MD5s that start with \u0027bbbbbbbbaaaaaaa\u0027\n@return total number of records in the database\n@throws SQLException when preparing or executing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filterMd5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "md5 must contain this"
+        },
+        {
+          "name": "filterExeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "exe name must contain this"
+        },
+        {
+          "name": "filterArch",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "if non-zero, force matching architecture id"
+        },
+        {
+          "name": "filterCompilerName",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "if non-zero, force matching compiler id"
+        },
+        {
+          "name": "includeFakes",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, include MD5s that start with \u0027bbbbbbbbaaaaaaa\u0027"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "total number of records in the database"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "when preparing or executing the query"
+        }
+      ]
+    },
+    {
+      "name": "queryAllExe",
+      "comment": "Returns a list of all rows in the exe table matching a given filter.",
+      "javadoc": "Returns a list of all rows in the exe table matching a given filter.\n@param limit the max number of results to return\n@param filterMd5 md5 must contain this\n@param filterExeName exe name must contain this\n@param filterArch if non-zero architecture must match this id\n@param filterCompilerName if non-zero compiler must match this id\n@param sortColumn the name of the column that should define the sorting order\n@param includeFakes if false, will exclude generated MD5s starting with \"bbbbbbbbaaaaaaaa\"\n@return list of executables\n@throws SQLException when preparing or executing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "limit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the max number of results to return"
+        },
+        {
+          "name": "filterMd5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "md5 must contain this"
+        },
+        {
+          "name": "filterExeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "exe name must contain this"
+        },
+        {
+          "name": "filterArch",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "if non-zero architecture must match this id"
+        },
+        {
+          "name": "filterCompilerName",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "if non-zero compiler must match this id"
+        },
+        {
+          "name": "sortColumn",
+          "type_long": "ghidra.features.bsim.query.client.tables.ExeTable.ExeTableOrderColumn",
+          "type_short": "ExeTableOrderColumn",
+          "comment": "the name of the column that should define the sorting order"
+        },
+        {
+          "name": "includeFakes",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if false, will exclude generated MD5s starting with \"bbbbbbbbaaaaaaaa\""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.features.bsim.query.client.tables.ExeTable.ExecutableRow\u003e",
+        "type_short": "List",
+        "comment": "list of executables"
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "when preparing or executing the query"
+        }
+      ]
+    },
+    {
+      "name": "insert",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "arguments",
+          "type_long": "java.lang.Object[]",
+          "type_short": "java.lang.Object[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "updateExecutable",
+      "comment": "Updates records in the database with information in the given ExecutableRecord.",
+      "javadoc": "Updates records in the database with information in the given {@link ExecutableRecord}.\n@param rec the executable record to update\n@throws SQLException if there is a problem creating or executing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord.Update",
+          "type_short": "Update",
+          "comment": "the executable record to update"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.sql.SQLException",
+          "type_short": "SQLException",
+          "comment": "if there is a problem creating or executing the query"
+        }
+      ]
+    }
+  ]
+}

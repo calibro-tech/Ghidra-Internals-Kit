@@ -1,0 +1,378 @@
+{
+  "name": "MonitoredInputStream",
+  "comment": "An InputStream which utilizes a TaskMonitor to indicate input progress and\nallows the operation to be cancelled via the TaskMonitor.  If monitor is\ncancelled any susequent read will generate a IOCancelledException.",
+  "javadoc": "An InputStream which utilizes a TaskMonitor to indicate input progress and\nallows the operation to be cancelled via the TaskMonitor.  If monitor is\ncancelled any susequent read will generate a {@link IOCancelledException}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.io.InputStream",
+  "fields": [
+    {
+      "name": "PROGRESS_INCREMENT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "32768"
+    },
+    {
+      "name": "in",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.io.InputStream",
+      "type_short": "InputStream",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    },
+    {
+      "name": "smallCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "count",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "cleanupOnCancel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "in",
+          "type_long": "java.io.InputStream",
+          "type_short": "InputStream",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTaskMonitor",
+      "comment": "Get task monitor associated within this input stream.",
+      "javadoc": "Get task monitor associated within this input stream.\n@return task monitor",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.task.TaskMonitor",
+        "type_short": "TaskMonitor",
+        "comment": "task monitor"
+      },
+      "throws": []
+    },
+    {
+      "name": "setProgress",
+      "comment": "Reset the current progress count to the specified value.",
+      "javadoc": "Reset the current progress count to the specified value.\n@param progress current progress",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "progress",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "current progress"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "read",
+      "comment": "Reads the next byte of data from this input stream. The value \nbyte is returned as an int in the range \n0 to 255. If no byte is available \nbecause the end of the stream has been reached, the value \n-1 is returned. This method blocks until input data \nis available, the end of the stream is detected, or an exception \nis thrown. \n\nThis method\nsimply performs in.read() and returns the result.",
+      "javadoc": "Reads the next byte of data from this input stream. The value \nbyte is returned as an \u003ccode\u003eint\u003c/code\u003e in the range \n\u003ccode\u003e0\u003c/code\u003e to \u003ccode\u003e255\u003c/code\u003e. If no byte is available \nbecause the end of the stream has been reached, the value \n\u003ccode\u003e-1\u003c/code\u003e is returned. This method blocks until input data \nis available, the end of the stream is detected, or an exception \nis thrown. \n\u003cp\u003e\nThis method\nsimply performs \u003ccode\u003ein.read()\u003c/code\u003e and returns the result.\n@return the next byte of data, or \u003ccode\u003e-1\u003c/code\u003e if the end of the\n            stream is reached.\n@exception IOException if an I/O error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the next byte of data, or -1 if the end of the\n            stream is reached."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "read",
+      "comment": "Reads up to byte.length bytes of data from this \ninput stream into an array of bytes. This method blocks until some \ninput is available. \n\nThis method simply performs the call\nread(b, 0, b.length) and returns\nthe  result. It is important that it does\nnot do in.read(b) instead;\ncertain subclasses of  FilterInputStream\ndepend on the implementation strategy actually\nused.",
+      "javadoc": "Reads up to \u003ccode\u003ebyte.length\u003c/code\u003e bytes of data from this \ninput stream into an array of bytes. This method blocks until some \ninput is available. \n\u003cp\u003e\nThis method simply performs the call\n\u003ccode\u003eread(b, 0, b.length)\u003c/code\u003e and returns\nthe  result. It is important that it does\n\u003ci\u003enot\u003c/i\u003e do \u003ccode\u003ein.read(b)\u003c/code\u003e instead;\ncertain subclasses of  \u003ccode\u003eFilterInputStream\u003c/code\u003e\ndepend on the implementation strategy actually\nused.\n@param b the buffer into which the data is read.\n@return the total number of bytes read into the buffer, or\n            \u003ccode\u003e-1\u003c/code\u003e if there is no more data because the end of\n            the stream has been reached.\n@exception IOException if an I/O error occurs.\n@see java.io.FilterInputStream#read(byte[], int, int)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the buffer into which the data is read."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the total number of bytes read into the buffer, or\n            -1 if there is no more data because the end of\n            the stream has been reached."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "read",
+      "comment": "Reads up to len bytes of data from this input stream \ninto an array of bytes. This method blocks until some input is \navailable. \n\nThis method simply performs in.read(b, off, len) \nand returns the result.",
+      "javadoc": "Reads up to \u003ccode\u003elen\u003c/code\u003e bytes of data from this input stream \ninto an array of bytes. This method blocks until some input is \navailable. \n\u003cp\u003e\nThis method simply performs \u003ccode\u003ein.read(b, off, len)\u003c/code\u003e \nand returns the result.\n@param b the buffer into which the data is read.\n@param off the start offset of the data.\n@param len the maximum number of bytes read.\n@return the total number of bytes read into the buffer, or\n            \u003ccode\u003e-1\u003c/code\u003e if there is no more data because the end of\n            the stream has been reached.\n@exception IOException if an I/O error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the buffer into which the data is read."
+        },
+        {
+          "name": "off",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the start offset of the data."
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum number of bytes read."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the total number of bytes read into the buffer, or\n            -1 if there is no more data because the end of\n            the stream has been reached."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "skip",
+      "comment": "Skips over and discards n bytes of data from the \ninput stream. The skip method may, for a variety of \nreasons, end up skipping over some smaller number of bytes, \npossibly 0. The actual number of bytes skipped is \nreturned. \n\nThis method\nsimply performs in.skip(n).",
+      "javadoc": "Skips over and discards \u003ccode\u003en\u003c/code\u003e bytes of data from the \ninput stream. The \u003ccode\u003eskip\u003c/code\u003e method may, for a variety of \nreasons, end up skipping over some smaller number of bytes, \npossibly \u003ccode\u003e0\u003c/code\u003e. The actual number of bytes skipped is \nreturned. \n\u003cp\u003e\nThis method\nsimply performs \u003ccode\u003ein.skip(n)\u003c/code\u003e.\n@param n the number of bytes to be skipped.\n@return the actual number of bytes skipped.\n@exception IOException if an I/O error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the number of bytes to be skipped."
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the actual number of bytes skipped."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "available",
+      "comment": "Returns the number of bytes that can be read from this input \nstream without blocking. \n\nThis method\nsimply performs in.available() and\nreturns the result.",
+      "javadoc": "Returns the number of bytes that can be read from this input \nstream without blocking. \n\u003cp\u003e\nThis method\nsimply performs \u003ccode\u003ein.available()\u003c/code\u003e and\nreturns the result.\n@return the number of bytes that can be read from the input stream\n            without blocking.\n@exception IOException if an I/O error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of bytes that can be read from the input stream\n            without blocking."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "comment": "Closes this input stream and releases any system resources \nassociated with the stream. \nThis\nmethod simply performs in.close().",
+      "javadoc": "Closes this input stream and releases any system resources \nassociated with the stream. \nThis\nmethod simply performs \u003ccode\u003ein.close()\u003c/code\u003e.\n@exception IOException if an I/O error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "mark",
+      "comment": "Marks the current position in this input stream. A subsequent \ncall to the reset method repositions this stream at \nthe last marked position so that subsequent reads re-read the same bytes.\n\nThe readlimit argument tells this input stream to \nallow that many bytes to be read before the mark position gets \ninvalidated. \n\nThis method simply performs in.mark(readlimit).",
+      "javadoc": "Marks the current position in this input stream. A subsequent \ncall to the \u003ccode\u003ereset\u003c/code\u003e method repositions this stream at \nthe last marked position so that subsequent reads re-read the same bytes.\n\u003cp\u003e\nThe \u003ccode\u003ereadlimit\u003c/code\u003e argument tells this input stream to \nallow that many bytes to be read before the mark position gets \ninvalidated. \n\u003cp\u003e\nThis method simply performs \u003ccode\u003ein.mark(readlimit)\u003c/code\u003e.\n@param readlimit the maximum limit of bytes that can be read before\n                     the mark position becomes invalid.\n@see java.io.FilterInputStream#reset",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "readlimit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum limit of bytes that can be read before\n                     the mark position becomes invalid."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reset",
+      "comment": "Repositions this stream to the position at the time the \nmark method was last called on this input stream. \n\nThis method\nsimply performs in.reset().\n\nStream marks are intended to be used in\nsituations where you need to read ahead a little to see what\u0027s in\nthe stream. Often this is most easily done by invoking some\ngeneral parser. If the stream is of the type handled by the\nparse, it just chugs along happily. If the stream is not of\nthat type, the parser should toss an exception when it fails.\nIf this happens within readlimit bytes, it allows the outer\ncode to reset the stream and try another parser.",
+      "javadoc": "Repositions this stream to the position at the time the \n\u003ccode\u003emark\u003c/code\u003e method was last called on this input stream. \n\u003cp\u003e\nThis method\nsimply performs \u003ccode\u003ein.reset()\u003c/code\u003e.\n\u003cp\u003e\nStream marks are intended to be used in\nsituations where you need to read ahead a little to see what\u0027s in\nthe stream. Often this is most easily done by invoking some\ngeneral parser. If the stream is of the type handled by the\nparse, it just chugs along happily. If the stream is not of\nthat type, the parser should toss an exception when it fails.\nIf this happens within readlimit bytes, it allows the outer\ncode to reset the stream and try another parser.\n@exception IOException if the stream has not been marked or if the\n              mark has been invalidated.\n@see java.io.FilterInputStream#mark(int)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "markSupported",
+      "comment": "Tests if this input stream supports the mark \nand reset methods. \nThis method\nsimply performs in.markSupported().",
+      "javadoc": "Tests if this input stream supports the \u003ccode\u003emark\u003c/code\u003e \nand \u003ccode\u003ereset\u003c/code\u003e methods. \nThis method\nsimply performs \u003ccode\u003ein.markSupported()\u003c/code\u003e.\n@return \u003ccode\u003etrue\u003c/code\u003e if this stream type supports the\n         \u003ccode\u003emark\u003c/code\u003e and \u003ccode\u003ereset\u003c/code\u003e method;\n         \u003ccode\u003efalse\u003c/code\u003e otherwise.\n@see java.io.InputStream#mark(int)\n@see java.io.InputStream#reset()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this stream type supports the\n         mark and reset method;\n         false otherwise."
+      },
+      "throws": []
+    },
+    {
+      "name": "setCleanupOnCancel",
+      "comment": "Convey to byte stream consumer if cleanup of any artifacts produced is recommended, when \napplicable, if IOCancelledException is thrown by this input stream.",
+      "javadoc": "Convey to byte stream consumer if cleanup of any artifacts produced is recommended, when \napplicable, if {@link IOCancelledException} is thrown by this input stream.\n@param enable true if cleanup recommended, false if no cleanup neccessary (default).\n@return this instance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if cleanup recommended, false if no cleanup neccessary (default)."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.MonitoredInputStream",
+        "type_short": "MonitoredInputStream",
+        "comment": "this instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "cleanupOnCancel",
+      "comment": "Determine if artifact cleanup is recommended when possible following cancellation\nof this input stream (i.e., IOCancelledException has been caught).",
+      "javadoc": "Determine if artifact cleanup is recommended when possible following cancellation\nof this input stream (i.e., {@link IOCancelledException} has been caught).\n@return true if cleanup recommended, false if no cleanup required.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if cleanup recommended, false if no cleanup required."
+      },
+      "throws": []
+    }
+  ]
+}

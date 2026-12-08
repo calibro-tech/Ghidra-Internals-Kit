@@ -1,0 +1,620 @@
+{
+  "name": "ElfRelocation",
+  "comment": "A class to represent the Elf32_Rel and Elf64_Rel data structure.\n\n\ntypedef uint32_t Elf32_Addr;\ntypedef uint64_t Elf64_Addr;\ntypedef uint32_t Elf32_Word;\ntypedef uint64_t Elf64_Xword;\n\nREL entry:\n\n   typedef struct {\n       Elf32_Addr   r_offset;\n       Elf32_Word   r_info;\n   } Elf32_Rel;\n\n   typedef struct {\n       Elf64_Addr   r_offset;\n       Elf64_Xword  r_info;\n   } Elf64_Rel;\n\nRELA entry with addend:\n\n   typedef struct {\n       Elf32_Addr    r_offset;\n       Elf32_Word    r_info;\n       Elf32_Sword   r_addend;\n   } Elf32_Rela;\n\n   typedef struct {\n       Elf64_Addr    r_offset;   //Address\n       Elf64_Xword   r_info;     //Relocation type and symbol index\n       Elf64_Sxword  r_addend;   //Addend \n   } Elf64_Rela;\n\nRELR entry (see SHT_RELR, DT_RELR):\n   NOTE: Relocation type is data relative and must be specified by appropriate relocation handler\n   (see AbstractElfRelocationHandler#getRelrRelocationType()) since it is not contained within the \n   relocation table which only specifies r_offset for each entry.\n\n\n\nNOTE: instantiation relies on the use of a default constructor which must be \nimplemented by any extension.  An extension should implement the methods\n#initElfRelocation(BinaryReader, ElfHeader, int, boolean) and/or\n#initElfRelocation(ElfHeader, int, boolean, long, long, long).",
+  "javadoc": "A class to represent the Elf32_Rel and Elf64_Rel data structure.\n\u003cbr\u003e\n\u003cpre\u003e\ntypedef uint32_t Elf32_Addr;\ntypedef uint64_t Elf64_Addr;\ntypedef uint32_t Elf32_Word;\ntypedef uint64_t Elf64_Xword;\n\nREL entry:\n\n   typedef struct {\n       Elf32_Addr   r_offset;\n       Elf32_Word   r_info;\n   } Elf32_Rel;\n\n   typedef struct {\n       Elf64_Addr   r_offset;\n       Elf64_Xword  r_info;\n   } Elf64_Rel;\n\nRELA entry with addend:\n\n   typedef struct {\n       Elf32_Addr    r_offset;\n       Elf32_Word    r_info;\n       Elf32_Sword   r_addend;\n   } Elf32_Rela;\n\n   typedef struct {\n       Elf64_Addr    r_offset;   //Address\n       Elf64_Xword   r_info;     //Relocation type and symbol index\n       Elf64_Sxword  r_addend;   //Addend \n   } Elf64_Rela;\n\nRELR entry (see SHT_RELR, DT_RELR):\n   NOTE: Relocation type is data \u003ci\u003erelative\u003c/i\u003e and must be specified by appropriate relocation handler\n   (see {@link AbstractElfRelocationHandler#getRelrRelocationType()}) since it is not contained within the \n   relocation table which only specifies \u003ci\u003er_offset\u003c/i\u003e for each entry.\n\n\u003c/pre\u003e\n\nNOTE: instantiation relies on the use of a default constructor which must be \nimplemented by any extension.  An extension should implement the methods\n{@link #initElfRelocation(BinaryReader, ElfHeader, int, boolean)} and/or\n{@link #initElfRelocation(ElfHeader, int, boolean, long, long, long)}.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.app.util.bin.StructConverter"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "R_OFFSET_COMMENT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"location to apply the relocation action\""
+    },
+    {
+      "name": "R_INFO_COMMENT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"the symbol table index and the type of relocation\""
+    },
+    {
+      "name": "R_ADDEND_COMMENT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"a constant addend used to compute the relocatable field value\""
+    },
+    {
+      "name": "BYTE_MASK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "255"
+    },
+    {
+      "name": "INT_MASK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "4294967295"
+    },
+    {
+      "name": "r_offset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "r_info",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "r_addend",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "hasAddend",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "is32bit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "relocationIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "createElfRelocation",
+      "comment": "Factory construction and initialization method for a ELF relocation entry",
+      "javadoc": "Factory construction and initialization method for a ELF relocation entry\n@param reader binary reader positioned at start of relocation entry.\n@param elfHeader ELF header\n@param relocationIndex index of entry in relocation table\n@param withAddend true if it\u0027s a RELA entry with addend, else false\n@return ELF relocation object\n@throws IOException if an IO or parse error occurs",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": "binary reader positioned at start of relocation entry."
+        },
+        {
+          "name": "elfHeader",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfHeader",
+          "type_short": "ElfHeader",
+          "comment": "ELF header"
+        },
+        {
+          "name": "relocationIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "index of entry in relocation table"
+        },
+        {
+          "name": "withAddend",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if it\u0027s a RELA entry with addend, else false"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+        "type_short": "ElfRelocation",
+        "comment": "ELF relocation object"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO or parse error occurs"
+        }
+      ]
+    },
+    {
+      "name": "createElfRelocation",
+      "comment": "GenericFactory construction and initialization method for a ELF representative \nrelocation entry",
+      "javadoc": "GenericFactory construction and initialization method for a ELF representative \nrelocation entry\n@param elfHeader ELF header\n@param relocationIndex index of entry in relocation table\n@param withAddend true if it\u0027s a RELA entry with addend, else false\n@param r_offset The offset for the entry\n@param r_info The info value for the entry\n@param r_addend The signed-addend for the entry (32-bit addends should be signed-extended to 64-bits)\n@return ELF relocation object\n@throws IOException if an IO or parse error occurs",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "elfHeader",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfHeader",
+          "type_short": "ElfHeader",
+          "comment": "ELF header"
+        },
+        {
+          "name": "relocationIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "index of entry in relocation table"
+        },
+        {
+          "name": "withAddend",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if it\u0027s a RELA entry with addend, else false"
+        },
+        {
+          "name": "r_offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "The offset for the entry"
+        },
+        {
+          "name": "r_info",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "The info value for the entry"
+        },
+        {
+          "name": "r_addend",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "The signed-addend for the entry (32-bit addends should be signed-extended to 64-bits)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+        "type_short": "ElfRelocation",
+        "comment": "ELF relocation object"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO or parse error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getInstance",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "elfRelocationClazz",
+          "type_long": "java.lang.Class\u003c? extends ghidra.app.util.bin.format.elf.ElfRelocation\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+        "type_short": "ElfRelocation",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getElfRelocationClass",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "elfHeader",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfHeader",
+          "type_short": "ElfHeader",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c? extends ghidra.app.util.bin.format.elf.ElfRelocation\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Instantiate an uninitialized relocation object.\n\nNOTE: This method is intended for use by the various factory methods which should generally\nbe used when building-up a relocation table (see #createElfRelocation(BinaryReader, ElfHeader, int, boolean)\nand #createElfRelocation(ElfHeader, int, boolean, long, long, long)).",
+      "javadoc": "Instantiate an uninitialized relocation object.\n\u003cp\u003e\nNOTE: This method is intended for use by the various factory methods which should generally\nbe used when building-up a relocation table (see {@link #createElfRelocation(BinaryReader, ElfHeader, int, boolean)}\nand {@link #createElfRelocation(ElfHeader, int, boolean, long, long, long)}).",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initElfRelocation",
+      "comment": "Initialize ELF relocation entry using data from the binary reader\u0027s current position.",
+      "javadoc": "Initialize ELF relocation entry using data from the binary reader\u0027s current position.\n@param reader binary reader positioned to the relocation entry data.  If null, \na representative instance will be generated with all fields set to 0.\n@param elfHeader ELF header\n@param relocationTableIndex index of relocation within relocation table\n@param withAddend true if it\u0027s a RELA entry with addend, else false\n@throws IOException if an IO or parse error occurs",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": "binary reader positioned to the relocation entry data.  If null, \na representative instance will be generated with all fields set to 0."
+        },
+        {
+          "name": "elfHeader",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfHeader",
+          "type_short": "ElfHeader",
+          "comment": "ELF header"
+        },
+        {
+          "name": "relocationTableIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "index of relocation within relocation table"
+        },
+        {
+          "name": "withAddend",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if it\u0027s a RELA entry with addend, else false"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO or parse error occurs"
+        }
+      ]
+    },
+    {
+      "name": "initElfRelocation",
+      "comment": "Initialize ELF relocation entry using data provided via the parameters.",
+      "javadoc": "Initialize ELF relocation entry using data provided via the parameters.\n@param elfHeader ELF header\n@param relocationTableIndex index of relocation within relocation table\n@param withAddend true if it\u0027s a RELA entry with addend, else false\n@param offset The offset for the entry (r_offset)\n@param info The info value for the entry (r_info)\n@param addend The signed-addend (r_addend) for the entry (32-bit addends should \nbe signed-extended to 64-bits)\n@throws IOException if an IO or parse error occurs",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "elfHeader",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfHeader",
+          "type_short": "ElfHeader",
+          "comment": "ELF header"
+        },
+        {
+          "name": "relocationTableIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "index of relocation within relocation table"
+        },
+        {
+          "name": "withAddend",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if it\u0027s a RELA entry with addend, else false"
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "The offset for the entry (r_offset)"
+        },
+        {
+          "name": "info",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "The info value for the entry (r_info)"
+        },
+        {
+          "name": "addend",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "The signed-addend (r_addend) for the entry (32-bit addends should \nbe signed-extended to 64-bits)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO or parse error occurs"
+        }
+      ]
+    },
+    {
+      "name": "readEntryData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "reader",
+          "type_long": "ghidra.app.util.bin.BinaryReader",
+          "type_short": "BinaryReader",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getRelocationIndex",
+      "comment": "",
+      "javadoc": "@return index of relocation within its corresponding relocation table",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "index of relocation within its corresponding relocation table"
+      },
+      "throws": []
+    },
+    {
+      "name": "is32Bit",
+      "comment": "",
+      "javadoc": "@return true if processing a 32-bit header, else 64-bit",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if processing a 32-bit header, else 64-bit"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOffset",
+      "comment": "This member gives the location at which to apply the relocation action. \n\nFor a relocatable file, the value is the byte offset from the \nbeginning of the section to the storage unit affected by the relocation. \n\nFor an executable file or a shared object, the value is the virtual address of\nthe storage unit affected by the relocation.",
+      "javadoc": "This member gives the location at which to apply the relocation action. \n\nFor a relocatable file, the value is the byte offset from the \nbeginning of the section to the storage unit affected by the relocation. \n\nFor an executable file or a shared object, the value is the virtual address of\nthe storage unit affected by the relocation.\n@return the location at which to apply the relocation",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the location at which to apply the relocation"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSymbolIndex",
+      "comment": "Returns the symbol index where the relocation must be made.\nA value of 0 is generally returned when no symbol is relavent\nto the relocation.",
+      "javadoc": "Returns the symbol index where the relocation must be made.\nA value of 0 is generally returned when no symbol is relavent\nto the relocation.\n@return the symbol index",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the symbol index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getType",
+      "comment": "The type ID value for this relocation\nNOTE 1: Relocation types are processor-specific (see AbstractElfRelocationHandler).\nNOTE 2: A type ID of 0 is returned by default for RELR relocations and must be updated \nduring relocation processing (see #setType(long)).  The appropriate RELR \nrelocation type can be obtained from the appropriate \nAbstractElfRelocationHandler#getRelrRelocationType() or \nElfRelocationContext#getRelrRelocationType() if available.",
+      "javadoc": "The type ID value for this relocation\nNOTE 1: Relocation types are processor-specific (see {@link AbstractElfRelocationHandler}).\nNOTE 2: A type ID of 0 is returned by default for RELR relocations and must be updated \nduring relocation processing (see {@link #setType(long)}).  The appropriate RELR \nrelocation type can be obtained from the appropriate \n{@link AbstractElfRelocationHandler#getRelrRelocationType()} or \n{@link ElfRelocationContext#getRelrRelocationType()} if available.\n@return type ID for this relocation",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "type ID for this relocation"
+      },
+      "throws": []
+    },
+    {
+      "name": "setType",
+      "comment": "Set the relocation type ID associated with this relocation.\nUpdating the relocation type is required for RELR relocations.",
+      "javadoc": "Set the relocation type ID associated with this relocation.\nUpdating the relocation type is required for RELR relocations.\n@param typeId relocation type ID value for this relocation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "typeId",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "relocation type ID value for this relocation"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRelocationInfo",
+      "comment": "Returns the r_info relocation entry field value",
+      "javadoc": "Returns the r_info relocation entry field value\n@return r_info value",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "r_info value"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddend",
+      "comment": "This member specifies the RELA signed-constant addend used to compute \nthe value to be stored into the relocatable field.  This\nvalue will be 0 for REL entries which do not supply an addend and may\nrely on an implicit addend stored at the relocation offset.\nSee #hasAddend() which is true for RELA / Elf_Rela and false\nfor REL / Elf_Rel relocations.",
+      "javadoc": "This member specifies the RELA signed-constant addend used to compute \nthe value to be stored into the relocatable field.  This\nvalue will be 0 for REL entries which do not supply an addend and may\nrely on an implicit addend stored at the relocation offset.\nSee {@link #hasAddend()} which is true for RELA / Elf_Rela and false\nfor REL / Elf_Rel relocations.\n@return addend as 64-bit signed constant",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "addend as 64-bit signed constant"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasAddend",
+      "comment": "Returns true if this is a RELA entry with addend",
+      "javadoc": "Returns true if this is a RELA entry with addend\n@return true if this is a RELA entry with addend",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this is a RELA entry with addend"
+      },
+      "throws": []
+    },
+    {
+      "name": "toDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStandardRelocationEntrySize",
+      "comment": "Get the standard relocation size when one has notbeen specified",
+      "javadoc": "Get the standard relocation size when one has notbeen specified\n@param is64bit true if ELF 64-bit\n@param hasAddend true if relocation has addend\n@return size of relocation entry",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "is64bit",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if ELF 64-bit"
+        },
+        {
+          "name": "hasAddend",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if relocation has addend"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "size of relocation entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sizeof",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1003 @@
+{
+  "name": "PcodeEmulationCallbacks",
+  "comment": "A set of callbacks available for p-code emulation.\n\n\nNote that some emulator extensions (notably the JIT-accelerated emulator) may disable and/or\nslightly change the specification of these callbacks. Read an emulator\u0027s documentation carefully.\nThat said, an extension should strive to adhere to this specification as closely as possible.\n\n\nSee PcodeEmulator for advice regarding extending the emulator versus integrating with an\nemulator. Use of these callbacks is favored over extending an emulator when possible, as this\nfavors composition of such integrations.",
+  "javadoc": "A set of callbacks available for p-code emulation.\n\n\u003cp\u003e\nNote that some emulator extensions (notably the JIT-accelerated emulator) may disable and/or\nslightly change the specification of these callbacks. Read an emulator\u0027s documentation carefully.\nThat said, an extension should strive to adhere to this specification as closely as possible.\n\n\u003cp\u003e\nSee {@link PcodeEmulator} for advice regarding extending the emulator versus integrating with an\nemulator. Use of these callbacks is favored over extending an emulator when possible, as this\nfavors composition of such integrations.\n@param \u003cT\u003e the type of values in the emulator",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "none",
+      "comment": "Obtain callbacks that do nothing.",
+      "javadoc": "Obtain callbacks that do nothing.\n@param \u003cT\u003e the domain\n@return {@link NoPcodeEmulationCallbacks#INSTANCE}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.PcodeEmulationCallbacks\u003cT\u003e",
+        "type_short": "PcodeEmulationCallbacks",
+        "comment": "NoPcodeEmulationCallbacks#INSTANCE"
+      },
+      "throws": []
+    },
+    {
+      "name": "emulatorCreated",
+      "comment": "The emulator has been created, but not yet finished construction.\n\n\nWARNING: At this point, the emulator has not been fully constructed. The most the\ncallback ought to do is save a pointer to the machine. Attempting to access the machine or\ninvoke any of its methods will likely result in a NullPointerException. Use the\n#sharedStateCreated(PcodeMachine) callback to access the machine after it has been\nconstructed",
+      "javadoc": "The emulator has been created, but not yet finished construction.\n\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e At this point, the emulator has not been fully constructed. The most the\ncallback ought to do is save a pointer to the machine. Attempting to access the machine or\ninvoke any of its methods will likely result in a {@link NullPointerException}. Use the\n{@link #sharedStateCreated(PcodeMachine)} callback to access the machine after it has been\nconstructed\n@param machine the emulator or abstract machine.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": "the emulator or abstract machine."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sharedStateCreated",
+      "comment": "The emulator\u0027s shared state has been created.\n\n\nNOTE: It is possible for clients to interact with other parts of the machine, e.g., to\ncreate a thread, before this callback gets invoked. The shared state is created lazily, i.e.,\nthe first time PcodeMachine#getSharedState() gets called, whether by the client or\nthe machine\u0027s internals. If a pointer to the machine is needed early, consider\n#emulatorCreated(PcodeMachine).",
+      "javadoc": "The emulator\u0027s shared state has been created.\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e It is possible for clients to interact with other parts of the machine, e.g., to\ncreate a thread, before this callback gets invoked. The shared state is created lazily, i.e.,\nthe first time {@link PcodeMachine#getSharedState()} gets called, whether by the client or\nthe machine\u0027s internals. If a pointer to the machine is needed early, consider\n{@link #emulatorCreated(PcodeMachine)}.\n@param machine the emulator or abstract machine",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": "the emulator or abstract machine"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "threadCreated",
+      "comment": "A new thread has just been created.\n\n\nThe thread is fully constructed. This callback may access it.",
+      "javadoc": "A new thread has just been created.\n\n\u003cp\u003e\nThe thread is fully constructed. This callback may access it.\n@param thread the new thread",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the new thread"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInject",
+      "comment": "The emulator is preparing to decode an instruction, but is checking for injected overrides\nfirst.",
+      "javadoc": "The emulator is preparing to decode an instruction, but is checking for injected overrides\nfirst.\n@see PcodeMachine#inject(Address, String)\n@param thread the thread\n@param address the thread\u0027s program counter\n@return null, or a p-code program to override the instruction",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the thread\u0027s program counter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeProgram",
+        "type_short": "PcodeProgram",
+        "comment": "null, or a p-code program to override the instruction"
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeExecuteInject",
+      "comment": "The emulator is preparing to execute an injected program.",
+      "javadoc": "The emulator is preparing to execute an injected program.\n@see PcodeMachine#inject(Address, String)\n@param thread the thread\n@param address the thread\u0027s program counter\n@param program the injected p-code program",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the thread\u0027s program counter"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": "the injected p-code program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterExecuteInject",
+      "comment": "The emulator has just finished executing an injected p-code program.\n\n\nIf the program executed a branch, then  will be the target address. Note that\nany sane inject ought to execute a branch, even to effect fall-through, otherwise the program\ncounter cannot advance.",
+      "javadoc": "The emulator has just finished executing an injected p-code program.\n\n\u003cp\u003e\nIf the program executed a branch, then {@code address} will be the target address. Note that\nany sane inject ought to execute a branch, even to effect fall-through, otherwise the program\ncounter cannot advance.\n@param thread the thread\n@param address the thread\u0027s program counter",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the thread\u0027s program counter"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeDecodeInstruction",
+      "comment": "The emulator, having found no injects, is preparing to decode an instruction.",
+      "javadoc": "The emulator, having found no injects, is preparing to decode an instruction.\n@param thread the thread\n@param counter the thread\u0027s program counter\n@param context the decode contextreg value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the thread\u0027s program counter"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the decode contextreg value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeExecuteInstruction",
+      "comment": "The emulator is preparing to execute a decoded instruction.",
+      "javadoc": "The emulator is preparing to execute a decoded instruction.\n@param thread the thread\n@param instruction the decoded instruction\n@param program the instruction\u0027s p-code program",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": "the decoded instruction"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": "the instruction\u0027s p-code program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterExecuteInstruction",
+      "comment": "The emulator has finished executing an instruction.",
+      "javadoc": "The emulator has finished executing an instruction.\n@param thread the thread\n@param instruction the just-executed instruction",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": "the just-executed instruction"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeStepOp",
+      "comment": "The emulator is preparing to execute a p-code op.",
+      "javadoc": "The emulator is preparing to execute a p-code op.\n@param thread the thread\n@param op the op\n@param frame the frame for the current p-code program",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame for the current p-code program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterStepOp",
+      "comment": "The emulator has just executed a p-code op.",
+      "javadoc": "The emulator has just executed a p-code op.\n@param thread the thread\n@param op the op\n@param frame the frame for the current p-code program",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame for the current p-code program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeLoad",
+      "comment": "The emulator is preparing to load a value from its execution state.",
+      "javadoc": "The emulator is preparing to load a value from its execution state.\n@param thread the thread\n@param op the {@link PcodeOp#LOAD} op\n@param space the address space of the operand\n@param offset the offset of the operand\n@param size the size of the operand",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the PcodeOp#LOAD op"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterLoad",
+      "comment": "The emulator has just loaded a value from its execution state.",
+      "javadoc": "The emulator has just loaded a value from its execution state.\n@param thread the thread\n@param op the {@link PcodeOp#LOAD} op\n@param space the address space of the operand\n@param offset the offset of the operand\n@param size the size of the operand\n@param value the value loaded",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the PcodeOp#LOAD op"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value loaded"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeStore",
+      "comment": "The emulator is preparing to store a value into its execution state.",
+      "javadoc": "The emulator is preparing to store a value into its execution state.\n@param thread the thread\n@param op the {@link PcodeOp#STORE} op\n@param space the address space of the operand\n@param offset the offset of the operand\n@param size the size of the operand\n@param value the value to store",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the PcodeOp#STORE op"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value to store"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterStore",
+      "comment": "The emulator has just stored a value into its execution state.",
+      "javadoc": "The emulator has just stored a value into its execution state.\n@param thread the thread\n@param op the {@link PcodeOp#STORE} op\n@param space the address space of the operand\n@param offset the offset of the operand\n@param size the size of the operand\n@param value the value stored",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the PcodeOp#STORE op"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value stored"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterBranch",
+      "comment": "The emulator has just branched to an address.",
+      "javadoc": "The emulator has just branched to an address.\n@param thread the thread\n@param op the branching op\n@param target the new program counter",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the branching op"
+        },
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the new program counter"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handleMissingUserop",
+      "comment": "The emulator has encountered a userop for which it has no definition.\n\n\nEmulation has not yet been interrupted at this point. If a callback returns true, indicating\nthe fault has been handled, then the emulator will proceed. If not, then emulation for this\nthread will be interrupted",
+      "javadoc": "The emulator has encountered a userop for which it has no definition.\n\n\u003cp\u003e\nEmulation has not yet been interrupted at this point. If a callback returns true, indicating\nthe fault has been handled, then the emulator will proceed. If not, then emulation for this\nthread will be interrupted\n@param thread the thread\n@param op the {@link PcodeOp#CALLOTHER} op\n@param frame the frame for the current p-code program\n@param opName the name of the userop being called\n@param library the thread\u0027s userop library\n@return true if handled, false if not",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the PcodeOp#CALLOTHER op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame for the current p-code program"
+        },
+        {
+          "name": "opName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the userop being called"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the thread\u0027s userop library"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if handled, false if not"
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "Data was written into the given state piece (abstract addressing).\n\n\nNOTE: In contrast to the operation-driven callbacks, e.g.,\n#beforeStore(PcodeThread, PcodeOp, AddressSpace, Object, int, Object), the\n parameter here may be null. It is not necessarily the thread executing the op,\nbut the thread associated to the state being accessed. In particular, when this is the\nshared state,  will be null. When this is the local state,\n will be the thread of execution. If this behavior poses a serious limitation,\nthen we may consider changing this to always be the thread of execution.",
+      "javadoc": "Data was written into the given state piece (abstract addressing).\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e In contrast to the operation-driven callbacks, e.g.,\n{@link #beforeStore(PcodeThread, PcodeOp, AddressSpace, Object, int, Object)}, the\n{@code thread} parameter here may be null. It is not necessarily the thread executing the op,\nbut the thread associated to the state being accessed. In particular, when this is the\n\u003cem\u003eshared\u003c/em\u003e state, {@code thread} will be null. When this is the \u003cem\u003elocal\u003c/em\u003e state,\n{@code thread} will be the thread of execution. If this behavior poses a serious limitation,\nthen we may consider changing this to always be the thread of execution.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateDataWritten",
+      "comment": "Typically used from within\n#dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)\nto forward the call to the callback for concrete addressing\n#dataWritten(PcodeThread, PcodeExecutorStatePiece, Address, int, Object).",
+      "javadoc": "Typically used from within\n{@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\nto forward the call to the callback for concrete addressing\n{@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, Address, int, Object)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "Data was written into the given state piece (concrete addressing).",
+      "javadoc": "Data was written into the given state piece (concrete addressing).\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param address the address of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateDataWritten",
+      "comment": "Typically used from within\n#dataWritten(PcodeThread, PcodeExecutorStatePiece, Address, int, Object) to forward\nthe call to the callback for abstract addressing\n#dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object).",
+      "javadoc": "Typically used from within\n{@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, Address, int, Object)} to forward\nthe call to the callback for abstract addressing\n{@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param address the address of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "The emulator is preparing to read from uninitialized portions of the given state piece\n(abstract addressing).\n\n\nThis callback provides an opportunity for something to initialize the required portion\nlazily. In most cases, this should either return 0 indicating the requested portion remains\nuninitialized, or the full  indicating the full requested portion is now\ninitialized. If, for some reason, the requested portion could only be partially initialized,\nthis can return a smaller length. Partial initializations are only recognized from the\nstarting offset. Other parts could be initialized; however, there is no mechanism for\ncommunicating that result to the emulator.",
+      "javadoc": "The emulator is preparing to read from uninitialized portions of the given state piece\n(abstract addressing).\n\n\u003cp\u003e\nThis callback provides an opportunity for something to initialize the required portion\nlazily. In most cases, this should either return 0 indicating the requested portion remains\nuninitialized, or the full {@code length} indicating the full requested portion is now\ninitialized. If, for some reason, the requested portion could only be partially initialized,\nthis can return a smaller length. Partial initializations are only recognized from the\nstarting offset. Other parts could be initialized; however, there is no mechanism for\ncommunicating that result to the emulator.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param reason the reason for reading\n@return the length of the operand just initialized, typically 0 or {@code length}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the length of the operand just initialized, typically 0 or "
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateReadUninitialized",
+      "comment": "Typically used from within\n#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Reason)\nto forward to the callback for concrete addressing\n#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason).",
+      "javadoc": "Typically used from within\n{@link #readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Reason)}\nto forward to the callback for concrete addressing\n{@link #readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param reason the reason for reading\n@return the length of the operand just initialized, typically 0 or {@code length}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the length of the operand just initialized, typically 0 or "
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "The emulator is preparing to read from uninitialized portions of the given state piece\n(concrete addressing).\n\n\nThis callback provides an opportunity for something to initialize the required portion\nlazily. This method must return the address set that remains uninitialized. If no part of the\nrequired portion was initialized, this should return  identically, so that the\ncaller can quickly recognize that nothing has changed. Otherwise, this should copy\n, remove those parts it was able to initialize, and return the copy. DO NOT\nmodify the given .",
+      "javadoc": "The emulator is preparing to read from uninitialized portions of the given state piece\n(concrete addressing).\n\n\u003cp\u003e\nThis callback provides an opportunity for something to initialize the required portion\nlazily. This method must return the address set that remains uninitialized. If no part of the\nrequired portion was initialized, this should return {@code set} identically, so that the\ncaller can quickly recognize that nothing has changed. Otherwise, this should copy\n{@code set}, remove those parts it was able to initialize, and return the copy. \u003cb\u003eDO NOT\u003c/b\u003e\nmodify the given {@code set}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param set the uninitialized portion required\n@param reason the reason for reading\n@return the addresses in {@code set} that remain uninitialized",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the uninitialized portion required"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "the addresses in  that remain uninitialized"
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateReadUninitialized",
+      "comment": "Typically used from within\n#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason) to\nforward to the callback for abstract addressing\n#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Reason).",
+      "javadoc": "Typically used from within\n{@link #readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason)} to\nforward to the callback for abstract addressing\n{@link #readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Reason)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param thread the thread associated to the piece. See\n           {@link #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}\n@param piece the state piece\n@param set the uninitialized portion required\n@param reason the reason for reading\n@return the addresses in {@code set} that remain uninitialized",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread associated to the piece. See\n           #dataWritten(PcodeThread, PcodeExecutorStatePiece, AddressSpace, Object, int, Object)"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the uninitialized portion required"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "the addresses in  that remain uninitialized"
+      },
+      "throws": []
+    },
+    {
+      "name": "wrapFor",
+      "comment": "Obtain a callback wrapper suitable for passing into an emulator\u0027s execution states\n\n\nThis will forward the calls from the state\u0027s pieces to this set of emulator callbacks,\npassing the given thread",
+      "javadoc": "Obtain a callback wrapper suitable for passing into an emulator\u0027s execution states\n\n\u003cp\u003e\nThis will forward the calls from the state\u0027s pieces to this set of emulator callbacks,\npassing the given thread\n@param thread the thread to include in forwarded callbacks\n@return the wrapper",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cT\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread to include in forwarded callbacks"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeStateCallbacks",
+        "type_short": "PcodeStateCallbacks",
+        "comment": "the wrapper"
+      },
+      "throws": []
+    }
+  ]
+}

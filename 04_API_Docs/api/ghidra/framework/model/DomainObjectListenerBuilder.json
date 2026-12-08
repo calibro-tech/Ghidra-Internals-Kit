@@ -1,0 +1,47 @@
+{
+  "name": "DomainObjectListenerBuilder",
+  "comment": "Builder for creating a compact and efficient DomainObjectListener for \n DomainObjectChangedEvents\n \n There are three basic ways to process DomainObjectChangeRecords within a \n DomainObjectChangedEvent. \n The first way is to look for the event to contain one or more\n records of a certain type, and if it is there, do some major refresh operation, and ignore\n the remaining event records. This is can be handled with an #any(EventType...),  \n followed by a AnyBuilder#terminate(Callback) or AnyBuilder#terminate(Consumer) \n if you want the event.\n \n new DomainObjectListenerBuilder()\n\t.any(DomainObjectEvent.RESTORED).call(() -\u003e refreshAll())\n\t.build();\n \n \nor if you need the event, you can use a consumer\n\n  \n new DomainObjectListenerBuilder()\n\t.any(DomainObjectEvent.RESTORED).call(e -\u003e refreshAll(e))\n\t.build();\n \n \n The second way is to just test for presence of one or more records of a certain type, and if\n any of those types exist is the event, call a method. In this case you don\u0027t need to know the \n details of the record, only that one of the  given events was fired. This can be handled using \n the  #any(EventType...), followed by a  call to AnyBuilder#call(Callback) or\n AnyBuilder#call(Consumer)\n \n new DomainObjectListenerBuilder()\n\t.onAny(ProgramEvent.FUNCTION_CHANGED).call(() -\u003e refreshFunctions())\n\t.build();\n \nor if you need the event, you can use a consumer\n \n\n new DomainObjectListenerBuilder()\n\t.onAny(ProgramEvent.FUNCTION_CHANGED).call(e -\u003e refreshFunctions(e))\n\t.build();\n \n \n And finally, the third way is where you have to perform some processing on each record of a \n certain type. This can be done using the #each(EventType...), followed by the\n EachBuilder#call(Consumer) if you just want the record, or \n EachBuilder#call(BiConsumer) if you want the record and the event.\n \n By default, the consumer for the \"each\" case is typed on DomainObjectChangeRecord. But that\n can be changed by calling #with(Class). Once this is called the builder\n will require that all consumers being passed in will now be typed on that record\n class. \n \n new DomainObjectListenerBuilder()\n\t.each(DomainObjectEvent.PROPERTY_CHANGED).call(r -\u003e processPropertyChanged(r))\n\t.withRecord(ProgramChangeRecord.class)\n\t.each(ProgramEvent.SYMBOL_RENANED).call(r -\u003e symbolRenamed(r)\n\t.build();\n\n private void processPropertyChanged(DomainObjectChangeRecord record) {\n \t\t...\n }\n private void symbolRenamed(ProgramChangeRecord record) {\n \t\t...\n }\n \n \n or if you also need the event (to get the domainObject that is the event source)\n \n \n   new DomainObjectListenerBuilder()\n\t.each(DomainObjectEvent.PROPERTY_CHANGED).call((e, r) -\u003e processPropertyChanged(e, r))\n\t.withRecord(ProgramChangeRecord.class)\n\t.each(ProgramEvent.SYMBOL_RENANED).call((e, r) -\u003e symbolRenamed(e, r)\n\t.build();\n\n private void propertyChanged(DomainObjectChangedEvent e, DomainObjectChangeRecord record) {\n \t    Program p \u003d (Program)e.getSource().\n \t\t...\n }\n private void symbolRenamed(DomainObjectChangedEvent e, ProgramChangeRecord record) {\n \t    Program p \u003d (Program)e.getSource().\n \t    ...\n }\n ",
+  "javadoc": "Builder for creating a compact and efficient {@link DomainObjectListener} for \n {@link DomainObjectChangedEvent}s\n \u003cP\u003e\n There are three basic ways to process {@link DomainObjectChangeRecord}s within a \n {@link DomainObjectChangedEvent}. \n \u003cP\u003eThe first way is to look for the event to contain one or more\n records of a certain type, and if it is there, do some major refresh operation, and ignore\n the remaining event records. This is can be handled with an {@link #any(EventType...)},  \n followed by a {@link AnyBuilder#terminate(Callback)} or {@link AnyBuilder#terminate(Consumer)} \n if you want the event.\n \u003cPRE\u003e\n new DomainObjectListenerBuilder()\n\t.any(DomainObjectEvent.RESTORED).call(() -\u003e refreshAll())\n\t.build();\n \u003c/PRE\u003e\n \nor if you need the event, you can use a consumer\n\n \u003cPRE\u003e \n new DomainObjectListenerBuilder()\n\t.any(DomainObjectEvent.RESTORED).call(e -\u003e refreshAll(e))\n\t.build();\n \u003c/PRE\u003e\n \u003cP\u003e\n The second way is to just test for presence of one or more records of a certain type, and if\n any of those types exist is the event, call a method. In this case you don\u0027t need to know the \n details of the record, only that one of the  given events was fired. This can be handled using \n the  {@link #any(EventType...)}, followed by a  call to {@link AnyBuilder#call(Callback)} or\n {@link AnyBuilder#call(Consumer)}\n \u003cPRE\u003e\n new DomainObjectListenerBuilder()\n\t.onAny(ProgramEvent.FUNCTION_CHANGED).call(() -\u003e refreshFunctions())\n\t.build();\n \u003c/PRE\u003e\nor if you need the event, you can use a consumer\n \u003cPRE\u003e\n\n new DomainObjectListenerBuilder()\n\t.onAny(ProgramEvent.FUNCTION_CHANGED).call(e -\u003e refreshFunctions(e))\n\t.build();\n \u003c/PRE\u003e\n \u003cP\u003e\n And finally, the third way is where you have to perform some processing on each record of a \n certain type. This can be done using the {@link #each(EventType...)}, followed by the\n {@link EachBuilder#call(Consumer)} if you just want the record, or \n {@link EachBuilder#call(BiConsumer)} if you want the record and the event.\n \u003cP\u003e\n By default, the consumer for the \"each\" case is typed on DomainObjectChangeRecord. But that\n can be changed by calling {@link #with(Class)}. Once this is called the builder\n will require that all consumers being passed in will now be typed on that record\n class. \n \u003cPRE\u003e\n new DomainObjectListenerBuilder()\n\t.each(DomainObjectEvent.PROPERTY_CHANGED).call(r -\u003e processPropertyChanged(r))\n\t.withRecord(ProgramChangeRecord.class)\n\t.each(ProgramEvent.SYMBOL_RENANED).call(r -\u003e symbolRenamed(r)\n\t.build();\n\n private void processPropertyChanged(DomainObjectChangeRecord record) {\n \t\t...\n }\n private void symbolRenamed(ProgramChangeRecord record) {\n \t\t...\n }\n \u003c/PRE\u003e\n \n or if you also need the event (to get the domainObject that is the event source)\n \n \u003cPRE\u003e\n   new DomainObjectListenerBuilder()\n\t.each(DomainObjectEvent.PROPERTY_CHANGED).call((e, r) -\u003e processPropertyChanged(e, r))\n\t.withRecord(ProgramChangeRecord.class)\n\t.each(ProgramEvent.SYMBOL_RENANED).call((e, r) -\u003e symbolRenamed(e, r)\n\t.build();\n\n private void propertyChanged(DomainObjectChangedEvent e, DomainObjectChangeRecord record) {\n \t    Program p \u003d (Program)e.getSource().\n \t\t...\n }\n private void symbolRenamed(DomainObjectChangedEvent e, ProgramChangeRecord record) {\n \t    Program p \u003d (Program)e.getSource().\n \t    ...\n }\n \u003c/PRE\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.framework.model.AbstractDomainObjectListenerBuilder",
+  "fields": [],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new builder",
+      "javadoc": "Constructs a new builder\n@param creator the object that created this builder (usually, just pass in \"this\"). This\nwill help with debugging event processing",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "creator",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the object that created this builder (usually, just pass in \"this\"). This\nwill help with debugging event processing"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "self",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainObjectListenerBuilder",
+        "type_short": "DomainObjectListenerBuilder",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

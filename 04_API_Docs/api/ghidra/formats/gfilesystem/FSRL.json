@@ -1,0 +1,800 @@
+{
+  "name": "FSRL",
+  "comment": "A _F_ile _S_ystem _R_esource _L_ocator, (name and string format patterned after URLs)\n\nUsed to locate a resource (by name) on a \"filesystem\", in a recursively nested fashion.\n\nThe string format of FSRLs is  + \"://\" +  + \n[ + \"|\" pipe +  ]*\n\nSee #fromPartString(FSRL, String) for more format info.\n\nRead the string format from right-to-left for easiest understanding... ie.\n\"file://z|y://x\" reads as \"file x inside a filesystem y inside a container file z\".\n\nFSRL instances are immutable and thread-safe.\n\nExamples (pipes shown in red since they are hard to see):\n\nfile://dir/subdir -- simplest example, locates a file on local computer filesystem.\nfile://dir/subdir/example.zip|zip://readme.txt -- points to a file named \"readme.txt\" in a zip file.\nfile://dir/subdir/example.zip|zip://dir/nested.tar|tar://file.txt -- points to\na file inside a TAR archive, which is inside a ZIP archive, which is on the local filesystem.\nfile://dir/subdir/example.zip?MD5\u003d1234567|zip://readme.txt?MD5\u003d987654 --\npoints to a file named \"readme.txt\" (with a MD5 hash) in a zip file (that has another\nMD5 hash).\n\n\nSee FSRLRoot for examples of how FSRL and FSRLRoot\u0027s are related.\n\nFSRL\u0027s can be created either piecemeal, from the bottom up, starting with a root filesystem\nFSRL and calling #appendPath(String) or FSRLRoot#nestedFS(FSRL, String) methods\nto create deeper and deeper nested FSRLs,\n\nor\n\nFSRL\u0027s can be created from strings using #fromString(String).\n\nFSRLs that have a MD5 value are FileSystemService#getFullyQualifiedFSRL(FSRL, ghidra.util.task.TaskMonitor).",
+  "javadoc": "A _F_ile _S_ystem _R_esource _L_ocator, (name and string format patterned after URLs)\n\u003cp\u003e\nUsed to locate a resource (by name) on a \"filesystem\", in a recursively nested fashion.\n\u003cp\u003e\nThe string format of FSRLs is {@code fstype} + \u003cb\u003e\"://\"\u003c/b\u003e + {@code path} + {@code optional_MD5}\n[ + \u003cb\u003e\"|\"\u003c/b\u003e pipe + {@code FSRL} ]*\n\u003cp\u003e\nSee {@link #fromPartString(FSRL, String)} for more format info.\n\u003cp\u003e\nRead the string format from right-to-left for easiest understanding... ie.\n\"file://z|y://x\" reads as \"file x inside a filesystem y inside a container file z\".\n\u003cp\u003e\nFSRL instances are immutable and thread-safe.\n\u003cp\u003e\nExamples (pipes shown in red since they are hard to see):\n\u003cul\u003e\n\u003cli\u003e\u003cb\u003efile://dir/subdir\u003c/b\u003e -- simplest example, locates a file on local computer filesystem.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003efile://dir/subdir/example.zip\u003c/b\u003e\u003cspan style\u003d\"color:red;font-weight:bold;\"\u003e|\u003c/span\u003e\u003cb\u003ezip://readme.txt\u003c/b\u003e -- points to a file named \"readme.txt\" in a zip file.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003efile://dir/subdir/example.zip\u003c/b\u003e\u003cspan style\u003d\"color:red;font-weight:bold;\"\u003e|\u003c/span\u003e\u003cb\u003ezip://dir/nested.tar\u003c/b\u003e\u003cspan style\u003d\"color:red;font-weight:bold;\"\u003e|\u003c/span\u003e\u003cb\u003etar://file.txt\u003c/b\u003e -- points to\na file inside a TAR archive, which is inside a ZIP archive, which is on the local filesystem.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003efile://dir/subdir/example.zip?MD5\u003d1234567\u003c/b\u003e\u003cspan style\u003d\"color:red;font-weight:bold;\"\u003e|\u003c/span\u003e\u003cb\u003ezip://readme.txt?MD5\u003d987654\u003c/b\u003e --\npoints to a file named \"readme.txt\" (with a MD5 hash) in a zip file (that has another\nMD5 hash).\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\nSee {@link FSRLRoot} for examples of how FSRL and FSRLRoot\u0027s are related.\n\u003cp\u003e\nFSRL\u0027s can be created either piecemeal, from the bottom up, starting with a root filesystem\nFSRL and calling {@link #appendPath(String)} or {@link FSRLRoot#nestedFS(FSRL, String)} methods\nto create deeper and deeper nested FSRLs,\n\u003cp\u003e\nor\n\u003cp\u003e\nFSRL\u0027s can be created from strings using {@link #fromString(String)}.\n\u003cp\u003e\nFSRLs that have a MD5 value are {@link FileSystemService#getFullyQualifiedFSRL(FSRL, ghidra.util.task.TaskMonitor) \"fully qualified\"}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "PARAM_MD5",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"MD5\""
+    },
+    {
+      "name": "FSRL_OPTION_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"FSRL\""
+    },
+    {
+      "name": "MD5_DIGEST_LEN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "16"
+    },
+    {
+      "name": "parent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.formats.gfilesystem.FSRL",
+      "type_short": "FSRL",
+      "constant_value": null
+    },
+    {
+      "name": "path",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "md5",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "fromProgram",
+      "comment": "Returns the FSRL stored in a Program\u0027s properties, or null if not present\nor malformed.",
+      "javadoc": "Returns the {@link FSRL} stored in a {@link Program}\u0027s properties, or null if not present\nor malformed.\n@param program {@link Program}\n@return {@link FSRL} from program\u0027s properties, or null if not present or invalid",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "FSRL from program\u0027s properties, or null if not present or invalid"
+      },
+      "throws": []
+    },
+    {
+      "name": "writeToProgramInfo",
+      "comment": "Writes a FSRL value to a Program\u0027s properties.",
+      "javadoc": "Writes a FSRL value to a {@link Program}\u0027s properties.\n@param program {@link Program}\n@param fsrl {@link FSRL} to write",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        },
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL to write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fromString",
+      "comment": "Creates a FSRL from a raw string.  The parent portions of the FSRL\nare not intern()\u0027d so will not be shared with other FSRL instances.\n\nSee #fromPartString(FSRL, String) for details of character encoding fixups.",
+      "javadoc": "Creates a {@link FSRL} from a raw string.  The parent portions of the FSRL\nare not intern()\u0027d so will not be shared with other FSRL instances.\n\u003cp\u003e\nSee {@link #fromPartString(FSRL, String)} for details of character encoding fixups.\n@param fsrlStr something like \"fstype://path/path|fs2type://path2/path2|etc://etc/etc\"\n@return new {@link FSRL} instance, never null\n@throws MalformedURLException if empty string or bad format",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrlStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "something like \"fstype://path/path|fs2type://path2/path2|etc://etc/etc\""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance, never null"
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": "if empty string or bad format"
+        }
+      ]
+    },
+    {
+      "name": "fromString",
+      "comment": "Creates a FSRL from a raw string.\n\nSee #fromPartString(FSRL, String) for details of character encoding fixups.",
+      "javadoc": "Creates a {@link FSRL} from a raw string.\n\u003cp\u003e\nSee {@link #fromPartString(FSRL, String)} for details of character encoding fixups.\n@param parent Parent {@link FSRL}\n@param fsrlStr something like \"fstype://path/path|fs2type://path2/path2|etc://etc/etc\"\n@return new {@link FSRL} instance, never null\n@throws MalformedURLException if empty string or bad format",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "Parent FSRL"
+        },
+        {
+          "name": "fsrlStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "something like \"fstype://path/path|fs2type://path2/path2|etc://etc/etc\""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance, never null"
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": "if empty string or bad format"
+        }
+      ]
+    },
+    {
+      "name": "convertRootToContainer",
+      "comment": "Ensures that a FSRL instance is a file type reference by converting any FSRLRoots\ninto the container file that hosts the FSRLRoot.",
+      "javadoc": "Ensures that a FSRL instance is a file type reference by converting any FSRLRoots\ninto the container file that hosts the FSRLRoot.\n@param fsrl FSRL or FSRLRoot instance to possibly convert\n@return original FSRL if already a normal FSRL, or the container if it was a FSRLRoot",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL or FSRLRoot instance to possibly convert"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "original FSRL if already a normal FSRL, or the container if it was a FSRLRoot"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromPartString",
+      "comment": "Creates a single FSRL from a FSRL-part string.\n\nA FSRL-part string is defined as protocol_string + \"://\" + path_string + \"?\" + param_string.\n\nThere should be  no \u0027|\u0027 separator characters present in the FSRL-part string.\n\nBackslash characters in the path are normalized to forward slashes after decoding any\nhex encoded character values (ie. %20 becomes \u0027 \u0027 (32) ).  See FSUtilities#escapeEncode(String).",
+      "javadoc": "Creates a single {@link FSRL} from a FSRL-part string.\n\u003cp\u003e\nA FSRL-part string is defined as protocol_string + \"://\" + path_string + \"?\" + param_string.\n\u003cp\u003e\nThere should be  no \u0027|\u0027 separator characters present in the FSRL-part string.\n\u003cp\u003e\nBackslash characters in the path are normalized to forward slashes after decoding any\nhex encoded character values (ie. %20 becomes \u0027 \u0027 (32) ).  See {@link FSUtilities#escapeEncode(String)}.\n@param containerFile the parent container file that contains this filesystem\u0027s data\n@param partStr the string that defines this portion of the FSRL\n@return new FSRL instance, who\u0027s FSLRRoot is parented on containerFile.\n@throws MalformedURLException if the partStr is formatted incorrectly",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "containerFile",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "the parent container file that contains this filesystem\u0027s data"
+        },
+        {
+          "name": "partStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the string that defines this portion of the FSRL"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance, who\u0027s FSLRRoot is parented on containerFile."
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": "if the partStr is formatted incorrectly"
+        }
+      ]
+    },
+    {
+      "name": "getParamMapFromString",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "paramsStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getValidatedMD5",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "params",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Protected constructor called by static factory methods such as #fromString(String)\nor methods that return a new instance such as #withPath(String).",
+      "javadoc": "Protected constructor called by static factory methods such as {@link #fromString(String)}\nor methods that return a new instance such as {@link #withPath(String)}.\n@param parent FSRL parent, null if this instance is root FSRLRoot\n@param path String path, meaning dependent on context",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL parent, null if this instance is root FSRLRoot"
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "String path, meaning dependent on context"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Protected constructor called by static factory methods such as #fromString(String)\nor methods that return a new instance such as #withPath(String).",
+      "javadoc": "Protected constructor called by static factory methods such as {@link #fromString(String)}\nor methods that return a new instance such as {@link #withPath(String)}.\n@param parent FSRL parent, null if this instance is root FSRLRoot\n@param path String path, meaning dependent on context\n@param md5 hex string with the md5 hash of the file this FSRL points to, null ok.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL parent, null if this instance is root FSRLRoot"
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "String path, meaning dependent on context"
+        },
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "hex string with the md5 hash of the file this FSRL points to, null ok."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFS",
+      "comment": "Returns the FSRLRoot object that represents the entire\nGFileSystem for this FSRL.\n\nNever returns NULL, and calling getFS() on a FSRLRoot object\nreturns itself.",
+      "javadoc": "Returns the {@link FSRLRoot} object that represents the entire\n{@link GFileSystem filesystem} for this FSRL.\n\u003cp\u003e\nNever returns NULL, and calling getFS() on a {@link FSRLRoot} object\nreturns itself.\n@return {@link FSRLRoot} instance that is the parent of this {@link FSRL}, never\nnull.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRLRoot",
+        "type_short": "FSRLRoot",
+        "comment": "FSRLRoot instance that is the parent of this FSRL, never\nnull."
+      },
+      "throws": []
+    },
+    {
+      "name": "getNestingDepth",
+      "comment": "Returns the number of FSRLRoots there are in this FSRL.\n\nA single level FSRL such as \"file://path\" will return 1.\nA two level FSRL such as \"file://path|subfs://path2\" will return 2.\netc.",
+      "javadoc": "Returns the number of {@link FSRLRoot}s there are in this {@link FSRL}.\n\u003cp\u003e\nA single level FSRL such as \"file://path\" will return 1.\u003cbr\u003e\nA two level FSRL such as \"file://path|subfs://path2\" will return 2.\u003cbr\u003e\netc.\u003cbr\u003e\n@return number of levels in this FSRL, min value returned is 1.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "number of levels in this FSRL, min value returned is 1."
+      },
+      "throws": []
+    },
+    {
+      "name": "getPath",
+      "comment": "Returns the full path/filename of this FSRL.  Does not include parent filesystem path\nor info.\n\n\"file://path|subfs://subpath/blah\" returns \"/subpath/blah\"\n\nMay return null if this instance is a FSRLRoot.",
+      "javadoc": "Returns the full path/filename of this FSRL.  Does not include parent filesystem path\nor info.\n\u003cp\u003e\n\"file://path|subfs://subpath/blah\" returns \"/subpath/blah\"\n\u003cp\u003e\nMay return null if this instance is a {@link FSRLRoot}.\n@return string path and filename of this object.  Null if this {@link FSRL} is a\n{@link FSRLRoot}.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "string path and filename of this object.  Null if this FSRL is a\nFSRLRoot."
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "Returns the name portion of this FSRL\u0027s path, everything after the last \u0027/\u0027\n\n\"file://path/name.ext\" returns \"name.ext\"",
+      "javadoc": "Returns the name portion of this FSRL\u0027s path, everything after the last \u0027/\u0027\n\u003cp\u003e\n\"file://path/name.ext\" returns \"name.ext\"\n@return name portion of this FSRL path, or null if path is null also.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name portion of this FSRL path, or null if path is null also."
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "Returns the name portion of the FSRL part at parent depth , where 0\nis ourself (equiv to just calling #getName(), 1 is the parent\ncontainer\u0027s name, etc.",
+      "javadoc": "Returns the name portion of the FSRL part at parent depth {@code nestedDepth}, where 0\nis ourself (equiv to just calling {@link #getName()}, 1 is the parent\ncontainer\u0027s name, etc.\n@param nestedDepth relative parent index of FSRL part to query, 0 \u003d\u003d this instance.\n@return name portion of the path of the specified FSRL part.\n@throws IOException if nestedDepth is larger than number of FSRL parent parts.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "nestedDepth",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "relative parent index of FSRL part to query, 0 \u003d\u003d this instance."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "name portion of the path of the specified FSRL part."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if nestedDepth is larger than number of FSRL parent parts."
+        }
+      ]
+    },
+    {
+      "name": "getMD5",
+      "comment": "Returns the MD5 string associated with this file.\n\nNULL if no MD5 value present.",
+      "javadoc": "Returns the MD5 string associated with this file.\n\u003cp\u003e\nNULL if no MD5 value present.\n@return md5 string associated with this file object, or null if not present.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "md5 string associated with this file object, or null if not present."
+      },
+      "throws": []
+    },
+    {
+      "name": "isMD5Equal",
+      "comment": "Tests specified MD5 value against MD5 in this FSRL.",
+      "javadoc": "Tests specified MD5 value against MD5 in this FSRL.\n@param otherMD5 md5 in a hex string\n@return boolean true if equal, or that both are null, false otherwise",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "otherMD5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "md5 in a hex string"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if equal, or that both are null, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "withMD5",
+      "comment": "Creates a new FSRL instance, using the same information as this instance,\nbut with a new #getMD5() value.",
+      "javadoc": "Creates a new {@link FSRL} instance, using the same information as this instance,\nbut with a new {@link #getMD5() MD5} value.\n@param newMD5 string md5\n@return new {@link FSRL} instance with the same path and the specified md5 value,\n        or if newMD5 is same as existing, returns this",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newMD5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string md5"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance with the same path and the specified md5 value,\n        or if newMD5 is same as existing, returns this"
+      },
+      "throws": []
+    },
+    {
+      "name": "withPath",
+      "comment": "Creates a new FSRL instance, using the same FSRLRoot as this instance,\nbut with a new path.\n\nSee also #appendPath(String).",
+      "javadoc": "Creates a new {@link FSRL} instance, using the same {@link FSRLRoot} as this instance,\nbut with a new path.\n\u003cp\u003e\nSee also {@link #appendPath(String)}.\n@param newpath string path\n@return new {@link FSRL} instance with the specified path.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newpath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string path"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance with the specified path."
+      },
+      "throws": []
+    },
+    {
+      "name": "withPath",
+      "comment": "Creates a new FSRL instance using the same path and other metadata\npresent in the  instance.\n\nUsed when re-root\u0027ing a FSRL path onto another parent object (usually during intern()\u0027ing)",
+      "javadoc": "Creates a new {@link FSRL} instance using the same path and other metadata\npresent in the {@code copyPath} instance.\n\u003cp\u003e\nUsed when re-root\u0027ing a FSRL path onto another parent object (usually during intern()\u0027ing)\n@param copyPath another FSRL to copy path and md5 from\n@return new FSRL instance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "copyPath",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "another FSRL to copy path and md5 from"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "appendPath",
+      "comment": "Creates a new FSRL instance, using the same FSRLRoot as this instance,\ncombining the current #getPath() with the  value.",
+      "javadoc": "Creates a new {@link FSRL} instance, using the same {@link FSRLRoot} as this instance,\ncombining the current {@link #getPath() path} with the {@code relPath} value.\n@param relPath relative path string to append, \u0027/\u0027s will be automatically added\n@return new {@link FSRL} instance with additional path appended.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "relPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "relative path string to append, \u0027/\u0027s will be automatically added"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": "new FSRL instance with additional path appended."
+      },
+      "throws": []
+    },
+    {
+      "name": "makeNested",
+      "comment": "Creates a new FSRLRoot instance that is a child of this FSRL.\n\nSee FSRLRoot#nestedFS(FSRL, FSRLRoot) and FSRLRoot#nestedFS(FSRL, String).",
+      "javadoc": "Creates a new {@link FSRLRoot} instance that is a child of this FSRL.\n\u003cp\u003e\nSee {@link FSRLRoot#nestedFS(FSRL, FSRLRoot)} and {@link FSRLRoot#nestedFS(FSRL, String)}.\n@param fstype file system type string.\n@return new {@link FSRLRoot} instance",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fstype",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file system type string."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRLRoot",
+        "type_short": "FSRLRoot",
+        "comment": "new FSRLRoot instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "Returns a string containing the full FSRL.\n\nExample: \"file://path|subfs://blah?MD5\u003d1234567\"",
+      "javadoc": "Returns a string containing the full FSRL.\n\u003cp\u003e\nExample: \"file://path|subfs://blah?MD5\u003d1234567\"\n@return string with full FSRL",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "string with full FSRL"
+      },
+      "throws": []
+    },
+    {
+      "name": "toPrettyString",
+      "comment": "Returns a string containing the full FSRL, excluding MD5 portions.",
+      "javadoc": "Returns a string containing the full FSRL, excluding MD5 portions.\n@return string with full FSRL, excluding MD5 portions.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "string with full FSRL, excluding MD5 portions."
+      },
+      "throws": []
+    },
+    {
+      "name": "toPrettyFullpathString",
+      "comment": "Returns a string containing the full FSRL, without FS \"fstype://\" portions\n\nExample:\n\n\n\nwill result in\n\n.",
+      "javadoc": "Returns a string containing the full FSRL, without FS \"fstype://\" portions\n\u003cp\u003e\nExample:\n\u003cp\u003e\n{@code \"fsrl://path/filename?MD5\u003d1234|subfsrl://subpath/subfile\"}\n\u003cp\u003e\nwill result in\n\u003cp\u003e\n{@code \"path/filename|subpath/subfile\"}.\n@return formatted string such as: \"path/filename|subpath/subfile\"",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "formatted string such as: \"path/filename|subpath/subfile\""
+      },
+      "throws": []
+    },
+    {
+      "name": "appendToStringBuilder",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sb",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": ""
+        },
+        {
+          "name": "recurse",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "includeParams",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "includeFSRoot",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toStringPart",
+      "comment": "Returns a string containing just the current FSRL protocol and path.\n\nExample: \"file://path|subfs://blah?MD5\u003d123456\" returns \"subfs://blah?MD5\u003d123456\"",
+      "javadoc": "Returns a string containing just the current {@link FSRL} protocol and path.\n\u003cp\u003e\nExample: \"file://path|subfs://blah?MD5\u003d123456\" returns \"subfs://blah?MD5\u003d123456\"\n@return string containing just the current {@link FSRL} protocol and path.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "string containing just the current FSRL protocol and path."
+      },
+      "throws": []
+    },
+    {
+      "name": "split",
+      "comment": "Splits a FSRL into a List, with each element pointing to\neach level of the full FSRL.\n\nExample: \"file://path|subfs://blah|subfs2://blah2\"\n\nProduces a list of 3 elements:\n\"file://path\"\n\"file://path|subfs://blah\"\n\"file://path|subfs://blah|subfs2://blah2\"",
+      "javadoc": "Splits a {@link FSRL} into a {@link List}, with each element pointing to\neach level of the full FSRL.\n\u003cp\u003e\nExample: \"file://path|subfs://blah|subfs2://blah2\"\n\u003cp\u003e\nProduces a list of 3 elements:\u003cbr\u003e\n\"file://path\"\u003cbr\u003e\n\"file://path|subfs://blah\"\u003cbr\u003e\n\"file://path|subfs://blah|subfs2://blah2\"\n@return {@link List} of {@link FSRL} elements pointing to each level of this FSRL.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.formats.gfilesystem.FSRL\u003e",
+        "type_short": "List",
+        "comment": "List of FSRL elements pointing to each level of this FSRL."
+      },
+      "throws": []
+    },
+    {
+      "name": "isEquivalent",
+      "comment": "Returns true if the two FSRLs are the same, excluding any MD5 values.",
+      "javadoc": "Returns true if the two FSRLs are the same, excluding any MD5 values.\n@param fsrlStr string-ified {@link FSRL}\n@return boolean true if this instance is the same as the specified string-ified fsrl,\nignoring any md5 values.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrlStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "string-ified FSRL"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if this instance is the same as the specified string-ified fsrl,\nignoring any md5 values."
+      },
+      "throws": []
+    },
+    {
+      "name": "isEquivalent",
+      "comment": "Returns true if the two FSRLs are the same, excluding any MD5 values.",
+      "javadoc": "Returns true if the two {@link FSRL}s are the same, excluding any MD5 values.\n@param other {@link FSRL} to compare with\n@return boolean true if this instance is the same as the specified FSRL, ignoring\nany md5 values.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL to compare with"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if this instance is the same as the specified FSRL, ignoring\nany md5 values."
+      },
+      "throws": []
+    },
+    {
+      "name": "isDescendantOf",
+      "comment": "Returns  if this object is a child or descendant of the\nspecified  parameter.",
+      "javadoc": "Returns {@code true} if this object is a child or descendant of the\nspecified {@code potentialParent} parameter.\n@param potentialParent {@link FSRL} to test against\n@return boolean true if the specified {@link FSRL} is a parent (ignoring md5 hashes)\nof this instance.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "potentialParent",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL to test against"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if the specified FSRL is a parent (ignoring md5 hashes)\nof this instance."
+      },
+      "throws": []
+    },
+    {
+      "name": "isParentPath",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "child",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

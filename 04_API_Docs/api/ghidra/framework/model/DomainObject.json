@@ -1,0 +1,1247 @@
+{
+  "name": "DomainObject",
+  "comment": "DomainObject is the interface that must be supported by\ndata objects that are persistent. DomainObjects maintain an\nassociation with a DomainFile. A DomainObject that\nhas never been saved will have a null DomainFile.\n\nSupports transactions and the ability to undo/redo changes made within a stack of \nrecent transactions.  Each transactions may contain many sub-transactions which\nreflect concurrent changes to the domain object.  If any sub-transaction fails to commit,\nall concurrent sub-transaction changes will be rolled-back. \n\nNOTE: A transaction must be started in order\nto make any change to this domain object - failure to do so will result in a \nIOException.\n\nNote: Previously (before 11.1), domain object change event types were defined in this file as\ninteger constants. Event ids have since been converted to enum types. The defines in this file  \nhave been converted to point to the new enum values to make it easier to convert to this new way  \nand to clearly see how the old values map to the new enums. In future releases, these defines \nwill be removed.",
+  "javadoc": "\u003cCODE\u003eDomainObject\u003c/CODE\u003e is the interface that must be supported by\ndata objects that are persistent. \u003cCODE\u003eDomainObject\u003c/CODE\u003es maintain an\nassociation with a \u003cCODE\u003eDomainFile\u003c/CODE\u003e. A \u003cCODE\u003eDomainObject\u003c/CODE\u003e that\nhas never been saved will have a null \u003cCODE\u003eDomainFile\u003c/CODE\u003e.\n\u003cP\u003e\nSupports transactions and the ability to undo/redo changes made within a stack of \nrecent transactions.  Each transactions may contain many sub-transactions which\nreflect concurrent changes to the domain object.  If any sub-transaction fails to commit,\nall concurrent sub-transaction changes will be rolled-back. \n\u003cP\u003e\nNOTE: A \u003ci\u003etransaction\u003c/i\u003e must be started in order\nto make any change to this domain object - failure to do so will result in a \nIOException.\n\u003cP\u003e\nNote: Previously (before 11.1), domain object change event types were defined in this file as\ninteger constants. Event ids have since been converted to enum types. The defines in this file  \nhave been converted to point to the new enum values to make it easier to convert to this new way  \nand to clearly see how the old values map to the new enums. In future releases, these defines \nwill be removed.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [
+    {
+      "name": "DO_OBJECT_SAVED",
+      "comment": "Event type generated when the domain object is saved.",
+      "javadoc": "Event type generated when the domain object is saved.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "DO_DOMAIN_FILE_CHANGED",
+      "comment": "Event type generated when the domain file associated with\nthe domain object changes.",
+      "javadoc": "Event type generated when the domain file associated with\nthe domain object changes.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "DO_OBJECT_RENAMED",
+      "comment": "Event type generated when the object name changes.",
+      "javadoc": "Event type generated when the object name changes.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "DO_OBJECT_RESTORED",
+      "comment": "Event type generated when domain object is restored.",
+      "javadoc": "Event type generated when domain object is restored.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "DO_PROPERTY_CHANGED",
+      "comment": "Event type generated when a property on this DomainObject is changed.",
+      "javadoc": "Event type generated when a property on this DomainObject is changed.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "DO_OBJECT_CLOSED",
+      "comment": "Event type generated when this domain object is closed.",
+      "javadoc": "Event type generated when this domain object is closed.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "DO_OBJECT_ERROR",
+      "comment": "Event type generated when a fatal error occurs which renders the domain object invalid.",
+      "javadoc": "Event type generated when a fatal error occurs which renders the domain object invalid.\n@deprecated Event type numeric constants have been changed to enums. Use the enum directly.",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.framework.model.EventType",
+      "type_short": "EventType",
+      "constant_value": null
+    },
+    {
+      "name": "undoLock",
+      "comment": "Object to synchronize on for undo/redo operations.",
+      "javadoc": "Object to synchronize on for undo/redo operations.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.Object",
+      "type_short": "Object",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "isChanged",
+      "comment": "Returns whether the object has changed.",
+      "javadoc": "Returns whether the object has changed.\n@return whether the object has changed.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "whether the object has changed."
+      },
+      "throws": []
+    },
+    {
+      "name": "setTemporary",
+      "comment": "Set the temporary state of this object.\nIf this object is temporary, the isChanged() method will\nalways return false.  The default temporary state is false.",
+      "javadoc": "Set the temporary state of this object.\nIf this object is temporary, the isChanged() method will\nalways return false.  The default temporary state is false.\n@param state if true object is marked as temporary",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true object is marked as temporary"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isTemporary",
+      "comment": "Returns true if this object has been marked as Temporary.",
+      "javadoc": "Returns true if this object has been marked as Temporary.\n@return true if this object has been marked as Temporary.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this object has been marked as Temporary."
+      },
+      "throws": []
+    },
+    {
+      "name": "isChangeable",
+      "comment": "Returns true if changes are permitted.",
+      "javadoc": "Returns true if changes are permitted.\n@return true if changes are permitted.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if changes are permitted."
+      },
+      "throws": []
+    },
+    {
+      "name": "canSave",
+      "comment": "Returns true if this object can be saved; a read-only file cannot be saved.",
+      "javadoc": "Returns true if this object can be saved; a read-only file cannot be saved.\n@return true if this object can be saved",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this object can be saved"
+      },
+      "throws": []
+    },
+    {
+      "name": "save",
+      "comment": "Saves changes to the DomainFile.",
+      "javadoc": "Saves changes to the DomainFile.\n@param comment comment used for new version\n@param monitor monitor that shows the progress of the save\n@throws IOException thrown if there was an error accessing this\ndomain object\n@throws ReadOnlyException thrown if this DomainObject is read only\nand cannot be saved\n@throws CancelledException thrown if the user canceled the save\noperation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "comment used for new version"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "monitor that shows the progress of the save"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if there was an error accessing this\ndomain object"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "thrown if the user canceled the save\noperation"
+        }
+      ]
+    },
+    {
+      "name": "saveToPackedFile",
+      "comment": "Saves (i.e., serializes) the current content to a packed file.",
+      "javadoc": "Saves (i.e., serializes) the current content to a packed file.\n@param outputFile packed output file\n@param monitor progress monitor\n@throws IOException if an error occurs during operation\n@throws CancelledException if the user cancels\n@throws UnsupportedOperationException if not supported by object implementation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "outputFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "packed output file"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an error occurs during operation"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels"
+        }
+      ]
+    },
+    {
+      "name": "release",
+      "comment": "Notify the domain object that the specified consumer is no longer using it.\nWhen the last consumer invokes this method, the domain object will be closed\nand will become invalid.",
+      "javadoc": "Notify the domain object that the specified consumer is no longer using it.\nWhen the last consumer invokes this method, the domain object will be closed\nand will become invalid.\n@param consumer the consumer (e.g., tool, plugin, etc) of the domain object\npreviously established with the addConsumer method.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the consumer (e.g., tool, plugin, etc) of the domain object\npreviously established with the addConsumer method."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addListener",
+      "comment": "Adds a listener for this object.",
+      "javadoc": "Adds a listener for this object.\n@param dol listener notified when any change occurs to this domain object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dol",
+          "type_long": "ghidra.framework.model.DomainObjectListener",
+          "type_short": "DomainObjectListener",
+          "comment": "listener notified when any change occurs to this domain object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeListener",
+      "comment": "Remove the listener for this object.",
+      "javadoc": "Remove the listener for this object.\n@param dol listener",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dol",
+          "type_long": "ghidra.framework.model.DomainObjectListener",
+          "type_short": "DomainObjectListener",
+          "comment": "listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addCloseListener",
+      "comment": "Adds a listener that will be notified when this DomainObject is closed.  This is meant\nfor clients to have a chance to cleanup, such as reference removal.",
+      "javadoc": "Adds a listener that will be notified when this DomainObject is closed.  This is meant\nfor clients to have a chance to cleanup, such as reference removal.\n@param listener the reference to add",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainObjectClosedListener",
+          "type_short": "DomainObjectClosedListener",
+          "comment": "the reference to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeCloseListener",
+      "comment": "Removes the given close listener.",
+      "javadoc": "Removes the given close listener.\n@param listener the listener to remove.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainObjectClosedListener",
+          "type_short": "DomainObjectClosedListener",
+          "comment": "the listener to remove."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addDomainFileListener",
+      "comment": "Adds a listener that will be notified when this DomainFile associated with this\nDomainObject changes, such as when a \u0027Save As\u0027 action occurs. Unlike DomainObject events,\nthese notifications are not buffered and happen immediately when the DomainFile is changed.",
+      "javadoc": "Adds a listener that will be notified when this DomainFile associated with this\nDomainObject changes, such as when a \u0027Save As\u0027 action occurs. Unlike DomainObject events,\nthese notifications are not buffered and happen immediately when the DomainFile is changed.\n@param listener the listener to be notified when the associated DomainFile changes",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.data.DomainObjectFileListener",
+          "type_short": "DomainObjectFileListener",
+          "comment": "the listener to be notified when the associated DomainFile changes"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeDomainFileListener",
+      "comment": "Removes the given DomainObjectFileListener listener.",
+      "javadoc": "Removes the given DomainObjectFileListener listener.\n@param listener the listener to remove.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.data.DomainObjectFileListener",
+          "type_short": "DomainObjectFileListener",
+          "comment": "the listener to remove."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createPrivateEventQueue",
+      "comment": "Creates a private event queue that can be flushed independently from the main event queue.",
+      "javadoc": "Creates a private event queue that can be flushed independently from the main event queue.\n@param listener the listener to be notified of domain object events.\n@param maxDelay the time interval (in milliseconds) used to buffer events.\n@return a unique identifier for this private queue.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.DomainObjectListener",
+          "type_short": "DomainObjectListener",
+          "comment": "the listener to be notified of domain object events."
+        },
+        {
+          "name": "maxDelay",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the time interval (in milliseconds) used to buffer events."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.EventQueueID",
+        "type_short": "EventQueueID",
+        "comment": "a unique identifier for this private queue."
+      },
+      "throws": []
+    },
+    {
+      "name": "removePrivateEventQueue",
+      "comment": "Removes the specified private event queue",
+      "javadoc": "Removes the specified private event queue\n@param id the id of the queue to remove.\n@return true if the id represents a valid queue that was removed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "ghidra.framework.model.EventQueueID",
+          "type_short": "EventQueueID",
+          "comment": "the id of the queue to remove."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the id represents a valid queue that was removed."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDescription",
+      "comment": "Returns a word or short phrase that best describes or categorizes\nthe object in terms that a user will understand.",
+      "javadoc": "Returns a word or short phrase that best describes or categorizes\nthe object in terms that a user will understand.\n@return the description",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the description"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "Get the name of this domain object.",
+      "javadoc": "Get the name of this domain object.\n@return the name",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name"
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "Set the name for this domain object.",
+      "javadoc": "Set the name for this domain object.\n@param name object name",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "object name"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomainFile",
+      "comment": "Get the domain file for this domain object.",
+      "javadoc": "Get the domain file for this domain object.\n@return the associated domain file",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "the associated domain file"
+      },
+      "throws": []
+    },
+    {
+      "name": "addConsumer",
+      "comment": "Adds the given object as a consumer.  The release method must be invoked\nwith this same consumer instance when this domain object is no longer in-use.",
+      "javadoc": "Adds the given object as a consumer.  The release method must be invoked\nwith this same consumer instance when this domain object is no longer in-use.\n@param consumer domain object consumer\n@return false if this domain object has already been closed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "domain object consumer"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "false if this domain object has already been closed"
+      },
+      "throws": []
+    },
+    {
+      "name": "getConsumerList",
+      "comment": "Returns the list of consumers on this domainObject",
+      "javadoc": "Returns the list of consumers on this domainObject\n@return the list of consumers.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Object\u003e",
+        "type_short": "List",
+        "comment": "the list of consumers."
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsedBy",
+      "comment": "Returns true if the given consumer is using (has open) this domain object.",
+      "javadoc": "Returns true if the given consumer is using (has open) this domain object.\n@param consumer the object to test to see if it is a consumer of this domain object.\n@return true if the given consumer is using (has open) this domain object;",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the object to test to see if it is a consumer of this domain object."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the given consumer is using (has open) this domain object;"
+      },
+      "throws": []
+    },
+    {
+      "name": "setEventsEnabled",
+      "comment": "If true, domain object change events are sent. If false, no events are sent.\n\n\nNOTE: disabling events could cause plugins to be out of sync!\n\n\nNOTE: when re-enabling events, an event will be sent to the system to signal that\n      every listener should update.",
+      "javadoc": "If true, domain object change events are sent. If false, no events are sent.\n\u003cp\u003e\n\u003cb\u003e\nNOTE: disabling events could cause plugins to be out of sync!\n\u003c/b\u003e\n\u003cp\u003e\nNOTE: when re-enabling events, an event will be sent to the system to signal that\n      every listener should update.\n@param enabled true means to enable events",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true means to enable events"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSendingEvents",
+      "comment": "Returns true if this object is sending out events as it is changed.  The default is\ntrue.  You can change this value by calling #setEventsEnabled(boolean).",
+      "javadoc": "Returns true if this object is sending out events as it is changed.  The default is\ntrue.  You can change this value by calling {@link #setEventsEnabled(boolean)}.\n@return true if sending events\n@see #setEventsEnabled(boolean)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if sending events"
+      },
+      "throws": []
+    },
+    {
+      "name": "flushEvents",
+      "comment": "Makes sure all pending domainEvents have been sent.",
+      "javadoc": "Makes sure all pending domainEvents have been sent.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "flushPrivateEventQueue",
+      "comment": "Flush events from the specified event queue.",
+      "javadoc": "Flush events from the specified event queue.\n@param id the id specifying the event queue to be flushed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "ghidra.framework.model.EventQueueID",
+          "type_short": "EventQueueID",
+          "comment": "the id specifying the event queue to be flushed."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canLock",
+      "comment": "Returns true if a modification lock can be obtained on this\ndomain object.  Care should be taken with using this method since\nthis will not prevent another thread from modifying the domain object.",
+      "javadoc": "Returns true if a modification lock can be obtained on this\ndomain object.  Care should be taken with using this method since\nthis will not prevent another thread from modifying the domain object.\n@return true if can lock",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if can lock"
+      },
+      "throws": []
+    },
+    {
+      "name": "isLocked",
+      "comment": "Returns true if the domain object currently has a modification lock enabled.",
+      "javadoc": "Returns true if the domain object currently has a modification lock enabled.\n@return true if locked",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if locked"
+      },
+      "throws": []
+    },
+    {
+      "name": "lock",
+      "comment": "Attempt to obtain a modification lock on the domain object.  Multiple locks may be granted\non this domain object, although all lock owners must release their lock in a timely fashion.",
+      "javadoc": "Attempt to obtain a modification lock on the domain object.  Multiple locks may be granted\non this domain object, although all lock owners must release their lock in a timely fashion.\n@param reason very short reason for requesting lock\n@return true if lock obtained successfully, else false which indicates that a modification\nis in process.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "reason",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "very short reason for requesting lock"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if lock obtained successfully, else false which indicates that a modification\nis in process."
+      },
+      "throws": []
+    },
+    {
+      "name": "forceLock",
+      "comment": "Force transaction lock and terminate current transaction.",
+      "javadoc": "Force transaction lock and terminate current transaction.\n@param rollback true if rollback of non-commited changes should occurs, false if commit\nshould be done.  NOTE: it can be potentially detrimental to commit an incomplete transaction\nwhich should be avoided.\n@param reason very short reason for requesting lock",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rollback",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if rollback of non-commited changes should occurs, false if commit\nshould be done.  NOTE: it can be potentially detrimental to commit an incomplete transaction\nwhich should be avoided."
+        },
+        {
+          "name": "reason",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "very short reason for requesting lock"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unlock",
+      "comment": "Release a modification lock previously granted with the lock method.",
+      "javadoc": "Release a modification lock previously granted with the lock method.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptionsNames",
+      "comment": "Returns all properties lists contained by this domain object.",
+      "javadoc": "Returns all properties lists contained by this domain object.\n@return all property lists contained by this domain object.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "all property lists contained by this domain object."
+      },
+      "throws": []
+    },
+    {
+      "name": "getOptions",
+      "comment": "Get the property list for the given name.",
+      "javadoc": "Get the property list for the given name.\n@param propertyListName name of property list\n@return the options",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "propertyListName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of property list"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.options.Options",
+        "type_short": "Options",
+        "comment": "the options"
+      },
+      "throws": []
+    },
+    {
+      "name": "isClosed",
+      "comment": "Returns true if this domain object has been closed as a result of the last release",
+      "javadoc": "Returns true if this domain object has been closed as a result of the last release\n@return true if closed",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if closed"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasExclusiveAccess",
+      "comment": "Returns true if the user has exclusive access to the domain object.  Exclusive access means\neither the object is not shared or the user has an exclusive checkout on the object.",
+      "javadoc": "Returns true if the user has exclusive access to the domain object.  Exclusive access means\neither the object is not shared or the user has an exclusive checkout on the object.\n@return true if has exclusive access",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if has exclusive access"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMetadata",
+      "comment": "Returns an ordered unmodifiable map containing all the stored metadata associated with this \ndomain object.  The map contains key,value pairs and are ordered by their insertion order.\nAny attempt to modify the map will result in a UnsupportedOperationException.",
+      "javadoc": "Returns an ordered unmodifiable map containing all the stored metadata associated with this \ndomain object.  The map contains key,value pairs and are ordered by their insertion order.\nAny attempt to modify the map will result in a {@link UnsupportedOperationException}.\n@return a map containing all the stored metadata associated with this domain object.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "a map containing all the stored metadata associated with this domain object."
+      },
+      "throws": []
+    },
+    {
+      "name": "getModificationNumber",
+      "comment": "Returns a long value that gets incremented every time a change, undo, or redo takes place.\nUseful for implementing a lazy caching system.",
+      "javadoc": "Returns a long value that gets incremented every time a change, undo, or redo takes place.\nUseful for implementing a lazy caching system.\n@return a long value that is incremented for every change to the program.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "a long value that is incremented for every change to the program."
+      },
+      "throws": []
+    },
+    {
+      "name": "openTransaction",
+      "comment": "Open new transaction.  This should generally be done with a try-with-resources block:\n\ntry (Transaction tx \u003d dobj.openTransaction(description)) {\n\t// ... Do something\n}\n",
+      "javadoc": "Open new transaction.  This should generally be done with a try-with-resources block:\n\u003cpre\u003e\ntry (Transaction tx \u003d dobj.openTransaction(description)) {\n\t// ... Do something\n}\n\u003c/pre\u003e\n@param description a short description of the changes to be made.\n@return {@link AutoCloseable} transaction object\n@throws IllegalStateException if this {@link DomainObject} has already been closed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a short description of the changes to be made."
+        }
+      ],
+      "return": {
+        "type_long": "db.Transaction",
+        "type_short": "Transaction",
+        "comment": "AutoCloseable transaction object"
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalStateException",
+          "type_short": "IllegalStateException",
+          "comment": "if this DomainObject has already been closed."
+        }
+      ]
+    },
+    {
+      "name": "withTransaction",
+      "comment": "Performs the given callback inside of a transaction.  Use this method in place of the more\nverbose try/catch/finally semantics.\n\nprogram.withTransaction(\"My Description\", () -\u003e {\n\t// ... Do something\n});\n\n\n\nNote: the transaction created by this method will always be committed when the call is \nfinished.  If you need the ability to abort transactions, then you need to use the other \nmethods on this interface.",
+      "javadoc": "Performs the given callback inside of a transaction.  Use this method in place of the more\nverbose try/catch/finally semantics.\n\u003cpre\u003e\nprogram.withTransaction(\"My Description\", () -\u003e {\n\t// ... Do something\n});\n\u003c/pre\u003e\n\n\u003cp\u003e\nNote: the transaction created by this method will always be committed when the call is \nfinished.  If you need the ability to abort transactions, then you need to use the other \nmethods on this interface.\n@param description brief description of transaction\n@param callback the callback that will be called inside of a transaction\n@throws E any exception that may be thrown in the given callback",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "brief description of transaction"
+        },
+        {
+          "name": "callback",
+          "type_long": "utility.function.ExceptionalCallback\u003cE\u003e",
+          "type_short": "ExceptionalCallback",
+          "comment": "the callback that will be called inside of a transaction"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "E",
+          "type_short": "E",
+          "comment": "any exception that may be thrown in the given callback"
+        }
+      ]
+    },
+    {
+      "name": "withTransaction",
+      "comment": "Calls the given supplier inside of a transaction.  Use this method in place of the more\nverbose try/catch/finally semantics.\n\nprogram.withTransaction(\"My Description\", () -\u003e {\n\t// ... Do something\n\treturn result;\n});\n\n\nIf you do not need to supply a result, then use \n#withTransaction(String, ExceptionalCallback) instead.",
+      "javadoc": "Calls the given supplier inside of a transaction.  Use this method in place of the more\nverbose try/catch/finally semantics.\n\u003cpre\u003e\nprogram.withTransaction(\"My Description\", () -\u003e {\n\t// ... Do something\n\treturn result;\n});\n\u003c/pre\u003e\n\u003cp\u003e\nIf you do not need to supply a result, then use \n{@link #withTransaction(String, ExceptionalCallback)} instead.\n@param \u003cE\u003e the exception that may be thrown from this method\n@param \u003cT\u003e the type of result returned by the supplier\n@param description brief description of transaction\n@param supplier the supplier that will be called inside of a transaction\n@return the result returned by the supplier\n@throws E any exception that may be thrown in the given callback",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "brief description of transaction"
+        },
+        {
+          "name": "supplier",
+          "type_long": "utility.function.ExceptionalSupplier\u003cT,E\u003e",
+          "type_short": "ExceptionalSupplier",
+          "comment": "the supplier that will be called inside of a transaction"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the result returned by the supplier"
+      },
+      "throws": [
+        {
+          "type_long": "E",
+          "type_short": "E",
+          "comment": "any exception that may be thrown in the given callback"
+        }
+      ]
+    },
+    {
+      "name": "startTransaction",
+      "comment": "Start a new transaction in order to make changes to this domain object.\nAll changes must be made in the context of a transaction. \nIf a transaction is already in progress, a sub-transaction \nof the current transaction will be returned.",
+      "javadoc": "Start a new transaction in order to make changes to this domain object.\nAll changes must be made in the context of a transaction. \nIf a transaction is already in progress, a sub-transaction \nof the current transaction will be returned.\n@param description brief description of transaction\n@return transaction ID\n@throws DomainObjectLockedException the domain object is currently locked\n@throws TerminatedTransactionException an existing transaction which has not yet ended was terminated early.\nSub-transactions are not permitted until the terminated transaction ends.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "brief description of transaction"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "transaction ID"
+      },
+      "throws": []
+    },
+    {
+      "name": "startTransaction",
+      "comment": "Start a new transaction in order to make changes to this domain object.\nAll changes must be made in the context of a transaction. \nIf a transaction is already in progress, a sub-transaction \nof the current transaction will be returned.",
+      "javadoc": "Start a new transaction in order to make changes to this domain object.\nAll changes must be made in the context of a transaction. \nIf a transaction is already in progress, a sub-transaction \nof the current transaction will be returned.\n@param description brief description of transaction\n@param listener listener to be notified if the transaction is aborted.\n@return transaction ID\n@throws DomainObjectLockedException the domain object is currently locked\n@throws TerminatedTransactionException an existing transaction which has not yet ended was terminated early.\nSub-transactions are not permitted until the terminated transaction ends.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "brief description of transaction"
+        },
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.AbortedTransactionListener",
+          "type_short": "AbortedTransactionListener",
+          "comment": "listener to be notified if the transaction is aborted."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "transaction ID"
+      },
+      "throws": []
+    },
+    {
+      "name": "endTransaction",
+      "comment": "Terminate the specified transaction for this domain object.\n\nNOTE: If multiple transactions are outstanding the full transaction will not be ended\nuntil all transactions have been ended.  If any of the transactions indicate a \nfalse for  the transaction will ultimately be rolled-back when the final\ntransaction is ended.\n\nNOTE: Use of rollback ( should be avoided unless absolutely\nneccessary since it will incur overhead to revert changes and may rollback multiple\nconcurrent transactions if they exist.",
+      "javadoc": "Terminate the specified transaction for this domain object.\n\u003cP\u003e\nNOTE: If multiple transactions are outstanding the full transaction will not be ended\nuntil all transactions have been ended.  If any of the transactions indicate a \nfalse for {@code commit} the transaction will ultimately be rolled-back when the final\ntransaction is ended.\n\u003cP\u003e\nNOTE: Use of rollback ({@code commit\u003dfalse} should be avoided unless absolutely\nneccessary since it will incur overhead to revert changes and may rollback multiple\nconcurrent transactions if they exist.\n@param transactionID transaction ID obtained from startTransaction method\n@param commit if true the changes made in this transaction will be marked for commit,\nif false this and any concurrent transaction will be rolled-back.\n@return true if this invocation was the final transaction and all changes were comitted.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "transactionID",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "transaction ID obtained from startTransaction method"
+        },
+        {
+          "name": "commit",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true the changes made in this transaction will be marked for commit,\nif false this and any concurrent transaction will be rolled-back."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this invocation was the final transaction and all changes were comitted."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCurrentTransactionInfo",
+      "comment": "Returns the current transaction info",
+      "javadoc": "Returns the current transaction info\n@return the current transaction info",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.TransactionInfo",
+        "type_short": "TransactionInfo",
+        "comment": "the current transaction info"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasTerminatedTransaction",
+      "comment": "Returns true if the last transaction was terminated from the action that started it.",
+      "javadoc": "Returns true if the last transaction was terminated from the action that started it.\n@return true if the last transaction was terminated from the action that started it.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the last transaction was terminated from the action that started it."
+      },
+      "throws": []
+    },
+    {
+      "name": "getSynchronizedDomainObjects",
+      "comment": "Return array of all domain objects synchronized with a \nshared transaction manager.",
+      "javadoc": "Return array of all domain objects synchronized with a \nshared transaction manager.\n@return returns array of synchronized domain objects or\nnull if this domain object is not synchronized with others.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainObject[]",
+        "type_short": "ghidra.framework.model.DomainObject[]",
+        "comment": "returns array of synchronized domain objects or\nnull if this domain object is not synchronized with others."
+      },
+      "throws": []
+    },
+    {
+      "name": "addSynchronizedDomainObject",
+      "comment": "Synchronize the specified domain object with this domain object\nusing a shared transaction manager.  If either or both is already shared, \na transition to a single shared transaction manager will be \nperformed.",
+      "javadoc": "Synchronize the specified domain object with this domain object\nusing a shared transaction manager.  If either or both is already shared, \na transition to a single shared transaction manager will be \nperformed.\n@param domainObj the domain object\n@throws LockException if lock or open transaction is active on either\nthis or the specified domain object",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "domainObj",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": "the domain object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if lock or open transaction is active on either\nthis or the specified domain object"
+        }
+      ]
+    },
+    {
+      "name": "releaseSynchronizedDomainObject",
+      "comment": "Remove this domain object from a shared transaction manager.  If\nthis object has not been synchronized with others via a shared\ntransaction manager, this method will have no affect.",
+      "javadoc": "Remove this domain object from a shared transaction manager.  If\nthis object has not been synchronized with others via a shared\ntransaction manager, this method will have no affect.\n@throws LockException if lock or open transaction is active",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.framework.store.LockException",
+          "type_short": "LockException",
+          "comment": "if lock or open transaction is active"
+        }
+      ]
+    },
+    {
+      "name": "canUndo",
+      "comment": "true if there is a previous state to \"undo\" to.",
+      "javadoc": "{@return true if there is a previous state to \"undo\" to.}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canRedo",
+      "comment": "true if there is a later state to \"redo\" to.",
+      "javadoc": "{@return true if there is a later state to \"redo\" to.}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearUndo",
+      "comment": "Clear all undoable/redoable transactions",
+      "javadoc": "Clear all undoable/redoable transactions",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "undo",
+      "comment": "Returns to the previous state.  Normally, this will cause the current state\nto appear on the \"redo\" stack.  This method will do nothing if there are\nno previous states to \"undo\".",
+      "javadoc": "Returns to the previous state.  Normally, this will cause the current state\nto appear on the \"redo\" stack.  This method will do nothing if there are\nno previous states to \"undo\".\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "redo",
+      "comment": "Returns to a latter state that exists because of an undo.  Normally, this\nwill cause the current state to appear on the \"undo\" stack.  This method\nwill do nothing if there are no latter states to \"redo\".",
+      "javadoc": "Returns to a latter state that exists because of an undo.  Normally, this\nwill cause the current state to appear on the \"undo\" stack.  This method\nwill do nothing if there are no latter states to \"redo\".\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getUndoName",
+      "comment": "Returns a description of the change that would be \"undone\".",
+      "javadoc": "Returns a description of the change that would be \"undone\".\n@return a description of the change that would be \"undone\".",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a description of the change that would be \"undone\"."
+      },
+      "throws": []
+    },
+    {
+      "name": "getRedoName",
+      "comment": "Returns a description of the change that would be \"redone\".",
+      "javadoc": "Returns a description of the change that would be \"redone\".\n@return a description of the change that would be \"redone\".",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a description of the change that would be \"redone\"."
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllUndoNames",
+      "comment": "Returns a list of the names of all current undo transactions",
+      "javadoc": "Returns a list of the names of all current undo transactions\n@return a list of the names of all current undo transactions",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "a list of the names of all current undo transactions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllRedoNames",
+      "comment": "Returns a list of the names of all current redo transactions",
+      "javadoc": "Returns a list of the names of all current redo transactions\n@return a list of the names of all current redo transactions",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "a list of the names of all current redo transactions"
+      },
+      "throws": []
+    },
+    {
+      "name": "addTransactionListener",
+      "comment": "Adds the given transaction listener to this domain object",
+      "javadoc": "Adds the given transaction listener to this domain object\n@param listener the new transaction listener to add",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.TransactionListener",
+          "type_short": "TransactionListener",
+          "comment": "the new transaction listener to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeTransactionListener",
+      "comment": "Removes the given transaction listener from this domain object.",
+      "javadoc": "Removes the given transaction listener from this domain object.\n@param listener the transaction listener to remove",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.framework.model.TransactionListener",
+          "type_short": "TransactionListener",
+          "comment": "the transaction listener to remove"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

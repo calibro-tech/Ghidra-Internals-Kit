@@ -1,0 +1,449 @@
+{
+  "name": "TraceWriter",
+  "comment": "The implementation of Writer for traces.\n\n\nThe interface is already somewhat trace-centric in that it requires\nWriter#writeDown(PcodeTraceAccess), but those may technically do nothing (as is the\ncase for the write-immediately implementations). NOTE: Perhaps we should replace the\ninterface with this class (renamed to Writer).",
+  "javadoc": "The implementation of {@link Writer} for traces.\n\n\u003cp\u003e\nThe interface is already somewhat trace-centric in that it requires\n{@link Writer#writeDown(PcodeTraceAccess)}, but those may technically do nothing (as is the\ncase for the write-immediately implementations). NOTE: Perhaps we should replace the\ninterface with this class (renamed to {@link Writer}).",
+  "static": true,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.exec.trace.TraceEmulationIntegration.Writer"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "access",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceAccess",
+      "type_short": "PcodeTraceAccess",
+      "constant_value": null
+    },
+    {
+      "name": "memAccess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceMemoryAccess",
+      "type_short": "PcodeTraceMemoryAccess",
+      "constant_value": null
+    },
+    {
+      "name": "regAccess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.PcodeThread\u003c?\u003e,ghidra.pcode.exec.trace.data.PcodeTraceRegistersAccess\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "pieces",
+      "comment": "An address set to track what has actually been written. It\u0027s not enough to just use the\nSemisparseByteArray\u0027s initialized set, as that may be caching bytes from the\ntrace which are still TraceMemoryState#UNKNOWN.",
+      "javadoc": "An address set to track what has actually been written. It\u0027s not enough to just use the\n{@link SemisparseByteArray}\u0027s initialized set, as that may be caching bytes from the\ntrace which are still {@link TraceMemoryState#UNKNOWN}.",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.pcode.exec.PcodeExecutorStatePiece\u003c?,?\u003e,ghidra.pcode.exec.trace.TraceEmulationIntegration.TraceWriter.PieceInfo\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "handlers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.pcode.exec.trace.TraceEmulationIntegration.PieceType\u003c?,?\u003e,ghidra.pcode.exec.trace.TraceEmulationIntegration.PieceHandler\u003c?,?\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a writer which sources state from the given access shim",
+      "javadoc": "Construct a writer which sources state from the given access shim\n@param access the source access shim",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "access",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceAccess",
+          "type_short": "PcodeTraceAccess",
+          "comment": "the source access shim"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "putHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "handler",
+          "type_long": "ghidra.pcode.exec.trace.TraceEmulationIntegration.PieceHandler\u003c?,?\u003e",
+          "type_short": "PieceHandler",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "threadCreated",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cjava.lang.Object\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handlerFor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cB,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.trace.TraceEmulationIntegration.PieceHandler\u003cB,U\u003e",
+        "type_short": "PieceHandler",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writePieceDown",
+      "comment": "Record the given piece\u0027s state into the trace",
+      "javadoc": "Record the given piece\u0027s state into the trace\n@param \u003cB\u003e the piece\u0027s address domain\n@param \u003cU\u003e the piece\u0027s value domain\n@param into the destination trace access shim\n@param thread the thread, if applicable\n@param piece the piece\n@param written the logged portions written",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "into",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceAccess",
+          "type_short": "PcodeTraceAccess",
+          "comment": "the destination trace access shim"
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003c?\u003e",
+          "type_short": "PcodeThread",
+          "comment": "the thread, if applicable"
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cB,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the piece"
+        },
+        {
+          "name": "written",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the logged portions written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeDown",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "into",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceAccess",
+          "type_short": "PcodeTraceAccess",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeDown",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataAccess",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "access",
+          "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceAccess",
+          "type_short": "PcodeTraceAccess",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003c?\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.trace.data.PcodeTraceDataAccess",
+        "type_short": "PcodeTraceDataAccess",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cjava.lang.Object\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cB,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cjava.lang.Object\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cB,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "B",
+          "type_short": "B",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "U",
+          "type_short": "U",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cjava.lang.Object\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cB,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "B",
+          "type_short": "B",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cjava.lang.Object\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        },
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cB,U\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": ""
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

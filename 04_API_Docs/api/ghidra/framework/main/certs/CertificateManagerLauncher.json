@@ -1,0 +1,169 @@
+{
+  "name": "CertificateManagerLauncher",
+  "comment": "Launches (or refocuses) the OS-native certificate manager used to view/manage the\nuser\u0027s trusted CA certificates  the same tool Chrome/Edge expose via their own\n\"Manage certificates\" button. Supported on Windows and macOS only.\n\nWindows: displays the native  dialog via WindowsCertMgrApp,\nlaunched as an independent Java process (that call blocks until the dialog is closed, so\nit must not run inside Ghidra\u0027s own JVM). A subsequent call while that process is still\nalive brings its window to the foreground instead of starting a second one.\n\nmacOS: launches Keychain Access via , which itself focuses an\nalready-running instance instead of starting a duplicate.",
+  "javadoc": "Launches (or refocuses) the OS-native certificate manager used to view/manage the\nuser\u0027s trusted CA certificates \u0026mdash; the same tool Chrome/Edge expose via their own\n\"Manage certificates\" button. Supported on Windows and macOS only.\n\u003cp\u003e\nWindows: displays the native {@code CryptUIDlgCertMgr} dialog via {@link WindowsCertMgrApp},\nlaunched as an independent Java process (that call blocks until the dialog is closed, so\nit must not run inside Ghidra\u0027s own JVM). A subsequent call while that process is still\nalive brings its window to the foreground instead of starting a second one.\n\u003cp\u003e\nmacOS: launches Keychain Access via {@code open -a}, which itself focuses an\nalready-running instance instead of starting a duplicate.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "lastWindowsProcess",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.Process",
+      "type_short": "Process",
+      "constant_value": null
+    },
+    {
+      "name": "searchProcessId",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "searchProcessIdOut",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.foreign.MemorySegment",
+      "type_short": "MemorySegment",
+      "constant_value": null
+    },
+    {
+      "name": "foundWindowHandle",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "launchOrFocus",
+      "comment": "Launch the platform certificate manager, or bring an already-launched instance to the\nforeground. Safe to call repeatedly/rapidly from the Swing thread; a single\n entry point is sufficient serialization since every operation\nperformed here (starting a process, enumerating windows) returns quickly.",
+      "javadoc": "Launch the platform certificate manager, or bring an already-launched instance to the\nforeground. Safe to call repeatedly/rapidly from the Swing thread; a single\n{@code synchronized} entry point is sufficient serialization since every operation\nperformed here (starting a process, enumerating windows) returns quickly.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "launchOrFocusWindows",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getHelperClasspath",
+      "comment": "Establish the classpath required by the WindowsCertMgrApp helper process, which is\nthe code source of that class together with the code source of each class it relies upon.\n\nThe helper needs very little, so Ghidra\u0027s own classpath is not passed on: it names every\nmodule of the installation, which is both unnecessary here and long enough to approach the\nlength limit which Windows imposes upon a command line.",
+      "javadoc": "Establish the classpath required by the {@link WindowsCertMgrApp} helper process, which is\nthe code source of that class together with the code source of each class it relies upon.\n\u003cp\u003e\nThe helper needs very little, so Ghidra\u0027s own classpath is not passed on: it names every\nmodule of the installation, which is both unnecessary here and long enough to approach the\nlength limit which Windows imposes upon a command line.\n@return the classpath for the helper process\n@throws IOException if the location of a required class cannot be determined",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the classpath for the helper process"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the location of a required class cannot be determined"
+        }
+      ]
+    },
+    {
+      "name": "enumWindowsProc",
+      "comment": " callback which records the first top-level window belonging to the\nprocess being searched for and then halts the enumeration.",
+      "javadoc": "{@code EnumWindows} callback which records the first top-level window belonging to the\nprocess being searched for and then halts the enumeration.\n@param hwnd handle of the window supplied by the enumeration\n@param lParam application defined value, unused\n@return zero (FALSE) to halt the enumeration, non-zero (TRUE) to continue it",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "hwnd",
+          "type_long": "java.lang.foreign.MemorySegment",
+          "type_short": "MemorySegment",
+          "comment": "handle of the window supplied by the enumeration"
+        },
+        {
+          "name": "lParam",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "application defined value, unused"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "zero (FALSE) to halt the enumeration, non-zero (TRUE) to continue it"
+      },
+      "throws": []
+    },
+    {
+      "name": "focusWindow",
+      "comment": "Bring the top-level window owned by the given process to the foreground.",
+      "javadoc": "Bring the top-level window owned by the given process to the foreground.\n@param pid the process ID whose window should be focused\n@return true if a window was found and focused",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "pid",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the process ID whose window should be focused"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a window was found and focused"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,618 @@
+{
+  "name": "AbstractAssemblyTreeResolver",
+  "comment": "The workhorse of semantic resolution for the assembler\n\n\nThis class takes a parse tree and some additional information (start address, context, etc.) and\nattempts to determine possible encodings using the semantics associated with each branch of the\ngiven parse tree. Details of this process are described in SleighAssemblerBuilder.",
+  "javadoc": "The workhorse of semantic resolution for the assembler\n\n\u003cp\u003e\nThis class takes a parse tree and some additional information (start address, context, etc.) and\nattempts to determine possible encodings using the semantics associated with each branch of the\ngiven parse tree. Details of this process are described in {@link SleighAssemblerBuilder}.\n@param \u003cRP\u003e the type for resolved assembly patterns\n@see SleighAssemblerBuilder",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "SOLVER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.expr.RecursiveDescentSolver",
+      "type_short": "RecursiveDescentSolver",
+      "constant_value": null
+    },
+    {
+      "name": "INST_START",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"inst_start\""
+    },
+    {
+      "name": "INST_NEXT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"inst_next\""
+    },
+    {
+      "name": "INST_NEXT2",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"inst_next2\""
+    },
+    {
+      "name": "factory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyResolutionFactory\u003cRP,?\u003e",
+      "type_short": "AbstractAssemblyResolutionFactory",
+      "constant_value": null
+    },
+    {
+      "name": "lang",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "at",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "vals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "tree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.tree.AssemblyParseBranch",
+      "type_short": "AssemblyParseBranch",
+      "constant_value": null
+    },
+    {
+      "name": "grammar",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.grammars.AssemblyGrammar",
+      "type_short": "AssemblyGrammar",
+      "constant_value": null
+    },
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+      "type_short": "AssemblyPatternBlock",
+      "constant_value": null
+    },
+    {
+      "name": "ctxGraph",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyContextGraph",
+      "type_short": "AssemblyContextGraph",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a resolver for the given parse tree",
+      "javadoc": "Construct a resolver for the given parse tree\n@param factory a factory for assembly results\n@param lang the language\n@param at the address where the instruction will start\n@param tree the parse tree\n@param context the context expected at {@code instStart}\n@param ctxGraph the context transition graph used to resolve purely-recursive productions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyResolutionFactory\u003cRP,?\u003e",
+          "type_short": "AbstractAssemblyResolutionFactory",
+          "comment": "a factory for assembly results"
+        },
+        {
+          "name": "lang",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "the language"
+        },
+        {
+          "name": "at",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address where the instruction will start"
+        },
+        {
+          "name": "tree",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.tree.AssemblyParseBranch",
+          "type_short": "AssemblyParseBranch",
+          "comment": "the parse tree"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": "the context expected at "
+        },
+        {
+          "name": "ctxGraph",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyContextGraph",
+          "type_short": "AssemblyContextGraph",
+          "comment": "the context transition graph used to resolve purely-recursive productions"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFactory",
+      "comment": "the factory for assembly results",
+      "javadoc": "{@return the factory for assembly results}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyResolutionFactory\u003cRP,?\u003e",
+        "type_short": "AbstractAssemblyResolutionFactory",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resolve",
+      "comment": "Resolve the tree for the given parameters",
+      "javadoc": "Resolve the tree for the given parameters\n@return a set of resolutions (encodings and errors)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "a set of resolutions (encodings and errors)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootRecursion",
+      "comment": "If applicable, get the  production of the grammar",
+      "javadoc": "If applicable, get the {@code I \u003d\u003e I} production of the grammar\n@return the production",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.grammars.AssemblyProduction",
+        "type_short": "AssemblyProduction",
+        "comment": "the production"
+      },
+      "throws": []
+    },
+    {
+      "name": "resolveRootRecursion",
+      "comment": "If necessary, resolve recursive constructors at the root, usually for prefixes\n\n\nIf there are no pure recursive constructors at the root, then this simply returns\n unmodified.",
+      "javadoc": "If necessary, resolve recursive constructors at the root, usually for prefixes\n\n\u003cp\u003e\nIf there are no pure recursive constructors at the root, then this simply returns\n{@code temp} unmodified.\n@param temp the resolved root results\n@return the results with pure recursive constructors applied to obtain a compatible context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": "the resolved root results"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results with pure recursive constructors applied to obtain a compatible context"
+      },
+      "throws": []
+    },
+    {
+      "name": "resolvePendingBackfills",
+      "comment": "Attempt a second time to solve operands and context changes\n\n\nBackfills that depended on  should now easily be solved, since the\ninstruction length is now known.",
+      "javadoc": "Attempt a second time to solve operands and context changes\n\n\u003cp\u003e\nBackfills that depended on {@code inst_next} should now easily be solved, since the\ninstruction length is now known.\n@param temp the resolved results, with backfill pending\n@return the results without backfill, possible with new errors",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": "the resolved results, with backfill pending"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results without backfill, possible with new errors"
+      },
+      "throws": []
+    },
+    {
+      "name": "selectContext",
+      "comment": "Filter out results whose context do not match that requested",
+      "javadoc": "Filter out results whose context do not match that requested\n@param temp the results whose contexts have not yet been checked\n@return the results that pass. Those that do not are replaced with errors.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": "the results whose contexts have not yet been checked"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results that pass. Those that do not are replaced with errors."
+      },
+      "throws": []
+    },
+    {
+      "name": "filterForbidden",
+      "comment": "Filter out results that would certainly be disassembled differently than assembled\n\n\nBecause of constructor precedence rules, it is possible to assemble a pattern from a\nprototype that would not result in equivalent disassembly. This can be detected in some cases\nvia the \"forbids\" mechanism, where more specific constructors are recorded with the result.\nIf the generated pattern matches on of those more-specific constructors, it is forbidden.",
+      "javadoc": "Filter out results that would certainly be disassembled differently than assembled\n\n\u003cp\u003e\nBecause of constructor precedence rules, it is possible to assemble a pattern from a\nprototype that would not result in equivalent disassembly. This can be detected in some cases\nvia the \"forbids\" mechanism, where more specific constructors are recorded with the result.\nIf the generated pattern matches on of those more-specific constructors, it is forbidden.\n@param temp the results whose forbids have not yet been checked\n@return the results that pass. Those that do not are replaced with errors.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": "the results whose forbids have not yet been checked"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results that pass. Those that do not are replaced with errors."
+      },
+      "throws": []
+    },
+    {
+      "name": "filterByDisassembly",
+      "comment": "Filter out results that get disassembled differently than assembled\n\n\nThe forbids mechanism is not perfect, so as a final fail safe, we disassemble the result and\ncompare the prototypes.",
+      "javadoc": "Filter out results that get disassembled differently than assembled\n\n\u003cp\u003e\nThe forbids mechanism is not perfect, so as a final fail safe, we disassemble the result and\ncompare the prototypes.\n@param temp the results whose disassemblies have not yet been checked\n@return the results that pass. Those that do not are replaced with errors.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": "the results whose disassemblies have not yet been checked"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results that pass. Those that do not are replaced with errors."
+      },
+      "throws": []
+    },
+    {
+      "name": "getStateGenerator",
+      "comment": "Get the state generator for a given operand and parse tree node",
+      "javadoc": "Get the state generator for a given operand and parse tree node\n@param opSym the operand symbol\n@param node the corresponding parse tree node, possibly null indicating a hidden operand\n@param fromLeft the accumulated patterns from the left sibling or parent\n@return the generator",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "opSym",
+          "type_long": "ghidra.app.plugin.processors.sleigh.symbol.OperandSymbol",
+          "type_short": "OperandSymbol",
+          "comment": "the operand symbol"
+        },
+        {
+          "name": "node",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.tree.AssemblyParseTreeNode",
+          "type_short": "AssemblyParseTreeNode",
+          "comment": "the corresponding parse tree node, possibly null indicating a hidden operand"
+        },
+        {
+          "name": "fromLeft",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns",
+          "type_short": "AssemblyResolvedPatterns",
+          "comment": "the accumulated patterns from the left sibling or parent"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyStateGenerator\u003c?\u003e",
+        "type_short": "AbstractAssemblyStateGenerator",
+        "comment": "the generator"
+      },
+      "throws": []
+    },
+    {
+      "name": "getHiddenStateGenerator",
+      "comment": "Get the state generator for a hidden operand",
+      "javadoc": "Get the state generator for a hidden operand\n@param opSym the operand symbol\n@param fromLeft the accumulated patterns from the left sibling or parent\n@return the generator",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "opSym",
+          "type_long": "ghidra.app.plugin.processors.sleigh.symbol.OperandSymbol",
+          "type_short": "OperandSymbol",
+          "comment": "the operand symbol"
+        },
+        {
+          "name": "fromLeft",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns",
+          "type_short": "AssemblyResolvedPatterns",
+          "comment": "the accumulated patterns from the left sibling or parent"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyStateGenerator\u003c?\u003e",
+        "type_short": "AbstractAssemblyStateGenerator",
+        "comment": "the generator"
+      },
+      "throws": []
+    },
+    {
+      "name": "resolvePatterns",
+      "comment": "Apply a constructor pattern\n\n\nTODO: This is currently used only for resolving recursion. Could this be factored with\nAssemblyConstructState#resolve(AssemblyResolvedPatterns, Collection)?",
+      "javadoc": "Apply a constructor pattern\n\n\u003cp\u003e\nTODO: This is currently used only for resolving recursion. Could this be factored with\n{@link AssemblyConstructState#resolve(AssemblyResolvedPatterns, Collection)}?\n@param sem the SLEIGH constructor\n@param shift the shift\n@param fromChildren the results from the single resolved child\n@return the results",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sem",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyConstructorSemantic",
+          "type_short": "AssemblyConstructorSemantic",
+          "comment": "the SLEIGH constructor"
+        },
+        {
+          "name": "shift",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the shift"
+        },
+        {
+          "name": "fromChildren",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": "the results from the single resolved child"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results"
+      },
+      "throws": []
+    },
+    {
+      "name": "parent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": ""
+        },
+        {
+          "name": "opCount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyMutations",
+      "comment": "TODO: This is currently used only for resolving recursion. Could this be factored with\nAssemblyConstructState#resolveMutations(AssemblyResolvedPatterns, Collection)?",
+      "javadoc": "TODO: This is currently used only for resolving recursion. Could this be factored with\n{@link AssemblyConstructState#resolveMutations(AssemblyResolvedPatterns, Collection)}?",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sem",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyConstructorSemantic",
+          "type_short": "AssemblyConstructorSemantic",
+          "comment": ""
+        },
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyPatterns",
+      "comment": "TODO: This is currently used only for resolving recursion. Could this be factored with\nAssemblyConstructState#resolvePatterns(AssemblyResolvedPatterns, Collection)?",
+      "javadoc": "TODO: This is currently used only for resolving recursion. Could this be factored with\n{@link AssemblyConstructState#resolvePatterns(AssemblyResolvedPatterns, Collection)}?",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sem",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyConstructorSemantic",
+          "type_short": "AssemblyConstructorSemantic",
+          "comment": ""
+        },
+        {
+          "name": "shift",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "temp",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyRecursionPath",
+      "comment": "Apply constructors as indicated by a path returned by the context resolution graph\n\n\nNOTE: The given path will be emptied during processing.",
+      "javadoc": "Apply constructors as indicated by a path returned by the context resolution graph\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e The given path will be emptied during processing.\n@param path the path to apply\n@param branch the branch corresponding to the production whose LHS has a purely-recursive\n           definition.\n@param rec the purely-recursive production\n@param child the intermediate result to apply the constructors to\n@return the results",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.util.Deque\u003cghidra.app.plugin.assembler.sleigh.sem.AssemblyConstructorSemantic\u003e",
+          "type_short": "Deque",
+          "comment": "the path to apply"
+        },
+        {
+          "name": "branch",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.tree.AssemblyParseBranch",
+          "type_short": "AssemblyParseBranch",
+          "comment": "the branch corresponding to the production whose LHS has a purely-recursive\n           definition."
+        },
+        {
+          "name": "rec",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.grammars.AssemblyProduction",
+          "type_short": "AssemblyProduction",
+          "comment": "the purely-recursive production"
+        },
+        {
+          "name": "child",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolution",
+          "type_short": "AssemblyResolution",
+          "comment": "the intermediate result to apply the constructors to"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": "the results"
+      },
+      "throws": []
+    },
+    {
+      "name": "tryResolveBackfills",
+      "comment": "TODO: This is currently used only for resolving recursion. It seems it\u0027s missing from the\nrefactor?",
+      "javadoc": "TODO: This is currently used only for resolving recursion. It seems it\u0027s missing from the\nrefactor?",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "results",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+          "type_short": "AssemblyResolutionResults",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolutionResults",
+        "type_short": "AssemblyResolutionResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeOffset",
+      "comment": "Compute the offset of an operand encoded in the instruction block\n\n\nTODO: Currently, there are duplicate mechanisms for resolving a constructor: 1) The newer\nmechanism implemented in AssemblyConstructState, and 2) the older one implemented in\n#applyPatterns(AssemblyConstructorSemantic, int, AssemblyResolutionResults). The\nlatter seems to require this method, since it does not have pre-computed shifts as in the\nformer. We should probably remove the latter in favor of the former....",
+      "javadoc": "Compute the offset of an operand encoded in the instruction block\n\n\u003cp\u003e\nTODO: Currently, there are duplicate mechanisms for resolving a constructor: 1) The newer\nmechanism implemented in {@link AssemblyConstructState}, and 2) the older one implemented in\n{@link #applyPatterns(AssemblyConstructorSemantic, int, AssemblyResolutionResults)}. The\nlatter seems to require this method, since it does not have pre-computed shifts as in the\nformer. We should probably remove the latter in favor of the former....\n@param opsym the operand symbol\n@param cons the constructor containing the operand\n@return the offset (right shift) to apply to the encoded operand",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "opsym",
+          "type_long": "ghidra.app.plugin.processors.sleigh.symbol.OperandSymbol",
+          "type_short": "OperandSymbol",
+          "comment": "the operand symbol"
+        },
+        {
+          "name": "cons",
+          "type_long": "ghidra.app.plugin.processors.sleigh.Constructor",
+          "type_short": "Constructor",
+          "comment": "the constructor containing the operand"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the offset (right shift) to apply to the encoded operand"
+      },
+      "throws": []
+    },
+    {
+      "name": "getGrammar",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.grammars.AssemblyGrammar",
+        "type_short": "AssemblyGrammar",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "name": "DebuggerEmulationService",
+  "comment": "A service for accessing managed emulators.\n\n\nManaged emulators are employed by the UI and trace manager to perform emulation requested by the\nuser. Scripts may interact with these managed emulators, or they may instantiate their own\nunmanaged emulators, without using this service.",
+  "javadoc": "A service for accessing managed emulators.\n\n\u003cp\u003e\nManaged emulators are employed by the UI and trace manager to perform emulation requested by the\nuser. Scripts may interact with these managed emulators, or they may instantiate their own\nunmanaged emulators, without using this service.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "getEmulatorFactories",
+      "comment": "Get the available emulator factories",
+      "javadoc": "Get the available emulator factories\n@return the collection of factories",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.debug.api.emulation.EmulatorFactory\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of factories"
+      },
+      "throws": []
+    },
+    {
+      "name": "setEmulatorFactory",
+      "comment": "Set the current emulator factory\n\n\nTODO: Should this be set on a per-program, per-trace basis? Need to decide what is saved to\nthe tool and what is saved to the program/trace. My inclination is to save current factory to\nthe tool, but the config options for each factory to the program/trace.\n\n\nTODO: Should there be some opinion service for choosing default configs? Seems overly\ncomplicated for what it offers. For now, we won\u0027t save anything, we\u0027ll default to the\n(built-in) concrete emulator, and we won\u0027t have configuration options.",
+      "javadoc": "Set the current emulator factory\n\n\u003cp\u003e\nTODO: Should this be set on a per-program, per-trace basis? Need to decide what is saved to\nthe tool and what is saved to the program/trace. My inclination is to save current factory to\nthe tool, but the config options for each factory to the program/trace.\n\n\u003cp\u003e\nTODO: Should there be some opinion service for choosing default configs? Seems overly\ncomplicated for what it offers. For now, we won\u0027t save anything, we\u0027ll default to the\n(built-in) concrete emulator, and we won\u0027t have configuration options.\n@param factory the chosen factory",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.debug.api.emulation.EmulatorFactory",
+          "type_short": "EmulatorFactory",
+          "comment": "the chosen factory"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEmulatorFactory",
+      "comment": "Get the current emulator factory",
+      "javadoc": "Get the current emulator factory\n@return the factory",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.debug.api.emulation.EmulatorFactory",
+        "type_short": "EmulatorFactory",
+        "comment": "the factory"
+      },
+      "throws": []
+    },
+    {
+      "name": "launchProgram",
+      "comment": "Load the given program into a trace suitable for emulation in the UI, starting at the given\naddress\n\n\nNote that the program bytes are not actually loaded into the trace. Rather a static mapping\nis generated, allowing the emulator to load bytes from the target program lazily. The trace\nis automatically loaded into the UI (trace manager).",
+      "javadoc": "Load the given program into a trace suitable for emulation in the UI, starting at the given\naddress\n\n\u003cp\u003e\nNote that the program bytes are not actually loaded into the trace. Rather a static mapping\nis generated, allowing the emulator to load bytes from the target program lazily. The trace\nis automatically loaded into the UI (trace manager).\n@param program the target program\n@param address the initial program counter\n@return the resulting trace\n@throws IOException if the trace cannot be created",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the target program"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the initial program counter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.Trace",
+        "type_short": "Trace",
+        "comment": "the resulting trace"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the trace cannot be created"
+        }
+      ]
+    },
+    {
+      "name": "emulate",
+      "comment": "Perform emulation to realize the machine state of the given time coordinates\n\n\nOnly those address ranges actually modified during emulation are written into the scratch\nspace. It is the responsibility of anyone reading from scratch space to retrieve state and/or\nannotations from the initial snap, when needed. The scratch snapshot is given the description\n\"\", where  is the given time parameter as a string.\n\n\nThe service may use a cached emulator in order to realize the requested machine state. This\nis especially important to ensure that a user stepping forward does not incur ever increasing\ncosts. On the other hand, the service should be careful to invalidate cached results when the\nrecorded machine state in a trace changes.",
+      "javadoc": "Perform emulation to realize the machine state of the given time coordinates\n\n\u003cp\u003e\nOnly those address ranges actually modified during emulation are written into the scratch\nspace. It is the responsibility of anyone reading from scratch space to retrieve state and/or\nannotations from the initial snap, when needed. The scratch snapshot is given the description\n\"{@code emu:[time]}\", where {@code [time]} is the given time parameter as a string.\n\n\u003cp\u003e\nThe service may use a cached emulator in order to realize the requested machine state. This\nis especially important to ensure that a user stepping forward does not incur ever increasing\ncosts. On the other hand, the service should be careful to invalidate cached results when the\nrecorded machine state in a trace changes.\n@param platform the trace platform containing the initial state\n@param time the time coordinates, including initial snap, steps, and p-code steps\n@param monitor a monitor for cancellation and progress reporting\n@return the snap in the trace\u0027s scratch space where the realized state is stored\n@throws CancelledException if the emulation is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the trace platform containing the initial state"
+        },
+        {
+          "name": "time",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the time coordinates, including initial snap, steps, and p-code steps"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "a monitor for cancellation and progress reporting"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the snap in the trace\u0027s scratch space where the realized state is stored"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the emulation is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "emulate",
+      "comment": "Emulate using the trace\u0027s \"host\" platform",
+      "javadoc": "Emulate using the trace\u0027s \"host\" platform\n@see #emulate(TracePlatform, TraceSchedule, TaskMonitor)\n@param trace the trace containing the initial state\n@param time the time coordinates, including initial snap, steps, and p-code steps\n@param monitor a monitor for cancellation and progress reporting\n@return the snap in the trace\u0027s scratch space where the realize state is stored\n@throws CancelledException if the emulation is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace containing the initial state"
+        },
+        {
+          "name": "time",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the time coordinates, including initial snap, steps, and p-code steps"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "a monitor for cancellation and progress reporting"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the snap in the trace\u0027s scratch space where the realize state is stored"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the emulation is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "run",
+      "comment": "Allow the emulator to \"run free\" until it is interrupted or encounters an error\n\n\nThe service may perform some preliminary emulation to realize the machine\u0027s initial state. If\nthe monitor cancels during preliminary emulation, this method throws a\nCancelledException. If the monitor cancels the emulation during the run, it is\ntreated the same as interruption. The machine state will be written to the trace in a scratch\nsnap and the result returned. Note that the machine could be interrupted having only\npartially executed an instruction. Thus, the schedule may specify p-code operations. The\nschedule will place the program counter on the instruction (or p-code op) causing the\ninterruption. Thus, except for breakpoints, attempting to step again will interrupt the\nemulator again.",
+      "javadoc": "Allow the emulator to \"run free\" until it is interrupted or encounters an error\n\n\u003cp\u003e\nThe service may perform some preliminary emulation to realize the machine\u0027s initial state. If\nthe monitor cancels during preliminary emulation, this method throws a\n{@link CancelledException}. If the monitor cancels the emulation during the run, it is\ntreated the same as interruption. The machine state will be written to the trace in a scratch\nsnap and the result returned. Note that the machine could be interrupted having only\npartially executed an instruction. Thus, the schedule may specify p-code operations. The\nschedule will place the program counter on the instruction (or p-code op) causing the\ninterruption. Thus, except for breakpoints, attempting to step again will interrupt the\nemulator again.\n@param platform the trace platform containing the initial state\n@param from a schedule for the machine\u0027s initial state\n@param monitor a monitor cancellation\n@param scheduler a thread scheduler for the emulator\n@return the result of emulation\n@throws CancelledException if the user cancels the task",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the trace platform containing the initial state"
+        },
+        {
+          "name": "from",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "a schedule for the machine\u0027s initial state"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "a monitor cancellation"
+        },
+        {
+          "name": "scheduler",
+          "type_long": "ghidra.trace.model.time.schedule.Scheduler",
+          "type_short": "Scheduler",
+          "comment": "a thread scheduler for the emulator"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.services.DebuggerEmulationService.EmulationResult",
+        "type_short": "EmulationResult",
+        "comment": "the result of emulation"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the task"
+        }
+      ]
+    },
+    {
+      "name": "backgroundEmulate",
+      "comment": "Invoke #emulate(Trace, TraceSchedule, TaskMonitor) in the background\n\n\nThis is the preferred means of performing definite emulation. Because the underlying emulator\nmay request a blocking read from a target, it is important that\n#emulate(TracePlatform, TraceSchedule, TaskMonitor) is never called\nby the Swing thread.",
+      "javadoc": "Invoke {@link #emulate(Trace, TraceSchedule, TaskMonitor)} in the background\n\n\u003cp\u003e\nThis is the preferred means of performing definite emulation. Because the underlying emulator\nmay request a \u003cem\u003eblocking\u003c/em\u003e read from a target, it is important that\n{@link #emulate(TracePlatform, TraceSchedule, TaskMonitor) emulate} is \u003cem\u003enever\u003c/em\u003e called\nby the Swing thread.\n@param platform the trace platform containing the initial state\n@param time the time coordinates, including initial snap, steps, and p-code steps\n@return a future which completes with the result of\n        {@link #emulate(TracePlatform, TraceSchedule, TaskMonitor) emulate}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the trace platform containing the initial state"
+        },
+        {
+          "name": "time",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the time coordinates, including initial snap, steps, and p-code steps"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Long\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes with the result of\n        #emulate(TracePlatform, TraceSchedule, TaskMonitor)"
+      },
+      "throws": []
+    },
+    {
+      "name": "backgroundRun",
+      "comment": "Invoke #run(TracePlatform, TraceSchedule, TaskMonitor, Scheduler) in the background\n\n\nThis is the preferred means of performing indefinite emulation, for the same reasons as\n#backgroundEmulate(TracePlatform, TraceSchedule).",
+      "javadoc": "Invoke {@link #run(TracePlatform, TraceSchedule, TaskMonitor, Scheduler)} in the background\n\n\u003cp\u003e\nThis is the preferred means of performing indefinite emulation, for the same reasons as\n{@link #backgroundEmulate(TracePlatform, TraceSchedule) emulate}.\n@param platform the trace platform containing the initial state\n@param from a schedule for the machine\u0027s initial state\n@param scheduler a thread scheduler for the emulator\n@return a future which completes with the result of\n        {@link #run(TracePlatform, TraceSchedule, TaskMonitor, Scheduler) run}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the trace platform containing the initial state"
+        },
+        {
+          "name": "from",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "a schedule for the machine\u0027s initial state"
+        },
+        {
+          "name": "scheduler",
+          "type_long": "ghidra.trace.model.time.schedule.Scheduler",
+          "type_short": "Scheduler",
+          "comment": "a thread scheduler for the emulator"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cghidra.app.services.DebuggerEmulationService.EmulationResult\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes with the result of\n        #run(TracePlatform, TraceSchedule, TaskMonitor, Scheduler)."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCachedEmulator",
+      "comment": "Get the cached emulator for the given trace and time\n\n\nTo guarantee the emulator is present, call\n#backgroundEmulate(TracePlatform, TraceSchedule) first.\n\nWARNING: This emulator belongs to this service. Stepping it, or otherwise manipulating\nit without the service\u0027s knowledge can lead to unintended consequences.\n\nTODO: Should cache by (Platform, Time) instead, but need a way to distinguish platform in the\ntrace\u0027s time table.",
+      "javadoc": "Get the cached emulator for the given trace and time\n\n\u003cp\u003e\nTo guarantee the emulator is present, call\n{@link #backgroundEmulate(TracePlatform, TraceSchedule)} first.\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e This emulator belongs to this service. Stepping it, or otherwise manipulating\nit without the service\u0027s knowledge can lead to unintended consequences.\n\u003cp\u003e\nTODO: Should cache by (Platform, Time) instead, but need a way to distinguish platform in the\ntrace\u0027s time table.\n@param trace the trace containing the initial state\n@param time the time coordinates, including initial snap, steps, and p-code steps\n@return the copied p-code frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace containing the initial state"
+        },
+        {
+          "name": "time",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the time coordinates, including initial snap, steps, and p-code steps"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.PcodeMachine\u003c?\u003e",
+        "type_short": "PcodeMachine",
+        "comment": "the copied p-code frame"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBusyEmulators",
+      "comment": "Get the emulators which are current executing",
+      "javadoc": "Get the emulators which are current executing\n@return the collection",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.app.services.DebuggerEmulationService.CachedEmulator\u003e",
+        "type_short": "Collection",
+        "comment": "the collection"
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "Invalidate the trace\u0027s cache of emulated states.",
+      "javadoc": "Invalidate the trace\u0027s cache of emulated states.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addStateListener",
+      "comment": "Add a listener for emulator state changes",
+      "javadoc": "Add a listener for emulator state changes\n@param listener the listener",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.app.services.DebuggerEmulationService.EmulatorStateListener",
+          "type_short": "EmulatorStateListener",
+          "comment": "the listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeStateListener",
+      "comment": "Remove a listener for emulator state changes",
+      "javadoc": "Remove a listener for emulator state changes\n@param listener the listener",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.app.services.DebuggerEmulationService.EmulatorStateListener",
+          "type_short": "EmulatorStateListener",
+          "comment": "the listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

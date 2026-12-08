@@ -1,0 +1,589 @@
+{
+  "name": "TraceMemoryManager",
+  "comment": "A store of memory observations over time in a trace\n\n\nThe manager is not bound to any particular address space and may be used to access information\nabout any memory address. For register spaces, you must use\n#getMemoryRegisterSpace(TraceThread, int, boolean).",
+  "javadoc": "A store of memory observations over time in a trace\n\n\u003cp\u003e\nThe manager is not bound to any particular address space and may be used to access information\nabout any memory address. For register spaces, you must use\n{@link #getMemoryRegisterSpace(TraceThread, int, boolean)}.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.memory.TraceMemoryOperations"
+  ],
+  "fields": [],
+  "methods": [
+    {
+      "name": "createOverlayAddressSpace",
+      "comment": "Create a new address space with the given name based upon the given space\n\n\nThe purpose of overlay spaces in traces is often to store bytes for things other than memory\nor registers. Some targets may expose other byte-based storage, or provide alternative views\nof memory.\n\n\nNOTE: This also provides a transitional piece for recording a model (sub)tree directly into a\ntrace, without mapping to a Ghidra language first. As we experiment with that mode, we will\nlikely instantiate traces with the \"DATA:BE:64:default\" language and generate an overlay\nspace named after the path of each memory being recorded. Of course, the mapping still needs\nto occur between the trace and parts of the display and during emulation.\n\n\nNOTE: We are also moving away from (space, thread, frame) triples to uniquely identify\nregister storage. Instead, that will be encoded into the address space itself. Register\noverlays will overlay register space and be named after the register container object, which\nsubsumes thread and frame when applicable.",
+      "javadoc": "Create a new address space with the given name based upon the given space\n\n\u003cp\u003e\nThe purpose of overlay spaces in traces is often to store bytes for things other than memory\nor registers. Some targets may expose other byte-based storage, or provide alternative views\nof memory.\n\n\u003cp\u003e\nNOTE: This also provides a transitional piece for recording a model (sub)tree directly into a\ntrace, without mapping to a Ghidra language first. As we experiment with that mode, we will\nlikely instantiate traces with the \"DATA:BE:64:default\" language and generate an overlay\nspace named after the path of each memory being recorded. Of course, the mapping still needs\nto occur between the trace and parts of the display and during emulation.\n\n\u003cp\u003e\nNOTE: We are also moving away from (space, thread, frame) triples to uniquely identify\nregister storage. Instead, that will be encoded into the address space itself. Register\noverlays will overlay register space and be named after the register container object, which\nsubsumes thread and frame when applicable.\n@param name the name of the new address space\n@param base the space after which this is modeled\n@return the create space\n@throws DuplicateNameException if an address space with the name already exists",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the new address space"
+        },
+        {
+          "name": "base",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the space after which this is modeled"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the create space"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": "if an address space with the name already exists"
+        }
+      ]
+    },
+    {
+      "name": "getOrCreateOverlayAddressSpace",
+      "comment": "Get or create an overlay address space\n\n\nIf the space already exists, and it overlays the given base, the existing space is returned.\nIf it overlays a different space, null is returned. If the space does not exist, it is\ncreated with the given base space.",
+      "javadoc": "Get or create an overlay address space\n\n\u003cp\u003e\nIf the space already exists, and it overlays the given base, the existing space is returned.\nIf it overlays a different space, null is returned. If the space does not exist, it is\ncreated with the given base space.\n@see #createOverlayAddressSpace(String, AddressSpace)\n@param name the name of the address space\n@param base the expected base space\n@return the space, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the address space"
+        },
+        {
+          "name": "base",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the expected base space"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the space, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteOverlayAddressSpace",
+      "comment": "Delete an overlay address space\n\n\nTODO: At the moment, this will not destroy manager spaces created for the deleted address\nspace. We should assess this behavior, esp. wrt. re-creating the address space later, and\ndecide whether or not to clean up.",
+      "javadoc": "Delete an overlay address space\n\n\u003cp\u003e\nTODO: At the moment, this will not destroy manager spaces created for the deleted address\nspace. We should assess this behavior, esp. wrt. re-creating the address space later, and\ndecide whether or not to clean up.\n@param name the name of the address space to delete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the address space to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addRegion",
+      "comment": "Add a new region with the given properties\n\n\nRegions model the memory mappings of a debugging target. As such, they are never allowed to\noverlap. Additionally, to ensure #getLiveRegionByPath(long, String) returns a unique\nregion, duplicate paths cannot exist in the same snap.\n\n\nRegions have a \"full name\" (path) as well as a short name. The path is immutable and can be\nused to reliably retrieve the same region later. The short name should be something suitable\nfor display on the screen. Short names are mutable and can be -- but probbaly shouldn\u0027t be --\nduplicated.",
+      "javadoc": "Add a new region with the given properties\n\n\u003cp\u003e\nRegions model the memory mappings of a debugging target. As such, they are never allowed to\noverlap. Additionally, to ensure {@link #getLiveRegionByPath(long, String)} returns a unique\nregion, duplicate paths cannot exist in the same snap.\n\n\u003cp\u003e\nRegions have a \"full name\" (path) as well as a short name. The path is immutable and can be\nused to reliably retrieve the same region later. The short name should be something suitable\nfor display on the screen. Short names are mutable and can be -- but probbaly shouldn\u0027t be --\nduplicated.\n@param path the \"full name\" of the region\n@param lifespan the lifespan of the region\n@param range the address range of the region\n@param flags the flags, e.g., permissions, of the region\n@return the newly-added region\n@throws TraceOverlappedRegionException if the specified region would overlap an existing one",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the \"full name\" of the region"
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the region"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the address range of the region"
+        },
+        {
+          "name": "flags",
+          "type_long": "java.util.Collection\u003cghidra.trace.model.memory.TraceMemoryFlag\u003e",
+          "type_short": "Collection",
+          "comment": "the flags, e.g., permissions, of the region"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryRegion",
+        "type_short": "TraceMemoryRegion",
+        "comment": "the newly-added region"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.trace.model.memory.TraceOverlappedRegionException",
+          "type_short": "TraceOverlappedRegionException",
+          "comment": "if the specified region would overlap an existing one"
+        }
+      ]
+    },
+    {
+      "name": "addRegion",
+      "comment": "",
+      "javadoc": "@see #addRegion(String, Lifespan, AddressRange, Collection)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "flags",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryFlag[]",
+          "type_short": "ghidra.trace.model.memory.TraceMemoryFlag[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryRegion",
+        "type_short": "TraceMemoryRegion",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.trace.model.memory.TraceOverlappedRegionException",
+          "type_short": "TraceOverlappedRegionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createRegion",
+      "comment": "Add a region created at the given snap, with no specified destruction snap",
+      "javadoc": "Add a region created at the given snap, with no specified destruction snap\n@see #addRegion(String, Lifespan, AddressRange, Collection)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "flags",
+          "type_long": "java.util.Collection\u003cghidra.trace.model.memory.TraceMemoryFlag\u003e",
+          "type_short": "Collection",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryRegion",
+        "type_short": "TraceMemoryRegion",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.trace.model.memory.TraceOverlappedRegionException",
+          "type_short": "TraceOverlappedRegionException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createRegion",
+      "comment": "",
+      "javadoc": "@see #createRegion(String, long, AddressRange, Collection)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "flags",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryFlag[]",
+          "type_short": "ghidra.trace.model.memory.TraceMemoryFlag[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryRegion",
+        "type_short": "TraceMemoryRegion",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.trace.model.memory.TraceOverlappedRegionException",
+          "type_short": "TraceOverlappedRegionException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getAllRegions",
+      "comment": "Get all the regions in this space or manager",
+      "javadoc": "Get all the regions in this space or manager\n@return the collection of all regions",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.memory.TraceMemoryRegion\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of all regions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLiveRegionByPath",
+      "comment": "Get the region with the given path at the given snap",
+      "javadoc": "Get the region with the given path at the given snap\n@param snap the snap which must be within the region\u0027s lifespan\n@param path the \"full name\" of the region\n@return the region, or {@code null} if no region matches",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap which must be within the region\u0027s lifespan"
+        },
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the \"full name\" of the region"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryRegion",
+        "type_short": "TraceMemoryRegion",
+        "comment": "the region, or  if no region matches"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegionContaining",
+      "comment": "Get the region at the given address and snap",
+      "javadoc": "Get the region at the given address and snap\n@param snap the snap which must be within the region\u0027s lifespan\n@param address the address which must be within the region\u0027s range\n@return the region, or {@code null} if no region matches",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap which must be within the region\u0027s lifespan"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address which must be within the region\u0027s range"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryRegion",
+        "type_short": "TraceMemoryRegion",
+        "comment": "the region, or  if no region matches"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegionsIntersecting",
+      "comment": "Collect regions intersecting the given lifespan and range",
+      "javadoc": "Collect regions intersecting the given lifespan and range\n@param lifespan the lifespan\n@param range the range\n@return the collection of matching regions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.memory.TraceMemoryRegion\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of matching regions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegionsAtSnap",
+      "comment": "Collect regions at the given snap",
+      "javadoc": "Collect regions at the given snap\n@param snap the snap which must be within the regions\u0027 lifespans\n@return the collection of matching regions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap which must be within the regions\u0027 lifespans"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.memory.TraceMemoryRegion\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of matching regions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegionsAddressSet",
+      "comment": "Get the addresses contained by regions at the given snap\n\n\nThe implementation may provide a view that updates with changes.",
+      "javadoc": "Get the addresses contained by regions at the given snap\n\n\u003cp\u003e\nThe implementation may provide a view that updates with changes.\n@param snap the snap which must be within the regions\u0027 lifespans\n@return the union of ranges of matching regions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap which must be within the regions\u0027 lifespans"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "the union of ranges of matching regions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegionsAddressSetWith",
+      "comment": "Get the addresses contained by regions at the given snap satisfying the given predicate\n\n\nThe implementation may provide a view that updates with changes.",
+      "javadoc": "Get the addresses contained by regions at the given snap satisfying the given predicate\n\n\u003cp\u003e\nThe implementation may provide a view that updates with changes.\n@param snap the snap which must be within the region\u0027s lifespans\n@param predicate a predicate on regions to search for\n@return the address set",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap which must be within the region\u0027s lifespans"
+        },
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cghidra.trace.model.memory.TraceMemoryRegion\u003e",
+          "type_short": "Predicate",
+          "comment": "a predicate on regions to search for"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "the address set"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMemorySpace",
+      "comment": "Obtain a memory space bound to a particular address space",
+      "javadoc": "Obtain a memory space bound to a particular address space\n@param space the address space\n@param createIfAbsent true to create the space if it\u0027s not already present\n@return the space, or {@code null} if absent and not created",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to create the space if it\u0027s not already present"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemorySpace",
+        "type_short": "TraceMemorySpace",
+        "comment": "the space, or  if absent and not created"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMemoryRegisterSpace",
+      "comment": "Obtain a \"memory\" space bound to the register address space for a given thread and stack\nframe",
+      "javadoc": "Obtain a \"memory\" space bound to the register address space for a given thread and stack\nframe\n@param thread the given thread\n@param frame the \"level\" of the given stack frame. 0 is the innermost frame.\n@param createIfAbsent true to create the space if it\u0027s not already present\n@return the space, or {@code null} if absent and not created",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the given thread"
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the \"level\" of the given stack frame. 0 is the innermost frame."
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to create the space if it\u0027s not already present"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemorySpace",
+        "type_short": "TraceMemorySpace",
+        "comment": "the space, or  if absent and not created"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMemoryRegisterSpace",
+      "comment": "Obtain a \"memory\" space bound to the register address space for frame 0 of a given thread",
+      "javadoc": "Obtain a \"memory\" space bound to the register address space for frame 0 of a given thread\n@see #getMemoryRegisterSpace(TraceThread, int, boolean)\n@param thread the given thread\n@param createIfAbsent true to create the space if it\u0027s not already present\n@return the space, or {@code null} if absent and not created",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the given thread"
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to create the space if it\u0027s not already present"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemorySpace",
+        "type_short": "TraceMemorySpace",
+        "comment": "the space, or  if absent and not created"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMemoryRegisterSpace",
+      "comment": "Obtain a \"memory\" space bound to the register address space for a stack frame\n\n\nNote this is simply a convenience, and does not in any way bind the space to the lifespan of\nthe given frame. Nor, if the frame is moved, will this space move with it.",
+      "javadoc": "Obtain a \"memory\" space bound to the register address space for a stack frame\n\n\u003cp\u003e\nNote this is simply a convenience, and does not in any way bind the space to the lifespan of\nthe given frame. Nor, if the frame is moved, will this space move with it.\n@see #getMemoryRegisterSpace(TraceThread, int, boolean)\n@param frame the stack frame\n@param createIfAbsent true to create the space if it\u0027s not already present\n@return the space, or {@code null} if absent and not created",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frame",
+          "type_long": "ghidra.trace.model.stack.TraceStackFrame",
+          "type_short": "TraceStackFrame",
+          "comment": "the stack frame"
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to create the space if it\u0027s not already present"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemorySpace",
+        "type_short": "TraceMemorySpace",
+        "comment": "the space, or  if absent and not created"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStateChanges",
+      "comment": "Collect all the state changes between two given snaps",
+      "javadoc": "Collect all the state changes between two given snaps\n@param from the earlier snap\n@param to the later snap\n@return the collection of state changes",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the earlier snap"
+        },
+        {
+          "name": "to",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the later snap"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cjava.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of state changes"
+      },
+      "throws": []
+    }
+  ]
+}

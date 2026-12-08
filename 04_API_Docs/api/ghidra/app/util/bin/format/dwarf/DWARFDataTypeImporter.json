@@ -1,0 +1,1067 @@
+{
+  "name": "DWARFDataTypeImporter",
+  "comment": "Creates Ghidra DataTypes using information from DWARF debug entries.  The caller\nis responsible for writing the resulting temporary DataType instances into the database.\n\nCreate a new instance of this class for each DIEAggregate datatype that you wish\nto convert into a DataType.",
+  "javadoc": "Creates Ghidra {@link DataType}s using information from DWARF debug entries.  The caller\nis responsible for writing the resulting temporary DataType instances into the database.\n\u003cp\u003e\nCreate a new instance of this class for each {@link DIEAggregate} datatype that you wish\nto convert into a DataType.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "prog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFProgram",
+      "type_short": "DWARFProgram",
+      "constant_value": null
+    },
+    {
+      "name": "dataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.DataTypeManager",
+      "type_short": "DataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "dwarfDTM",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeManager",
+      "type_short": "DWARFDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "importOptions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFImportOptions",
+      "type_short": "DWARFImportOptions",
+      "constant_value": null
+    },
+    {
+      "name": "voidDDT",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+      "type_short": "DWARFDataType",
+      "constant_value": null
+    },
+    {
+      "name": "recursionTrackingOffsetToLoopCount",
+      "comment": "Tracks which DIEAggregate have already been visited by\n#getDataType(DIEAggregate, DWARFDataType) during the current session.\n\nSome recursive calls are permitted to handle loops in the data types, but are limited\nto 2 recursions.",
+      "javadoc": "Tracks which {@link DIEAggregate DIEAs} have already been visited by\n{@link #getDataType(DIEAggregate, DWARFDataType)} during the current session.\n\u003cp\u003e\nSome recursive calls are permitted to handle loops in the data types, but are limited\nto 2 recursions.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.Integer\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "dieOffsetToDataTypeMap",
+      "comment": "Maps DIEAggregate offset to live DataType objects, for the\ncurrent session of this importer.",
+      "javadoc": "Maps {@link DIEAggregate DIEA} offset to live {@link DataType} objects, for the\ncurrent session of this importer.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "dataTypeInstanceToDDTMap",
+      "comment": "Maps DataType instances to the DWARFDataType record that\nholds metadata about this datatype during the current session.\n\nThis identity mapping doesn\u0027t always work because datatype instances are often clone()\u0027d\nwhich will break this mapping.\n\nPlaces where we know cloning happens the mapping is\n#updateMapping(DataType, DataType).",
+      "javadoc": "Maps {@link DataType} instances to the {@link DWARFDataType} record that\nholds metadata about this datatype during the current session.\n\u003cp\u003e\nThis identity mapping doesn\u0027t always work because datatype instances are often clone()\u0027d\nwhich will break this mapping.\n\u003cp\u003e\nPlaces where we know cloning happens the mapping is\n{@link #updateMapping(DataType, DataType) updated}.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.IdentityHashMap\u003cghidra.program.model.data.DataType,ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType\u003e",
+      "type_short": "IdentityHashMap",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a new data type importer.",
+      "javadoc": "Create a new data type importer.\n@param prog {@link DWARFProgram} that is being imported\n@param dwarfDTM {@link DWARFDataTypeManager} helper",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prog",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFProgram",
+          "type_short": "DWARFProgram",
+          "comment": "DWARFProgram that is being imported"
+        },
+        {
+          "name": "dwarfDTM",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeManager",
+          "type_short": "DWARFDataTypeManager",
+          "comment": "DWARFDataTypeManager helper"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDDTByInstance",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dtInstance",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trackRecursion",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "delta",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataType",
+      "comment": "Converts the specified DWARF debug entry into a Ghidra DataType (wrapped\nin a simple holder object to also return associated metadata).",
+      "javadoc": "Converts the specified DWARF debug entry into a Ghidra {@link DataType} (wrapped\nin a simple holder object to also return associated metadata).\n@param diea DWARF {@link DIEAggregate} to convert into Ghidra DataType.\n@param defaultValue value to return if the specified DIEA is null or there is a problem\nwith the DWARF debug data.\n@return a {@link DWARFDataType} wrapper around the new Ghidra {@link DataType}.\n@throws IOException if error\n@throws DWARFExpressionException if error with dwarf expression",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": "DWARF DIEAggregate to convert into Ghidra DataType."
+        },
+        {
+          "name": "defaultValue",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": "value to return if the specified DIEA is null or there is a problem\nwith the DWARF debug data."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": "a DWARFDataType wrapper around the new Ghidra DataType."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error with dwarf expression"
+        }
+      ]
+    },
+    {
+      "name": "shouldReuseAlreadyImportedDT",
+      "comment": "Returns true if the previously imported data type should be reused.\n\nDon\u0027t re-use empty structs (isNotYetDefined) to ensure that newer\ndefinitions of the same struct are given a chance to be resolved() \ninto the DTM.",
+      "javadoc": "Returns true if the previously imported data type should be reused.\n\u003cp\u003e\nDon\u0027t re-use empty structs (isNotYetDefined) to ensure that newer\ndefinitions of the same struct are given a chance to be resolved() \ninto the DTM.\n@param alreadyImportedDT dataType to check\n@return boolean true if its okay to reuse the data type",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "alreadyImportedDT",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "dataType to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean true if its okay to reuse the data type"
+      },
+      "throws": []
+    },
+    {
+      "name": "updateMapping",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "prevDT",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "newDT",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recordTempDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ddt",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeDataTypeForFunctionDefinition",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeDataTypeForBaseType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeNamedBaseType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dni",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFName",
+          "type_short": "DWARFName",
+          "comment": ""
+        },
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isExplictSizedGolangType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "kind",
+          "type_long": "ghidra.app.util.bin.format.golang.rtti.types.GoKind",
+          "type_short": "GoKind",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeDataTypeForConst",
+      "comment": "Simple passthru, returns whatever type this \"const\" modifier applies to.",
+      "javadoc": "Simple passthru, returns whatever type this \"const\" modifier applies to.\n@param diea {@link DIEAggregate}\n@throws IOException if error\n@throws DWARFExpressionException if error with dwarf expression",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": "DIEAggregate"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if error"
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error with dwarf expression"
+        }
+      ]
+    },
+    {
+      "name": "makeDataTypeForEnum",
+      "comment": "Creates a Ghidra Enum datatype.\n\nIf an existing Enum with the same name is found in the DTM, and it doesn\u0027t have\nany conflicting enum values, merge this enum into the existing enum.\n\nThis method takes liberties with the normal\nworkflow to be able to merge values into previous db enum datatypes.",
+      "javadoc": "Creates a Ghidra {@link Enum} datatype.\n\u003cp\u003e\nIf an existing Enum with the same name is found in the DTM, and it doesn\u0027t have\nany conflicting enum values, merge this enum into the existing enum.\n\u003cp\u003e\nThis method takes liberties with the normal{@literal DWARF-\u003eGhidra Impl DataType-\u003eGhidra DB DataType}\nworkflow to be able to merge values into previous db enum datatypes.\n@param diea {@link DIEAggregate}\n@return {@link DWARFDataType} with enum data type",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": "DIEAggregate"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": "DWARFDataType with enum data type"
+      },
+      "throws": []
+    },
+    {
+      "name": "populateStubEnum",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "enumDT",
+          "type_long": "ghidra.program.model.data.Enum",
+          "type_short": "Enum",
+          "comment": ""
+        },
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "defaultSignedness",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mergeEnumValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "destEnum",
+          "type_long": "ghidra.program.model.data.Enum",
+          "type_short": "Enum",
+          "comment": ""
+        },
+        {
+          "name": "srcEnum",
+          "type_long": "ghidra.program.model.data.Enum",
+          "type_short": "Enum",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isCompatEnumValues",
+      "comment": "true if there are no values in destEnum that conflict with srcEnum ",
+      "javadoc": "{@return true if there are no values in destEnum that conflict with srcEnum }\n@param srcEnum {@link Enum}\n@param destEnum {@link Enum}",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "srcEnum",
+          "type_long": "ghidra.program.model.data.Enum",
+          "type_short": "Enum",
+          "comment": "Enum"
+        },
+        {
+          "name": "destEnum",
+          "type_long": "ghidra.program.model.data.Enum",
+          "type_short": "Enum",
+          "comment": "Enum"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeDataTypeForStruct",
+      "comment": "Creates an empty stub structure/union for the DIEA.\n\nUse #finishStruct(DIEAggregate, DWARFDataType) (which calls\n#populateStubStruct(DWARFDataType, DIEAggregate) and\n#populateStubEnum(Enum, DIEAggregate, boolean)) to fill in the fields of the structure.\n\nThis is done in two steps to enable ending recursive loops by publishing the empty\nstruct in the #dieOffsetToDataTypeMap map, where it will be found and returned by\nany recursive calls back into #getDataType(DIEAggregate, DWARFDataType).",
+      "javadoc": "Creates an empty stub structure/union for the DIEA.\n\u003cp\u003e\nUse {@link #finishStruct(DIEAggregate, DWARFDataType)} (which calls\n{@link #populateStubStruct(DWARFDataType, DIEAggregate)} and\n{@link #populateStubEnum(Enum, DIEAggregate, boolean)}) to fill in the fields of the structure.\n\u003cp\u003e\nThis is done in two steps to enable ending recursive loops by publishing the empty\nstruct in the {@link #dieOffsetToDataTypeMap} map, where it will be found and returned by\nany recursive calls back into {@link #getDataType(DIEAggregate, DWARFDataType)}.\n@param diea {@link DIEAggregate}\n@return {@link DWARFDataType} with empty composite that needs to be populated",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": "DIEAggregate"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": "DWARFDataType with empty composite that needs to be populated"
+      },
+      "throws": []
+    },
+    {
+      "name": "isStructTooBigForGhidra",
+      "comment": "Returns true if the DWARF struct is larger than Ghidra allows (ie. bigger than MAX_INT).",
+      "javadoc": "Returns true if the DWARF struct is larger than Ghidra allows (ie. bigger than MAX_INT).\n@param structSize long int size of the DWARF struct\n@return true if bigger than Ghidra can handle",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "structSize",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "long int size of the DWARF struct"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if bigger than Ghidra can handle"
+      },
+      "throws": []
+    },
+    {
+      "name": "finishStruct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "ddt",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "populateStubUnion",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ddt",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": ""
+        },
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "populateStubStruct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ddt",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": ""
+        },
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "removeUneededStructMemberShrinkage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "structure",
+          "type_long": "ghidra.program.model.data.StructureDataType",
+          "type_short": "StructureDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUnpaddedDataTypeLength",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "populateStubStruct_worker",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ddt",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": ""
+        },
+        {
+          "name": "structure",
+          "type_long": "ghidra.program.model.data.StructureDataType",
+          "type_short": "StructureDataType",
+          "comment": ""
+        },
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        },
+        {
+          "name": "childTagType",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFTag",
+          "type_short": "DWARFTag",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isUndefinedOrZeroLenAtOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUndefinedOrdinalAt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "memberDesc",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "prefix",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "errorStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "memberName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "memberOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "bitSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "bitOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fixupDataTypeInconsistencies",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ddt",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+          "type_short": "DWARFDataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeDataTypeForArray",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeDataTypeForPointer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeDataTypeForPtrToMemberType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeDataTypeForTypedef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "makeDataTypeForUnspecifiedType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "diea",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DIEAggregate",
+          "type_short": "DIEAggregate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFDataTypeImporter.DWARFDataType",
+        "type_short": "DWARFDataType",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,609 @@
+{
+  "name": "FillOutStructureHelper",
+  "comment": "Automatically create a Structure data-type based on references found by the decompiler to a\nroot parameter or other variable.\n\nIf the parameter is already a Structure pointer, any new references found can optionally be added\nto the existing Structure data-type.\n#processStructure(HighVariable, Function, boolean, boolean, DecompInterface) is the primary\nentry point to the helper, which computes the new or updated Structure based on an existing\ndecompiled function. Decompilation, if not provided externally, can be performed by calling\n#computeHighVariable(Address, Function, DecompInterface).  A decompiler process,\nif not provided externally, can be started by calling #setUpDecompiler(DecompileOptions).",
+  "javadoc": "Automatically create a Structure data-type based on references found by the decompiler to a\nroot parameter or other variable.\n\nIf the parameter is already a Structure pointer, any new references found can optionally be added\nto the existing Structure data-type.\n{@link #processStructure(HighVariable, Function, boolean, boolean, DecompInterface)} is the primary\nentry point to the helper, which computes the new or updated Structure based on an existing\ndecompiled function. Decompilation, if not provided externally, can be performed by calling\n{@link #computeHighVariable(Address, Function, DecompInterface)}.  A decompiler process,\nif not provided externally, can be started by calling {@link #setUpDecompiler(DecompileOptions)}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEFAULT_BASENAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"astruct\""
+    },
+    {
+      "name": "DEFAULT_CATEGORY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"/auto_structs\""
+    },
+    {
+      "name": "currentProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    },
+    {
+      "name": "maxCallDepth",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "currentCallDepth",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "componentMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.NoisyStructureBuilder",
+      "type_short": "NoisyStructureBuilder",
+      "constant_value": null
+    },
+    {
+      "name": "addressToCallInputMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.HashMap\u003cghidra.program.model.address.Address,ghidra.program.model.address.Address\u003e",
+      "type_short": "HashMap",
+      "constant_value": null
+    },
+    {
+      "name": "storePcodeOps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.app.decompiler.util.FillOutStructureHelper.OffsetPcodeOpPair\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "loadPcodeOps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.app.decompiler.util.FillOutStructureHelper.OffsetPcodeOpPair\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor.",
+      "javadoc": "Constructor.\n@param program the current program\n@param monitor task monitor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the current program"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processStructure",
+      "comment": "Create or update a Structure data-type given a function and a root pointer variable.\nThe function must already be decompiled, but if a decompiler interface is provided, this\nmethod will recursively follow variable references into CALLs, possibly triggering additional\ndecompilation.",
+      "javadoc": "Create or update a Structure data-type given a function and a root pointer variable.\nThe function must already be decompiled, but if a decompiler interface is provided, this\nmethod will recursively follow variable references into CALLs, possibly triggering additional\ndecompilation.\n@param var is the pointer variable\n@param function is the function to process\n@param createNewStructure if true a new Structure with a unique name will always be generated,\nif false and the variable corresponds to a Structure pointer, the existing Structure will be \nupdated instead.\n@param createClassIfNeeded if true and variable corresponds to a \u003cB\u003ethis\u003c/B\u003e pointer without \nan assigned Ghidra Class (i.e., {@code void * this}), the function will be assigned to a \nnew unique Ghidra Class namespace with a new identically named Structure returned.  If false,\na new unique Structure will be created.\n@param decomplib is the (optional) decompiler interface, which can be used to recursively\ndecompile into CALLs.\n@return a filled-in Structure or null if one could not be created",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "var",
+          "type_long": "ghidra.program.model.pcode.HighVariable",
+          "type_short": "HighVariable",
+          "comment": "is the pointer variable"
+        },
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "is the function to process"
+        },
+        {
+          "name": "createNewStructure",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true a new Structure with a unique name will always be generated,\nif false and the variable corresponds to a Structure pointer, the existing Structure will be \nupdated instead."
+        },
+        {
+          "name": "createClassIfNeeded",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true and variable corresponds to a this pointer without \nan assigned Ghidra Class (i.e., ), the function will be assigned to a \nnew unique Ghidra Class namespace with a new identically named Structure returned.  If false,\na new unique Structure will be created."
+        },
+        {
+          "name": "decomplib",
+          "type_long": "ghidra.app.decompiler.DecompInterface",
+          "type_short": "DecompInterface",
+          "comment": "is the (optional) decompiler interface, which can be used to recursively\ndecompile into CALLs."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": "a filled-in Structure or null if one could not be created"
+      },
+      "throws": []
+    },
+    {
+      "name": "expandStructureSizeIfNeeded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getComponentMap",
+      "comment": "Retrieve the component map that was generated when structure was created using decompiler \ninfo. Results are not valid until \n#processStructure(HighVariable, Function, boolean, boolean, DecompInterface) is invoked.",
+      "javadoc": "Retrieve the component map that was generated when structure was created using decompiler \ninfo. Results are not valid until \n{@link #processStructure(HighVariable, Function, boolean, boolean, DecompInterface)} is invoked.\n@return componentMap",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.NoisyStructureBuilder",
+        "type_short": "NoisyStructureBuilder",
+        "comment": "componentMap"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStorePcodeOps",
+      "comment": "Retrieve the offset/pcodeOp pairs that are used to store data into the variable\nused to fill-out structure.\nResults are not valid until \n#processStructure(HighVariable, Function, boolean, boolean, DecompInterface) is invoked.",
+      "javadoc": "Retrieve the offset/pcodeOp pairs that are used to store data into the variable\nused to fill-out structure.\nResults are not valid until \n{@link #processStructure(HighVariable, Function, boolean, boolean, DecompInterface)} is invoked.\n@return the pcodeOps doing the storing to the associated variable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.decompiler.util.FillOutStructureHelper.OffsetPcodeOpPair\u003e",
+        "type_short": "List",
+        "comment": "the pcodeOps doing the storing to the associated variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLoadPcodeOps",
+      "comment": "Retrieve the offset/pcodeOp pairs that are used to load data from the variable\nused to fill-out structure.\nResults are not valid until \n#processStructure(HighVariable, Function, boolean, boolean, DecompInterface) is invoked.",
+      "javadoc": "Retrieve the offset/pcodeOp pairs that are used to load data from the variable\nused to fill-out structure.\nResults are not valid until \n{@link #processStructure(HighVariable, Function, boolean, boolean, DecompInterface)} is invoked.\n@return the pcodeOps doing the loading from the associated variable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.decompiler.util.FillOutStructureHelper.OffsetPcodeOpPair\u003e",
+        "type_short": "List",
+        "comment": "the pcodeOps doing the loading from the associated variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeParamAddress",
+      "comment": "Retrieve the (likely) storage address of a function parameter given\nthe inputs to a CALL p-code op and particular Varnode slot within the inputs.\nWe compute the address from the point of view of the called function (callee)\nwhich may be different from the point of view of the caller, which may be\ndifferent from the address of the Varnode currently holding the parameter.",
+      "javadoc": "Retrieve the (likely) storage address of a function parameter given\nthe inputs to a CALL p-code op and particular Varnode slot within the inputs.\nWe compute the address from the point of view of the called function (callee)\nwhich may be different from the point of view of the caller, which may be\ndifferent from the address of the Varnode currently holding the parameter.\n@param inputs is the array of Varnode inputs to the CALL\n@param slot is the index of the Varnode holding the parameter we want.\n@return the starting address of the parameter or null if the address can\u0027t be identified",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "inputs",
+          "type_long": "ghidra.program.model.pcode.Varnode[]",
+          "type_short": "ghidra.program.model.pcode.Varnode[]",
+          "comment": "is the array of Varnode inputs to the CALL"
+        },
+        {
+          "name": "slot",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the index of the Varnode holding the parameter we want."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the starting address of the parameter or null if the address can\u0027t be identified"
+      },
+      "throws": []
+    },
+    {
+      "name": "pushIntoCalls",
+      "comment": "Recursively visit calls that take the structure pointer as a parameter.\nAdd any new references to the offsetToDataTypeMap.",
+      "javadoc": "Recursively visit calls that take the structure pointer as a parameter.\nAdd any new references to the offsetToDataTypeMap.\n@param decomplib is the active interface for decompiling",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "decomplib",
+          "type_long": "ghidra.app.decompiler.DecompInterface",
+          "type_short": "DecompInterface",
+          "comment": "is the active interface for decompiling"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeHighVariable",
+      "comment": "Decompile a function and return the resulting HighVariable associated with a storage address",
+      "javadoc": "Decompile a function and return the resulting HighVariable associated with a storage address\n@param storageAddress the storage address of the variable\n@param function is the function\n@param decomplib is the active interface to use for decompiling\n@return the corresponding HighVariable or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "storageAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the storage address of the variable"
+        },
+        {
+          "name": "function",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "is the function"
+        },
+        {
+          "name": "decomplib",
+          "type_long": "ghidra.app.decompiler.DecompInterface",
+          "type_short": "DecompInterface",
+          "comment": "is the active interface to use for decompiling"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.HighVariable",
+        "type_short": "HighVariable",
+        "comment": "the corresponding HighVariable or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "setUpDecompiler",
+      "comment": "Set up a decompiler interface and prepare for decompiling on the currentProgram. \nThe interface can be used to pass to computeHighVariable or to processStructure.",
+      "javadoc": "Set up a decompiler interface and prepare for decompiling on the currentProgram. \nThe interface can be used to pass to computeHighVariable or to processStructure.\n@param options are the options to pass to the decompiler\n@return the decompiler interface",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "options",
+          "type_long": "ghidra.app.decompiler.DecompileOptions",
+          "type_short": "DecompileOptions",
+          "comment": "are the options to pass to the decompiler"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.decompiler.DecompInterface",
+        "type_short": "DecompInterface",
+        "comment": "the decompiler interface"
+      },
+      "throws": []
+    },
+    {
+      "name": "populateStructure",
+      "comment": "Populate the given structure with any new discovered components in the\noffsetToDataTypeMap.",
+      "javadoc": "Populate the given structure with any new discovered components in the\noffsetToDataTypeMap.\n@param structDT is the given structure",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "structDT",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": "is the given structure"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createUniqueStructure",
+      "comment": "Create a new structure of a given size and unique generated name within the DEFAULT_CATEGORY.",
+      "javadoc": "Create a new structure of a given size and unique generated name within the DEFAULT_CATEGORY.\n@param size is the desired structure size\n@return the new Structure",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the desired structure size"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": "the new Structure"
+      },
+      "throws": []
+    },
+    {
+      "name": "createUniqueClassNamespaceAndStructure",
+      "comment": "Create new unique Ghidra Class namespace and corresponding structure.",
+      "javadoc": "Create new unique Ghidra Class namespace and corresponding structure.\n@param var {@code \"this\"} pointer variable\n@param size structure size\n@param f Ghidra Class member function\n@return new Ghidra Class structure or null on error",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "var",
+          "type_long": "ghidra.program.model.pcode.HighVariable",
+          "type_short": "HighVariable",
+          "comment": " pointer variable"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "structure size"
+        },
+        {
+          "name": "f",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "Ghidra Class member function"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": "new Ghidra Class structure or null on error"
+      },
+      "throws": []
+    },
+    {
+      "name": "programContainsNamedStructure",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "structName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createUniqueClassName",
+      "comment": "Generate a unique Ghidra Class which does not have an existing structure",
+      "javadoc": "Generate a unique Ghidra Class which does not have an existing structure\n@return new unique Ghidra Class namespace or null on error",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.Namespace",
+        "type_short": "Namespace",
+        "comment": "new unique Ghidra Class namespace or null on error"
+      },
+      "throws": []
+    },
+    {
+      "name": "sanityCheck",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "existingSize",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fillOutStructureDef",
+      "comment": "Look for Varnode references that are equal to the given variable plus a\nconstant offset and store them in the componentMap. The search is performed\nby following data-flow paths starting at the given variable. If the variable flows\ninto a CALL instruction, put it in the addressToCallInputMap if offset is 0.",
+      "javadoc": "Look for Varnode references that are equal to the given variable plus a\nconstant offset and store them in the componentMap. The search is performed\nby following data-flow paths starting at the given variable. If the variable flows\ninto a CALL instruction, put it in the addressToCallInputMap if offset is 0.\n@param var is the given variable",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "var",
+          "type_long": "ghidra.program.model.pcode.HighVariable",
+          "type_short": "HighVariable",
+          "comment": "is the given variable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSigned",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "varnode",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "putOnList",
+      "comment": "Add a Varnode reference to the current work list to facilitate flow tracing.\nTo prevent cycles, a separate of visited Varnodes is maintained",
+      "javadoc": "Add a Varnode reference to the current work list to facilitate flow tracing.\nTo prevent cycles, a separate of visited Varnodes is maintained\n@param output is the Varnode at the current point of flow\n@param offset is the relative offset of the Varnode to the root variable\n@param todoList is the current work list\n@param doneList is the visited list",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "output",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "is the Varnode at the current point of flow"
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the relative offset of the Varnode to the root variable"
+        },
+        {
+          "name": "todoList",
+          "type_long": "java.util.ArrayList\u003cghidra.app.decompiler.util.FillOutStructureHelper.PointerRef\u003e",
+          "type_short": "ArrayList",
+          "comment": "is the current work list"
+        },
+        {
+          "name": "doneList",
+          "type_long": "java.util.HashSet\u003cghidra.program.model.pcode.Varnode\u003e",
+          "type_short": "HashSet",
+          "comment": "is the visited list"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStructureForExtending",
+      "comment": "Check if a variable has a data-type that is suitable for being extended.\nIf so return the structure data-type, otherwise return null.\nModulo typedefs, the data-type of the variable must be exactly a\n\"pointer to a structure\".  Not a \"structure\" itself, or a\n\"pointer to a pointer to ... a structure\".",
+      "javadoc": "Check if a variable has a data-type that is suitable for being extended.\nIf so return the structure data-type, otherwise return null.\nModulo typedefs, the data-type of the variable must be exactly a\n\"pointer to a structure\".  Not a \"structure\" itself, or a\n\"pointer to a pointer to ... a structure\".\n@param dt is the data-type of the variable to test\n@return the extendable structure data-type or null",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "is the data-type of the variable to test"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": "the extendable structure data-type or null"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,3527 @@
+{
+  "name": "ElasticDatabase",
+  "comment": "Implement the BSim database interface on top of an ElasticSearch back-end\nElasticSearch holds records as JSON documents.  Documents\nare stored in a specific \"index\". The primary BSim document index/types are:\n  executable/exe      is executable metadata corresponding to the ExecutableRecord object\n  executable/function is function metadata corresponding to the FunctionDescription object\n  vector/vector       is the main feature vector corresponding to an LSHVector object\n  meta/meta           is a document containing the duplication count for a particular feature vector",
+  "javadoc": "Implement the BSim database interface on top of an ElasticSearch back-end\nElasticSearch holds records as JSON documents.  Documents\nare stored in a specific \"index\". The primary BSim document index/types are:\n  executable/exe      is executable metadata corresponding to the ExecutableRecord object\n  executable/function is function metadata corresponding to the FunctionDescription object\n  vector/vector       is the main feature vector corresponding to an LSHVector object\n  meta/meta           is a document containing the duplication count for a particular feature vector",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.features.bsim.query.FunctionDatabase"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "LAYOUT_VERSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "3"
+    },
+    {
+      "name": "MAX_VECTOR_OVERALL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "9000"
+    },
+    {
+      "name": "MAX_FUNCTION_WINDOW",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "500"
+    },
+    {
+      "name": "MAX_FUNCTIONUPDATE_WINDOW",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "500"
+    },
+    {
+      "name": "MAX_VECTORCOUNT_WINDOW",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "100"
+    },
+    {
+      "name": "MAX_VECTORDELETE_WINDOW",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "100"
+    },
+    {
+      "name": "MAX_FUNCTION_BULK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "200"
+    },
+    {
+      "name": "MAX_VECTOR_BULK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "200"
+    },
+    {
+      "name": "connection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.elastic.ElasticConnection",
+      "type_short": "ElasticConnection",
+      "constant_value": null
+    },
+    {
+      "name": "connectionType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.FunctionDatabase.ConnectionType",
+      "type_short": "ConnectionType",
+      "constant_value": null
+    },
+    {
+      "name": "info",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+      "type_short": "DatabaseInformation",
+      "constant_value": null
+    },
+    {
+      "name": "vectorFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.elastic.Base64VectorFactory",
+      "type_short": "Base64VectorFactory",
+      "constant_value": null
+    },
+    {
+      "name": "serverInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+      "type_short": "BSimServerInfo",
+      "constant_value": null
+    },
+    {
+      "name": "baseURL",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "repository",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "lastError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.FunctionDatabase.BSimError",
+      "type_short": "BSimError",
+      "constant_value": null
+    },
+    {
+      "name": "status",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.FunctionDatabase.Status",
+      "type_short": "Status",
+      "constant_value": null
+    },
+    {
+      "name": "initialized",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "escape",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "appendCategoryTag",
+      "comment": "Append a list of CategoryRecords as (part of) a JSON document to a StringBuilder\nUsed as part of constructing JSON serialization of ExecutableRecords",
+      "javadoc": "Append a list of CategoryRecords as (part of) a JSON document to a StringBuilder\nUsed as part of constructing JSON serialization of ExecutableRecords\n@param catRecords list of category records\n@param buffer for writing",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "catRecords",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.CategoryRecord\u003e",
+          "type_short": "List",
+          "comment": "list of category records"
+        },
+        {
+          "name": "buffer",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": "for writing"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "insertExecutableRecord",
+      "comment": "Write an ExecutableRecord (meta-data about an executable) to the \"executable\" index.",
+      "javadoc": "Write an ExecutableRecord (meta-data about an executable) to the \"executable\" index.\n@param exeRecord is the record to write\n@param exeId is the unique id for the elasticsearch document\n@return true if the document gets created, return false is the document already exists\n@throws ElasticException if there are problems communicating with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the record to write"
+        },
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the unique id for the elasticsearch document"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the document gets created, return false is the document already exists"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if there are problems communicating with the server"
+        }
+      ]
+    },
+    {
+      "name": "updateKey",
+      "comment": "Set the \"document id\" for an ExecutableRecord. This is currently the\nlast 96-bits of the md5 hash of the executable encoded in base64",
+      "javadoc": "Set the \"document id\" for an ExecutableRecord. This is currently the\nlast 96-bits of the md5 hash of the executable encoded in base64\n@param manager is the container for the ExecutableRecord\n@param exeRecord has its key set\n@return the new RowKey",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container for the ExecutableRecord"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "has its key set"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.elastic.RowKeyElastic",
+        "type_short": "RowKeyElastic",
+        "comment": "the new RowKey"
+      },
+      "throws": []
+    },
+    {
+      "name": "generateChildIds",
+      "comment": "Generate a sorted list of the document ids of the children of a function",
+      "javadoc": "Generate a sorted list of the document ids of the children of a function\n@param manager is the container of the function\n@param funcRecord is the description of the function\n@return the list of document ids as Strings",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container of the function"
+        },
+        {
+          "name": "funcRecord",
+          "type_long": "ghidra.features.bsim.query.description.FunctionDescription",
+          "type_short": "FunctionDescription",
+          "comment": "is the description of the function"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "the list of document ids as Strings"
+      },
+      "throws": []
+    },
+    {
+      "name": "insertFunctionRange",
+      "comment": "Insert a range of FunctionDescription documents into the index.\nDocuments are stored in the \"executable\" index",
+      "javadoc": "Insert a range of FunctionDescription documents into the index.\nDocuments are stored in the \"executable\" index\n@param manager is the container of the FunctionDescription objects\n@param exeRecord is the single executable containing the functions\n@param exeKey is the precomputed key of the executable\n@param exeId is the executable key encoded as a document id String\n@param iter is an iterator to the FunctionDescriptions to insert\n@param maxNumber is the (maximum) number of FunctionDescriptions to insert\n@throws ElasticException if there are problems communicating with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container of the FunctionDescription objects"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the single executable containing the functions"
+        },
+        {
+          "name": "exeKey",
+          "type_long": "ghidra.features.bsim.query.elastic.RowKeyElastic",
+          "type_short": "RowKeyElastic",
+          "comment": "is the precomputed key of the executable"
+        },
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the executable key encoded as a document id String"
+        },
+        {
+          "name": "iter",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "Iterator",
+          "comment": "is an iterator to the FunctionDescriptions to insert"
+        },
+        {
+          "name": "maxNumber",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the (maximum) number of FunctionDescriptions to insert"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if there are problems communicating with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryMd5ExeMatch",
+      "comment": "Query for a single executable document based on the md5.  There should be 0 or 1 matching docs.",
+      "javadoc": "Query for a single executable document based on the md5.  There should be 0 or 1 matching docs.\n@param md5 is the md5 string\n@return null or the \"hit\" portion of the response corresponding to the matching document\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the md5 string"
+        }
+      ],
+      "return": {
+        "type_long": "com.google.gson.JsonObject",
+        "type_short": "JsonObject",
+        "comment": "null or the \"hit\" portion of the response corresponding to the matching document"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryFuncNameMatch",
+      "comment": "Query for function documents matching a given executable and a given function name",
+      "javadoc": "Query for function documents matching a given executable and a given function name\n@param exeId is the document id of the executable to match\n@param functionName is the name of the function\n@param maxDocuments is the maximum number of documents to return\n@return a list of JSON function documents\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the document id of the executable to match"
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of the function"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of documents to return"
+        }
+      ],
+      "return": {
+        "type_long": "com.google.gson.JsonArray",
+        "type_short": "JsonArray",
+        "comment": "a list of JSON function documents"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryFuncNameAddress",
+      "comment": "Query for function documents matching a given executable,\na given function name, and a given function address. These 3 things\nshould always identify a function uniquely within the database, so at\nmost 1 document should be returned",
+      "javadoc": "Query for function documents matching a given executable,\na given function name, and a given function address. These 3 things\nshould always identify a function uniquely within the database, so at\nmost 1 document should be returned\n@param exeId is the document id of the executable to match\n@param functionName is the name of the function to match\n@param address is the address of the function to match\n@return the JSON function document or null if none match\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the document id of the executable to match"
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of the function to match"
+        },
+        {
+          "name": "address",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the address of the function to match"
+        }
+      ],
+      "return": {
+        "type_long": "com.google.gson.JsonObject",
+        "type_short": "JsonObject",
+        "comment": "the JSON function document or null if none match"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "findSingleExecutable",
+      "comment": "Query for a single executable given uniquely specifying information (ExeSpecifier).\nThe exe document is retrieved from the database and parsed into an ExecutableRecord object.",
+      "javadoc": "Query for a single executable given uniquely specifying information (ExeSpecifier).\nThe exe document is retrieved from the database and parsed into an ExecutableRecord object.\n@param specifier is the uniquely specifying info about the executable\n@param manager is container for the final ExecutableRecord\n@return the matching ExecutableRecord or null if none is found\n@throws LSHException if there are problems adding the queried record to the container\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "specifier",
+          "type_long": "ghidra.features.bsim.query.protocol.ExeSpecifier",
+          "type_short": "ExeSpecifier",
+          "comment": "is the uniquely specifying info about the executable"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is container for the final ExecutableRecord"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the matching ExecutableRecord or null if none is found"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there are problems adding the queried record to the container"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "findSingleExeWithMap",
+      "comment": "Query for a single executable given uniquely specifying information (ExeSpecifier).\nA cache map is checked first for a previously recovered ExecutableRecord object.\nIf not in the cache, the database is searched. If the executable is found, the ExecutableRecord\nis parsed from the database document, put into the cache, and returned to the user.",
+      "javadoc": "Query for a single executable given uniquely specifying information (ExeSpecifier).\nA cache map is checked first for a previously recovered ExecutableRecord object.\nIf not in the cache, the database is searched. If the executable is found, the ExecutableRecord\nis parsed from the database document, put into the cache, and returned to the user.\n@param specifier is the uniquely specifying info about the executable\n@param manager is container for the final ExecutableRecord\n@param nameMap is the cache of previously recovered records\n@return the matching ExecutableRecord or null if none is found\n@throws LSHException if there are problems adding the queried record to the container\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "specifier",
+          "type_long": "ghidra.features.bsim.query.protocol.ExeSpecifier",
+          "type_short": "ExeSpecifier",
+          "comment": "is the uniquely specifying info about the executable"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is container for the final ExecutableRecord"
+        },
+        {
+          "name": "nameMap",
+          "type_long": "java.util.TreeMap\u003cghidra.features.bsim.query.protocol.ExeSpecifier,ghidra.features.bsim.query.description.ExecutableRecord\u003e",
+          "type_short": "TreeMap",
+          "comment": "is the cache of previously recovered records"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the matching ExecutableRecord or null if none is found"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there are problems adding the queried record to the container"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryExecutables",
+      "comment": "Within the list of all executables sorted by md5 or name, query for executables\nfrom a specific window in this list.",
+      "javadoc": "Within the list of all executables sorted by md5 or name, query for executables\nfrom a specific window in this list.\n@param manager is the container to receive the ExecutableRecords\n@param exeList will have recovered ExecutableRecords appended to the end\n@param maxWindow is (maximum) number of executables in the window\n@param searchAfter is the (md5 or name) of the last executable before the window\n    or null if the first window is desired\n@param md5Order is true if executables are ordered by md5, false if ordered by name\n@param filter is an (optional) filter to apply to the list before constructing the window\n@throws ElasticException if there are errors querying the database\n@throws LSHException for problems creating the result set",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container to receive the ExecutableRecords"
+        },
+        {
+          "name": "exeList",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.ExecutableRecord\u003e",
+          "type_short": "List",
+          "comment": "will have recovered ExecutableRecords appended to the end"
+        },
+        {
+          "name": "maxWindow",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is (maximum) number of executables in the window"
+        },
+        {
+          "name": "searchAfter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the (md5 or name) of the last executable before the window\n    or null if the first window is desired"
+        },
+        {
+          "name": "md5Order",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is true if executables are ordered by md5, false if ordered by name"
+        },
+        {
+          "name": "filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is an (optional) filter to apply to the list before constructing the window"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if there are errors querying the database"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems creating the result set"
+        }
+      ]
+    },
+    {
+      "name": "countExecutables",
+      "comment": "Place the same query for executables as #queryExecutables(DescriptionManager, List, int, String, boolean, String).\nExcept we only return the count of matching records.",
+      "javadoc": "Place the same query for executables as {@link #queryExecutables(DescriptionManager, List, int, String, boolean, String)}.\nExcept we only return the count of matching records.\n@param filter is the option filter options for the count\n@return the number of matching executables matching the filter\n@throws ElasticException is there is a server-side issue with the query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the option filter options for the count"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of matching executables matching the filter"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "is there is a server-side issue with the query"
+        }
+      ]
+    },
+    {
+      "name": "querySingleExecutable",
+      "comment": "Query for a unique executable based on its name and possibly other metadata",
+      "javadoc": "Query for a unique executable based on its name and possibly other metadata\n@param manager is the container to store the result\n@param exeName is the name the executable must match\n@param arch is the architecture the executable must match (may be zero length)\n@param compilerName is the compiler name the executable must match (may be zero length)\n@return the unique resulting ExecutableRecord or null, if none or more than 1 is found\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding new records to the container",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container to store the result"
+        },
+        {
+          "name": "exeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name the executable must match"
+        },
+        {
+          "name": "arch",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the architecture the executable must match (may be zero length)"
+        },
+        {
+          "name": "compilerName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the compiler name the executable must match (may be zero length)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the unique resulting ExecutableRecord or null, if none or more than 1 is found"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding new records to the container"
+        }
+      ]
+    },
+    {
+      "name": "fetchVectorCounts",
+      "comment": "Fill in hitcounts for a list of VectorResults by querying for the meta document that\nmatches the vector id. The meta documents are queried in bulk up to a maximum number.\nTwo iterators pointing to the same list of VectorResults must be supplied. One is\nused to generate the bulk query document. The second is used to fill in the hitcount\nfield from the resulting meta documents. If no exception is thrown, both iterators\nwill be advanced the same number of times.",
+      "javadoc": "Fill in hitcounts for a list of VectorResults by querying for the meta document that\nmatches the vector id. The meta documents are queried in bulk up to a maximum number.\nTwo iterators pointing to the same list of VectorResults must be supplied. One is\nused to generate the bulk query document. The second is used to fill in the hitcount\nfield from the resulting meta documents. If no exception is thrown, both iterators\nwill be advanced the same number of times.\n@param iter1 is the iterator to VectorResults to fill in\n@param iter2 is a copy of the first iterator\n@param maxDocuments is the maximum number of documents to query for\n@return the total number of function matching the vectors queried\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "iter1",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "Iterator",
+          "comment": "is the iterator to VectorResults to fill in"
+        },
+        {
+          "name": "iter2",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "Iterator",
+          "comment": "is a copy of the first iterator"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of documents to query for"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the total number of function matching the vectors queried"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fetchVectors",
+      "comment": "Fetch vectors in bulk from the database, given a list of VectorResults with the vector ids\nThe vector documents are queried, then the resulting LSHVector objects are filled\nin for the VectorResults by parsing the documents. Two iterators pointing to the same list\nof VectorResults are required, one for building the query, one for filling in the LSHVectors.\nIf no exception is thrown, both iterators are advanced the same number of times.",
+      "javadoc": "Fetch vectors in bulk from the database, given a list of VectorResults with the vector ids\nThe vector documents are queried, then the resulting LSHVector objects are filled\nin for the VectorResults by parsing the documents. Two iterators pointing to the same list\nof VectorResults are required, one for building the query, one for filling in the LSHVectors.\nIf no exception is thrown, both iterators are advanced the same number of times.\n@param iter1 is the iterator to VectorResults to fill in\n@param iter2 is a copy of the first iterator\n@param maxDocuments is the maximum number of documents to query for\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "iter1",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "Iterator",
+          "comment": "is the iterator to VectorResults to fill in"
+        },
+        {
+          "name": "iter2",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "Iterator",
+          "comment": "is a copy of the first iterator"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of documents to query for"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryAssociatedSignatures",
+      "comment": "Given a list of FunctionDescriptions, fill in the matching SignatureRecords",
+      "javadoc": "Given a list of FunctionDescriptions, fill in the matching SignatureRecords\n@param listFunctions is the list of functions\n@param manager is the FunctionDescription container\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "listFunctions",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "List",
+          "comment": "is the list of functions"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the FunctionDescription container"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryVectorIdMatch",
+      "comment": "Query for function documents that match a given vector id and\npasses additional filters. The filter must already be encoded as a JSON fragment.",
+      "javadoc": "Query for function documents that match a given vector id and\npasses additional filters. The filter must already be encoded as a JSON fragment.\n@param vectorId is the vector id to match\n@param filter is the JSON fragment describing the filter\n@param maxDocuments is the maximum number of documents to return\n@return list of matching functions as JSON documents\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "vectorId",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the vector id to match"
+        },
+        {
+          "name": "filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the JSON fragment describing the filter"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of documents to return"
+        }
+      ],
+      "return": {
+        "type_long": "com.google.gson.JsonArray",
+        "type_short": "JsonArray",
+        "comment": "list of matching functions as JSON documents"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryNearestVector",
+      "comment": "Query the database for all vectors that are \"near\" a given vector in terms\nof similarity and significance. The routine returns a list of VectorResult\nobjects with the id, LSHVector, and hitcount filled in.",
+      "javadoc": "Query the database for all vectors that are \"near\" a given vector in terms\nof similarity and significance. The routine returns a list of VectorResult\nobjects with the id, LSHVector, and hitcount filled in.\n@param listResult is the discovered list of VectorResults\n@param vector is the vector being queried\n@param similarityThreshold is the similarity threshold results must exceed\n@param significanceThreshold is the significance threshold results must exceed\n@param maxVectors is the maximum number of (distinct) vectors to return\n@return the total number of functions matching one of the returned vectors\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "listResult",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "List",
+          "comment": "is the discovered list of VectorResults"
+        },
+        {
+          "name": "vector",
+          "type_long": "generic.lsh.vector.LSHVector",
+          "type_short": "LSHVector",
+          "comment": "is the vector being queried"
+        },
+        {
+          "name": "similarityThreshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the similarity threshold results must exceed"
+        },
+        {
+          "name": "significanceThreshold",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "is the significance threshold results must exceed"
+        },
+        {
+          "name": "maxVectors",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of (distinct) vectors to return"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the total number of functions matching one of the returned vectors"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "getTotalCount",
+      "comment": "Returns the total number of hits in the given list of VectorResults",
+      "javadoc": "Returns the total number of hits in the given list of VectorResults\n@param listResult is the list of VectorResults\n@return the total count",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "listResult",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e",
+          "type_short": "List",
+          "comment": "is the list of VectorResults"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the total count"
+      },
+      "throws": []
+    },
+    {
+      "name": "queryNearest",
+      "comment": "Query the database for functions that are similar to the given feature vector",
+      "javadoc": "Query the database for functions that are similar to the given feature vector\n@param similarityResult receives the list of results and their similarity to the base vector\n@param manager is the DescriptionManager container for the results\n@param vector is the feature vector to match\n@param query contains various thresholds for the query\n@param filter specifies additional conditions functions (and exes) must meet after meeting sim/signif threshold\n@param vecToResultsMap is a cache of VectorResult lists from previous queries\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding new records to the container",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "similarityResult",
+          "type_long": "ghidra.features.bsim.query.protocol.SimilarityResult",
+          "type_short": "SimilarityResult",
+          "comment": "receives the list of results and their similarity to the base vector"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the DescriptionManager container for the results"
+        },
+        {
+          "name": "vector",
+          "type_long": "generic.lsh.vector.LSHVector",
+          "type_short": "LSHVector",
+          "comment": "is the feature vector to match"
+        },
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryNearest",
+          "type_short": "QueryNearest",
+          "comment": "contains various thresholds for the query"
+        },
+        {
+          "name": "filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "specifies additional conditions functions (and exes) must meet after meeting sim/signif threshold"
+        },
+        {
+          "name": "vecToResultsMap",
+          "type_long": "java.util.HashMap\u003cgeneric.lsh.vector.LSHVector,java.util.List\u003cghidra.features.bsim.query.description.VectorResult\u003e\u003e",
+          "type_short": "HashMap",
+          "comment": "is a cache of VectorResult lists from previous queries"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding new records to the container"
+        }
+      ]
+    },
+    {
+      "name": "queryFunctions",
+      "comment": "Perform a full QueryNearest request, with additional filters, placing SimilarityResults\nin the ResponseNearest object. An iterator to FunctionDescriptions determines what\nsubset of functions are actually being queried.",
+      "javadoc": "Perform a full QueryNearest request, with additional filters, placing SimilarityResults\nin the ResponseNearest object. An iterator to FunctionDescriptions determines what\nsubset of functions are actually being queried.\n@param query is overarching QueryNearest object\n@param filter is the (optional) additional filters results must pass\n@param response is the ResponseNearest accumulating results\n@param manager is an internal placeholder container primarily for caching ExecutableRecords\n@param iter points to the subset of functions to query\n@return the total number of unique result sets produced by the query\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding new records to the response",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryNearest",
+          "type_short": "QueryNearest",
+          "comment": "is overarching QueryNearest object"
+        },
+        {
+          "name": "filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the (optional) additional filters results must pass"
+        },
+        {
+          "name": "response",
+          "type_long": "ghidra.features.bsim.query.protocol.ResponseNearest",
+          "type_short": "ResponseNearest",
+          "comment": "is the ResponseNearest accumulating results"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is an internal placeholder container primarily for caching ExecutableRecords"
+        },
+        {
+          "name": "iter",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "Iterator",
+          "comment": "points to the subset of functions to query"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the total number of unique result sets produced by the query"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding new records to the response"
+        }
+      ]
+    },
+    {
+      "name": "queryByName",
+      "comment": "Query for function names within a previously queried executable",
+      "javadoc": "Query for function names within a previously queried executable\n@param listFunctions - list of functions to be filled in by the query (may be null)\n@param manager - container for record\n@param exeRecord - previously queried ExecutableRecord\n@param functionName - name to query for, if empty string, all functions in executable are returned\n@param fillInSignatures - true if SignatureRecords should be filled in for resulting FunctionDescriptions\n@param maxFunctions - maximum results to return\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "listFunctions",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "List",
+          "comment": "- list of functions to be filled in by the query (may be null)"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "- container for record"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "- previously queried ExecutableRecord"
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "- name to query for, if empty string, all functions in executable are returned"
+        },
+        {
+          "name": "fillInSignatures",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "- true if SignatureRecords should be filled in for resulting FunctionDescriptions"
+        },
+        {
+          "name": "maxFunctions",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "- maximum results to return"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryByNameAddress",
+      "comment": "Given an ExecutableRecord, function name, and address, query for\nthe matching FunctionDescription.",
+      "javadoc": "Given an ExecutableRecord, function name, and address, query for\nthe matching FunctionDescription.\n@param manager is the container for the FunctionDescription\n@param exeRecord is the given executable\n@param functionName is the function name\n@param address is the function address\n@param fillInSignatures is true if the SignatureRecord should be filled in\n@return the recovered FunctionDescription or null if not found\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container for the FunctionDescription"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the given executable"
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the function name"
+        },
+        {
+          "name": "address",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the function address"
+        },
+        {
+          "name": "fillInSignatures",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "is true if the SignatureRecord should be filled in"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.FunctionDescription",
+        "type_short": "FunctionDescription",
+        "comment": "the recovered FunctionDescription or null if not found"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryExecutableRecordById",
+      "comment": "Retrieve a sequence of ExecutableRecords by id. The ids are queried in bulk,\nup to a given maximum number of documents to fetch. Two iterators pointing to\nthe same list of RowKeys must be provided.  One is used while building the query\ndocument. The other is used to assign the matching RowKey to the new ExecutableRecords",
+      "javadoc": "Retrieve a sequence of ExecutableRecords by id. The ids are queried in bulk,\nup to a given maximum number of documents to fetch. Two iterators pointing to\nthe same list of RowKeys must be provided.  One is used while building the query\ndocument. The other is used to assign the matching RowKey to the new ExecutableRecords\n@param manager is the container to store new ExecutableRecord results\n@param iter1 is an iterator over ids\n@param iter2 is a copy of the iterator over ids\n@param maxDocuments is the maximum number of ids to fetch in this request\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding new records to the container",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container to store new ExecutableRecord results"
+        },
+        {
+          "name": "iter1",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.elastic.RowKeyElastic\u003e",
+          "type_short": "Iterator",
+          "comment": "is an iterator over ids"
+        },
+        {
+          "name": "iter2",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.elastic.RowKeyElastic\u003e",
+          "type_short": "Iterator",
+          "comment": "is a copy of the iterator over ids"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of ids to fetch in this request"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding new records to the container"
+        }
+      ]
+    },
+    {
+      "name": "queryFunctionsOfExeId",
+      "comment": "Query for function documents based on their parent executable id.\nA \"page\" of results is selected by selecting a -start- document and a maximum number to return",
+      "javadoc": "Query for function documents based on their parent executable id.\nA \"page\" of results is selected by selecting a -start- document and a maximum number to return\n@param exeId is the executable id\n@param maxDocuments is the maximum number of functions to return\n@param start is the number functions to skip\n@return the JSON response object\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the executable id"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the maximum number of functions to return"
+        },
+        {
+          "name": "start",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the number functions to skip"
+        }
+      ],
+      "return": {
+        "type_long": "com.google.gson.JsonObject",
+        "type_short": "JsonObject",
+        "comment": "the JSON response object"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "queryAllFunc",
+      "comment": "Query for all functions (up to a maximum) of the given executable.\nPopulate a list with the resulting FunctionDescription objects\nDoes NOT populate SignatureRecord or CallGraph parts of the FunctionDescription",
+      "javadoc": "Query for all functions (up to a maximum) of the given executable.\nPopulate a list with the resulting FunctionDescription objects\nDoes NOT populate SignatureRecord or CallGraph parts of the FunctionDescription\n@param listFunctions has all queried functions added to it\n@param exeRecord is the executable containing the functions\n@param exeId is a precomputed document id of the executable\n@param manager is the container for the new records\n@param maxDocuments is the maximum number of records to read\n@return the number of function records read\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "listFunctions",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "List",
+          "comment": "has all queried functions added to it"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the executable containing the functions"
+        },
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is a precomputed document id of the executable"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container for the new records"
+        },
+        {
+          "name": "maxDocuments",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of records to read"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of function records read"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "updateFunctions",
+      "comment": "Issue a bulk update request to the database, given a list of update records\nfor functions from a single executable.\nThe routine needs an iterator to the FunctionDescription.Updates and only processes up to\na given maximum number in the one bulk request.",
+      "javadoc": "Issue a bulk update request to the database, given a list of update records\nfor functions from a single executable.\nThe routine needs an iterator to the FunctionDescription.Updates and only processes up to\na given maximum number in the one bulk request.\n@param iter is the iterator to the update records\n@param exeId is the document id of the executable containing the functions\n@param maxFunctions is the maximum number of updates to put in the one request\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "iter",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.description.FunctionDescription.Update\u003e",
+          "type_short": "Iterator",
+          "comment": "is the iterator to the update records"
+        },
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the document id of the executable containing the functions"
+        },
+        {
+          "name": "maxFunctions",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of updates to put in the one request"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "updateExecutable",
+      "comment": "Issue an update request for single executable, given its document id and an update record",
+      "javadoc": "Issue an update request for single executable, given its document id and an update record\n@param updateRecord is the executable specific update record\n@param exeId is the document id of the executable\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "updateRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord.Update",
+          "type_short": "Update",
+          "comment": "is the executable specific update record"
+        },
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the document id of the executable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "updateExecutable",
+      "comment": "Update metadata for the executable -erec- and all its functions (in manager)",
+      "javadoc": "Update metadata for the executable -erec- and all its functions (in manager)\n@param manager is the collection of functions to update\n@param exeRecord is the root executable\n@param badFunctions collects references to functions with update info that could not be identified\n@return -1 if the executable could not be found, otherwise return 2*# of\n        update functions + 1 if the executable metadata is also updated\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems grouping records",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the collection of functions to update"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the root executable"
+        },
+        {
+          "name": "badFunctions",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "List",
+          "comment": "collects references to functions with update info that could not be identified"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "-1 if the executable could not be found, otherwise return 2*# of\n        update functions + 1 if the executable metadata is also updated"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems grouping records"
+        }
+      ]
+    },
+    {
+      "name": "makeCategoryList",
+      "comment": "Create a list of CategoryRecord objects from an \"exe\" JSON document,\nby extracting all the \"execategory\" properties from the document",
+      "javadoc": "Create a list of CategoryRecord objects from an \"exe\" JSON document,\nby extracting all the \"execategory\" properties from the document\n@param source is the exe document\n@return the list of CategoryRecords",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "source",
+          "type_long": "com.google.gson.JsonObject",
+          "type_short": "JsonObject",
+          "comment": "is the exe document"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.features.bsim.query.description.CategoryRecord\u003e",
+        "type_short": "List",
+        "comment": "the list of CategoryRecords"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeExecutableRecordTemp",
+      "comment": "Create an ExecutableRecord from a JSON \"hit\" document returned when querying the executable/exe index\nThe record will not be attached to any container (DescriptionManager), although it\ncan be transferred into a container later.",
+      "javadoc": "Create an ExecutableRecord from a JSON \"hit\" document returned when querying the executable/exe index\nThe record will not be attached to any container (DescriptionManager), although it\ncan be transferred into a container later.\n@param hit is the \"hit\" document, which should have an \"_id\" and \"_source\" property.\n@return the new ExecutableRecord parsed from the document",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "hit",
+          "type_long": "com.google.gson.JsonObject",
+          "type_short": "JsonObject",
+          "comment": "is the \"hit\" document, which should have an \"_id\" and \"_source\" property."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the new ExecutableRecord parsed from the document"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeExecutableRecord",
+      "comment": "Create an ExecutableRecord from a JSON \"hit\" document returned when querying the executable/exe index",
+      "javadoc": "Create an ExecutableRecord from a JSON \"hit\" document returned when querying the executable/exe index\n@param manager is the container that will own the new record\n@param hit is the \"hit\" document, which should have an \"_id\" and \"_source\" property.\n@return the new ExecutableRecord parsed from the document\n@throws LSHException if the container already contains executable with different metadata",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container that will own the new record"
+        },
+        {
+          "name": "hit",
+          "type_long": "com.google.gson.JsonObject",
+          "type_short": "JsonObject",
+          "comment": "is the \"hit\" document, which should have an \"_id\" and \"_source\" property."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+        "type_short": "ExecutableRecord",
+        "comment": "the new ExecutableRecord parsed from the document"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the container already contains executable with different metadata"
+        }
+      ]
+    },
+    {
+      "name": "convertDescriptionRow",
+      "comment": "Build a FunctionDescription object in -manager- container from a -hit- document\nreturned from a query into the executable/function index.",
+      "javadoc": "Build a FunctionDescription object in -manager- container from a -hit- document\nreturned from a query into the executable/function index.\n@param hit the hit document\n@param exeRecord is the executable containing this function\n@param manager is the DescriptionManager container\n@param sigRecord is the (optional) SignatureRecord to attach to the new function\n@return the new FunctionDescription",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "hit",
+          "type_long": "com.google.gson.JsonObject",
+          "type_short": "JsonObject",
+          "comment": "the hit document"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the executable containing this function"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the DescriptionManager container"
+        },
+        {
+          "name": "sigRecord",
+          "type_long": "ghidra.features.bsim.query.description.SignatureRecord",
+          "type_short": "SignatureRecord",
+          "comment": "is the (optional) SignatureRecord to attach to the new function"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.FunctionDescription",
+        "type_short": "FunctionDescription",
+        "comment": "the new FunctionDescription"
+      },
+      "throws": []
+    },
+    {
+      "name": "convertDescriptionRows",
+      "comment": "Convert function documents, presented as an array of JSON objects, that all\nshare a single feature vector returned by a nearest neighbor query, into\nFunctionDescriptions and a full SimilarityResult.\nEach function document will be parsed into a FunctionDescription,\nand a SimilarityNote will be created describing its similarity to\nthe query vector based on the raw VectorResult data.",
+      "javadoc": "Convert function documents, presented as an array of JSON objects, that all\nshare a single feature vector returned by a nearest neighbor query, into\nFunctionDescriptions and a full SimilarityResult.\nEach function document will be parsed into a FunctionDescription,\nand a SimilarityNote will be created describing its similarity to\nthe query vector based on the raw VectorResult data.\n@param similarityResult is the container for the SimilarityNotes\n@param descRows is the array of JSON function documents\n@param vectorResult is the raw vector query result\n@param manager is the container for new FunctionDescriptions\n@param sigRecord is the shared feature vector\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding new records to the container",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "similarityResult",
+          "type_long": "ghidra.features.bsim.query.protocol.SimilarityResult",
+          "type_short": "SimilarityResult",
+          "comment": "is the container for the SimilarityNotes"
+        },
+        {
+          "name": "descRows",
+          "type_long": "com.google.gson.JsonArray",
+          "type_short": "JsonArray",
+          "comment": "is the array of JSON function documents"
+        },
+        {
+          "name": "vectorResult",
+          "type_long": "ghidra.features.bsim.query.description.VectorResult",
+          "type_short": "VectorResult",
+          "comment": "is the raw vector query result"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container for new FunctionDescriptions"
+        },
+        {
+          "name": "sigRecord",
+          "type_long": "ghidra.features.bsim.query.description.SignatureRecord",
+          "type_short": "SignatureRecord",
+          "comment": "is the shared feature vector"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding new records to the container"
+        }
+      ]
+    },
+    {
+      "name": "insertLibrary",
+      "comment": "Insert a library executable and all the functions it contains into the database.\nThe executable must be a library. The routine will complete successfully even if\nthe executable or some of its functions have been inserted before.",
+      "javadoc": "Insert a library executable and all the functions it contains into the database.\nThe executable must be a library. The routine will complete successfully even if\nthe executable or some of its functions have been inserted before.\n@param manager is container of the executable\n@param exeRecord is the ExecutableRecord describing the library\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is container of the executable"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the ExecutableRecord describing the library"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "insertExe",
+      "comment": "Insert an executable and all of the functions it contains into the database.\nThe executable must not be a library.  If the executable has been inserted before,\na non-fatal exception is thrown if the previous executable and this new one have\nexactly matching meta-data.  A fatal exception is thrown if meta-data has changed.\nAll functions (FunctionDescriptions) associated with the executable are inserted,\nincluding their feature vectors.",
+      "javadoc": "Insert an executable and all of the functions it contains into the database.\nThe executable must not be a library.  If the executable has been inserted before,\na non-fatal exception is thrown if the previous executable and this new one have\nexactly matching meta-data.  A fatal exception is thrown if meta-data has changed.\nAll functions (FunctionDescriptions) associated with the executable are inserted,\nincluding their feature vectors.\n@param manager is the container of the executable\n@param exeRecord is the executable to insert\n@return false only if the insert was unsuccessful but a previous executable could not be recovered\n@throws ElasticException for communication problems with the server\n@throws LSHException if update differences cannot reconciled\n@throws DatabaseNonFatalException for non-fatal updates that can\u0027t be executed",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container of the executable"
+        },
+        {
+          "name": "exeRecord",
+          "type_long": "ghidra.features.bsim.query.description.ExecutableRecord",
+          "type_short": "ExecutableRecord",
+          "comment": "is the executable to insert"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "false only if the insert was unsuccessful but a previous executable could not be recovered"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if update differences cannot reconciled"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.FunctionDatabase.DatabaseNonFatalException",
+          "type_short": "DatabaseNonFatalException",
+          "comment": "for non-fatal updates that can\u0027t be executed"
+        }
+      ]
+    },
+    {
+      "name": "createConfigurationIndex",
+      "comment": "Create configuration index, containing the keyvalue pairs\nand the sequence counter for ExecutableRecord/FunctionDescription document ids",
+      "javadoc": "Create configuration index, containing the keyvalue pairs\nand the sequence counter for ExecutableRecord/FunctionDescription document ids\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "allocateFunctionIndexSpace",
+      "comment": "Allocate a specific number of ids for function documents.  The document id for a function\nis an integer unique across the entire database. Allocation of this id is implemented as an integer\ncounter stored in a single document. Updating this document for an allocation must take into account\ndistributed nodes simultaneously requesting ids.",
+      "javadoc": "Allocate a specific number of ids for function documents.  The document id for a function\nis an integer unique across the entire database. Allocation of this id is implemented as an integer\ncounter stored in a single document. Updating this document for an allocation must take into account\ndistributed nodes simultaneously requesting ids.\n@param amount is the number of ids to allocate\n@return the first integer in the newly allocated set of ids\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "amount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the number of ids to allocate"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the first integer in the newly allocated set of ids"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "insertVectorRange",
+      "comment": "Insert a set of vector documents.  Update/create the corresponding meta documents that\ncount the number of times unique vectors are multiply inserted. Take into account simultaneous\nupdates from distributed nodes. The vectors are presented as an iterator to IdHistogram, with\nthe vectors already locally deduped and counted.  This routine submits one bulk insertion/update\nrequest, including unique vectors only up to a specified maximum. The iterator is advanced for\neach unique vector included with the one request.",
+      "javadoc": "Insert a set of vector documents.  Update/create the corresponding meta documents that\ncount the number of times unique vectors are multiply inserted. Take into account simultaneous\nupdates from distributed nodes. The vectors are presented as an iterator to IdHistogram, with\nthe vectors already locally deduped and counted.  This routine submits one bulk insertion/update\nrequest, including unique vectors only up to a specified maximum. The iterator is advanced for\neach unique vector included with the one request.\n@param iter is the iterator to unique vectors and counts (IdHistogram)\n@param maxVectors is the maximum number of unique vectors to include in this one request\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "iter",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.client.IdHistogram\u003e",
+          "type_short": "Iterator",
+          "comment": "is the iterator to unique vectors and counts (IdHistogram)"
+        },
+        {
+          "name": "maxVectors",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of unique vectors to include in this one request"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "decrementVectorCounters",
+      "comment": "Decrement the \"meta\" document counter by the histogram count for a set of vectors.  If any counter reaches zero,\ndelete the meta document and add the vector record to the list of vectors scheduled for full deletion.",
+      "javadoc": "Decrement the \"meta\" document counter by the histogram count for a set of vectors.  If any counter reaches zero,\ndelete the meta document and add the vector record to the list of vectors scheduled for full deletion.\n@param deleteList accumulates records of counters that have reached zero\n@param iter1 is an iterator over records indicating the vector id and the count to decrement by\n@param iter2 is a copy of the first iterator\n@param maxVectors is the maximum number of counter updates to issue in this window\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "deleteList",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.client.IdHistogram\u003e",
+          "type_short": "List",
+          "comment": "accumulates records of counters that have reached zero"
+        },
+        {
+          "name": "iter1",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.client.IdHistogram\u003e",
+          "type_short": "Iterator",
+          "comment": "is an iterator over records indicating the vector id and the count to decrement by"
+        },
+        {
+          "name": "iter2",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.client.IdHistogram\u003e",
+          "type_short": "Iterator",
+          "comment": "is a copy of the first iterator"
+        },
+        {
+          "name": "maxVectors",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number of counter updates to issue in this window"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "deleteRawVectors",
+      "comment": "Delete vector documents in bulk. This assumes multiplicity counts in the \"meta\" documents\nhave already been checked, and these vectors are scheduled for full document deletion.\nVectors are presented as an iterator to IdHistograms. One bulk deletion request is\nsubmitted containing vectors up to a given maximum number. The iterator is advanced by\nthe number submitted",
+      "javadoc": "Delete vector documents in bulk. This assumes multiplicity counts in the \"meta\" documents\nhave already been checked, and these vectors are scheduled for full document deletion.\nVectors are presented as an iterator to IdHistograms. One bulk deletion request is\nsubmitted containing vectors up to a given maximum number. The iterator is advanced by\nthe number submitted\n@param iter is an iterator over records containing the id\u0027s to delete\n@param maxVectors is the maximum number to delete for this window\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "iter",
+          "type_long": "java.util.Iterator\u003cghidra.features.bsim.query.client.IdHistogram\u003e",
+          "type_short": "Iterator",
+          "comment": "is an iterator over records containing the id\u0027s to delete"
+        },
+        {
+          "name": "maxVectors",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum number to delete for this window"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "deleteExeDocuments",
+      "comment": "Delete function documents and exe document associated with an executable id",
+      "javadoc": "Delete function documents and exe document associated with an executable id\n@param exeId is the executable\u0027s document id\n@return the number of function documents deleted\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "exeId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the executable\u0027s document id"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of function documents deleted"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "appendWeightSettings",
+      "comment": "Append configuration WeightFactory weights to a JSON document in progress",
+      "javadoc": "Append configuration WeightFactory weights to a JSON document in progress\n@param builder accumulates the encoded weights\n@param config is the Configuration",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "builder",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": "accumulates the encoded weights"
+        },
+        {
+          "name": "config",
+          "type_long": "ghidra.features.bsim.query.client.Configuration",
+          "type_short": "Configuration",
+          "comment": "is the Configuration"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "appendLookupSettings",
+      "comment": "Append configuration IDFLookup hashes to a JSON document in progress",
+      "javadoc": "Append configuration IDFLookup hashes to a JSON document in progress\n@param builder accumulates the encoded hashes\n@param config is the Configuration",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "builder",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": "accumulates the encoded hashes"
+        },
+        {
+          "name": "config",
+          "type_long": "ghidra.features.bsim.query.client.Configuration",
+          "type_short": "Configuration",
+          "comment": "is the Configuration"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "adjustReplicaRefresh",
+      "comment": "Adjust the number of replicas and the refresh rate for the database.\nDifferent settings may make sense depending on whether the database is\ndoing a large ingest or is currently only responding to queries",
+      "javadoc": "Adjust the number of replicas and the refresh rate for the database.\nDifferent settings may make sense depending on whether the database is\ndoing a large ingest or is currently only responding to queries\n@param index is the specific database index to adjust\n@param numReplicas is the number of replicas (data replication) requested\n@param refreshRateInSecs is the refresh rate requested\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the specific database index to adjust"
+        },
+        {
+          "name": "numReplicas",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the number of replicas (data replication) requested"
+        },
+        {
+          "name": "refreshRateInSecs",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the refresh rate requested"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "createVectorIndex",
+      "comment": "This routine establishes the schema for the \"vector\" and \"meta\" document types\nfor a new database. It also sets up weights and hashes for the vector tokenizer (lsh_tokenizer).",
+      "javadoc": "This routine establishes the schema for the \"vector\" and \"meta\" document types\nfor a new database. It also sets up weights and hashes for the vector tokenizer (lsh_tokenizer).\n@param config contains database configuration info\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.features.bsim.query.client.Configuration",
+          "type_short": "Configuration",
+          "comment": "contains database configuration info"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "createExecutableIndex",
+      "comment": "This routine establishes the schema for \"exe\" and \"function\" document types in a new database.",
+      "javadoc": "This routine establishes the schema for \"exe\" and \"function\" document types in a new database.\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the database connection given a URL.  The URL protocol must be http, and the URL\npath must contain exactly one element naming the particular repository on the server.",
+      "javadoc": "Construct the database connection given a URL.  The URL protocol must be http, and the URL\npath must contain exactly one element naming the particular repository on the server.\n@param baseURL is the http URL\n@throws MalformedURLException if the URL is malformed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "baseURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "is the http URL"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": "if the URL is malformed"
+        }
+      ]
+    },
+    {
+      "name": "isInitialized",
+      "comment": "",
+      "javadoc": "@return true if a connection has been successfully initialized",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a connection has been successfully initialized"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBSimServerInfos",
+      "comment": "Enumerate all Elasticsearch repositories (BSim \"named indexes\") hosted on the server\nidentified by the given URL which appear to be BSim databases.  A repository is considered a\nBSim database if it has both the  and\n indexes.  The connection details (host, port, and any user\ninformation) are taken from the URL; any path (repository name) element is ignored.",
+      "javadoc": "Enumerate all Elasticsearch repositories (BSim \"named indexes\") hosted on the server\nidentified by the given URL which appear to be BSim databases.  A repository is considered a\nBSim database if it has both the {@code \u003crepository\u003e_vector} and\n{@code \u003crepository\u003e_executable} indexes.  The connection details (host, port, and any user\ninformation) are taken from the URL; any path (repository name) element is ignored.\n@param uri host URL identifying the Elasticsearch server to query\n@param connectingUserName default user name to use when the URL does not specify one\n(may be {@code null})\n@return a list of BSim databases found on the server, as {@link BSimServerInfo} objects\n@throws ElasticException if there is a problem communicating with the server",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "uri",
+          "type_long": "java.net.URI",
+          "type_short": "URI",
+          "comment": "host URL identifying the Elasticsearch server to query"
+        },
+        {
+          "name": "connectingUserName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "default user name to use when the URL does not specify one\n(may be )"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.features.bsim.query.BSimServerInfo\u003e",
+        "type_short": "List",
+        "comment": "a list of BSim databases found on the server, as BSimServerInfo objects"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if there is a problem communicating with the server"
+        }
+      ]
+    },
+    {
+      "name": "getBSimRepositoryNames",
+      "comment": "Enumerate the names of all Elasticsearch repositories (BSim \"named indexes\") hosted on the\ngiven server which appear to be BSim databases.  A repository is considered a BSim database\nif it has both the  and  indexes.\nNo specific repository is contacted; only the server-wide index listing is examined.",
+      "javadoc": "Enumerate the names of all Elasticsearch repositories (BSim \"named indexes\") hosted on the\ngiven server which appear to be BSim databases.  A repository is considered a BSim database\nif it has both the {@code \u003crepository\u003e_vector} and {@code \u003crepository\u003e_executable} indexes.\nNo specific repository is contacted; only the server-wide index listing is examined.\n@param baseURL the base server URL (e.g. {@code https://hostname:9200}) without any repository\npath element\n@return a sorted list of BSim repository (named index) names found on the server\n@throws ElasticException if there is a problem communicating with the server",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "baseURL",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the base server URL (e.g. ) without any repository\npath element"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": "a sorted list of BSim repository (named index) names found on the server"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if there is a problem communicating with the server"
+        }
+      ]
+    },
+    {
+      "name": "readKeyValues",
+      "comment": "Read database configuration (\"keyvalue\" documents) into a key/value pair map.",
+      "javadoc": "Read database configuration (\"keyvalue\" documents) into a key/value pair map.\n@return the populated map\n@throws ElasticException for communication problems with the server\n@throws NoDatabaseException if the database (as opposed to the server) does not exist",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "the populated map"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.client.NoDatabaseException",
+          "type_short": "NoDatabaseException",
+          "comment": "if the database (as opposed to the server) does not exist"
+        }
+      ]
+    },
+    {
+      "name": "getCriticalValue",
+      "comment": "Given a critical key in the database configuration, return its corresponding value",
+      "javadoc": "Given a critical key in the database configuration, return its corresponding value\n@param key is the configuration key\n@param keyValue is the key/value map\n@return the corresponding value\n@throws ElasticException if the key is missing",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the configuration key"
+        },
+        {
+          "name": "keyValue",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": "is the key/value map"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the corresponding value"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if the key is missing"
+        }
+      ]
+    },
+    {
+      "name": "writeBasicInfo",
+      "comment": "Write DatabaseInformation to database in one bulk request. If -k- and -L- are greater than zero, they are written as well",
+      "javadoc": "Write DatabaseInformation to database in one bulk request. If -k- and -L- are greater than zero, they are written as well\n@param k (optional) is the database k parameter\n@param L (optional) is the database L parameter\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "k",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "(optional) is the database k parameter"
+        },
+        {
+          "name": "L",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "(optional) is the database L parameter"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "readExecutableCategories",
+      "comment": "Extract category information for this database into the DatabaseInformation object\nfrom the key/value map. Category information is stored as keys: execatcount, execat1, execat2, ...",
+      "javadoc": "Extract category information for this database into the DatabaseInformation object\nfrom the key/value map. Category information is stored as keys: execatcount, execat1, execat2, ...\n@param infoResult is the information object to populate\n@param keyValue is the map of key/value pairs\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "infoResult",
+          "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+          "type_short": "DatabaseInformation",
+          "comment": "is the information object to populate"
+        },
+        {
+          "name": "keyValue",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": "is the map of key/value pairs"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "readFunctionTags",
+      "comment": "Extract function tag information for this database into the DatabaseInformation object\nfrom the key/value map. Tag information is stored as keys: functiontagcount, functiontag1, functiontag2, ...",
+      "javadoc": "Extract function tag information for this database into the DatabaseInformation object\nfrom the key/value map. Tag information is stored as keys: functiontagcount, functiontag1, functiontag2, ...\n@param infoResult is the information object that will hold results\n@param keyValue is the keyword-\u003evalue map for the database\n@throws ElasticException if a critical function tag key is missing",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "infoResult",
+          "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+          "type_short": "DatabaseInformation",
+          "comment": "is the information object that will hold results"
+        },
+        {
+          "name": "keyValue",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": "is the keyword-\u003evalue map for the database"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if a critical function tag key is missing"
+        }
+      ]
+    },
+    {
+      "name": "writeExecutableCategories",
+      "comment": "Write out executable category information for this database as \"keyvalue\" documents",
+      "javadoc": "Write out executable category information for this database as \"keyvalue\" documents\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "writeFunctionTags",
+      "comment": "Write out function tag information for this database as \"keyvalue\" documents",
+      "javadoc": "Write out function tag information for this database as \"keyvalue\" documents\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "readBasicInfo",
+      "comment": "Read all of the basic database configuration information from the \"keyvalue\" documents",
+      "javadoc": "Read all of the basic database configuration information from the \"keyvalue\" documents\n@param config is the Configuration object to fill in with the info\n@throws ElasticException for communication problems with the server\n@throws NoDatabaseException if the specific database does not exist on the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.features.bsim.query.client.Configuration",
+          "type_short": "Configuration",
+          "comment": "is the Configuration object to fill in with the info"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.client.NoDatabaseException",
+          "type_short": "NoDatabaseException",
+          "comment": "if the specific database does not exist on the server"
+        }
+      ]
+    },
+    {
+      "name": "changePasswordInternal",
+      "comment": "Change the password for specific user.  This assumes the ElasticSearch user\nin the native realm.",
+      "javadoc": "Change the password for specific user.  This assumes the ElasticSearch user\nin the native realm.\n@param uName is the user name\n@param password is the character data for the new password\n@throws ElasticException if the change is not successful",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "uName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the user name"
+        },
+        {
+          "name": "password",
+          "type_long": "char[]",
+          "type_short": "char[]",
+          "comment": "is the character data for the new password"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if the change is not successful"
+        }
+      ]
+    },
+    {
+      "name": "initializeElastic",
+      "comment": "Initialize a new BSim repository.  This does most of the work of reading\nconfiguration info and setting up the various factories.",
+      "javadoc": "Initialize a new BSim repository.  This does most of the work of reading\nconfiguration info and setting up the various factories.\n@param config is the Configuration object that is populated during initialization\n@throws ElasticException for communication problems with the server\n@throws NoDatabaseException if the specific database does not exist on the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.features.bsim.query.client.Configuration",
+          "type_short": "Configuration",
+          "comment": "is the Configuration object that is populated during initialization"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.client.NoDatabaseException",
+          "type_short": "NoDatabaseException",
+          "comment": "if the specific database does not exist on the server"
+        }
+      ]
+    },
+    {
+      "name": "getStatus",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.FunctionDatabase.Status",
+        "type_short": "Status",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConnectionType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.FunctionDatabase.ConnectionType",
+        "type_short": "ConnectionType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUserName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLSHVectorFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.lsh.vector.LSHVectorFactory",
+        "type_short": "LSHVectorFactory",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+        "type_short": "DatabaseInformation",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "compareLayout",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getServerInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+        "type_short": "BSimServerInfo",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getURLString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initialize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.FunctionDatabase.BSimError",
+        "type_short": "BSimError",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "query",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.BSimQuery\u003c?\u003e",
+          "type_short": "BSimQuery",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.protocol.QueryResponseRecord",
+        "type_short": "QueryResponseRecord",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generate",
+      "comment": "Create a new database",
+      "javadoc": "Create a new database\n@param config is the configuration information for the database\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.features.bsim.query.client.Configuration",
+          "type_short": "Configuration",
+          "comment": "is the configuration information for the database"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "dropDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "dropIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticConnection",
+          "type_short": "ElasticConnection",
+          "comment": ""
+        },
+        {
+          "name": "indexName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "recoverExternalFunctionId",
+      "comment": "Given the name of an executable library, its architecture, and a function name,\nreturn the id of the document describing this specific function.\nThese 3 Strings are designed to uniquely identify a library function.",
+      "javadoc": "Given the name of an executable library, its architecture, and a function name,\nreturn the id of the document describing this specific function.\nThese 3 Strings are designed to uniquely identify a library function.\n@param exeName is the name of the executable\n@param funcName is the name of the function\n@param arch is the executable architecture\n@return the document id of the matching function\n@throws ElasticException if the function (the executable) doesn\u0027t exist",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "exeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of the executable"
+        },
+        {
+          "name": "funcName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of the function"
+        },
+        {
+          "name": "arch",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the executable architecture"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the document id of the matching function"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if the function (the executable) doesn\u0027t exist"
+        }
+      ]
+    },
+    {
+      "name": "queryCallgraph",
+      "comment": "For every function currently in the manager, fill in its call-graph information.\nThis involves querying the database for child information, adding the cross-link\ninformation (CallgraphEntry) between FunctionDescriptions, and possibly querying\nfor new library executables and functions",
+      "javadoc": "For every function currently in the manager, fill in its call-graph information.\nThis involves querying the database for child information, adding the cross-link\ninformation (CallgraphEntry) between FunctionDescriptions, and possibly querying\nfor new library executables and functions\n@param manager is the collection of functions to link\n@throws LSHException for problems updating the container\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the collection of functions to link"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems updating the container"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryName",
+      "comment": "Entry point for the Elasticsearch version of QueryName command:\n  Query for a specific executable and functions it contains",
+      "javadoc": "Entry point for the Elasticsearch version of QueryName command:\n  Query for a specific executable and functions it contains\n@param query is command parameters\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding records to the response",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryName",
+          "type_short": "QueryName",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding records to the response"
+        }
+      ]
+    },
+    {
+      "name": "createExeFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "filterMd5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "filterExeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "filterArch",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "filterCompilerName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "includeFakes",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fdbQueryExeCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryExeCount",
+          "type_short": "QueryExeCount",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryExeInfo",
+      "comment": "Queries the database for all executables matching the search criteria in the given\nQueryExeInfo object. Results are stored in the query info object",
+      "javadoc": "Queries the database for all executables matching the search criteria in the given\n{@link QueryExeInfo} object. Results are stored in the query info object\n@param query the query information\n@throws ElasticException if there is an error executing the query\n@throws LSHException if there is an error executing the query",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryExeInfo",
+          "type_short": "QueryExeInfo",
+          "comment": "the query information"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "if there is an error executing the query"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there is an error executing the query"
+        }
+      ]
+    },
+    {
+      "name": "fdbDatabaseCreate",
+      "comment": "Entry point for the Elasticsearch version of CreateDatabase command:\n  Create a new database repository, with a specified configuration.",
+      "javadoc": "Entry point for the Elasticsearch version of CreateDatabase command:\n  Create a new database repository, with a specified configuration.\n@param query is command parameters\n@throws LSHException for problems loading the template\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.CreateDatabase",
+          "type_short": "CreateDatabase",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems loading the template"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "checkStrings",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "type",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "limit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "fdbInstallCategory",
+      "comment": "Entry point for the InstallCategoryRequest command:\n  Install a new executable category to be managed by the database",
+      "javadoc": "Entry point for the InstallCategoryRequest command:\n  Install a new executable category to be managed by the database\n@param query is command parameters\n@throws LSHException if the command is misconfigured\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.InstallCategoryRequest",
+          "type_short": "InstallCategoryRequest",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the command is misconfigured"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbInstallTag",
+      "comment": "Entry point for the Elasticsearch version of InstallTagRequest command:\n  Install a new function tag to be managed by this data",
+      "javadoc": "Entry point for the Elasticsearch version of InstallTagRequest command:\n  Install a new function tag to be managed by this data\n@param query is command parameters\n@throws LSHException if the command is misconfigured\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.InstallTagRequest",
+          "type_short": "InstallTagRequest",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the command is misconfigured"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbInstallMetadata",
+      "comment": "Entry point for the Elasticsearch version of InstallMetadataRequest command:\n  Change some of the global meta-data labels for the database.",
+      "javadoc": "Entry point for the Elasticsearch version of InstallMetadataRequest command:\n  Change some of the global meta-data labels for the database.\n@param query is command parameters\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.InstallMetadataRequest",
+          "type_short": "InstallMetadataRequest",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbAdjustVectorIndex",
+      "comment": "Entry point for the Elasticsearch version of AdjustVectorIndex command:\n  Adjust database settings pertinent to the main vector index",
+      "javadoc": "Entry point for the Elasticsearch version of AdjustVectorIndex command:\n  Adjust database settings pertinent to the main vector index\n@param query is command parameters\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.AdjustVectorIndex",
+          "type_short": "AdjustVectorIndex",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbPrewarm",
+      "comment": "Entry point for the Elasticsearch version of PrewarmRequest command:\n  This interface currently does not support prewarm",
+      "javadoc": "Entry point for the Elasticsearch version of PrewarmRequest command:\n  This interface currently does not support prewarm\n@param request is command parameters",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "request",
+          "type_long": "ghidra.features.bsim.query.protocol.PrewarmRequest",
+          "type_short": "PrewarmRequest",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fdbDatabaseInsert",
+      "comment": "Entry point for the Elasticsearch version of InsertRequest command:\n  Insert new functions and executables into the database.",
+      "javadoc": "Entry point for the Elasticsearch version of InsertRequest command:\n  Insert new functions and executables into the database.\n@param query is command parameters\n@throws LSHException if the command is misconfigured\n@throws ElasticException for communication problems with the server\n@throws DatabaseNonFatalException if everything is already inserted",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.InsertRequest",
+          "type_short": "InsertRequest",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the command is misconfigured"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.FunctionDatabase.DatabaseNonFatalException",
+          "type_short": "DatabaseNonFatalException",
+          "comment": "if everything is already inserted"
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryPair",
+      "comment": "Entry point for the Elasticsearch version of QueryPair command:\n  Query for pairs functions in the database, and compute the similarity\n  and significance of their feature vectors",
+      "javadoc": "Entry point for the Elasticsearch version of QueryPair command:\n  Query for pairs functions in the database, and compute the similarity\n  and significance of their feature vectors\n@param query is command parameters\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding records to the response",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryPair",
+          "type_short": "QueryPair",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding records to the response"
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryNearest",
+      "comment": "Entry point for the Elasticsearch version of QueryNearest command:\n  Query for functions that are similar to those in the request.",
+      "javadoc": "Entry point for the Elasticsearch version of QueryNearest command:\n  Query for functions that are similar to those in the request.\n@param query is command parameters\n@throws LSHException for problems adding new records to the response\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryNearest",
+          "type_short": "QueryNearest",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding new records to the response"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryNearestVector",
+      "comment": "Entry point for the Elasticsearch version of QueryNearestVector command:\n  Query for vectors that are similar to those in the request",
+      "javadoc": "Entry point for the Elasticsearch version of QueryNearestVector command:\n  Query for vectors that are similar to those in the request\n@param query is command parameters\n@throws ElasticException for communication problems with the server\n@throws LSHException if the command is misconfigured",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryNearestVector",
+          "type_short": "QueryNearestVector",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if the command is misconfigured"
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryVectorId",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryVectorId",
+          "type_short": "QueryVectorId",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryVectorMatch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryVectorMatch",
+          "type_short": "QueryVectorMatch",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "fdbDelete",
+      "comment": "Entry point for the Elasticsearch version of QueryDelete command:\n  Delete specific executables from the database",
+      "javadoc": "Entry point for the Elasticsearch version of QueryDelete command:\n  Delete specific executables from the database\n@param query is command parameters\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems building records",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryDelete",
+          "type_short": "QueryDelete",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems building records"
+        }
+      ]
+    },
+    {
+      "name": "fdbUpdate",
+      "comment": "Entry point for the Elasticsearch version of QueryUpdate command:\n  Update meta-data about specific executables and functions within the database",
+      "javadoc": "Entry point for the Elasticsearch version of QueryUpdate command:\n  Update meta-data about specific executables and functions within the database\n@param query is command parameters\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems grouping records",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryUpdate",
+          "type_short": "QueryUpdate",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems grouping records"
+        }
+      ]
+    },
+    {
+      "name": "fdbDatabaseDrop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.DropDatabase",
+          "type_short": "DropDatabase",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "fdbPasswordChange",
+      "comment": "Entry point for the Elasticsearch version of PasswordChange command.",
+      "javadoc": "Entry point for the Elasticsearch version of PasswordChange command.\n@param query is command parameters\n@throws LSHException if details of the request are malformed",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.PasswordChange",
+          "type_short": "PasswordChange",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if details of the request are malformed"
+        }
+      ]
+    },
+    {
+      "name": "querySingleDescriptionId",
+      "comment": "Given the document id for a specific function. Query for the document and\nproduce the corresponding FunctionDescription",
+      "javadoc": "Given the document id for a specific function. Query for the document and\nproduce the corresponding FunctionDescription\n@param manager is the container for the new FunctionDescription\n@param rowId is the document id of the function\n@return the new FunctionDescription\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding records to the container",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container for the new FunctionDescription"
+        },
+        {
+          "name": "rowId",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the document id of the function"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.FunctionDescription",
+        "type_short": "FunctionDescription",
+        "comment": "the new FunctionDescription"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding records to the container"
+        }
+      ]
+    },
+    {
+      "name": "queryCallgraphRows",
+      "comment": "Given a specific function, query the database for the document ids of its children",
+      "javadoc": "Given a specific function, query the database for the document ids of its children\n@param funcRecord is the specific function\n@return the child document ids as an array of JSON strings\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "funcRecord",
+          "type_long": "ghidra.features.bsim.query.description.FunctionDescription",
+          "type_short": "FunctionDescription",
+          "comment": "is the specific function"
+        }
+      ],
+      "return": {
+        "type_long": "com.google.gson.JsonArray",
+        "type_short": "JsonArray",
+        "comment": "the child document ids as an array of JSON strings"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fillinChildren",
+      "comment": "Given a specific function, query for all of its child functions.\nUses a RowKey-\u003eFunctionDescription map to cache functions and avoid\nquerying for the same function multiple times",
+      "javadoc": "Given a specific function, query for all of its child functions.\nUses a RowKey-\u003eFunctionDescription map to cache functions and avoid\nquerying for the same function multiple times\n@param funcRecord is the specified function\n@param manager is the container for new child FunctionDescriptions\n@param functionMap is the cache\n@throws ElasticException for communication problems with the server\n@throws LSHException for problems adding records to the container",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "funcRecord",
+          "type_long": "ghidra.features.bsim.query.description.FunctionDescription",
+          "type_short": "FunctionDescription",
+          "comment": "is the specified function"
+        },
+        {
+          "name": "manager",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": "is the container for new child FunctionDescriptions"
+        },
+        {
+          "name": "functionMap",
+          "type_long": "java.util.Map\u003cghidra.features.bsim.query.description.RowKey,ghidra.features.bsim.query.description.FunctionDescription\u003e",
+          "type_short": "Map",
+          "comment": "is the cache"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding records to the container"
+        }
+      ]
+    },
+    {
+      "name": "fdbQueryChildren",
+      "comment": "Entry point for Elasticsearch version of the QueryChildren command:\n  Query for the child functions of submitted functions",
+      "javadoc": "Entry point for Elasticsearch version of the QueryChildren command:\n  Query for the child functions of submitted functions\n@param query is command parameters\n@throws LSHException for problems adding records to the response\n@throws ElasticException for communication problems with the server",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryChildren",
+          "type_short": "QueryChildren",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "for problems adding records to the response"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.elastic.ElasticException",
+          "type_short": "ElasticException",
+          "comment": "for communication problems with the server"
+        }
+      ]
+    },
+    {
+      "name": "fdbDatabaseInfo",
+      "comment": "Entry point for the Elasticsearch version of QueryInfo command:\n  Query for basic information about a database",
+      "javadoc": "Entry point for the Elasticsearch version of QueryInfo command:\n  Query for basic information about a database\n@param query is command parameters",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryInfo",
+          "type_short": "QueryInfo",
+          "comment": "is command parameters"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

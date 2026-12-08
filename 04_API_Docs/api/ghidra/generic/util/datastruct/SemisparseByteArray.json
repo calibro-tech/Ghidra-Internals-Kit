@@ -1,0 +1,444 @@
+{
+  "name": "SemisparseByteArray",
+  "comment": "A sparse byte array characterized by contiguous dense regions\n\n\nNotionally, the array is 2 to the power 64 bytes in size. Only the initialized values are\nactually stored. Uninitialized indices are assumed to have the value 0. Naturally, this\nimplementation works best when the array is largely uninitialized. For efficient use, isolated\ninitialized values should be avoided. Rather, an entire range should be initialized at the same\ntime.\n\n\nOn a number line, the initialized indices of a semisparse array might be depicted:\n\n\n-----   --------- - ------         ---\n\n\n\nIn contrast, the same for a sparse array might be depicted:\n\n\n-    --  -  - -    ---     --     -         -\n\n\n\nThis implementation is well-suited for memory caches where the memory is accessed by reading\nranges instead of individual bytes. Because consecutive reads and writes tend to occur in a\ncommon locality, caches using a semisparse array may perform well.\n\n\nThis implementation is also thread-safe. Any thread needing exclusive access for multiple reads\nand/or writes, e.g., to implement a compare-and-set operation, must apply additional\nsynchronization.",
+  "javadoc": "A sparse byte array characterized by contiguous dense regions\n\n\u003cp\u003e\nNotionally, the array is 2 to the power 64 bytes in size. Only the initialized values are\nactually stored. Uninitialized indices are assumed to have the value 0. Naturally, this\nimplementation works best when the array is largely uninitialized. For efficient use, isolated\ninitialized values should be avoided. Rather, an entire range should be initialized at the same\ntime.\n\n\u003cp\u003e\nOn a number line, the initialized indices of a semisparse array might be depicted:\n\n\u003cpre\u003e\n-----   --------- - ------         ---\n\u003c/pre\u003e\n\n\u003cp\u003e\nIn contrast, the same for a sparse array might be depicted:\n\n\u003cpre\u003e\n-    --  -  - -    ---     --     -         -\n\u003c/pre\u003e\n\n\u003cp\u003e\nThis implementation is well-suited for memory caches where the memory is accessed by reading\nranges instead of individual bytes. Because consecutive reads and writes tend to occur in a\ncommon locality, caches using a semisparse array may perform well.\n\n\u003cp\u003e\nThis implementation is also thread-safe. Any thread needing exclusive access for multiple reads\nand/or writes, e.g., to implement a compare-and-set operation, must apply additional\nsynchronization.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "BLOCK_SIZE",
+      "comment": "The size of blocks used internally to store array values",
+      "javadoc": "The size of blocks used internally to store array values",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4096"
+    },
+    {
+      "name": "blocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Long,byte[]\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "defined",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.ULongSpan.MutableULongSpanSet",
+      "type_short": "MutableULongSpanSet",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "blocks",
+          "type_long": "java.util.Map\u003cjava.lang.Long,byte[]\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "defined",
+          "type_long": "generic.ULongSpan.MutableULongSpanSet",
+          "type_short": "MutableULongSpanSet",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "copyArr",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "ent",
+          "type_long": "java.util.Map.Entry\u003c?,byte[]\u003e",
+          "type_short": "Entry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fork",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.generic.util.datastruct.SemisparseByteArray",
+        "type_short": "SemisparseByteArray",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "Clear the array\n\n\nAll indices will be uninitialized after this call, just as it was immediately after\nconstruction",
+      "javadoc": "Clear the array\n\n\u003cp\u003e\nAll indices will be uninitialized after this call, just as it was immediately after\nconstruction",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getData",
+      "comment": "Copy a range of data from the semisparse array into the given byte array",
+      "javadoc": "Copy a range of data from the semisparse array into the given byte array\n@see #getData(long, byte[], int, int)\n@param loc the index to begin copying data out\n@param data the array to copy data into",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index to begin copying data out"
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array to copy data into"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDirect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getData",
+      "comment": "Copy a range of data from the semisparse array into a portion of the given byte array\n\n\nCopies  bytes of data from the semisparse array starting at index \ninto  starting at index . All initialized portions within the\nrequested region are copied. The uninitialized portions may be treated as zeroes or not\ncopied at all. Typically, the destination array has been initialized to zero by the caller,\nsuch that all uninitialized portions are zero. To avoid fetching uninitialized data, use\n#contiguousAvailableAfter(long) as an upper bound on the length.",
+      "javadoc": "Copy a range of data from the semisparse array into a portion of the given byte array\n\n\u003cp\u003e\nCopies {@code length} bytes of data from the semisparse array starting at index {@code loc}\ninto {@code data} starting at index {@code offset}. All initialized portions within the\nrequested region are copied. The uninitialized portions may be treated as zeroes or not\ncopied at all. Typically, the destination array has been initialized to zero by the caller,\nsuch that all uninitialized portions are zero. To avoid fetching uninitialized data, use\n{@link #contiguousAvailableAfter(long)} as an upper bound on the length.\n@param loc the index to begin copying data out\n@param data the array to copy data into\n@param offset the offset into the destination array\n@param length the length of data to read",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index to begin copying data out"
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array to copy data into"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into the destination array"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length of data to read"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInitialized",
+      "comment": "Enumerate the initialized ranges within the given range\n\n\nThe given range is interpreted as closed, i.e., [a, b].",
+      "javadoc": "Enumerate the initialized ranges within the given range\n\n\u003cp\u003e\nThe given range is interpreted as closed, i.e., [a, b].\n@param a the lower-bound, inclusive, of the range\n@param b the upper-bound, inclusive, of the range\n@return the set of initialized ranges",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the lower-bound, inclusive, of the range"
+        },
+        {
+          "name": "b",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the upper-bound, inclusive, of the range"
+        }
+      ],
+      "return": {
+        "type_long": "generic.ULongSpan.ULongSpanSet",
+        "type_short": "ULongSpanSet",
+        "comment": "the set of initialized ranges"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInitialized",
+      "comment": "the full set of defined ranges\n\nUse of the returned span set is not thread safe. The client must not attempt to mutate the\nset, or else there may be undefined behavior.",
+      "javadoc": "{@return the full set of defined ranges}\n\nUse of the returned span set is not thread safe. The client must not attempt to mutate the\nset, or else there may be undefined behavior.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.ULongSpan.ULongSpanSet",
+        "type_short": "ULongSpanSet",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isInitialized",
+      "comment": "Check if a range is completely initialized\n\n\nThe given range is interpreted as closed, i.e., [a, b].",
+      "javadoc": "Check if a range is completely initialized\n\n\u003cp\u003e\nThe given range is interpreted as closed, i.e., [a, b].\n@param a the lower-bound, inclusive, of the range\n@param b the upper-bound, inclusive, of the range\n@return true if all indices in the range are initialized, false otherwise",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the lower-bound, inclusive, of the range"
+        },
+        {
+          "name": "b",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the upper-bound, inclusive, of the range"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if all indices in the range are initialized, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "isInitialized",
+      "comment": "Check if an index is initialized",
+      "javadoc": "Check if an index is initialized\n@param a the index to check\n@return true if the index is initialized, false otherwise",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the index is initialized, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "getUninitialized",
+      "comment": "Enumerate the uninitialized ranges within the given range\n\n\nThe given range is interpreted as closed, i.e., [a, b].",
+      "javadoc": "Enumerate the uninitialized ranges within the given range\n\n\u003cp\u003e\nThe given range is interpreted as closed, i.e., [a, b].\n@param a the lower-bound, inclusive, of the range\n@param b the upper-bound, inclusive, of the range\n@return the set of uninitialized ranges",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the lower-bound, inclusive, of the range"
+        },
+        {
+          "name": "b",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the upper-bound, inclusive, of the range"
+        }
+      ],
+      "return": {
+        "type_long": "generic.ULongSpan.ULongSpanSet",
+        "type_short": "ULongSpanSet",
+        "comment": "the set of uninitialized ranges"
+      },
+      "throws": []
+    },
+    {
+      "name": "putData",
+      "comment": "Initialize or modify a range of the array by copying from a given array",
+      "javadoc": "Initialize or modify a range of the array by copying from a given array\n@see #putData(long, byte[], int, int)\n@param loc the index of the semisparse array to begin copying into\n@param data the data to copy",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index of the semisparse array to begin copying into"
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the data to copy"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "putData",
+      "comment": "Initialize or modify a range of the array by copying a portion from a given array",
+      "javadoc": "Initialize or modify a range of the array by copying a portion from a given array\n@param loc the index of the semisparse array to begin copying into\n@param data the source array to copy from\n@param offset the offset of the source array to begin copying from\n@param length the length of data to copy",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the index of the semisparse array to begin copying into"
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the source array to copy from"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset of the source array to begin copying from"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length of data to copy"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "putAll",
+      "comment": "Copy the contents on another semisparse array into this one",
+      "javadoc": "Copy the contents on another semisparse array into this one\n@param from the source array",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "ghidra.generic.util.datastruct.SemisparseByteArray",
+          "type_short": "SemisparseByteArray",
+          "comment": "the source array"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "contiguousAvailableAfter",
+      "comment": "Check how many contiguous bytes are available starting at the given address",
+      "javadoc": "Check how many contiguous bytes are available starting at the given address\n@param loc the starting offset\n@return the number of contiguous defined bytes following",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the starting offset"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of contiguous defined bytes following"
+      },
+      "throws": []
+    }
+  ]
+}

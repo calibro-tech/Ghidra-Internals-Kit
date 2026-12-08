@@ -1,0 +1,568 @@
+{
+  "name": "ApplyFunctionDataTypesCmd",
+  "comment": "Apply all function signature data types in a data type manager to\nany user defined label that has the same name as the function\nsignature.",
+  "javadoc": "Apply all function signature data types in a data type manager to\nany user defined label that has the same name as the function\nsignature.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.framework.cmd.BackgroundCommand",
+  "fields": [
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "bookmarkMgr",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.BookmarkManager",
+      "type_short": "BookmarkManager",
+      "constant_value": null
+    },
+    {
+      "name": "sourceCategories",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.model.data.Category\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "addresses",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSetView",
+      "type_short": "AddressSetView",
+      "constant_value": null
+    },
+    {
+      "name": "source",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.symbol.SourceType",
+      "type_short": "SourceType",
+      "constant_value": null
+    },
+    {
+      "name": "alwaysReplace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "createBookmarksEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command to apply all function signature data types\nin the given data type manager.",
+      "javadoc": "Constructs a new command to apply all function signature data types\nin the given data type manager.\n@param managers list of data type managers containing the function signature data types\n@param set set of addresses containing labels to match against function names.\n\t\t\t  The addresses must not already be included in the body of any existing function.\n \t\t  If null, all symbols will be processed\n@param source the source of this command.\n@param alwaysReplace true to always replace the existing function signature with the\n\t\t\t\t\t\tfunction signature data type.\n@param createBookmarksEnabled true to create a bookmark when a function signature\n\t\t\t\t\t\t\t\t has been applied.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "managers",
+          "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeManager\u003e",
+          "type_short": "List",
+          "comment": "list of data type managers containing the function signature data types"
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "set of addresses containing labels to match against function names.\n\t\t\t  The addresses must not already be included in the body of any existing function.\n \t\t  If null, all symbols will be processed"
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this command."
+        },
+        {
+          "name": "alwaysReplace",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to always replace the existing function signature with the\n\t\t\t\t\t\tfunction signature data type."
+        },
+        {
+          "name": "createBookmarksEnabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to create a bookmark when a function signature\n\t\t\t\t\t\t\t\t has been applied."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command to apply all function signature data types\nin the given data type category (includes all subcategories).",
+      "javadoc": "Constructs a new command to apply all function signature data types\nin the given data type category (includes all subcategories).\n@param sourceCategory datatype category containing the function signature data types\n@param set set of addresses containing labels to match against function names.\n\t\t\t  The addresses must not already be included in the body of any existing function.\n \t\t  If null, all symbols will be processed\n@param source the source of this command.\n@param alwaysReplace true to always replace the existing function signature with the\n\t\t\t\t\t\tfunction signature data type.\n@param createBookmarksEnabled true to create a bookmark when a function signature\n\t\t\t\t\t\t\t\t has been applied.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceCategory",
+          "type_long": "ghidra.program.model.data.Category",
+          "type_short": "Category",
+          "comment": "datatype category containing the function signature data types"
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "set of addresses containing labels to match against function names.\n\t\t\t  The addresses must not already be included in the body of any existing function.\n \t\t  If null, all symbols will be processed"
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this command."
+        },
+        {
+          "name": "alwaysReplace",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to always replace the existing function signature with the\n\t\t\t\t\t\tfunction signature data type."
+        },
+        {
+          "name": "createBookmarksEnabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to create a bookmark when a function signature\n\t\t\t\t\t\t\t\t has been applied."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootCategories",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "managers",
+          "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeManager\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.Category\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSymMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.util.List\u003cghidra.program.model.symbol.Symbol\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSymbols",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbolMap",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.util.List\u003cghidra.program.model.symbol.Symbol\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "symbols",
+          "type_long": "ghidra.program.model.symbol.SymbolIterator",
+          "type_short": "SymbolIterator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getValidName",
+      "comment": "Strip off the last name of the string",
+      "javadoc": "Strip off the last name of the string\n@param name the original string\n@return the last name in the string",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the original string"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the last name in the string"
+      },
+      "throws": []
+    },
+    {
+      "name": "applyFunctionDefinitions",
+      "comment": "Apply all descendants starting at each category node.",
+      "javadoc": "Apply all descendants starting at each category node.\n@param monitor task monitor\n@param symbolMap symbol map where possible function definitions may be applied\n@throws CancelledException if task cancelled",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        },
+        {
+          "name": "symbolMap",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.util.List\u003cghidra.program.model.symbol.Symbol\u003e\u003e",
+          "type_short": "Map",
+          "comment": "symbol map where possible function definitions may be applied"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        }
+      ]
+    },
+    {
+      "name": "collectFunctionDefinitions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cat",
+          "type_long": "ghidra.program.model.data.Category",
+          "type_short": "Category",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "functionNameMap",
+          "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.data.FunctionDefinition\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "checkForSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fdef",
+          "type_long": "ghidra.program.model.data.FunctionDefinition",
+          "type_short": "FunctionDefinition",
+          "comment": ""
+        },
+        {
+          "name": "symbolMap",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.util.List\u003cghidra.program.model.symbol.Symbol\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "prefix",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkDoApplyFunctionDefinition",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "fdef",
+          "type_long": "ghidra.program.model.data.FunctionDefinition",
+          "type_short": "FunctionDefinition",
+          "comment": ""
+        },
+        {
+          "name": "sym",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValidFunctionStart",
+      "comment": "Check that the symbol looks like it is at the start of a function.\nThere can be internal symbols that may match a function name.",
+      "javadoc": "Check that the symbol looks like it is at the start of a function.\nThere can be internal symbols that may match a function name.\n@param monitor if need to cancel\n@param address location of the potential symbol\n@return true if the symbol is at the start of a function flow",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "if need to cancel"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "location of the potential symbol"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the symbol is at the start of a function flow"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstructionBefore",
+      "comment": "Get the instruction directly before this address, makeing sure it is the\nhead instruction in a delayslot",
+      "javadoc": "Get the instruction directly before this address, makeing sure it is the\nhead instruction in a delayslot\n@param address to get instruction before\n@return instruction if found, null otherwise",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "to get instruction before"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Instruction",
+        "type_short": "Instruction",
+        "comment": "instruction if found, null otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "applyFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sym",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        },
+        {
+          "name": "fdef",
+          "type_long": "ghidra.program.model.data.FunctionDefinition",
+          "type_short": "FunctionDefinition",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostTrustedParameterSource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.SourceType",
+        "type_short": "SourceType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lookupSymbol",
+      "comment": "Lookup any program symbol with the same name as the function signature.\nAlso allow for a single \u0027_\u0027 in front of the symbol name.",
+      "javadoc": "Lookup any program symbol with the same name as the function signature.\nAlso allow for a single \u0027_\u0027 in front of the symbol name.\n@param symbolMap map of symbol names to all matching symbols\n@param prefix optional prefix on symbol to lookup\n@param functionName function name\n@return symbol definition; null if no symbol is found for the given name",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbolMap",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.util.List\u003cghidra.program.model.symbol.Symbol\u003e\u003e",
+          "type_short": "Map",
+          "comment": "map of symbol names to all matching symbols"
+        },
+        {
+          "name": "prefix",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "optional prefix on symbol to lookup"
+        },
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "function name"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.symbol.Symbol\u003e",
+        "type_short": "List",
+        "comment": "symbol definition; null if no symbol is found for the given name"
+      },
+      "throws": []
+    }
+  ]
+}

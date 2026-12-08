@@ -1,0 +1,1652 @@
+{
+  "name": "JitCodeGenerator",
+  "comment": "The bytecode generator for JIT-accelerated emulation.\n\nThis implements the Code Generation phase of the JitCompiler. With all the prior\nanalysis, code generation is just a careful process of visiting all of the ops, variables, and\nanalytic results to ensure everything is incorporated and accounted for.\n\nThe Target Classfile\n\nThe target is a classfile that implements JitCompiledPassage. As such, it must implement\nall of the specified methods in that interface as well as a constructor having a specific\nJitCompiledPassageClass#CONSTRUCTOR_TYPE. That signature takes a\nJitPcodeThread and, being a constructor, returns . We will also need to\ngenerate a static initializer to populate some metadata and pre-fetch any static things, e.g.,\nthe SleighLanguage for the emulation target. The fields are:\n\nString - The language ID (as in\nLanguageID of the emulation target\nLanguage - The language (ISA) of the emulation\ntarget\nAddressFactory - The address factory of\nthe language\nListAddrCtx - The list of\nentry points\nJitPcodeThread - The bound thread for this instance of the\ncompiled passage\nJitBytesPcodeExecutorState - The run-time machine state for this\nthread of emulation\n\n\nStatic Initializer\n\nIn the Java language, statements in a class\u0027s  block, as well as the initial values\nof static fields are implemented by the classfile\u0027s  method. We use it to\npre-construct  values and Varnode refs for use in birthing and\nretirement. They are kept in static fields. We also initialize the static  field,\nwhich is public (via reflection) and describes each entry point generated. It has the type\nAddrCtx. A call to JitCompiledPassage#run(int) should pass\nin the position of the desired entry point in the  list.\n\nConstructor\n\nIn the Java language, statements in a class\u0027s constructor, as well as the initial values of\ninstance fields are implemented by the classfile\u0027s  methods. We provide a single\nconstructor that accepts a JitPcodeThread. Upon construction, the generated\nJitCompiledPassage is \"bound\" to the given thread. The constructor pre-fetches parts of\nthe thread\u0027s JitBytesPcodeExecutorState and SleighPcodeUseropDefinition, and it allocates ExitSlots. Each of these are kept in instance\nfields.\n\n Method\n\nThis method implements JitCompiledPassage#thread(), a simple getter for the\n field.\n\n Method\n\nThis method implements JitCompiledPassage#run(int), the actual semantics of the\ntranslated machine instructions selected for the passage. It accepts a single parameter, which is\nthe position in the  list of the desired entry point . The\nstructure is as follows:\n\n\nEntry point dispatch - a large  statement on the entry \nP-code translation - the block-by-block op-by-op translation of the p-code to bytecode\nException handlers - exception handlers as requested by various elements of the p-code\ntranslation\nParameter declarations -  and \nAllocated local declarations - declares all locals allocated by\nJitAllocationModel\n\n\nEntry Point Dispatch\n\nThis part of the run method dispatches execution to the correct entry point within the translated\npassage. It consists of these sub-parts:\n\n\nSwitch table - a Opcodes#TABLESWITCH to jump to the code for the scope\ntransition into the entry block given by \nScope transitions - for each block, birth its live varnodes then jump to the block\u0027s\ntranslation\nDefault case - throws an IllegalArgumentException for an invalid \n\n\n\nThis first ensures that a valid entry point was given in . If not, we jump to the\ndefault case which throws an exception. Otherwise, we jump to the appropriate entry transition.\nEvery block flow edge is subject to a scope transition wherein varnodes that leave scope must be\nretired and varnodes that enter scope must be birthed. We generate an entry transition for each\npossible entry block. That transition births all the varnodes that are in scope for that entry\nblock then jumps to the entry block\u0027s p-code translation.\n\nP-code Translation\n\nHere, most of the generation is performed via delegation to an object model, based on the use-def\ngraph. We first iterate over the blocks, in the same order as they appear in the decoded passage.\nThis will ensure that fall-through control transitions in the p-code map to fall-through\ntransitions in the emitted bytecode. If the block is the target of a bytecode jump, i.e., it\u0027s an\nentry block or the target of a p-code branch, then we emit a label at the start of the block. We\nthen iterate over each p-code op in the block delegating each to the appropriate generator. We\nemit \"line number\" information for each op to help debug crashes. A generator may register an\nexception handler to be emitted later in the \"exception handlers\" part of the  method.\nIf the block has fall through, we emit the appropriate scope transition before proceeding to the\nnext block. Note that scope transitions for branch ops are emitted by the generators for those\nops.\n\nFor details about individual p-code op translations, see OpGen. For details about\nindividual SSA value (constant and variable) translations, see VarGen. For details about\nemitting scope transitions, see BlockTransition.",
+  "javadoc": "The bytecode generator for JIT-accelerated emulation.\n\u003cp\u003e\nThis implements the Code Generation phase of the {@link JitCompiler}. With all the prior\nanalysis, code generation is just a careful process of visiting all of the ops, variables, and\nanalytic results to ensure everything is incorporated and accounted for.\n\n\u003ch2\u003eThe Target Classfile\u003c/h2\u003e\n\u003cp\u003e\nThe target is a classfile that implements {@link JitCompiledPassage}. As such, it must implement\nall of the specified methods in that interface as well as a constructor having a specific\n{@link JitCompiledPassageClass#CONSTRUCTOR_TYPE signature}. That signature takes a\n{@link JitPcodeThread} and, being a constructor, returns {@code void}. We will also need to\ngenerate a static initializer to populate some metadata and pre-fetch any static things, e.g.,\nthe {@link SleighLanguage} for the emulation target. The fields are:\n\u003cul\u003e\n\u003cli\u003e\u003cb\u003e{@code static }{@link String}{@code  LANGUAGE_ID}\u003c/b\u003e - The language ID (as in\n{@link LanguageID} of the emulation target\u003c/li\u003e\n\u003cli\u003e\u003cb\u003e{@code static }{@link Language}{@code  LANGUAGE}\u003c/b\u003e - The language (ISA) of the emulation\ntarget\u003c/li\u003e\n\u003cli\u003e\u003cb\u003e{@code static }{@link AddressFactory}{@code  ADDRESS_FACTORY}\u003c/b\u003e - The address factory of\nthe language\u003c/li\u003e\n\u003cli\u003e\u003cb\u003e{@code static }{@link List}{@code \u003c}{@link AddrCtx}{@code \u003e ENTRIES}\u003c/b\u003e - The list of\nentry points\u003c/li\u003e\n\u003cli\u003e\u003cb\u003e{@link JitPcodeThread}{@code  thread}\u003c/b\u003e - The bound thread for this instance of the\ncompiled passage\u003c/li\u003e\n\u003cli\u003e\u003cb\u003e{@link JitBytesPcodeExecutorState}{@code  state}\u003c/b\u003e - The run-time machine state for this\nthread of emulation\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003ch3\u003eStatic Initializer\u003c/h3\u003e\n\u003cp\u003e\nIn the Java language, statements in a class\u0027s {@code static} block, as well as the initial values\nof static fields are implemented by the classfile\u0027s {@code \u003cclinit\u003e} method. We use it to\npre-construct {@code contextreg} values and {@link Varnode varnode} refs for use in birthing and\nretirement. They are kept in static fields. We also initialize the static {@code ENTRIES} field,\nwhich is public (via reflection) and describes each entry point generated. It has the type\n{@code List\u003c}{@link AddrCtx}{@code \u003e}. A call to {@link JitCompiledPassage#run(int)} should pass\nin the position of the desired entry point in the {@code ENTRIES} list.\n\n\u003ch3\u003eConstructor\u003c/h3\u003e\n\u003cp\u003e\nIn the Java language, statements in a class\u0027s constructor, as well as the initial values of\ninstance fields are implemented by the classfile\u0027s {@code \u003cinit\u003e} methods. We provide a single\nconstructor that accepts a {@link JitPcodeThread}. Upon construction, the generated\n{@link JitCompiledPassage} is \"bound\" to the given thread. The constructor pre-fetches parts of\nthe thread\u0027s {@link JitBytesPcodeExecutorState state} and {@link SleighPcodeUseropDefinition userop definitions}, and it allocates {@link ExitSlot}s. Each of these are kept in instance\nfields.\n\n\u003ch3\u003e{@code thread()} Method\u003c/h3\u003e\n\u003cp\u003e\nThis method implements {@link JitCompiledPassage#thread()}, a simple getter for the\n{@code thread} field.\n\n\u003ch3\u003e{@code run()} Method\u003c/h3\u003e\n\u003cp\u003e\nThis method implements {@link JitCompiledPassage#run(int)}, the actual semantics of the\ntranslated machine instructions selected for the passage. It accepts a single parameter, which is\nthe position in the {@code ENTRIES} list of the desired entry point {@code blockId}. The\nstructure is as follows:\n\n\u003col\u003e\n\u003cli\u003eEntry point dispatch - a large {@code switch} statement on the entry {@code blockId}\u003c/li\u003e\n\u003cli\u003eP-code translation - the block-by-block op-by-op translation of the p-code to bytecode\u003c/li\u003e\n\u003cli\u003eException handlers - exception handlers as requested by various elements of the p-code\ntranslation\u003c/li\u003e\n\u003cli\u003eParameter declarations - {@code this} and {@code blockId}\u003c/li\u003e\n\u003cli\u003eAllocated local declarations - declares all locals allocated by\n{@link JitAllocationModel}\u003c/li\u003e\n\u003c/ol\u003e\n\n\u003ch4\u003eEntry Point Dispatch\u003c/h4\u003e\n\u003cp\u003e\nThis part of the run method dispatches execution to the correct entry point within the translated\npassage. It consists of these sub-parts:\n\n\u003col\u003e\n\u003cli\u003eSwitch table - a {@link Opcodes#TABLESWITCH tableswitch} to jump to the code for the scope\ntransition into the entry block given by {@code blockId}\u003c/li\u003e\n\u003cli\u003eScope transitions - for each block, birth its live varnodes then jump to the block\u0027s\ntranslation\u003c/li\u003e\n\u003cli\u003eDefault case - throws an {@link IllegalArgumentException} for an invalid {@code blockId}\u003c/li\u003e\n\u003c/ol\u003e\n\n\u003cp\u003e\nThis first ensures that a valid entry point was given in {@code blockId}. If not, we jump to the\ndefault case which throws an exception. Otherwise, we jump to the appropriate entry transition.\nEvery block flow edge is subject to a scope transition wherein varnodes that leave scope must be\nretired and varnodes that enter scope must be birthed. We generate an entry transition for each\npossible entry block. That transition births all the varnodes that are in scope for that entry\nblock then jumps to the entry block\u0027s p-code translation.\n\n\u003ch4\u003eP-code Translation\u003c/h4\u003e\n\u003cp\u003e\nHere, most of the generation is performed via delegation to an object model, based on the use-def\ngraph. We first iterate over the blocks, in the same order as they appear in the decoded passage.\nThis will ensure that fall-through control transitions in the p-code map to fall-through\ntransitions in the emitted bytecode. If the block is the target of a bytecode jump, i.e., it\u0027s an\nentry block or the target of a p-code branch, then we emit a label at the start of the block. We\nthen iterate over each p-code op in the block delegating each to the appropriate generator. We\nemit \"line number\" information for each op to help debug crashes. A generator may register an\nexception handler to be emitted later in the \"exception handlers\" part of the {@code run} method.\nIf the block has fall through, we emit the appropriate scope transition before proceeding to the\nnext block. Note that scope transitions for branch ops are emitted by the generators for those\nops.\n\u003cp\u003e\nFor details about individual p-code op translations, see {@link OpGen}. For details about\nindividual SSA value (constant and variable) translations, see {@link VarGen}. For details about\nemitting scope transitions, see {@link BlockTransition}.\n@implNote Throughout most of the code that emits bytecode, there are (human-generated) comments\n          to track the contents of the JVM stack. Items pushed onto the stack appear at the\n          right. If type is important, then those are denoted using :TYPE after the relevant\n          variable. TODO: It\u0027d be nice to have a bytecode API that enforces stack structure using\n          the compiler (somehow), but that\u0027s probably overkill. Also, I have yet to see what the\n          official classfile API will bring.\n@param \u003cTHIS\u003e the type of the generated passage",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEEP_TRACE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "lookup",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.invoke.MethodHandles.Lookup",
+      "type_short": "Lookup",
+      "constant_value": null
+    },
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+      "type_short": "JitAnalysisContext",
+      "constant_value": null
+    },
+    {
+      "name": "cfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+      "type_short": "JitControlFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "rm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitReachabilityModel",
+      "type_short": "JitReachabilityModel",
+      "constant_value": null
+    },
+    {
+      "name": "vsm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+      "type_short": "JitVarScopeModel",
+      "constant_value": null
+    },
+    {
+      "name": "tm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitTypeModel",
+      "type_short": "JitTypeModel",
+      "constant_value": null
+    },
+    {
+      "name": "am",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitAllocationModel",
+      "type_short": "JitAllocationModel",
+      "constant_value": null
+    },
+    {
+      "name": "oum",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitOpUseModel",
+      "type_short": "JitOpUseModel",
+      "constant_value": null
+    },
+    {
+      "name": "blockLabels",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock,ghidra.pcode.emu.jit.gen.util.Lbl\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "excHandlers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.gen.ExceptionHandler\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForSpaceIndirect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.address.AddressSpace,ghidra.pcode.emu.jit.gen.FieldForSpaceIndirect\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForArrDirect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.address.Address,ghidra.pcode.emu.jit.gen.FieldForArrDirect\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.lang.RegisterValue,ghidra.pcode.emu.jit.gen.FieldForContext\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForVarnode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.gen.JitCodeGenerator.VarnodeKey,ghidra.pcode.emu.jit.gen.FieldForVarnode\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.gen.JitCodeGenerator.PcodeOpKey,ghidra.pcode.emu.jit.gen.FieldForPcodeOp\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForUserop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.pcode.emu.jit.gen.FieldForUserop\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsForExitSlot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.JitPassage.AddrCtx,ghidra.pcode.emu.jit.gen.FieldForExitSlot\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "nameThis",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "typeThis",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e",
+      "type_short": "TRef",
+      "constant_value": null
+    },
+    {
+      "name": "cw",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "org.objectweb.asm.ClassWriter",
+      "type_short": "ClassWriter",
+      "constant_value": null
+    },
+    {
+      "name": "cv",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "org.objectweb.asm.ClassVisitor",
+      "type_short": "ClassVisitor",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a code generator for the given passage\u0027s target classfile\n\nThis constructor chooses the name for the target classfile based on the passage\u0027s entry seed.\nIt has the form:  Passage$at_address_context. The address is\nas rendered by Address#toString() but with characters replaced to make it a valid JVM\nclassfile name. The decode context is rendered in hexadecimal. This constructor also declares\nthe fields and methods, and emits the definition for JitCompiledPassage#thread().",
+      "javadoc": "Construct a code generator for the given passage\u0027s target classfile\n\u003cp\u003e\nThis constructor chooses the name for the target classfile based on the passage\u0027s entry seed.\nIt has the form: \u003ccode\u003e Passage$at_\u003cem\u003eaddress\u003c/em\u003e_\u003cem\u003econtext\u003c/em\u003e\u003c/code\u003e. The address is\nas rendered by {@link Address#toString()} but with characters replaced to make it a valid JVM\nclassfile name. The decode context is rendered in hexadecimal. This constructor also declares\nthe fields and methods, and emits the definition for {@link JitCompiledPassage#thread()}.\n@param lookup a means of accessing user-defined components, namely userops\n@param context the analysis context for the passage\n@param cfm the control flow model\n@param dfm the data flow model\n@param rm the reachability model\n@param vsm the variable scope model\n@param tm the type model\n@param am the allocation model\n@param oum the op use model",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lookup",
+          "type_long": "java.lang.invoke.MethodHandles.Lookup",
+          "type_short": "Lookup",
+          "comment": "a means of accessing user-defined components, namely userops"
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context for the passage"
+        },
+        {
+          "name": "cfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+          "type_short": "JitControlFlowModel",
+          "comment": "the control flow model"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data flow model"
+        },
+        {
+          "name": "rm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitReachabilityModel",
+          "type_short": "JitReachabilityModel",
+          "comment": "the reachability model"
+        },
+        {
+          "name": "vsm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+          "type_short": "JitVarScopeModel",
+          "comment": "the variable scope model"
+        },
+        {
+          "name": "tm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitTypeModel",
+          "type_short": "JitTypeModel",
+          "comment": "the type model"
+        },
+        {
+          "name": "am",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAllocationModel",
+          "type_short": "JitAllocationModel",
+          "comment": "the allocation model"
+        },
+        {
+          "name": "oum",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitOpUseModel",
+          "type_short": "JitOpUseModel",
+          "comment": "the op use model"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAnalysisContext",
+      "comment": "the analysis context",
+      "javadoc": "{@return the analysis context}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+        "type_short": "JitAnalysisContext",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getVariableScopeModel",
+      "comment": "the variable scope model",
+      "javadoc": "{@return the variable scope model}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+        "type_short": "JitVarScopeModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTypeModel",
+      "comment": "the type model",
+      "javadoc": "{@return the type model}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitTypeModel",
+        "type_short": "JitTypeModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllocationModel",
+      "comment": "the allocation model",
+      "javadoc": "{@return the allocation model}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitAllocationModel",
+        "type_short": "JitAllocationModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOpUseModel",
+      "comment": "the op use model",
+      "javadoc": "{@return the op use model}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitOpUseModel",
+        "type_short": "JitOpUseModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "startClInitMethod",
+      "comment": "Emit the first bytecodes for the static initializer\n\n\nThis generates code equivalent to:\n\n\nstatic {\n\tLANGUAGE \u003d JitCompiledPassage#getLanguage(String)(LANGUAGE_ID);\n\tADDRESS_FACTORY \u003d LANGUAGE.getAddressFactory();\n}\n\n\n\nNote that  is initialized to a constant String in its declaration.\nAdditional StaticFieldReq may be requested as the p-code translation is\nemitted.",
+      "javadoc": "Emit the first bytecodes for the static initializer\n\n\u003cp\u003e\nThis generates code equivalent to:\n\n\u003cpre\u003e\nstatic {\n\tLANGUAGE \u003d {@link JitCompiledPassage#getLanguage(String) getLanguage}(LANGUAGE_ID);\n\tADDRESS_FACTORY \u003d LANGUAGE.getAddressFactory();\n}\n\u003c/pre\u003e\n\n\u003cp\u003e\nNote that {@code LANGUAGE_ID} is initialized to a constant {@link String} in its declaration.\nAdditional {@link StaticFieldReq static fields} may be requested as the p-code translation is\nemitted.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "startInitMethod",
+      "comment": "Emit the first bytecodes for the class constructor\n\n\nThis generates code equivalent to:\n\n\npublic Passage$at_00400000_0(JitPcodeThread thread) {\n\tsuper(); // Implicit in Java, but we must emit i\n\tthis.thread \u003d thread;\n\tthis.state \u003d thread.GetState();\n}\n\n\n\nAdditional InstanceFieldReq may be requested as the p-code\ntranslation is emitted.",
+      "javadoc": "Emit the first bytecodes for the class constructor\n\n\u003cp\u003e\nThis generates code equivalent to:\n\n\u003cpre\u003e\npublic Passage$at_00400000_0(JitPcodeThread thread) {\n\tsuper(); // Implicit in Java, but we must emit i\n\tthis.thread \u003d thread;\n\tthis.state \u003d thread.GetState();\n}\n\u003c/pre\u003e\n\n\u003cp\u003e\nAdditional {@link InstanceFieldReq instance fields} may be requested as the p-code\ntranslation is emitted.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": ""
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": ""
+        },
+        {
+          "name": "localThread",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.pcode.emu.jit.JitPcodeThread\u003e\u003e",
+          "type_short": "Local",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "genLoadJitStateSpace",
+      "comment": "Emit bytecode to load the given JitBytesPcodeExecutorStateSpace onto the JVM stack\n\nThis is equivalent to the Java expression\n. The id of the given\n is encoded as an immediate or in the constant pool and is represented as\n.",
+      "javadoc": "Emit bytecode to load the given {@link JitBytesPcodeExecutorStateSpace} onto the JVM stack\n\u003cp\u003e\nThis is equivalent to the Java expression\n{@code state.getForSpace(AddressFactory.getAddressSpace(spaceId))}. The id of the given\n{@code space} is encoded as an immediate or in the constant pool and is represented as\n{@code spaceId}.\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param localThis a handle to {@code this}\n@param space the space to load at run time\n@return the emitter with ..., stateSpace",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the space to load at run time"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.pcode.emu.jit.JitBytesPcodeExecutorStatePiece.JitBytesPcodeExecutorStateSpace\u003e\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with ..., stateSpace"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestFieldForSpaceIndirect",
+      "comment": "Request a field for a JitBytesPcodeExecutorStateSpace for the given address space",
+      "javadoc": "Request a field for a {@link JitBytesPcodeExecutorStateSpace} for the given address space\n@param space the address space\n@return the field request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForSpaceIndirect",
+        "type_short": "FieldForSpaceIndirect",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestFieldForArrDirect",
+      "comment": "Request a field for the bytes backing the page at the given address",
+      "javadoc": "Request a field for the bytes backing the page at the given address\n@param address the address contained by the desired page\n@return the field request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address contained by the desired page"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForArrDirect",
+        "type_short": "FieldForArrDirect",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestStaticFieldForContext",
+      "comment": "Request a field for the given contextreg value",
+      "javadoc": "Request a field for the given contextreg value\n@param ctx the contextreg value\n@return the field request",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "ctx",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the contextreg value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForContext",
+        "type_short": "FieldForContext",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestStaticFieldForVarnode",
+      "comment": "Request a field for the given varnode",
+      "javadoc": "Request a field for the given varnode\n@param vn the varnode\n@return the field request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForVarnode",
+        "type_short": "FieldForVarnode",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestStaticFieldForOp",
+      "comment": "Request a field for the given p-code op\n\nThis will request fields for each varnode for the op\u0027s operands",
+      "javadoc": "Request a field for the given p-code op\n\u003cp\u003e\nThis will request fields for each varnode for the op\u0027s operands\n@param op the p-code op\n@return the field request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForPcodeOp",
+        "type_short": "FieldForPcodeOp",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestFieldForUserop",
+      "comment": "Request a field for the given userop",
+      "javadoc": "Request a field for the given userop\n@param userop the userop\n@return the field request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "userop",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropDefinition\u003c?\u003e",
+          "type_short": "PcodeUseropDefinition",
+          "comment": "the userop"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForUserop",
+        "type_short": "FieldForUserop",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestFieldForExitSlot",
+      "comment": "Request a field for the ExitSlot for the given target",
+      "javadoc": "Request a field for the {@link ExitSlot} for the given target\n@param target the target address and decode context\n@return the field request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "target",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the target address and decode context"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.FieldForExitSlot",
+        "type_short": "FieldForExitSlot",
+        "comment": "the field request"
+      },
+      "throws": []
+    },
+    {
+      "name": "labelForBlock",
+      "comment": "Get the label at the start of a block\u0027s translation",
+      "javadoc": "Get the label at the start of a block\u0027s translation\n@param block the block\n@return the label",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Lbl\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Lbl",
+        "comment": "the label"
+      },
+      "throws": []
+    },
+    {
+      "name": "requestExceptionHandler",
+      "comment": "Request an exception handler that can retire state for a given op",
+      "javadoc": "Request an exception handler that can retire state for a given op\n@param op the op that might throw an exception\n@param block the block containing the op\n@return the exception handler request",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.DecodedPcodeOp",
+          "type_short": "DecodedPcodeOp",
+          "comment": "the op that might throw an exception"
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block containing the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.ExceptionHandler",
+        "type_short": "ExceptionHandler",
+        "comment": "the exception handler request"
+      },
+      "throws": []
+    },
+    {
+      "name": "genValInit",
+      "comment": "Emit into the constructor any bytecode necessary to support the given value.",
+      "javadoc": "Emit into the constructor any bytecode necessary to support the given value.\n@param v the value from the use-def graph",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": ""
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": ""
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the value from the use-def graph"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToStack",
+      "comment": "Emit bytecode to read the given value onto the JVM stack.\n\n\nAlthough the value may be assigned a type by the JitTypeModel, the type needed by a\ngiven op might be different.",
+      "javadoc": "Emit bytecode to read the given value onto the JVM stack.\n\n\u003cp\u003e\nAlthough the value may be assigned a type by the {@link JitTypeModel}, the type needed by a\ngiven op might be different.\n@param \u003cT\u003e the required JVM type of the value\n@param \u003cJT\u003e the required p-code type of the value\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (source) value to read\n@param type the required p-code type of the value\n@param ext the kind of extension to apply\n@return the code visitor typed with the resulting stack, i.e., having pushed the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the (source) value to read"
+        },
+        {
+          "name": "type",
+          "type_long": "JT",
+          "type_short": "JT",
+          "comment": "the required p-code type of the value"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,T\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the code visitor typed with the resulting stack, i.e., having pushed the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToOpnd",
+      "comment": "Emit bytecode to read the given value into a series of locals",
+      "javadoc": "Emit bytecode to read the given value into a series of locals\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (source) value to read\n@param type the required p-code type of the value\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the operand containing the locals, and the emitter typed with the incoming stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the (source) value to read"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the required p-code type of the value"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.OpndEm\u003cghidra.pcode.emu.jit.analysis.JitType.MpIntJitType,N\u003e",
+        "type_short": "OpndEm",
+        "comment": "the operand containing the locals, and the emitter typed with the incoming stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadLegToStack",
+      "comment": "Emit bytecode to load one leg of a multi-precision value from the varnode onto the JVM stack.",
+      "javadoc": "Emit bytecode to load one leg of a multi-precision value from the varnode onto the JVM stack.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (source) value to read\n@param type the p-code type of the complete multi-precision value\n@param leg the index of the leg to load, 0 being least significant\n@param ext the kind of extension to apply\n@return the emitter typed with the resulting stack, i.e., having the int leg pushed onto it",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the (source) value to read"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the complete multi-precision value"
+        },
+        {
+          "name": "leg",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index of the leg to load, 0 being least significant"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TInt\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having the int leg pushed onto it"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToArray",
+      "comment": "Emit bytecode to load the varnode\u0027s value into an integer array in little-endian order,\npushing its ref onto the JVM stack.\n\nIdeally, multi-precision integers should be loaded into a series of locals, i.e., using\n#genReadToOpnd(Emitter, Local, JitVal, MpIntJitType, Ext, Scope), but this may not\nalways be the best course of action. The first case is for userops, where it\u0027d be onerous and\ncounter-intuitive for a user to receive a single varnode in several parameters. The\nannotation system to sort that all out would also be atrocious and not easily made compatible\nwith non-JIT emulation. Instead, mp-int arguments are received via  parameters.\n\nThe second case is for more complicated p-code ops. One notable example is\nIntMultOpGen. Theoretically, yes, we could emit all of the operations to\ncompute the product using long multiplication inline; however, for large operands, that would\nproduce an enormous number of bytecodes. Given the 64KB-per-method limit, we could quickly\nsqueeze ourselves out of efficient translation of lengthy passages. The \nparameter is provided since some of these algorithms (e.g., division) need an extra leg as\nscratch space. If we don\u0027t allocate it here, we force complexity into the implementation, as\nit would need to provide its own locals or re-allocate and copy the array.",
+      "javadoc": "Emit bytecode to load the varnode\u0027s value into an integer array in little-endian order,\npushing its ref onto the JVM stack.\n\u003cp\u003e\nIdeally, multi-precision integers should be loaded into a series of locals, i.e., using\n{@link #genReadToOpnd(Emitter, Local, JitVal, MpIntJitType, Ext, Scope)}, but this may not\nalways be the best course of action. The first case is for userops, where it\u0027d be onerous and\ncounter-intuitive for a user to receive a single varnode in several parameters. The\nannotation system to sort that all out would also be atrocious and not easily made compatible\nwith non-JIT emulation. Instead, mp-int arguments are received via {@code int[]} parameters.\n\u003cp\u003e\nThe second case is for more complicated p-code ops. One notable example is\n{@link IntMultOpGen int_mult}. Theoretically, yes, we could emit all of the operations to\ncompute the product using long multiplication inline; however, for large operands, that would\nproduce an enormous number of bytecodes. Given the 64KB-per-method limit, we could quickly\nsqueeze ourselves out of efficient translation of lengthy passages. The {@code slack}\nparameter is provided since some of these algorithms (e.g., division) need an extra leg as\nscratch space. If we don\u0027t allocate it here, we force complexity into the implementation, as\nit would need to provide its own locals or re-allocate and copy the array.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (source) value to read\n@param type the p-code type of the complete multi-precision value\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@param slack the number of additional, more significant, elements to allocate in the array\n@return the emitter typed with the resulting stack, i.e., having the ref pushed onto it",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the (source) value to read"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the complete multi-precision value"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        },
+        {
+          "name": "slack",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of additional, more significant, elements to allocate in the array"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cint[]\u003e\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having the ref pushed onto it"
+      },
+      "throws": []
+    },
+    {
+      "name": "genReadToBool",
+      "comment": "Emit bytecode to load the varnode\u0027s value, interpreted as a boolean, as an integer onto the\nJVM stack.\n\nAny non-zero value is considered true, though ideally, slaspec authors should ensure all\nbooleans are 1) 1-byte ints, and 2) only ever take the value 0 (false) or 1 (true).\nNevertheless, we can\u0027t assume this guidance is followed. When we know a large (esp.\nmulti-precision) variable is being used as a boolean, we have some opportunity for\nshort-circuiting.",
+      "javadoc": "Emit bytecode to load the varnode\u0027s value, interpreted as a boolean, as an integer onto the\nJVM stack.\n\u003cp\u003e\nAny non-zero value is considered true, though ideally, slaspec authors should ensure all\nbooleans are 1) 1-byte ints, and 2) only ever take the value 0 (false) or 1 (true).\nNevertheless, we can\u0027t assume this guidance is followed. When we know a large (esp.\nmulti-precision) variable is being used as a boolean, we have some opportunity for\nshort-circuiting.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (source) value to read\n@return the emitter typed with the resulting stack, i.e., having the int boolean pushed onto\n        it",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the (source) value to read"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TInt\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having the int boolean pushed onto\n        it"
+      },
+      "throws": []
+    },
+    {
+      "name": "genWriteFromStack",
+      "comment": "Emit bytecode to write the value on the JVM stack into the given variable.\n\n\nAlthough the destination variable may be assigned a type by the JitTypeModel, the\ntype of the value on the stack may not match. This method needs to know that type so that, if\nnecessary, it can convert it to the appropriate JVM type for the local variable that holds\nit.",
+      "javadoc": "Emit bytecode to write the value on the JVM stack into the given variable.\n\n\u003cp\u003e\nAlthough the destination variable may be assigned a type by the {@link JitTypeModel}, the\ntype of the value on the stack may not match. This method needs to know that type so that, if\nnecessary, it can convert it to the appropriate JVM type for the local variable that holds\nit.\n@param \u003cT\u003e the JVM type of the value on the stack\n@param \u003cJT\u003e the p-code type of the value on the stack\n@param \u003cN1\u003e the tail of the incoming stack\n@param \u003cN0\u003e the incoming stack having the value on top\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (destination) variable to write\n@param type the p-code type of the value on the stack\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the emitter typed with the resulting stack, i.e., having popped the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN0\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVar",
+          "type_short": "JitVar",
+          "comment": "the (destination) variable to write"
+        },
+        {
+          "name": "type",
+          "type_long": "JT",
+          "type_short": "JT",
+          "comment": "the p-code type of the value on the stack"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN1\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having popped the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "genWriteFromOpnd",
+      "comment": "Emit bytecode to store a varnode\u0027s value from several locals.",
+      "javadoc": "Emit bytecode to store a varnode\u0027s value from several locals.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (destination) variable to write\n@param opnd the operand whose locals contain the value to be stored\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the emitter typed with the incoming stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVar",
+          "type_short": "JitVar",
+          "comment": "the (destination) variable to write"
+        },
+        {
+          "name": "opnd",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd\u003cghidra.pcode.emu.jit.analysis.JitType.MpIntJitType\u003e",
+          "type_short": "Opnd",
+          "comment": "the operand whose locals contain the value to be stored"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the incoming stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "genWriteFromArray",
+      "comment": "Emit bytecode to store a varnode\u0027s value from an array of integer legs, in little endian\norder",
+      "javadoc": "Emit bytecode to store a varnode\u0027s value from an array of integer legs, in little endian\norder\n@param \u003cN1\u003e the tail of the incoming stack\n@param \u003cN0\u003e the incoming stack having the array ref on top\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param v the (destination) variable to write\n@param type the p-code type of the value on the stack\n@param ext the kind of extension to apply\n@param scope a scope for generating temporary local storage\n@return the emitter typed with the resulting stack, i.e., having popped the array",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN0\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVar",
+          "type_short": "JitVar",
+          "comment": "the (destination) variable to write"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitType.MpIntJitType",
+          "type_short": "MpIntJitType",
+          "comment": "the p-code type of the value on the stack"
+        },
+        {
+          "name": "ext",
+          "type_long": "ghidra.pcode.emu.jit.gen.opnd.Opnd.Ext",
+          "type_short": "Ext",
+          "comment": "the kind of extension to apply"
+        },
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "a scope for generating temporary local storage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN1\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the resulting stack, i.e., having popped the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "genOp",
+      "comment": "Emit the bytecode translation for a given p-code op\n\nThis first finds the use-def node for the op and then verifies that it has not been\neliminated. If not, then it find the appropriate generator, emits line number information,\nand then emits the actual translation.\n\nLine number information in the JVM is a map of strictly-positive line numbers to bytecode\noffsets. The ASM library allows this to be populated by placing labels and then emitting a\nline-number-to-label entry (via MethodVisitor#visitLineNumber(int, Label). It seems\nthe JVM presumes the entire class is defined in a single source file, so we are unable to\n(ab)use a filename field to encode debug information. We can encode the op index into the\n(integer) line number, although we have to add 1 to make it strictly positive.",
+      "javadoc": "Emit the bytecode translation for a given p-code op\n\u003cp\u003e\nThis first finds the use-def node for the op and then verifies that it has not been\neliminated. If not, then it find the appropriate generator, emits line number information,\nand then emits the actual translation.\n\u003cp\u003e\nLine number information in the JVM is a map of strictly-positive line numbers to bytecode\noffsets. The ASM library allows this to be populated by placing labels and then emitting a\nline-number-to-label entry (via {@link MethodVisitor#visitLineNumber(int, Label)}. It seems\nthe JVM presumes the entire class is defined in a single source file, so we are unable to\n(ab)use a filename field to encode debug information. We can encode the op index into the\n(integer) line number, although we have to add 1 to make it strictly positive.\n@param em the emitter typed with the empty stack\n@param localThis a handle to the local holding the {@code this} reference\n@param localCtxmod a handle to the local holding {@code ctxmod}\n@param retReq an indication of what must be returned by this\n           {@link JitCompiledPassage#run(int)} method.\n@param op the op\n@param block the block containing the op\n@param opIdx the index of the op within the whole passage",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the empty stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "localCtxmod",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TInt\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding "
+        },
+        {
+          "name": "retReq",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.RetReq\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPoint\u003e\u003e",
+          "type_short": "RetReq",
+          "comment": "an indication of what must be returned by this\n           JitCompiledPassage#run(int) method."
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block containing the op"
+        },
+        {
+          "name": "opIdx",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index of the op within the whole passage"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.op.OpGen.OpResult",
+        "type_short": "OpResult",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "genBlockOps",
+      "comment": "Emit the bytecode translation for the ops in the given p-code block\n\nThis simply invokes #genOp(Emitter, Local, Local, RetReq, PcodeOp, JitBlock, int) on\neach op in the block and counts up the indices. Other per-block instrumentation is not\nincluded.",
+      "javadoc": "Emit the bytecode translation for the ops in the given p-code block\n\u003cp\u003e\nThis simply invokes {@link #genOp(Emitter, Local, Local, RetReq, PcodeOp, JitBlock, int)} on\neach op in the block and counts up the indices. Other per-block instrumentation is not\nincluded.\n@param em the emitter\n@param localThis a handle to {@code this}\n@param localCtxmod a handle to {@code ctxmod}\n@param retReq the required return type, in case an op needs to exit the passage\n@param block the block\n@param opIdx the index, within the whole passage, of the first op in the block\n@return the result of block generation\n@see #genOp(Emitter, Local, Local, RetReq, PcodeOp, JitBlock, int)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "localCtxmod",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TInt\u003e",
+          "type_short": "Local",
+          "comment": "a handle to "
+        },
+        {
+          "name": "retReq",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.RetReq\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPoint\u003e\u003e",
+          "type_short": "RetReq",
+          "comment": "the required return type, in case an op needs to exit the passage"
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block"
+        },
+        {
+          "name": "opIdx",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index, within the whole passage, of the first op in the block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator.GenBlockResult",
+        "type_short": "GenBlockResult",
+        "comment": "the result of block generation"
+      },
+      "throws": []
+    },
+    {
+      "name": "genBlock",
+      "comment": "Emit the bytecode translation for the given p-code block\n\nThis checks if the block needs a label, i.e., it is an entry or the target of a branch, and\nthen optionally emits an invocation of JitCompiledPassage#count(int, int). Finally,\nit emits the actual ops\u0027 translations via\n#genBlockOps(Emitter, Local, Local, RetReq, JitBlock, int).",
+      "javadoc": "Emit the bytecode translation for the given p-code block\n\u003cp\u003e\nThis checks if the block needs a label, i.e., it is an entry or the target of a branch, and\nthen optionally emits an invocation of {@link JitCompiledPassage#count(int, int)}. Finally,\nit emits the actual ops\u0027 translations via\n{@link #genBlockOps(Emitter, Local, Local, RetReq, JitBlock, int)}.\n@param block the block\n@return the index, within the whole passage, of the op immediately after the block",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "prev",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator.GenBlockResult",
+          "type_short": "GenBlockResult",
+          "comment": ""
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": ""
+        },
+        {
+          "name": "localCtxmod",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TInt\u003e",
+          "type_short": "Local",
+          "comment": ""
+        },
+        {
+          "name": "retReq",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.RetReq\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPoint\u003e\u003e",
+          "type_short": "RetReq",
+          "comment": ""
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator.GenBlockResult",
+        "type_short": "GenBlockResult",
+        "comment": "the index, within the whole passage, of the op immediately after the block"
+      },
+      "throws": []
+    },
+    {
+      "name": "genAddress",
+      "comment": "Emit code to load an Address onto the JVM stack\n\nNote this does not load the identical address, but reconstructs it at run time.",
+      "javadoc": "Emit code to load an {@link Address} onto the JVM stack\n\u003cp\u003e\nNote this does not load the identical address, but reconstructs it at run time.\n@param \u003cN\u003e the tail of the stack (...)\n@param em the emitter\n@param address the address to load\n@return the emitter with ..., address",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address to load"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.program.model.address.Address\u003e\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with ..., address"
+      },
+      "throws": []
+    },
+    {
+      "name": "genStaticEntry",
+      "comment": "Emit bytecode into the class initializer that adds the given entry point into\n.\n\nConsider the entry . The code would be equivalent to:\n\n\nstatic {\n\tENTRIES.add(new AddrCtx(\n\t\tADDRESS_FACTORY.getAddressSpace(ramId).getAddress(0x400000), CTX_80000000));\n}\n\n\nNote this method will request the appropriate  field.",
+      "javadoc": "Emit bytecode into the class initializer that adds the given entry point into\n{@code ENTRIES}.\n\u003cp\u003e\nConsider the entry {@code (ram:00400000,ctx\u003d80000000)}. The code would be equivalent to:\n\n\u003cpre\u003e\nstatic {\n\tENTRIES.add(new AddrCtx(\n\t\tADDRESS_FACTORY.getAddressSpace(ramId).getAddress(0x400000), CTX_80000000));\n}\n\u003c/pre\u003e\n\u003cp\u003e\nNote this method will request the appropriate {@code CTX_...} field.\n@param em the emitter\n@param entry the entry point to add\n@return the same emitter",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the entry point to add"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": "the same emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "genStaticEntries",
+      "comment": "Emit code into the static initializer to initialize the  field.\n\nThis first constructs a new ArrayList and assigns it to the field. Then, for each\nblock representing a possible entry, it adds an element giving the address and contextreg\nvalue for the first op of that block.",
+      "javadoc": "Emit code into the static initializer to initialize the {@code ENTRIES} field.\n\u003cp\u003e\nThis first constructs a new {@link ArrayList} and assigns it to the field. Then, for each\nblock representing a possible entry, it adds an element giving the address and contextreg\nvalue for the first op of that block.\n@param em the emitter\n@return the same emitter",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": "the same emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "genClInitMethod",
+      "comment": "Emit bytecode for the static initializer\n\nNote that this method must be called after the bytecode for the run method is generated,\nbecause that generator may request various static fields to be created and initialized. Those\nrequests are not known until the run-method generator has finished.",
+      "javadoc": "Emit bytecode for the static initializer\n\u003cp\u003e\nNote that this method must be called after the bytecode for the run method is generated,\nbecause that generator may request various static fields to be created and initialized. Those\nrequests are not known until the run-method generator has finished.\n@param em the emitter\n@return the same emitter",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": "the same emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "genInitMethod",
+      "comment": "Emit all the bytecode for the constructor\n\nNote that this must be called after the bytecode for the run method is generated, because\nthat generator may request various instance fields to be created and initialized. Those\nrequests are not known until the run-method generator has finished.\n\nTo ensure a reasonable order, for debugging\u0027s sake, we request fields (and their\ninitializations) for all the variables and values before iterating over the ops. This\nensures, e.g., locals are declared in order of address for the varnodes they hold. Similarly,\nthe pre-fetched byte arrays, whether for uniques, registers, or memory are initialized in\norder of address. Were these requests not made, they\u0027d still get requested by the op\ngenerators, but the order would be less helpful.",
+      "javadoc": "Emit all the bytecode for the constructor\n\u003cp\u003e\nNote that this must be called after the bytecode for the run method is generated, because\nthat generator may request various instance fields to be created and initialized. Those\nrequests are not known until the run-method generator has finished.\n\u003cp\u003e\nTo ensure a reasonable order, for debugging\u0027s sake, we request fields (and their\ninitializations) for all the variables and values before iterating over the ops. This\nensures, e.g., locals are declared in order of address for the varnodes they hold. Similarly,\nthe pre-fetched byte arrays, whether for uniques, registers, or memory are initialized in\norder of address. Were these requests not made, they\u0027d still get requested by the op\ngenerators, but the order would be less helpful.\n@param em the emitter\n@param localThis a handle to the local holding the {@code this} reference\n@return the same emitter",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+        "type_short": "Emitter",
+        "comment": "the same emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "genRunMethod",
+      "comment": "Emit all the bytecode for the JitCompiledPassage#run(int) method.\n\nThe structure of this method is described by this class\u0027s documentation. It first declares\nall the locals allocated by the JitAllocationModel. It then collects the list of\nentries points and assigns a label to each. These are used when emitting the entry dispatch\ncode. Several of those labels may also be re-used when translating branch ops. We must\niterate over the blocks in the same order as #genStaticEntries(Emitter), so that our\nindices and its match. Thus, we emit a Op#tableswitch(Emitter, int, Lbl, List) where each value maps to the blocks label identified in the same position of the\n field. We also provide a default case that just throws an\nIllegalArgumentException. We do not jump directly to the block\u0027s translation. Instead\nwe emit a prologue for each block, wherein we birth the variables that block expects to be\nlive, and then jump to the translation. Then, we emit the translation for each block using\n#genBlock(GenBlockResult, Local, Local, RetReq, JitBlock), placing transitions between\nthose connected by fall through using\nVarGen#computeBlockTransition(Local, JitCodeGenerator, BlockFlow). Finally, we emit\neach requested exception handler using\nExceptionHandler#genRun(Emitter, Local, JitCodeGenerator, int).",
+      "javadoc": "Emit all the bytecode for the {@link JitCompiledPassage#run(int) run} method.\n\u003cp\u003e\nThe structure of this method is described by this class\u0027s documentation. It first declares\nall the locals allocated by the {@link JitAllocationModel}. It then collects the list of\nentries points and assigns a label to each. These are used when emitting the entry dispatch\ncode. Several of those labels may also be re-used when translating branch ops. We must\niterate over the blocks in the same order as {@link #genStaticEntries(Emitter)}, so that our\nindices and its match. Thus, we emit a {@link Op#tableswitch(Emitter, int, Lbl, List) tableswitch} where each value maps to the blocks label identified in the same position of the\n{@code ENTRIES} field. We also provide a default case that just throws an\n{@link IllegalArgumentException}. We do not jump directly to the block\u0027s translation. Instead\nwe emit a prologue for each block, wherein we birth the variables that block expects to be\nlive, and then jump to the translation. Then, we emit the translation for each block using\n{@link #genBlock(GenBlockResult, Local, Local, RetReq, JitBlock)}, placing transitions between\nthose connected by fall through using\n{@link VarGen#computeBlockTransition(Local, JitCodeGenerator, BlockFlow)}. Finally, we emit\neach requested exception handler using\n{@link ExceptionHandler#genRun(Emitter, Local, JitCodeGenerator, int)}.\n@param em the emitter\n@param localThis a handle to the local holding the {@code this} reference\n@param localBlockId a handle to the local holding {@code blockId}\n@param retReq the required return type\n@return the dead emitter",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Bot\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "localBlockId",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TInt\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding "
+        },
+        {
+          "name": "retReq",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Methods.RetReq\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPoint\u003e\u003e",
+          "type_short": "RetReq",
+          "comment": "the required return type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Dead\u003e",
+        "type_short": "Emitter",
+        "comment": "the dead emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "load",
+      "comment": "Generate the classfile for this passage and load it into this JVM.",
+      "javadoc": "Generate the classfile for this passage and load it into this JVM.\n@return the translation, wrapped in utilities that knows how to process and instantiate it",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.tgt.JitCompiledPassageClass",
+        "type_short": "JitCompiledPassageClass",
+        "comment": "the translation, wrapped in utilities that knows how to process and instantiate it"
+      },
+      "throws": []
+    },
+    {
+      "name": "dumpBytecode",
+      "comment": "For diagnostics: Dump the generated classfile to an actual file on disk",
+      "javadoc": "For diagnostics: Dump the generated classfile to an actual file on disk\n@param bytes the classfile bytes\n@return the same classfile bytes\n@see Diag#DUMP_CLASS",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "bytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the classfile bytes"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the same classfile bytes"
+      },
+      "throws": []
+    },
+    {
+      "name": "generate",
+      "comment": "Generate the classfile and get the raw bytes\n\nThis emits all the bytecode for all the required methods, static initializer, and\nconstructor. Once complete, this closes out the methods by letting the ASM library compute\nthe JVM stack frames as well as the maximum stack size and local variable count. Finally, it\ncloses out the class a retrieves the resulting bytes.",
+      "javadoc": "Generate the classfile and get the raw bytes\n\u003cp\u003e\nThis emits all the bytecode for all the required methods, static initializer, and\nconstructor. Once complete, this closes out the methods by letting the ASM library compute\nthe JVM stack frames as well as the maximum stack size and local variable count. Finally, it\ncloses out the class a retrieves the resulting bytes.\n@return the classfile bytes\n@implNote The frame and maximums computation does not always succeed, and unfortunately, the\n          ASM library is not terribly keen to explain why. If {@link Diag#DUMP_CLASS} is\n          enabled, we will catch whatever hairy exception gets thrown and close out the\n          method anyway. The resulting class will not likely load into any JVM, but at least\n          you might be able to examine it.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the classfile bytes"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOpEntry",
+      "comment": "Check if the given p-code op is the first of an instruction.",
+      "javadoc": "Check if the given p-code op is the first of an instruction.\n@param op the op to check\n@return the address-context pair\n@see JitPassage#getOpEntry(PcodeOp)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op to check"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+        "type_short": "AddrCtx",
+        "comment": "the address-context pair"
+      },
+      "throws": []
+    },
+    {
+      "name": "getExitContext",
+      "comment": "Get the context of the instruction that generated the given p-code op.\n\nThis is necessary when exiting the passage, whether due to an exception or \"normal\" exit. The\nemulator\u0027s context must be updated so that it can resume execution appropriately.",
+      "javadoc": "Get the context of the instruction that generated the given p-code op.\n\u003cp\u003e\nThis is necessary when exiting the passage, whether due to an exception or \"normal\" exit. The\nemulator\u0027s context must be updated so that it can resume execution appropriately.\n@param op the p-code op causing the exit\n@return the contextreg value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op causing the exit"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": "the contextreg value"
+      },
+      "throws": []
+    },
+    {
+      "name": "genRetirePcCtx",
+      "comment": "Emit bytecode to set the emulator\u0027s counter and contextreg.\n\nWithin a translated passage, there\u0027s no need to keep constant track of the program counter\n(nor decode context), since all the decoding has already been done. However, whenever we exit\nthe passage and return control back to the emulator (whether by  or\n) we must \"retire\" the program counter and decode context, as if the emulator\nhad interpreted all the instructions just executed. This ensures that the emulator has the\ncorrect seed when seeking its next entry point, which may require decoding a new passage.",
+      "javadoc": "Emit bytecode to set the emulator\u0027s counter and contextreg.\n\u003cp\u003e\nWithin a translated passage, there\u0027s no need to keep constant track of the program counter\n(nor decode context), since all the decoding has already been done. However, whenever we exit\nthe passage and return control back to the emulator (whether by {@code return} or\n{@code throw}) we must \"retire\" the program counter and decode context, as if the emulator\nhad interpreted all the instructions just executed. This ensures that the emulator has the\ncorrect seed when seeking its next entry point, which may require decoding a new passage.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param pcGen a means to emit bytecode to load the counter (as a long) onto the JVM stack. For\n           errors, this is the address of the op causing the error. For branches, this is the\n           branch target, which may be loaded from a varnode for an indirect branch.\n@param ctx the contextreg value. For errors, this is the decode context of the op causing the\n           error. For branches, this is the decode context at the target.\n@param mode whether to set the machine state, too\n@return the emitter typed with the incoming stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "pcGen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator.PcGen",
+          "type_short": "PcGen",
+          "comment": "a means to emit bytecode to load the counter (as a long) onto the JVM stack. For\n           errors, this is the address of the op causing the error. For branches, this is the\n           branch target, which may be loaded from a varnode for an indirect branch."
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the contextreg value. For errors, this is the decode context of the op causing the\n           error. For branches, this is the decode context at the target."
+        },
+        {
+          "name": "mode",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator.RetireMode",
+          "type_short": "RetireMode",
+          "comment": "whether to set the machine state, too"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter typed with the incoming stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "genExit",
+      "comment": "Emit code to exit the passage\n\nThis retires all the variables of the current block as well as the program counter and decode\ncontext. It does not generate the actual Opcodes#ARETURN or\nOpcodes#ATHROW, but everything required up to that point.",
+      "javadoc": "Emit code to exit the passage\n\u003cp\u003e\nThis retires all the variables of the current block as well as the program counter and decode\ncontext. It does not generate the actual {@link Opcodes#ARETURN areturn} or\n{@link Opcodes#ATHROW athrow}, but everything required up to that point.\n@param \u003cN\u003e the incoming stack\n@param em the emitter typed with the incoming stack\n@param localThis a handle to the local holding the {@code this} reference\n@param block the block containing the op at which we are exiting\n@param pcGen as in {@link #genRetirePcCtx(Emitter, Local, PcGen, RegisterValue, RetireMode)}\n@param ctx as in {@link #genRetirePcCtx(Emitter, Local, PcGen, RegisterValue, RetireMode)}\n@return the emitter with the incoming stack",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter typed with the incoming stack"
+        },
+        {
+          "name": "localThis",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Local\u003cghidra.pcode.emu.jit.gen.util.Types.TRef\u003cTHIS\u003e\u003e",
+          "type_short": "Local",
+          "comment": "a handle to the local holding the  reference"
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block containing the op at which we are exiting"
+        },
+        {
+          "name": "pcGen",
+          "type_long": "ghidra.pcode.emu.jit.gen.JitCodeGenerator.PcGen",
+          "type_short": "PcGen",
+          "comment": "as in #genRetirePcCtx(Emitter, Local, PcGen, RegisterValue, RetireMode)"
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "as in #genRetirePcCtx(Emitter, Local, PcGen, RegisterValue, RetireMode)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter with the incoming stack"
+      },
+      "throws": []
+    },
+    {
+      "name": "getErrorMessage",
+      "comment": "Get the error message for a given p-code op.",
+      "javadoc": "Get the error message for a given p-code op.\n@param op the p-code op generating the error\n@return the message\n@see JitPassage#getErrorMessage(PcodeOp)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the p-code op generating the error"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the message"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressForOp",
+      "comment": "Get the address that generated the given p-code op.\n\nNOTE: The decoder rewrites ops to ensure they have the decode address, even if they were\ninjected or from an inlined userop.",
+      "javadoc": "Get the address that generated the given p-code op.\n\u003cp\u003e\nNOTE: The decoder rewrites ops to ensure they have the decode address, even if they were\ninjected or from an inlined userop.\n@param op the op\n@return the address, i.e., the program counter at the time the op is executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address, i.e., the program counter at the time the op is executed"
+      },
+      "throws": []
+    },
+    {
+      "name": "resolveType",
+      "comment": "Resolve the type of the given value to the given behavior",
+      "javadoc": "Resolve the type of the given value to the given behavior\n@param val the value\n@param type the behavior\n@return the type",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the value"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitTypeBehavior",
+          "type_short": "JitTypeBehavior",
+          "comment": "the behavior"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitType",
+        "type_short": "JitType",
+        "comment": "the type"
+      },
+      "throws": []
+    }
+  ]
+}

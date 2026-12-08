@@ -1,0 +1,406 @@
+{
+  "name": "PcodeStateCallbacks",
+  "comment": "A set of callbacks available for state changes during p-code execution.\n\n\nWhen dealing with emulation (as opposed to just p-code execution), consider\nPcodeEmulationCallbacks instead. See PcodeEmulator for advice regarding extension\nversus integration. In particular, these callbacks were introduced to avert the need to extend\nPcodeExecutorStates and/or PcodeExecutorStatePieces just to introduce\nintegration-driven behaviors. E.g., to lazily load state from an external machine-state snapshot,\nthe client should implement the\n#readUninitialized(PcodeExecutorStatePiece, AddressSetView, Reason) or\nPcodeEmulationCallbacks#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason)\ncallback rather than extending BytesPcodeExecutorStatePiece.",
+  "javadoc": "A set of callbacks available for state changes during p-code execution.\n\n\u003cp\u003e\nWhen dealing with emulation (as opposed to just p-code execution), consider\n{@link PcodeEmulationCallbacks} instead. See {@link PcodeEmulator} for advice regarding extension\nversus integration. In particular, these callbacks were introduced to avert the need to extend\n{@link PcodeExecutorState}s and/or {@link PcodeExecutorStatePiece}s just to introduce\nintegration-driven behaviors. E.g., to lazily load state from an external machine-state snapshot,\nthe client should implement the\n{@link #readUninitialized(PcodeExecutorStatePiece, AddressSetView, Reason)} or\n{@link PcodeEmulationCallbacks#readUninitialized(PcodeThread, PcodeExecutorStatePiece, AddressSetView, Reason)}\ncallback rather than extending {@link BytesPcodeExecutorStatePiece}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [
+    {
+      "name": "NONE",
+      "comment": "Callbacks that do nothing",
+      "javadoc": "Callbacks that do nothing",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.pcode.exec.PcodeStateCallbacks",
+      "type_short": "PcodeStateCallbacks",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "rngSet",
+      "comment": "A convenience for constructing an address set from a varnode-like triple",
+      "javadoc": "A convenience for constructing an address set from a varnode-like triple\n@param space the address space\n@param offset the offset\n@param length the size in bytes, at least 1\n@return the address set",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space"
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes, at least 1"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSet",
+        "type_short": "AddressSet",
+        "comment": "the address set"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkValueDomain",
+      "comment": "Check that the given piece has a required value domain",
+      "javadoc": "Check that the given piece has a required value domain\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the piece\n@param domain the required value domain\n@return the piece cast to the required value domain if it matched, or null if the piece has a\n        different value domain.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,?\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the piece"
+        },
+        {
+          "name": "domain",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the required value domain"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+        "type_short": "PcodeExecutorStatePiece",
+        "comment": "the piece cast to the required value domain if it matched, or null if the piece has a\n        different value domain."
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "Data was written into the given state piece (abstract addressing.)",
+      "javadoc": "Data was written into the given state piece (abstract addressing.)\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateDataWritten",
+      "comment": "Typically used from within\n#dataWritten(PcodeExecutorStatePiece, AddressSpace, Object, int, Object) to forward\nthe call to the callback for concrete addressing\n#dataWritten(PcodeExecutorStatePiece, Address, int, Object).",
+      "javadoc": "Typically used from within\n{@link #dataWritten(PcodeExecutorStatePiece, AddressSpace, Object, int, Object)} to forward\nthe call to the callback for concrete addressing\n{@link #dataWritten(PcodeExecutorStatePiece, Address, int, Object)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataWritten",
+      "comment": "Data was written into the given state piece (concrete addressing).",
+      "javadoc": "Data was written into the given state piece (concrete addressing).\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param address the address of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateDataWritten",
+      "comment": "Typically used from within\n#dataWritten(PcodeExecutorStatePiece, Address, int, Object) to forward the call to\nthe callback for abstract addressing\n#dataWritten(PcodeExecutorStatePiece, AddressSpace, Object, int, Object).",
+      "javadoc": "Typically used from within\n{@link #dataWritten(PcodeExecutorStatePiece, Address, int, Object)} to forward the call to\nthe callback for abstract addressing\n{@link #dataWritten(PcodeExecutorStatePiece, AddressSpace, Object, int, Object)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param address the address of the operand\n@param length the size of the operand\n@param value the value written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value written"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "The executor is preparing to read from uninitialized portions of the given state piece\n(abstract addressing).\n\n\nThis callback provides an opportunity for something to initialize the required portion\nlazily. In most cases, this should either return 0 indicating the requested portion remains\nuninitialized, or the full  indicating the full requested portion is now\ninitialized. If, for some reason, the requested portion could only be partially initialized,\nthis can return a smaller length. Partial initializations are only recognized from the\nstarting offset. Other parts could be initialized; however, there is no mechanism for\ncommunicating that result to the executor.",
+      "javadoc": "The executor is preparing to read from uninitialized portions of the given state piece\n(abstract addressing).\n\n\u003cp\u003e\nThis callback provides an opportunity for something to initialize the required portion\nlazily. In most cases, this should either return 0 indicating the requested portion remains\nuninitialized, or the full {@code length} indicating the full requested portion is now\ninitialized. If, for some reason, the requested portion could only be partially initialized,\nthis can return a smaller length. Partial initializations are only recognized from the\nstarting offset. Other parts could be initialized; however, there is no mechanism for\ncommunicating that result to the executor.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param reason the reason for reading\n@return the length of the operand just initialized, typically 0 or {@code length}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the length of the operand just initialized, typically 0 or "
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateReadUninitialized",
+      "comment": "Typically used from within\n#readUninitialized(PcodeExecutorStatePiece, AddressSpace, Object, int, Reason) to\nforward to the callback for concrete addressing\n#readUninitialized(PcodeExecutorStatePiece, AddressSetView, Reason).",
+      "javadoc": "Typically used from within\n{@link #readUninitialized(PcodeExecutorStatePiece, AddressSpace, Object, int, Reason)} to\nforward to the callback for concrete addressing\n{@link #readUninitialized(PcodeExecutorStatePiece, AddressSetView, Reason)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param space the address space of the operand\n@param offset the offset of the operand\n@param length the size of the operand\n@param reason the reason for reading\n@return the length of the operand just initialized, typically 0 or {@code length}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the operand"
+        },
+        {
+          "name": "offset",
+          "type_long": "A",
+          "type_short": "A",
+          "comment": "the offset of the operand"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the operand"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the length of the operand just initialized, typically 0 or "
+      },
+      "throws": []
+    },
+    {
+      "name": "readUninitialized",
+      "comment": "The executor is preparing to read from uninitialized portions of the given state piece\n(concrete addressing).\n\n\nThis callback provides an opportunity for something to initialize the required portion\nlazily. This method must return the address set that remains uninitialized. If no part of the\nrequired portion was initialized, this should return  identically, so that the\ncaller can quickly recognize that nothing has changed. Otherwise, this should copy\n, remove those parts it was able to initialize, and return the copy. DO NOT\nmodify the given .",
+      "javadoc": "The executor is preparing to read from uninitialized portions of the given state piece\n(concrete addressing).\n\n\u003cp\u003e\nThis callback provides an opportunity for something to initialize the required portion\nlazily. This method must return the address set that remains uninitialized. If no part of the\nrequired portion was initialized, this should return {@code set} identically, so that the\ncaller can quickly recognize that nothing has changed. Otherwise, this should copy\n{@code set}, remove those parts it was able to initialize, and return the copy. \u003cb\u003eDO NOT\u003c/b\u003e\nmodify the given {@code set}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param set the uninitialized portion required\n@param reason the reason for reading\n@return the addresses in {@code set} that remain uninitialized",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the uninitialized portion required"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "the addresses in  that remain uninitialized"
+      },
+      "throws": []
+    },
+    {
+      "name": "delegateReadUninitialized",
+      "comment": "Typically used from within\n#readUninitialized(PcodeExecutorStatePiece, AddressSetView, Reason) to forward to the\ncallback for abstract addressing\n#readUninitialized(PcodeExecutorStatePiece, AddressSpace, Object, int, Reason).",
+      "javadoc": "Typically used from within\n{@link #readUninitialized(PcodeExecutorStatePiece, AddressSetView, Reason)} to forward to the\ncallback for abstract addressing\n{@link #readUninitialized(PcodeExecutorStatePiece, AddressSpace, Object, int, Reason)}.\n@param \u003cA\u003e the piece\u0027s address domain\n@param \u003cT\u003e the piece\u0027s value domain\n@param piece the state piece\n@param set the uninitialized portion required\n@param reason the reason for reading\n@return the addresses in {@code set} that remain uninitialized",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "piece",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece\u003cA,T\u003e",
+          "type_short": "PcodeExecutorStatePiece",
+          "comment": "the state piece"
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the uninitialized portion required"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "the reason for reading"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "the addresses in  that remain uninitialized"
+      },
+      "throws": []
+    }
+  ]
+}

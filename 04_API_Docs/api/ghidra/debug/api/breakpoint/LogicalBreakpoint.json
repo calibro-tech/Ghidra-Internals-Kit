@@ -1,0 +1,733 @@
+{
+  "name": "LogicalBreakpoint",
+  "comment": "A logical breakpoint\n\n\nThis is a collection of at most one program breakpoint, which is actually a bookmark with a\nspecial type, and any number of trace breakpoints. The program breakpoint represents the logical\nbreakpoint, as this is the most stable anchor for keeping the user\u0027s breakpoint set. All\nbreakpoints in the set correspond to the same address when considering the module map (or other\nsource of static-to-dynamic mapping), which may involve relocation. They also share the same\nkinds and length, since these are more or less intrinsic to the breakpoints specification. Thus,\nmore than one logical breakpoint may occupy the same address. A logical breakpoints having a\nprogram bookmark (or that at least has a static address) is called a \"mapped\" breakpoint. This is\nthe ideal, ordinary case. A breakpoint that cannot be mapped to a static address (and thus cannot\nhave a program bookmark) is called a \"lone\" breakpoint.\n\n\nWARNING: The lifecycle of a logical breakpoint is fairly volatile. It is generally not\nsafe to \"hold onto\" a logical breakpoint, since with any event, the logical breakpoint service\nmay discard and re-create the object, even if it\u0027s composed of the same program and trace\nbreakpoints. If it is truly necessary to hold onto logical breakpoints, consider using\nDebuggerLogicalBreakpointService#addChangeListener(LogicalBreakpointsChangeListener). A\nlogical breakpoint is valid until the service invokes\nLogicalBreakpointsChangeListener#breakpointRemoved(LogicalBreakpoint).",
+  "javadoc": "A logical breakpoint\n\n\u003cp\u003e\nThis is a collection of at most one program breakpoint, which is actually a bookmark with a\nspecial type, and any number of trace breakpoints. The program breakpoint represents the logical\nbreakpoint, as this is the most stable anchor for keeping the user\u0027s breakpoint set. All\nbreakpoints in the set correspond to the same address when considering the module map (or other\nsource of static-to-dynamic mapping), which may involve relocation. They also share the same\nkinds and length, since these are more or less intrinsic to the breakpoints specification. Thus,\nmore than one logical breakpoint may occupy the same address. A logical breakpoints having a\nprogram bookmark (or that at least has a static address) is called a \"mapped\" breakpoint. This is\nthe ideal, ordinary case. A breakpoint that cannot be mapped to a static address (and thus cannot\nhave a program bookmark) is called a \"lone\" breakpoint.\n\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e The lifecycle of a logical breakpoint is fairly volatile. It is generally not\nsafe to \"hold onto\" a logical breakpoint, since with any event, the logical breakpoint service\nmay discard and re-create the object, even if it\u0027s composed of the same program and trace\nbreakpoints. If it is truly necessary to hold onto logical breakpoints, consider using\n{@link DebuggerLogicalBreakpointService#addChangeListener(LogicalBreakpointsChangeListener)}. A\nlogical breakpoint is valid until the service invokes\n{@link LogicalBreakpointsChangeListener#breakpointRemoved(LogicalBreakpoint)}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [
+    {
+      "name": "ENABLED_BOOKMARK_TYPE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"BreakpointEnabled\""
+    },
+    {
+      "name": "DISABLED_BOOKMARK_TYPE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"BreakpointDisabled\""
+    },
+    {
+      "name": "NAME_MARKER_ENABLED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Enabled Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_DISABLED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Disabled Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_MIXED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Mixed Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_INEFF_EN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Ineffective Enabled Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_INEFF_DIS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Ineffective Disabled Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_INEFF_MIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Ineffective Mixed Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_INCON_EN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Inconsistent Enabled Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_INCON_DIS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Inconsistent Disabled Breakpoint\""
+    },
+    {
+      "name": "NAME_MARKER_INCON_MIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Inconsistent Mixed Breakpoint\""
+    },
+    {
+      "name": "ICON_OVERLAY_INCONSISTENT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_ENABLED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_DISABLED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_MIXED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_INEFF_EN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_INEFF_DIS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_INEFF_MIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_INCON_EN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_INCON_DIS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "ICON_MARKER_INCON_MIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "isEmpty",
+      "comment": "True if there is neither a program bookmark nor any trace breakpoints aggregated.",
+      "javadoc": "True if there is neither a program bookmark nor any trace breakpoints aggregated.\n@return true if empty",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if empty"
+      },
+      "throws": []
+    },
+    {
+      "name": "getKinds",
+      "comment": "Get the kinds of this logical breakpoint.",
+      "javadoc": "Get the kinds of this logical breakpoint.\n@return the kinds",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.breakpoint.TraceBreakpointKind\u003e",
+        "type_short": "Set",
+        "comment": "the kinds"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgram",
+      "comment": "If the logical breakpoint has a mapped program location, get that program.",
+      "javadoc": "If the logical breakpoint has a mapped program location, get that program.\n@return the program if mapped, or {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": "the program if mapped, or "
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgramBookmark",
+      "comment": "If the logical breakpoint is present in a program, get its bookmark.\n\n\nNote it is possible for a logical breakpoint to have a mapped program location, even though\nthat location is not bookmarked, i.e., the breakpoint may not be present in the program.",
+      "javadoc": "If the logical breakpoint is present in a program, get its bookmark.\n\n\u003cp\u003e\nNote it is possible for a logical breakpoint to have a mapped program location, even though\nthat location is not bookmarked, i.e., the breakpoint may not be present in the program.\n@return the bookmark, or {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Bookmark",
+        "type_short": "Bookmark",
+        "comment": "the bookmark, or "
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "If the logical breakpoint is present in a program, get its name.",
+      "javadoc": "If the logical breakpoint is present in a program, get its name.\n@return the name, or the empty string",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name, or the empty string"
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "If the logical breakpoint is present in a program, set its name.",
+      "javadoc": "If the logical breakpoint is present in a program, set its name.\n@param name the name\n@throws IllegalStateException if the breakpoint is not present in a program",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEmuSleigh",
+      "comment": "Get the sleigh injection when emulating this breakpoint",
+      "javadoc": "Get the sleigh injection when emulating this breakpoint\n@return the sleigh injection\n@see TraceBreakpointLocation#getEmuSleigh(long)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the sleigh injection"
+      },
+      "throws": []
+    },
+    {
+      "name": "setEmuSleigh",
+      "comment": "Set the sleigh injection when emulating this breakpoint",
+      "javadoc": "Set the sleigh injection when emulating this breakpoint\n@param sleigh the sleigh injection\n@see TraceBreakpointLocation#setEmuSleigh(long,String)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sleigh",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the sleigh injection"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgramLocation",
+      "comment": "If the logical breakpoint has a mapped program location, get that location.",
+      "javadoc": "If the logical breakpoint has a mapped program location, get that location.\n@return the location if mapped, or {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.util.ProgramLocation",
+        "type_short": "ProgramLocation",
+        "comment": "the location if mapped, or "
+      },
+      "throws": []
+    },
+    {
+      "name": "getLength",
+      "comment": "Get the (requested) length of this breakpoint\n\n\nEach debugger may choose whether or not to heed this, and it may depend on the breakpoint\nkinds. To know the actual length given by the debugger, inspect each contained breakpoint\nindividually.",
+      "javadoc": "Get the (requested) length of this breakpoint\n\n\u003cp\u003e\nEach debugger may choose whether or not to heed this, and it may depend on the breakpoint\nkinds. To know the actual length given by the debugger, inspect each contained breakpoint\nindividually.\n@return the requested length",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the requested length"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTraceBreakpoints",
+      "comment": "Get all trace breakpoints which map to this logical breakpoint.\n\n\nNote that not all traces for which this logical breakpoint has an address will have a\ncorresponding trace breakpoint, i.e., the breakpoint may not be present in every mappable\ntrace.",
+      "javadoc": "Get all trace breakpoints which map to this logical breakpoint.\n\n\u003cp\u003e\nNote that not all traces for which this logical breakpoint has an address will have a\ncorresponding trace breakpoint, i.e., the breakpoint may not be present in every mappable\ntrace.\n@return the set of trace breakpoints",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.breakpoint.TraceBreakpointLocation\u003e",
+        "type_short": "Set",
+        "comment": "the set of trace breakpoints"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTraceBreakpoints",
+      "comment": "Get all trace breakpoints for the given trace which map to this logical breakpoint.",
+      "javadoc": "Get all trace breakpoints for the given trace which map to this logical breakpoint.\n@param trace the trace\n@return the set of trace breakpoints",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.breakpoint.TraceBreakpointLocation\u003e",
+        "type_short": "Set",
+        "comment": "the set of trace breakpoints"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMappedTraces",
+      "comment": "Get the traces for which this logical breakpoint has an address.\n\n\nNote, this does not necessarily indicate that a TraceBreakpointLocation is present\nfor each trace, but rather that for each returned trace, the logical breakpoint can be mapped\nto an address in that trace. See #getParticipatingTraces().",
+      "javadoc": "Get the traces for which this logical breakpoint has an address.\n\n\u003cp\u003e\nNote, this does not necessarily indicate that a {@link TraceBreakpointLocation} is present\nfor each trace, but rather that for each returned trace, the logical breakpoint can be mapped\nto an address in that trace. See {@link #getParticipatingTraces()}.\n@return a copy of the set of traces",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.Trace\u003e",
+        "type_short": "Set",
+        "comment": "a copy of the set of traces"
+      },
+      "throws": []
+    },
+    {
+      "name": "getParticipatingTraces",
+      "comment": "Get the traces for which this logical breakpoint has a trace breakpoint.\n\n\nNote, unlike #getMappedTraces(), this does indicate that a\nTraceBreakpointLocation is present for each trace.",
+      "javadoc": "Get the traces for which this logical breakpoint has a trace breakpoint.\n\n\u003cp\u003e\nNote, unlike {@link #getMappedTraces()}, this does indicate that a\n{@link TraceBreakpointLocation} is present for each trace.\n@return the set of traces",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.Trace\u003e",
+        "type_short": "Set",
+        "comment": "the set of traces"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTraceAddress",
+      "comment": "If the logical breakpoint has a mapped location for the given trace, get the address.",
+      "javadoc": "If the logical breakpoint has a mapped location for the given trace, get the address.\n@param trace the desired trace\n@return the address if mapped, or {@code null}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the desired trace"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address if mapped, or ."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDomainObject",
+      "comment": "Get the best representative domain object for this breakpoint\u0027s location",
+      "javadoc": "Get the best representative domain object for this breakpoint\u0027s location\n@return the domain object (program or trace)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainObject",
+        "type_short": "DomainObject",
+        "comment": "the domain object (program or trace)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddress",
+      "comment": "Get the address within the domain object that best locates this breakpoint",
+      "javadoc": "Get the address within the domain object that best locates this breakpoint\n@return the address",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeStateForProgram",
+      "comment": "Compute the state for the given program.",
+      "javadoc": "Compute the state for the given program.\n@param program the program\n@return the state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.debug.api.breakpoint.LogicalBreakpoint.State",
+        "type_short": "State",
+        "comment": "the state"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeStateForTrace",
+      "comment": "Compute the state for the given trace.",
+      "javadoc": "Compute the state for the given trace.\n@param trace the trace\n@return the state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.debug.api.breakpoint.LogicalBreakpoint.State",
+        "type_short": "State",
+        "comment": "the state"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeStateForLocation",
+      "comment": "Compute the state for the given location.\n\n\nThis is just the location\u0027s mode combined with that of the static bookmark.",
+      "javadoc": "Compute the state for the given location.\n\n\u003cp\u003e\nThis is just the location\u0027s mode combined with that of the static bookmark.\n@param loc the location\n@return the state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.model.breakpoint.TraceBreakpointLocation",
+          "type_short": "TraceBreakpointLocation",
+          "comment": "the location"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.debug.api.breakpoint.LogicalBreakpoint.State",
+        "type_short": "State",
+        "comment": "the state"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeState",
+      "comment": "Compute the state for all involved traces and program.",
+      "javadoc": "Compute the state for all involved traces and program.\n@return the state",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.debug.api.breakpoint.LogicalBreakpoint.State",
+        "type_short": "State",
+        "comment": "the state"
+      },
+      "throws": []
+    },
+    {
+      "name": "enableForProgram",
+      "comment": "Place an \"enabled breakpoint\" bookmark in the mapped program, if applicable.",
+      "javadoc": "Place an \"enabled breakpoint\" bookmark in the mapped program, if applicable.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disableForProgram",
+      "comment": "Place a \"disabled breakpoint\" bookmark in the mapped program, if applicable.",
+      "javadoc": "Place a \"disabled breakpoint\" bookmark in the mapped program, if applicable.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteForProgram",
+      "comment": "Delete any \"breakpoint\" bookmark in the mapped program, if applicable.",
+      "javadoc": "Delete any \"breakpoint\" bookmark in the mapped program, if applicable.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "enableForTrace",
+      "comment": "Enable (or create) this breakpoint in the given target.\n\n\nIf the breakpoint already exists, it is enabled. If it\u0027s already enabled, this has no effect.\nIf not, and the breakpoint is mappable to the given trace, the breakpoint is created. Note,\ndepending on the debugging model, the enabled or created breakpoint may affect other targets.\nIf the breakpoint is not mappable to the given trace, this has no effect.\n\n\nThis simply issues the command(s). The logical breakpoint is updated only when the resulting\nevents are processed.",
+      "javadoc": "Enable (or create) this breakpoint in the given target.\n\n\u003cp\u003e\nIf the breakpoint already exists, it is enabled. If it\u0027s already enabled, this has no effect.\nIf not, and the breakpoint is mappable to the given trace, the breakpoint is created. Note,\ndepending on the debugging model, the enabled or created breakpoint may affect other targets.\nIf the breakpoint is not mappable to the given trace, this has no effect.\n\n\u003cp\u003e\nThis simply issues the command(s). The logical breakpoint is updated only when the resulting\nevents are processed.\n@param trace the trace for the given target\n@return a future which completes when the breakpoint is enabled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace for the given target"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes when the breakpoint is enabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "disableForTrace",
+      "comment": "Disable this breakpoint in the given target.\n\n\nNote this will not create any new breakpoints. It will disable all breakpoints of the same\nkind at the mapped address. Note, depending on the debugging model, the disabled breakpoint\nmay affect other targets.\n\n\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.",
+      "javadoc": "Disable this breakpoint in the given target.\n\n\u003cp\u003e\nNote this will not create any new breakpoints. It will disable all breakpoints of the same\nkind at the mapped address. Note, depending on the debugging model, the disabled breakpoint\nmay affect other targets.\n\n\u003cp\u003e\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.\n@param trace the trace for the given target\n@return a future which completes when the breakpoint is disabled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace for the given target"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes when the breakpoint is disabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteForTrace",
+      "comment": "Delete this breakpoint in the given target.\n\n\nThis presumes the breakpoint\u0027s specifications are deletable. Note that if the logical\nbreakpoint is still mappable into this trace, a marker may be displayed, even though no\nbreakpoint is actually present. Note, depending on the debugging model, the deleted\nbreakpoint may be removed from other targets.\n\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.",
+      "javadoc": "Delete this breakpoint in the given target.\n\n\u003cp\u003e\nThis presumes the breakpoint\u0027s specifications are deletable. Note that if the logical\nbreakpoint is still mappable into this trace, a marker may be displayed, even though no\nbreakpoint is actually present. Note, depending on the debugging model, the deleted\nbreakpoint may be removed from other targets.\n\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.\n@param trace the trace for the given target\n@return a future which completes when the breakpoint is deleted",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "the trace for the given target"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes when the breakpoint is deleted"
+      },
+      "throws": []
+    },
+    {
+      "name": "generateStatusEnable",
+      "comment": "Generate a status message for enabling this breakpoint\n\n\nIf this breakpoint has no locations in the given trace, then the status message should\nexplain that it cannot actually enable the breakpoint.",
+      "javadoc": "Generate a status message for enabling this breakpoint\n\n\u003cp\u003e\nIf this breakpoint has no locations in the given trace, then the status message should\nexplain that it cannot actually enable the breakpoint.\n@param trace optional to limit scope of message to locations in the given trace\n@return the status message, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": "optional to limit scope of message to locations in the given trace"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the status message, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "enable",
+      "comment": "Enable (or create) this breakpoint everywhere in the tool.\n\n\nThis affects the mapped program, if applicable, and all open and live traces. Note, depending\non the debugging model, the enabled or created breakpoints may affect other targets.\n\n\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.",
+      "javadoc": "Enable (or create) this breakpoint everywhere in the tool.\n\n\u003cp\u003e\nThis affects the mapped program, if applicable, and all open and live traces. Note, depending\non the debugging model, the enabled or created breakpoints may affect other targets.\n\n\u003cp\u003e\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.\n@return a future which completes when the breakpoint is enabled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes when the breakpoint is enabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "disable",
+      "comment": "Disable this breakpoint everywhere in the tool.\n\n\nThis affects the mapped program, if applicable, and all open and live traces. Note, depending\non the debugging model, the disabled breakpoints may affect other targets.\n\n\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.",
+      "javadoc": "Disable this breakpoint everywhere in the tool.\n\n\u003cp\u003e\nThis affects the mapped program, if applicable, and all open and live traces. Note, depending\non the debugging model, the disabled breakpoints may affect other targets.\n\n\u003cp\u003e\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.\n@return a future which completes when the breakpoint is disabled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes when the breakpoint is disabled"
+      },
+      "throws": []
+    },
+    {
+      "name": "delete",
+      "comment": "Delete this breakpoint everywhere in the tool.\n\n\nThis presumes the breakpoint\u0027s specifications are deletable. This affects the mapped program,\nif applicable, and all open and live traces. Note, depending on the debugging model, the\ndeleted breakpoints may be removed from other targets.\n\n\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.",
+      "javadoc": "Delete this breakpoint everywhere in the tool.\n\n\u003cp\u003e\nThis presumes the breakpoint\u0027s specifications are deletable. This affects the mapped program,\nif applicable, and all open and live traces. Note, depending on the debugging model, the\ndeleted breakpoints may be removed from other targets.\n\n\u003cp\u003e\nThis simply issues the command. The logical breakpoint is updated only when the resulting\nevents are processed.\n@return a future which completes when the breakpoint is deleted",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future which completes when the breakpoint is deleted"
+      },
+      "throws": []
+    }
+  ]
+}

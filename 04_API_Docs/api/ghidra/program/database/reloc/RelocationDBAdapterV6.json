@@ -1,0 +1,280 @@
+{
+  "name": "RelocationDBAdapterV6",
+  "comment": "Relocation Adapter (v6) introduced a stored status and length value.  The byte-length value\nis  only stored/used when stored bytes are not used and the original bytes are obtained from \nthe underlying FileBytes via associated Memory.  Older program\u0027s may \nhave a stored bytes array but is unneccessary when original FileBytes are available. \n\nDuring the transition of older relocation records we are unable to determine a proper status \nwithout comparing current memory to the original bytes.  It may also be neccessary to reconcile\noverlapping relocations when the stored bytes value is null to obtain a valid length.  This\ntransition is too complicated for a low-level record translation so it must be deferred to \na higher-level program upgrade (see ProgramDB).  This also holds true for establishing\na reasonable status for existing relocation records.  During the initial record migration a\nstatus of Status#UNKNOWN and default length will be used.  After the program is \nready another high-level upgrade, based on Program version, will then attempt to refine these \nrecords further.",
+  "javadoc": "Relocation Adapter (v6) introduced a stored status and length value.  The byte-length value\nis  only stored/used when stored bytes are not used and the original bytes are obtained from \nthe underlying {@link FileBytes} via associated {@link Memory}.  Older program\u0027s may \nhave a stored bytes array but is unneccessary when original FileBytes are available. \n\u003cbr\u003e\nDuring the transition of older relocation records we are unable to determine a proper status \nwithout comparing current memory to the original bytes.  It may also be neccessary to reconcile\noverlapping relocations when the stored bytes value is null to obtain a valid length.  This\ntransition is too complicated for a low-level record translation so it must be deferred to \na higher-level program upgrade (see {@link ProgramDB}).  This also holds true for establishing\na reasonable status for existing relocation records.  During the initial record migration a\nstatus of {@link Status#UNKNOWN} and default length will be used.  After the program is \nready another high-level upgrade, based on Program version, will then attempt to refine these \nrecords further.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.program.database.reloc.RelocationDBAdapter",
+  "fields": [
+    {
+      "name": "VERSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "6"
+    },
+    {
+      "name": "relocTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.Table",
+      "type_short": "Table",
+      "constant_value": null
+    },
+    {
+      "name": "addrMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.map.AddressMap",
+      "type_short": "AddressMap",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct V6 relocation adapter",
+      "javadoc": "Construct V6 relocation adapter\n@param handle database adapter\n@param addrMap address map for decode\n@param create true if new table should be created, else open existing table\n@throws IOException if database IO error occurs\n@throws VersionException throw if table schema is not V6",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "handle",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "database adapter"
+        },
+        {
+          "name": "addrMap",
+          "type_long": "ghidra.program.database.map.AddressMap",
+          "type_short": "AddressMap",
+          "comment": "address map for decode"
+        },
+        {
+          "name": "create",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if new table should be created, else open existing table"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if database IO error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "throw if table schema is not V6"
+        }
+      ]
+    },
+    {
+      "name": "add",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "flags",
+          "type_long": "byte",
+          "type_short": "byte",
+          "comment": ""
+        },
+        {
+          "name": "type",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "values",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": ""
+        },
+        {
+          "name": "bytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "symbolName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getRecordCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "iterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "db.RecordIterator",
+        "type_short": "RecordIterator",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "iterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.RecordIterator",
+        "type_short": "RecordIterator",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "iterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.RecordIterator",
+        "type_short": "RecordIterator",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "adaptRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "db.DBRecord",
+        "type_short": "DBRecord",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "put",
+      "comment": "Add or update relocation table record.",
+      "javadoc": "Add or update relocation table record.\n@param rec relocation record\n@throws IOException if database IO error occurs",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "relocation record"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if database IO error occurs"
+        }
+      ]
+    }
+  ]
+}

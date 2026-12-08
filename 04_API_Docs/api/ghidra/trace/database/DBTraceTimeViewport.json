@@ -1,0 +1,647 @@
+{
+  "name": "DBTraceTimeViewport",
+  "comment": "Computes and tracks the \"viewport\" resulting from forking patterns encoded in snapshot schedules\n\n\nThis is used primarily by the TraceProgramView implementation to resolve most-recent\nobjects according to a layering or forking structure given in snapshot schedules. This listens on\nthe given trace for changes in snapshot schedules and keeps an up-to-date set of visible (or\npotentially-visible) ranges from the given snap.\n\n\nTODO: Because complicated forking structures are not anticipated, some minimal effort is given to\ncull meaningless changes, but in general, changes cause a complete re-computation of the\nviewport. If complex, deep forking structures prove to be desirable, then this is an area for\noptimization.",
+  "javadoc": "Computes and tracks the \"viewport\" resulting from forking patterns encoded in snapshot schedules\n\n\u003cp\u003e\nThis is used primarily by the {@link TraceProgramView} implementation to resolve most-recent\nobjects according to a layering or forking structure given in snapshot schedules. This listens on\nthe given trace for changes in snapshot schedules and keeps an up-to-date set of visible (or\npotentially-visible) ranges from the given snap.\n\n\u003cp\u003e\nTODO: Because complicated forking structures are not anticipated, some minimal effort is given to\ncull meaningless changes, but in general, changes cause a complete re-computation of the\nviewport. If complex, deep forking structures prove to be desirable, then this is an area for\noptimization.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.TraceTimeViewport"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "trace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.model.Trace",
+      "type_short": "Trace",
+      "constant_value": null
+    },
+    {
+      "name": "ordered",
+      "comment": "NB: This is also the syncing object for the viewport. If there\u0027s even a chance an operation\nmay need the DB\u0027s lock, esp., considering user callbacks, then it must first acquire\nthe DB lock.",
+      "javadoc": "NB: This is also the syncing object for the viewport. If there\u0027s even a chance an operation\nmay need the DB\u0027s lock, esp., considering user callbacks, then it must \u003cem\u003efirst\u003c/em\u003e acquire\nthe DB lock.",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "spanSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.model.Lifespan.MutableLifeSet",
+      "type_short": "MutableLifeSet",
+      "constant_value": null
+    },
+    {
+      "name": "changeListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.datastruct.ListenerSet\u003cjava.lang.Runnable\u003e",
+      "type_short": "ListenerSet",
+      "constant_value": null
+    },
+    {
+      "name": "snap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.model.Trace",
+          "type_short": "Trace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addChangeListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeChangeListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsAnyUpper",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isCompletelyVisible",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "object",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "occlusion",
+          "type_long": "ghidra.trace.model.TraceTimeViewport.Occlusion\u003cT\u003e",
+          "type_short": "Occlusion",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeVisibleParts",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "object",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "occlusion",
+          "type_long": "ghidra.trace.model.TraceTimeViewport.Occlusion\u003cT\u003e",
+          "type_short": "Occlusion",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSet",
+        "type_short": "AddressSet",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLower",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lower",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addSnapRange",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lower",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "upper",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "spanSet",
+          "type_long": "ghidra.trace.model.Lifespan.MutableLifeSet",
+          "type_short": "MutableLifeSet",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "collectForkRanges",
+      "comment": "Construct the ranges (set and ordered)\n\n\nNOTE: I cannot hold the lock during this, because I also require the DB\u0027s read lock. There\nare other operations, e.g., addRegion, that will hold the DB\u0027s write lock, and then also\nrequire the viewport\u0027s lock to check if it is visible. That would cause the classic tango of\ndeath.",
+      "javadoc": "Construct the ranges (set and ordered)\n\n\u003cp\u003e\nNOTE: I cannot hold the lock during this, because I also require the DB\u0027s read lock. There\nare other operations, e.g., addRegion, that will hold the DB\u0027s write lock, and then also\nrequire the viewport\u0027s lock to check if it is visible. That would cause the classic tango of\ndeath.\n@param curSnap the seed snap",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "timeManager",
+          "type_long": "ghidra.trace.model.time.TraceTimeManager",
+          "type_short": "TraceTimeManager",
+          "comment": ""
+        },
+        {
+          "name": "curSnap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the seed snap"
+        },
+        {
+          "name": "spanSet",
+          "type_long": "ghidra.trace.model.Lifespan.MutableLifeSet",
+          "type_short": "MutableLifeSet",
+          "comment": ""
+        },
+        {
+          "name": "ordered",
+          "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refreshSnapRanges",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSnap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateSnapshotAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.model.time.TraceSnapshot",
+          "type_short": "TraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateSnapshotChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.model.time.TraceSnapshot",
+          "type_short": "TraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateSnapshotDeleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.model.time.TraceSnapshot",
+          "type_short": "TraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkSnapshotAddedNeedsRefresh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.model.time.TraceSnapshot",
+          "type_short": "TraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkSnapshotChangedNeedsRefresh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.model.time.TraceSnapshot",
+          "type_short": "TraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkSnapshotDeletedNeedsRefresh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snapshot",
+          "type_long": "ghidra.trace.model.time.TraceSnapshot",
+          "type_short": "TraceSnapshot",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isForked",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrderedSpans",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getReversedSpans",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrderedSpans",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrderedSnaps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Long\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getReversedSnaps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Long\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "java.util.function.Function\u003cjava.lang.Long,T\u003e",
+          "type_short": "Function",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mergedIterator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "iterFunc",
+          "type_long": "java.util.function.Function\u003cjava.lang.Long,java.util.Iterator\u003cT\u003e\u003e",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "comparator",
+          "type_long": "java.util.Comparator\u003c? super T\u003e",
+          "type_short": "Comparator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Iterator\u003cT\u003e",
+        "type_short": "Iterator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unionedAddresses",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "viewFunc",
+          "type_long": "java.util.function.Function\u003cjava.lang.Long,ghidra.program.model.address.AddressSetView\u003e",
+          "type_short": "Function",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

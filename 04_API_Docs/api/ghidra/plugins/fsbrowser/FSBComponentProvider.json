@@ -1,0 +1,752 @@
+{
+  "name": "FSBComponentProvider",
+  "comment": "Plugin component provider for the FileSystemBrowserPlugin.\n\nAn instance of this class is created for each file system browser window (w/tree).\n\nSee the FSBFileHandler interface for how to add actions to this component.",
+  "javadoc": "Plugin component provider for the {@link FileSystemBrowserPlugin}.\n\u003cp\u003e\nAn instance of this class is created for each file system browser window (w/tree).\n\u003cp\u003e\nSee the {@link FSBFileHandler} interface for how to add actions to this component.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.formats.gfilesystem.FileSystemEventListener",
+    "docking.actions.PopupActionProvider",
+    "ghidra.plugin.importer.ProjectIndexService.ProjectIndexListener"
+  ],
+  "extends": "ghidra.framework.plugintool.ComponentProviderAdapter",
+  "fields": [
+    {
+      "name": "TITLE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Filesystem Viewer\""
+    },
+    {
+      "name": "fsbIcons",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.plugins.fsbrowser.FSBIcons",
+      "type_short": "FSBIcons",
+      "constant_value": null
+    },
+    {
+      "name": "fsService",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.formats.gfilesystem.FileSystemService",
+      "type_short": "FileSystemService",
+      "constant_value": null
+    },
+    {
+      "name": "projectIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.plugin.importer.ProjectIndexService",
+      "type_short": "ProjectIndexService",
+      "constant_value": null
+    },
+    {
+      "name": "plugin",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.plugins.fsbrowser.FileSystemBrowserPlugin",
+      "type_short": "FileSystemBrowserPlugin",
+      "constant_value": null
+    },
+    {
+      "name": "gTree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTree",
+      "type_short": "GTree",
+      "constant_value": null
+    },
+    {
+      "name": "rootNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.plugins.fsbrowser.FSBRootNode",
+      "type_short": "FSBRootNode",
+      "constant_value": null
+    },
+    {
+      "name": "fileHandlers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.plugins.fsbrowser.FSBFileHandler\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "pm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.services.ProgramManager",
+      "type_short": "ProgramManager",
+      "constant_value": null
+    },
+    {
+      "name": "delayedSwitchToProgramTimer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.swing.Timer",
+      "type_short": "Timer",
+      "constant_value": null
+    },
+    {
+      "name": "programToSelect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.atomic.AtomicReference\u003cghidra.program.model.listing.Program\u003e",
+      "type_short": "AtomicReference",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Creates a new FSBComponentProvider instance, taking\nownership of the passed-in FileSystemRef.",
+      "javadoc": "Creates a new {@link FSBComponentProvider} instance, taking\nownership of the passed-in {@link FileSystemRef fsRef}.\n@param plugin parent plugin\n@param rootDir {@link FileSystemRef} to a {@link GFileSystem} and a {@link GFile} root",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "plugin",
+          "type_long": "ghidra.plugins.fsbrowser.FileSystemBrowserPlugin",
+          "type_short": "FileSystemBrowserPlugin",
+          "comment": "parent plugin"
+        },
+        {
+          "name": "rootDir",
+          "type_long": "ghidra.formats.gfilesystem.RefdFile",
+          "type_short": "RefdFile",
+          "comment": "FileSystemRef to a GFileSystem and a GFile root"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initFileHandlers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initTree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPlugin",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.plugins.fsbrowser.FileSystemBrowserPlugin",
+        "type_short": "FileSystemBrowserPlugin",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGTree",
+      "comment": "",
+      "javadoc": "@return this provider\u0027s GTree.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTree",
+        "type_short": "GTree",
+        "comment": "this provider\u0027s GTree."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFSRL",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FSRL",
+        "type_short": "FSRL",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.plugin.importer.ProjectIndexService",
+        "type_short": "ProjectIndexService",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "componentHidden",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPopupActions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "tool",
+          "type_long": "docking.Tool",
+          "type_short": "Tool",
+          "comment": ""
+        },
+        {
+          "name": "context",
+          "type_long": "docking.ActionContext",
+          "type_short": "ActionContext",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cdocking.action.DockingActionIf\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterAddedToTool",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setProject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "project",
+          "type_long": "ghidra.framework.model.Project",
+          "type_short": "Project",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "indexUpdated",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "onFilesystemClose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fs",
+          "type_long": "ghidra.formats.gfilesystem.GFileSystem",
+          "type_short": "GFileSystem",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "onFilesystemRefChange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fs",
+          "type_long": "ghidra.formats.gfilesystem.GFileSystem",
+          "type_short": "GFileSystem",
+          "comment": ""
+        },
+        {
+          "name": "refManager",
+          "type_long": "ghidra.formats.gfilesystem.FileSystemRefManager",
+          "type_short": "FileSystemRefManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "runTask",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "runnableTask",
+          "type_long": "ghidra.util.task.MonitoredRunnable",
+          "type_short": "MonitoredRunnable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handleSingleClick",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "clickedNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "handleDoubleClick",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "clickedNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getActionContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "event",
+          "type_long": "java.awt.event.MouseEvent",
+          "type_short": "MouseEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.plugins.fsbrowser.FSBActionContext",
+        "type_short": "FSBActionContext",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectedNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "event",
+          "type_long": "java.awt.event.MouseEvent",
+          "type_short": "MouseEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.plugins.fsbrowser.FSBNode\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getComponent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.JComponent",
+        "type_short": "JComponent",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultWindowPosition",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.WindowPosition",
+        "type_short": "WindowPosition",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ensureFileAccessable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        },
+        {
+          "name": "node",
+          "type_long": "ghidra.plugins.fsbrowser.FSBNode",
+          "type_short": "FSBNode",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "openFileSystem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "ghidra.plugins.fsbrowser.FSBNode",
+          "type_short": "FSBNode",
+          "comment": ""
+        },
+        {
+          "name": "nested",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doOpenFileSystem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "containerFSRL",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        },
+        {
+          "name": "node",
+          "type_long": "ghidra.plugins.fsbrowser.FSBFileNode",
+          "type_short": "FSBFileNode",
+          "comment": ""
+        },
+        {
+          "name": "nested",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRefreshInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "nodes",
+          "type_long": "java.util.List\u003cghidra.plugins.fsbrowser.FSBNode\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delayedSwitchToProgram",
+      "comment": "Cause the ProgramManager to switch to the specified program after a non-blocking delay,\ndiscarding any pending program that will be switched to.",
+      "javadoc": "Cause the ProgramManager to switch to the specified program after a non-blocking delay,\ndiscarding any pending program that will be switched to.\n@param program {@link Program}",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSwitchToProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDescriptiveFSName",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "rootFile",
+          "type_long": "ghidra.formats.gfilesystem.RefdFile",
+          "type_short": "RefdFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFSIcon",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "fs",
+          "type_long": "ghidra.formats.gfilesystem.GFileSystem",
+          "type_short": "GFileSystem",
+          "comment": ""
+        },
+        {
+          "name": "isRootNode",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "fsbIcons",
+          "type_long": "ghidra.plugins.fsbrowser.FSBIcons",
+          "type_short": "FSBIcons",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.Icon",
+        "type_short": "Icon",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

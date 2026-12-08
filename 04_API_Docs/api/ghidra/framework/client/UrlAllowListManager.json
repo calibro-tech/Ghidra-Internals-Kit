@@ -1,0 +1,542 @@
+{
+  "name": "UrlAllowListManager",
+  "comment": "UrlAllowListManager provides management of the Server URL Allow List persistent cache.",
+  "javadoc": "{@link UrlAllowListManager} provides management of the Server URL Allow List persistent cache.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "alwaysAllowLocalAccess",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "FILE_FORMAT_VERSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "LOCK_TIMEOUT_MS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "5000"
+    },
+    {
+      "name": "MIN_REFRESH_TIME_MS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "5000"
+    },
+    {
+      "name": "SERVER_ALLOW_LIST_FILENAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"serverAllowList.json\""
+    },
+    {
+      "name": "SERVER_ALLOW_LIST_LOCKFILE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"serverAllowList.lock\""
+    },
+    {
+      "name": "serverAccessMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.framework.client.ServerSpecification,ghidra.framework.client.AccessRecord\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "lockFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.framework.store.local.LockFile",
+      "type_short": "LockFile",
+      "constant_value": null
+    },
+    {
+      "name": "lastMod",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "lastCheck",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "changeListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.util.datastruct.WeakSet\u003cjavax.swing.event.ChangeListener\u003e",
+      "type_short": "WeakSet",
+      "constant_value": null
+    },
+    {
+      "name": "GSON",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "com.google.gson.Gson",
+      "type_short": "Gson",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "addChangeListener",
+      "comment": "Add listener to be notified when allow list changes are made.\nNOTE: This is intended for Swing use only and notification will be provided within\nthe Swing thread.",
+      "javadoc": "Add listener to be notified when allow list changes are made.\nNOTE: This is intended for Swing use only and notification will be provided within\nthe Swing thread.\n@param listener change listener",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "javax.swing.event.ChangeListener",
+          "type_short": "ChangeListener",
+          "comment": "change listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeChangeListener",
+      "comment": "Remove existing change listener.",
+      "javadoc": "Remove existing change listener.\n@param listener change listener",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "javax.swing.event.ChangeListener",
+          "type_short": "ChangeListener",
+          "comment": "change listener"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasStaleAccessMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getServerAccessMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.framework.client.ServerSpecification,ghidra.framework.client.AccessRecord\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccess",
+      "comment": "Determine if the specified server access is allowed.\nThis method will return true for all  URLs if\n is true.",
+      "javadoc": "Determine if the specified server access is allowed.\nThis method will return true for all {@code localhost/127.0.0.1} URLs if\n{@code alwaysAllowLocalAccess} is true.\n@param protocol URL protocol\n@param host server host\n@param port server port\n@return true if server access is allowed, false if disallowed, null if no server entry was found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "protocol",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "URL protocol"
+        },
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "server host"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "server port"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Boolean",
+        "type_short": "Boolean",
+        "comment": "true if server access is allowed, false if disallowed, null if no server entry was found"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccess",
+      "comment": "Determine if the specified server access is allowed.\nThis method will return true for opaque or non-server URLs.\nThis method will return true for all  URLs if \n is true.",
+      "javadoc": "Determine if the specified server access is allowed.\nThis method will return true for opaque or non-server URLs.\nThis method will return true for all {@code localhost/127.0.0.1} URLs if \n{@code alwaysAllowLocalAccess} is true.\n@param url server URL\n@return true if server access is allowed, false if disallowed, null if no server entry was found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "server URL"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Boolean",
+        "type_short": "Boolean",
+        "comment": "true if server access is allowed, false if disallowed, null if no server entry was found"
+      },
+      "throws": []
+    },
+    {
+      "name": "updateAccess",
+      "comment": "Update the access for the specified server within the cached allow list.\nChanges to  server access will be ignored if \n is true.",
+      "javadoc": "Update the access for the specified server within the cached allow list.\nChanges to {@code localhost/127.0.0.1} server access will be ignored if \n{@code alwaysAllowLocalAccess} is true.\n@param protocol URL protocol (e.g., {@code https}, {@code ghidra}, {@code ghidra:\u003cext\u003e}).\n@param host host name or IP address\n@param port connection port (positive value)\n@param allowAccess true allows access, false disallows access\n@throws IllegalArgumentException if an invalid parameter is specified",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "protocol",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "URL protocol (e.g., , , )."
+        },
+        {
+          "name": "host",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "host name or IP address"
+        },
+        {
+          "name": "port",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "connection port (positive value)"
+        },
+        {
+          "name": "allowAccess",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true allows access, false disallows access"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if an invalid parameter is specified"
+        }
+      ]
+    },
+    {
+      "name": "updateAccess",
+      "comment": "Update the access for the specified server URL within the cached allow list.\nChanges to  server access will be ignored if\n is true.",
+      "javadoc": "Update the access for the specified server URL within the cached allow list.\nChanges to {@code localhost/127.0.0.1} server access will be ignored if\n{@code alwaysAllowLocalAccess} is true.\n@param url remote server URL (local and opaque URLs not permitted)\n@param allowAccess true allows access, false disallows access\n@throws IllegalArgumentException if an invalid, local or opaque URL is specified.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "remote server URL (local and opaque URLs not permitted)"
+        },
+        {
+          "name": "allowAccess",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true allows access, false disallows access"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if an invalid, local or opaque URL is specified."
+        }
+      ]
+    },
+    {
+      "name": "clearAccessEntry",
+      "comment": "Clear the access entry for the specified server.  This is intended to be used along with\n#getAccessMap() for managing the existing access map.\nChanges to  server access will be ignored if\n is true.",
+      "javadoc": "Clear the access entry for the specified server.  This is intended to be used along with\n{@link #getAccessMap()} for managing the existing access map.\nChanges to {@code localhost/127.0.0.1} server access will be ignored if\n{@code alwaysAllowLocalAccess} is true.\n@param server server entry to be removed",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "server",
+          "type_long": "ghidra.framework.client.ServerSpecification",
+          "type_short": "ServerSpecification",
+          "comment": "server entry to be removed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearAccessEntry",
+      "comment": "Clear the access entry for the specified server URL. \nChanges to  server access will be ignored if\n is true.",
+      "javadoc": "Clear the access entry for the specified server URL. \nChanges to {@code localhost/127.0.0.1} server access will be ignored if\n{@code alwaysAllowLocalAccess} is true.\n@param url remote server URL (local and opaque URLs not permitted)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "remote server URL (local and opaque URLs not permitted)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearAll",
+      "comment": "Clear all server access entries.",
+      "javadoc": "Clear all server access entries.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccessMap",
+      "comment": "copy of current server access map",
+      "javadoc": "{@return copy of current server access map}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.framework.client.ServerSpecification,ghidra.framework.client.AccessRecord\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllowListFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "withLock",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "mapModifier",
+          "type_long": "utility.function.ExceptionalCallback\u003cjava.io.IOException\u003e",
+          "type_short": "ExceptionalCallback",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "writeServerAllowList",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "map",
+          "type_long": "java.util.Map\u003cghidra.framework.client.ServerSpecification,ghidra.framework.client.AccessRecord\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "readServerAllowList",
+      "comment": "Read map from file.",
+      "javadoc": "Read map from file.",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lock",
+      "comment": "Obtain a lock hold on the allow list file for reading or writing.",
+      "javadoc": "Obtain a lock hold on the allow list file for reading or writing.\n@throws FileInUseException if lock is already active and failed to acquire",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileLock",
+          "type_long": "ghidra.framework.store.local.LockFile",
+          "type_short": "LockFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.FileInUseException",
+          "type_short": "FileInUseException",
+          "comment": "if lock is already active and failed to acquire"
+        }
+      ]
+    },
+    {
+      "name": "getFileLock",
+      "comment": "server allow list lock file",
+      "javadoc": "{@return server allow list lock file}",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.store.local.LockFile",
+        "type_short": "LockFile",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

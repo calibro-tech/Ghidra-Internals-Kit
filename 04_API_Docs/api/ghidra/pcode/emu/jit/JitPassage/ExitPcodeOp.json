@@ -1,0 +1,81 @@
+{
+  "name": "ExitPcodeOp",
+  "comment": "A synthetic p-code op that represents a return from the JitCompiledPassage#run(int)\nmethod.\n\nWhen execution encounters this op (and the corresponding ExtBranch), the emulator\u0027s\nprogram counter and context values are set to the ExtBranch#to(), and\nthe appropriate entry point is returned.\n\nThis is used in a few ways: The simplest, though perhaps not obvious, way is when the decoder\nencounters an existing entry point. We avoid re-translating the same instructions by forcing\nthe stride to end. However, the last instruction in that stride would have fall through,\ncausing dangling control flow. To mitigate that, we append a synthetic exit op to return the\nexisting entry point. The emulator can then resume execution accordingly.\n\nThe next is even less obvious. When the emulation client (or user) injects Sleigh, a common\nmistake is to forget control flow. The decoder detects this when \"falling through\" does not\nactually advance the program counter. In this case, we append this synthetic op to exit the\ntranslated passage. While it still results in an endless loop (just like the\ninterpretation-based emulator), it\u0027s easier to interrupt and diagnose when we exit the\ntranslation between each \"iteration.\"\n\nThe last is a small hack: The decoder needs to know whether each instruction (possibly\ninstrumented by an inject) falls through. To do this, it appends an exit op to the very end\nof the instruction\u0027s (and inject\u0027s) ops and performs rudimentary control flow analysis (see\nBlockSplitter). It then seeks a path from start to exit. If one is found, it has fall\nthrough. This \"probe\" op is not included in the decoded stride.",
+  "javadoc": "A synthetic p-code op that represents a return from the {@link JitCompiledPassage#run(int)}\nmethod.\n\u003cp\u003e\nWhen execution encounters this op (and the corresponding {@link ExtBranch}), the emulator\u0027s\nprogram counter and context values are set to the {@link ExtBranch#to() branch target}, and\nthe appropriate entry point is returned.\n\u003cp\u003e\nThis is used in a few ways: The simplest, though perhaps not obvious, way is when the decoder\nencounters an existing entry point. We avoid re-translating the same instructions by forcing\nthe stride to end. However, the last instruction in that stride would have fall through,\ncausing dangling control flow. To mitigate that, we append a synthetic exit op to return the\nexisting entry point. The emulator can then resume execution accordingly.\n\u003cp\u003e\nThe next is even less obvious. When the emulation client (or user) injects Sleigh, a common\nmistake is to forget control flow. The decoder detects this when \"falling through\" does not\nactually advance the program counter. In this case, we append this synthetic op to exit the\ntranslated passage. While it still results in an endless loop (just like the\ninterpretation-based emulator), it\u0027s easier to interrupt and diagnose when we exit the\ntranslation between each \"iteration.\"\n\u003cp\u003e\nThe last is a small hack: The decoder needs to know whether each instruction (possibly\ninstrumented by an inject) falls through. To do this, it appends an exit op to the very end\nof the instruction\u0027s (and inject\u0027s) ops and performs rudimentary control flow analysis (see\n{@link BlockSplitter}). It then seeks a path from start to exit. If one is found, it has fall\nthrough. This \"probe\" op is \u003cem\u003enot\u003c/em\u003e included in the decoded stride.",
+  "static": true,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.program.model.pcode.PcodeOp",
+  "fields": [],
+  "methods": [
+    {
+      "name": "exit",
+      "comment": "Construct a synthetic exit op",
+      "javadoc": "Construct a synthetic exit op\n@param at the address and context value to set on the emulator when exiting the\n           {@link JitCompiledPassage#run(int)} method\n@return the op",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address and context value to set on the emulator when exiting the\n           JitCompiledPassage#run(int) method"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.ExitPcodeOp",
+        "type_short": "ExitPcodeOp",
+        "comment": "the op"
+      },
+      "throws": []
+    },
+    {
+      "name": "cond",
+      "comment": "Construct a synthetic conditional exit op",
+      "javadoc": "Construct a synthetic conditional exit op\n@param at the address and context value to set on the emulator when exiting the\n           {@link JitCompiledPassage#run(int)} method\n@return the op",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address and context value to set on the emulator when exiting the\n           JitCompiledPassage#run(int) method"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPassage.ExitPcodeOp",
+        "type_short": "ExitPcodeOp",
+        "comment": "the op"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "opcode",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

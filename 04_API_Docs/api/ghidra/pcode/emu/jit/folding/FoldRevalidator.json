@@ -1,0 +1,129 @@
+{
+  "name": "FoldRevalidator",
+  "comment": "A mechanism for re-validating the folded constants discovered during decode\n\nBecause alternative flows into a block can be discovered during decode, after that block\u0027s\ncomputations were already examined for folded constants, blocks must generally be re-examined\nwith all discovered flows considered. We also have to consider that a block that becomes an entry\npoint into the passage may have no incoming folded constants.\n\nThe algorithm is basically a forward traversal of block flows until we reach convergence. We\nhaven\u0027t performed full control-flow analysis at this point, so we just follow branches and merge\nas we go. If the target is also an entry point, we erase all the folded constants in the \"merged\"\nstate. Otherwise, we merge with the state at the target and re-queue it for interpretation.\nMerging consists of taking only those constants common to both states, and where those constants\nhave the same value. If merging produces the same state as was already there, that target is\nnot re-queued. Convergence occurs when the queue is empty. LATER: Prove it?",
+  "javadoc": "A mechanism for re-validating the folded constants discovered during decode\n\u003cp\u003e\nBecause alternative flows into a block can be discovered during decode, after that block\u0027s\ncomputations were already examined for folded constants, blocks must generally be re-examined\nwith all discovered flows considered. We also have to consider that a block that becomes an entry\npoint into the passage may have \u003cem\u003eno\u003c/em\u003e incoming folded constants.\n\u003cp\u003e\nThe algorithm is basically a forward traversal of block flows until we reach convergence. We\nhaven\u0027t performed full control-flow analysis at this point, so we just follow branches and merge\nas we go. If the target is also an entry point, we erase all the folded constants in the \"merged\"\nstate. Otherwise, we merge with the state at the target and re-queue it for interpretation.\nMerging consists of taking only those constants common to both states, and where those constants\nhave the same value. If merging produces the same state as was already there, that target is\n\u003cem\u003enot\u003c/em\u003e re-queued. Convergence occurs when the queue is empty. LATER: Prove it?",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "passage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOnePassage",
+      "type_short": "DecoderForOnePassage",
+      "constant_value": null
+    },
+    {
+      "name": "code",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "where",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,java.lang.Integer\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "invertedBranches",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.JitPassage.RIntBranch\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "stateMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.PcodeOp,ghidra.pcode.emu.jit.folding.FoldedState\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "queue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Deque\u003cghidra.program.model.pcode.PcodeOp\u003e",
+      "type_short": "Deque",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Begin re-validating a decoded passage",
+      "javadoc": "Begin re-validating a decoded passage\n@param passage the (mutable) decoded passage",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "passage",
+          "type_long": "ghidra.pcode.emu.jit.decode.DecoderForOnePassage",
+          "type_short": "DecoderForOnePassage",
+          "comment": "the (mutable) decoded passage"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEntry",
+      "comment": "Check if a given p-code op is a passage entry",
+      "javadoc": "Check if a given p-code op is a passage entry\n@param op the op\n@return true if it is an entry",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if it is an entry"
+      },
+      "throws": []
+    },
+    {
+      "name": "revalidate",
+      "comment": "Re-validate folded constants\n\nI had worried this algorithm could get expensive with loops with a counter. I thought perhaps\nwith bit-level tricks in INT_ADD/SUB, the varnode would get invalidated one bit per\nre-interpretation of the loop. However, INT_ADD would invalidate all higher order bits of an\nunknown bit all at once.",
+      "javadoc": "Re-validate folded constants\n\u003cp\u003e\nI had worried this algorithm could get expensive with loops with a counter. I thought perhaps\nwith bit-level tricks in INT_ADD/SUB, the varnode would get invalidated one bit per\nre-interpretation of the loop. However, INT_ADD would invalidate all higher order bits of an\nunknown bit all at once.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

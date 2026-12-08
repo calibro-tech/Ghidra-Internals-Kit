@@ -1,0 +1,263 @@
+{
+  "name": "ElfGotRelocationContext",
+  "comment": "ElfGotRelocationContext provides ability to generate a\nGlobal Offset Table (GOT) to facilitate GOT related relocations encountered within \nobject modules.\n\nNOTE: This should be considered experimental and has its limitations with GOT size and\nplacement which could behave improperly for large binaries.",
+  "javadoc": "\u003ccode\u003eElfGotRelocationContext\u003c/code\u003e provides ability to generate a\nGlobal Offset Table (GOT) to facilitate GOT related relocations encountered within \nobject modules.\n\u003cP\u003e\nNOTE: This should be considered experimental and has its limitations with GOT size and\nplacement which could behave improperly for large binaries.\n@param \u003cH\u003e ELF relocation handler class",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.app.util.bin.format.elf.relocation.ElfRelocationContext",
+  "fields": [
+    {
+      "name": "allocatedGotLimits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressRange",
+      "type_short": "AddressRange",
+      "constant_value": null
+    },
+    {
+      "name": "allocatedGotAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "lastAllocatedGotEntryAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "nextAllocatedGotEntryAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "gotMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.program.model.address.Address\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "handler",
+          "type_long": "H",
+          "type_short": "H",
+          "comment": ""
+        },
+        {
+          "name": "loadHelper",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfLoadHelper",
+          "type_short": "ElfLoadHelper",
+          "comment": ""
+        },
+        {
+          "name": "symbolMap",
+          "type_long": "java.util.Map\u003cghidra.app.util.bin.format.elf.ElfSymbol,ghidra.program.model.address.Address\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSymbolValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "symbol",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfSymbol",
+          "type_short": "ElfSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGOTValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.NotFoundException",
+          "type_short": "NotFoundException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findGotElfSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.elf.ElfSymbol",
+        "type_short": "ElfSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeRequiredGotSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "requiresGotEntry",
+      "comment": "true if the specified relocation type requires a GOT entry.\n\nNOTE: It is very important that all relocations types which invoke \n#getGotEntryAddress(ElfSymbol) result in this method returning true.  Failure to \ndo so could result in an under allocation of the GOT memory block.",
+      "javadoc": "{@return true if the specified relocation type requires a GOT entry.}\n\u003cP\u003e\nNOTE: It is very important that all relocations types which invoke \n{@link #getGotEntryAddress(ElfSymbol)} result in this method returning true.  Failure to \ndo so could result in an under allocation of the GOT memory block.\n@param r relocation type",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "r",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfRelocation",
+          "type_short": "ElfRelocation",
+          "comment": "relocation type"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allocateGot",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNextAllocatedGotEntryAddress",
+      "comment": "Allocate the next section GOT entry location.  If GOT has not been allocated an attempt\nwill be made to create one.  If allocated gotMap will also be established.",
+      "javadoc": "Allocate the next section GOT entry location.  If GOT has not been allocated an attempt\nwill be made to create one.  If allocated gotMap will also be established.\n@return Address of GOT entry or {@link Address#NO_ADDRESS} if unable to allocate.",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "Address of GOT entry or Address#NO_ADDRESS if unable to allocate."
+      },
+      "throws": []
+    },
+    {
+      "name": "getGotEntryAddress",
+      "comment": "Get or allocate a GOT entry for the specified symbolValue.\nNOTE: This is restricted to object modules only which do not of a GOT.",
+      "javadoc": "Get or allocate a GOT entry for the specified symbolValue.\nNOTE: This is restricted to object modules only which do not of a GOT.\n@param elfSymbol ELF symbol\n@return GOT entry address or null if unable to allocate",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "elfSymbol",
+          "type_long": "ghidra.app.util.bin.format.elf.ElfSymbol",
+          "type_short": "ElfSymbol",
+          "comment": "ELF symbol"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "GOT entry address or null if unable to allocate"
+      },
+      "throws": []
+    },
+    {
+      "name": "createGot",
+      "comment": "Flush the section GOT table to a new %got memory block",
+      "javadoc": "Flush the section GOT table to a new %got memory block",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

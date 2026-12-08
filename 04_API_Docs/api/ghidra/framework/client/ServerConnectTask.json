@@ -1,0 +1,374 @@
+{
+  "name": "ServerConnectTask",
+  "comment": "Task for connecting to server with Swing thread.",
+  "javadoc": "Task for connecting to server with Swing thread.",
+  "static": false,
+  "access": "",
+  "implements": [],
+  "extends": "ghidra.util.task.Task",
+  "fields": [
+    {
+      "name": "LIVENESS_CHECK_TIMEOUT_MS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "3000"
+    },
+    {
+      "name": "server",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.model.ServerInfo",
+      "type_short": "ServerInfo",
+      "constant_value": null
+    },
+    {
+      "name": "allowLoginRetry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "hdl",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.remote.RemoteRepositoryServerHandle",
+      "type_short": "RemoteRepositoryServerHandle",
+      "constant_value": null
+    },
+    {
+      "name": "exc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Exception",
+      "type_short": "Exception",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Server Connect Task constructor",
+      "javadoc": "Server Connect Task constructor\n@param server server information\n@param allowLoginRetry true if login retry allowed during authentication",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "server",
+          "type_long": "ghidra.framework.model.ServerInfo",
+          "type_short": "ServerInfo",
+          "comment": "server information"
+        },
+        {
+          "name": "allowLoginRetry",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if login retry allowed during authentication"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "run",
+      "comment": "Completes and necessary authentication and obtains a repository handle.\nIf a connection error occurs, an exception will be stored (#getException().",
+      "javadoc": "Completes and necessary authentication and obtains a repository handle.\nIf a connection error occurs, an exception will be stored ({@link #getException()}.\n@throws CancelledException if task cancelled\n@see ghidra.util.task.Task#run(ghidra.util.task.TaskMonitor)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task cancelled"
+        }
+      ]
+    },
+    {
+      "name": "getException",
+      "comment": "Returns an IOException, LoginException or RuntimeException\nif handle is null after running task.  If both the exception\nand handle are null, it implies the connection attempt was cancelled\nby the user.",
+      "javadoc": "Returns an IOException, LoginException or RuntimeException\nif handle is null after running task.  If both the exception\nand handle are null, it implies the connection attempt was cancelled\nby the user.\n@return exception which occured during a failed connection attempt, or null",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Exception",
+        "type_short": "Exception",
+        "comment": "exception which occured during a failed connection attempt, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRepositoryServerHandle",
+      "comment": "After running the task, this method will return the server handle\nif the connection was successful.  If null, a connection error\nmay have occurred (#getException(), or the task was cancelled\nby the user if both the exception and handle are null.",
+      "javadoc": "After running the task, this method will return the server handle\nif the connection was successful.  If null, a connection error\nmay have occurred ({@link #getException()}, or the task was cancelled\nby the user if both the exception and handle are null.\n@return server handle or null if connection attempt failed or was cancelled",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.remote.RemoteRepositoryServerHandle",
+        "type_short": "RemoteRepositoryServerHandle",
+        "comment": "server handle or null if connection attempt failed or was cancelled"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLocalUserSubject",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "javax.security.auth.Subject",
+        "type_short": "Subject",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSSLHandshakeCancelled",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "javax.net.ssl.SSLHandshakeException",
+          "type_short": "SSLHandshakeException",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getGhidraServerHandle",
+      "comment": "Obtain a remote instance of the Ghidra Server Handle object",
+      "javadoc": "Obtain a remote instance of the Ghidra Server Handle object\n@param server server information\n@param monitor cancellable monitor\n@return Ghidra Server Handle object\n@throws IOException if a connection error occurs\n@throws CancelledException if connection attempt was cancelled",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "server",
+          "type_long": "ghidra.framework.model.ServerInfo",
+          "type_short": "ServerInfo",
+          "comment": "server information"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "cancellable monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.remote.GhidraServerHandle",
+        "type_short": "GhidraServerHandle",
+        "comment": "Ghidra Server Handle object"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if a connection error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if connection attempt was cancelled"
+        }
+      ]
+    },
+    {
+      "name": "isConnectionRejectedByServer",
+      "comment": "Determine if a remote exception corresponds to a connection which was successfully\nestablished then immediately terminated by the server.  Following a successful\n#testServerSSLConnection, this indicates a TLS-level rejection of the client\nby the server (e.g., required client certificate missing or untrusted).  With TLS 1.3\nsuch a rejection may surface as an abrupt connection abort/reset without a readable\nSSL alert.  A connection refusal or timeout does not qualify.",
+      "javadoc": "Determine if a remote exception corresponds to a connection which was successfully\nestablished then immediately terminated by the server.  Following a successful\n{@link #testServerSSLConnection}, this indicates a TLS-level rejection of the client\nby the server (e.g., required client certificate missing or untrusted).  With TLS 1.3\nsuch a rejection may surface as an abrupt connection abort/reset without a readable\nSSL alert.  A connection refusal or timeout does not qualify.\n@param e remote exception thrown during initial RMI interaction\n@return true if connection was established then rejected by the server",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.rmi.RemoteException",
+          "type_short": "RemoteException",
+          "comment": "remote exception thrown during initial RMI interaction"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if connection was established then rejected by the server"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRepositoryServerHandle",
+      "comment": "Attempts server connection and completes any necessary authentication.",
+      "javadoc": "Attempts server connection and completes any necessary authentication.\n@param defaultUserID default user ID (actual ID used established during authentication)\n@param monitor task monitor for connection cancellation\n@return server handle or null if authentication or connection attempt was cancelled by user\n@throws IOException if server connection fails\n@throws LoginException login failure",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "defaultUserID",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "default user ID (actual ID used established during authentication)"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor for connection cancellation"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.remote.RemoteRepositoryServerHandle",
+        "type_short": "RemoteRepositoryServerHandle",
+        "comment": "server handle or null if authentication or connection attempt was cancelled by user"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if server connection fails"
+        },
+        {
+          "type_long": "javax.security.auth.login.LoginException",
+          "type_short": "LoginException",
+          "comment": "login failure"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "forceClose",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "java.net.Socket",
+          "type_short": "Socket",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "testServerSSLConnection",
+      "comment": "Initiate an SSLSocket connection in order to ensure that any neccesary client/server\ncertificate validation is performed.  NOTE: with TLS 1.3 a successful handshake does\nnot indicate that the server has accepted a required client certificate; server-side\nrejection must be inferred if the subsequent RMI connection is terminated by the\nserver (see #isConnectionRejectedByServer(RemoteException)).",
+      "javadoc": "Initiate an SSLSocket connection in order to ensure that any neccesary client/server\ncertificate validation is performed.  NOTE: with TLS 1.3 a successful handshake does\nnot indicate that the server has accepted a required client certificate; server-side\nrejection must be inferred if the subsequent RMI connection is terminated by the\nserver (see {@link #isConnectionRejectedByServer(RemoteException)}).\n@param server server to which connection should be verified.  For the Ghidra Server\nthis should correspond to the RMI Registry port {@link GhidraServerHandle#DEFAULT_PORT}.\n@param monitor connection task monitor\n@return client certificate chain which was presented to the server, or null if none\n@throws IOException if connection failure occurs\n@throws CancelledException if connection attempt is cancelled",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "server",
+          "type_long": "ghidra.framework.model.ServerInfo",
+          "type_short": "ServerInfo",
+          "comment": "server to which connection should be verified.  For the Ghidra Server\nthis should correspond to the RMI Registry port GhidraServerHandle#DEFAULT_PORT."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "connection task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.security.cert.Certificate[]",
+        "type_short": "java.security.cert.Certificate[]",
+        "comment": "client certificate chain which was presented to the server, or null if none"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if connection failure occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if connection attempt is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "checkServerBindNames",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "reg",
+          "type_long": "java.rmi.registry.Registry",
+          "type_short": "Registry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    }
+  ]
+}

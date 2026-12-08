@@ -1,0 +1,550 @@
+{
+  "name": "AsyncReference",
+  "comment": "An observable reference useful for asynchronous computations\n\n\nThe reference supports the usual set and get operations. The set operation accepts an optional\n\"cause\" argument which is forwarded to some observers. The set operation may also be intercepted\nby an optional filter. The filter function is provided a copy of the current value, proposed\nvalue, and cause. The value it returns becomes the new value. If that value is different than the\ncurrent value, the observers are notified. The default filter returns the new value, always.\n\n\nThe reference provides three types of observation callbacks. The first is to listen for all\nchanges. This follows the listener pattern. When the value changes, i.e., is set to a value\ndifferent than the current value, all change listener are invoked with a copy of the new value\nand a reference to the provided cause, if given. The second is to wait for the very next change.\nIt follows the promises pattern. The returned future completes with the new value upon the very\nnext change. The cause is not provided to the type of observer. The third is to wait for a given\nvalue. It, too, follows the promises pattern. The returned future completes as soon as the\nreference takes the given value. The cause is not provided to this type of observer.",
+  "javadoc": "An observable reference useful for asynchronous computations\n\n\u003cp\u003e\nThe reference supports the usual set and get operations. The set operation accepts an optional\n\"cause\" argument which is forwarded to some observers. The set operation may also be intercepted\nby an optional filter. The filter function is provided a copy of the current value, proposed\nvalue, and cause. The value it returns becomes the new value. If that value is different than the\ncurrent value, the observers are notified. The default filter returns the new value, always.\n\n\u003cp\u003e\nThe reference provides three types of observation callbacks. The first is to listen for all\nchanges. This follows the listener pattern. When the value changes, i.e., is set to a value\ndifferent than the current value, all change listener are invoked with a copy of the new value\nand a reference to the provided cause, if given. The second is to wait for the very next change.\nIt follows the promises pattern. The returned future completes with the new value upon the very\nnext change. The cause is not provided to the type of observer. The third is to wait for a given\nvalue. It, too, follows the promises pattern. The returned future completes as soon as the\nreference takes the given value. The cause is not provided to this type of observer.\n@param \u003cT\u003e the type of object stored by reference\n@param \u003cC\u003e when updated, the type of the causes of those updates (often {@link Void})",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "val",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "T",
+      "type_short": "T",
+      "constant_value": null
+    },
+    {
+      "name": "listeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.util.TriConsumer\u003c? super T,? super T,? super C\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "changePromise",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+      "type_short": "CompletableFuture",
+      "constant_value": null
+    },
+    {
+      "name": "waitsFor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cT,java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "waitsUntil",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.async.AsyncReference.WaitUntilFuture\u003cT\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "filter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.async.AsyncReference.FilterFunction\u003cT,? super C\u003e",
+      "type_short": "FilterFunction",
+      "constant_value": null
+    },
+    {
+      "name": "disposalReason",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Throwable",
+      "type_short": "Throwable",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new reference initialized to ",
+      "javadoc": "Construct a new reference initialized to {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new reference initialized to the given value",
+      "javadoc": "Construct a new reference initialized to the given value\n@param t the initial value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the initial value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "filter",
+      "comment": "Apply a filter function to all subsequent updates\n\n\nThe given function replaces the current function.",
+      "javadoc": "Apply a filter function to all subsequent updates\n\n\u003cp\u003e\nThe given function replaces the current function.\n@param newFilter the filter",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newFilter",
+          "type_long": "ghidra.async.AsyncReference.FilterFunction\u003cT,? super C\u003e",
+          "type_short": "FilterFunction",
+          "comment": "the filter"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Get the current value of this reference",
+      "javadoc": "Get the current value of this reference\n@return the current value",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the current value"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAndClearChangePromise",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAndRemoveWaitFor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAndRemoveUntils",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.async.AsyncReference.WaitUntilFuture\u003cT\u003e\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "filterAndSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "cause",
+          "type_long": "C",
+          "type_short": "C",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "copy",
+          "type_long": "java.util.List\u003cghidra.util.TriConsumer\u003c? super T,? super T,? super C\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "oldVal",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "newVal",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "cause",
+          "type_long": "C",
+          "type_short": "C",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invokePromise",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "promise",
+          "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+          "type_short": "CompletableFuture",
+          "comment": ""
+        },
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeWaitFor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "waiter",
+          "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+          "type_short": "CompletableFuture",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invokeWaitUntils",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "untils",
+          "type_long": "java.util.List\u003cghidra.async.AsyncReference.WaitUntilFuture\u003cT\u003e\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "set",
+      "comment": "Update this reference to the given value because of the given cause",
+      "javadoc": "Update this reference to the given value because of the given cause\n@param newVal the proposed value (subject to the filter)\n@param cause the cause, often {@code null}\n@return true if the value of this reference changed (post filter)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newVal",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the proposed value (subject to the filter)"
+        },
+        {
+          "name": "cause",
+          "type_long": "C",
+          "type_short": "C",
+          "comment": "the cause, often "
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the value of this reference changed (post filter)"
+      },
+      "throws": []
+    },
+    {
+      "name": "compute",
+      "comment": "Update this reference using the given function because of the given cause",
+      "javadoc": "Update this reference using the given function because of the given cause\n@param func the function taking the current value and returning the proposed value (subject\n           to the filter)\n@param cause the cause, often {@code null}\n@return the new value of this reference (post filter)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "java.util.function.Function\u003c? super T,? extends T\u003e",
+          "type_short": "Function",
+          "comment": "the function taking the current value and returning the proposed value (subject\n           to the filter)"
+        },
+        {
+          "name": "cause",
+          "type_long": "C",
+          "type_short": "C",
+          "comment": "the cause, often "
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the new value of this reference (post filter)"
+      },
+      "throws": []
+    },
+    {
+      "name": "addChangeListener",
+      "comment": "Add a listener for any change to this reference\u0027s value\n\n\nUpdates that get \"filtered out\" do not cause a change listener to fire.",
+      "javadoc": "Add a listener for any change to this reference\u0027s value\n\n\u003cp\u003e\nUpdates that get \"filtered out\" do not cause a change listener to fire.\n@param listener the listener, which is passed the new value (post-filter) and cause",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.util.TriConsumer\u003c? super T,? super T,? super C\u003e",
+          "type_short": "TriConsumer",
+          "comment": "the listener, which is passed the new value (post-filter) and cause"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeChangeListener",
+      "comment": "Remove a change listener",
+      "javadoc": "Remove a change listener\n@param listener the listener to remove",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.util.TriConsumer\u003cT,T,C\u003e",
+          "type_short": "TriConsumer",
+          "comment": "the listener to remove"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "waitChanged",
+      "comment": "Wait for the next change and capture the new value\n\nThe returned future completes with the value of the very next change, at the time of that\nchange. Subsequent changes to the value of the reference do not affect the returned future.",
+      "javadoc": "Wait for the next change and capture the new value\n\nThe returned future completes with the value of the very next change, at the time of that\nchange. Subsequent changes to the value of the reference do not affect the returned future.\n@return the future value at the next change",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "the future value at the next change"
+      },
+      "throws": []
+    },
+    {
+      "name": "waitValue",
+      "comment": "Wait for this reference to accept a particular value (post-filter)\n\n\nIf the reference already has the given value, a completed future is returned.",
+      "javadoc": "Wait for this reference to accept a particular value (post-filter)\n\n\u003cp\u003e\nIf the reference already has the given value, a completed future is returned.\n@param t the expected value to wait on\n@return a future that completes the next time the reference accepts the given value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the expected value to wait on"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future that completes the next time the reference accepts the given value"
+      },
+      "throws": []
+    },
+    {
+      "name": "waitUntil",
+      "comment": "Wait for this reference to accept the first value meeting the given condition (post-filter)\n\n\nIf the current value already meets the condition, a completed future is returned.",
+      "javadoc": "Wait for this reference to accept the first value meeting the given condition (post-filter)\n\n\u003cp\u003e\nIf the current value already meets the condition, a completed future is returned.\n@param predicate the condition to meet\n@return a future that completes the next time the reference accepts a passing value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cT\u003e",
+          "type_short": "Predicate",
+          "comment": "the condition to meet"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future that completes the next time the reference accepts a passing value"
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "Clear out the queues of future, completing each exceptionally",
+      "javadoc": "Clear out the queues of future, completing each exceptionally\n@param reason the reason for disposal",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "reason",
+          "type_long": "java.lang.Throwable",
+          "type_short": "Throwable",
+          "comment": "the reason for disposal"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "debounced",
+      "comment": "Obtain a new AsyncReference whose value is updated after this reference has settled\n\n\nThe original AsyncReference continues to behave as usual, except that is has an\nadditional listener on it. When this reference is updated, the update is passed through an\nAsyncDebouncer configured with the given timer and window. When the debouncer\nsettles, the debounced reference is updated.\n\n\nDirectly updating, i.e., calling #set(Object, Object) on, the debounced reference\nsubverts the debouncing mechanism, and will result in an exception. Only the original\nreference should be updated directly.\n\n\nSetting a filter on the debounced reference may have undefined behavior.\n\n\nIf the original reference changes value rapidly, settling on the debounced reference\u0027s\ncurrent value, no update event is produced by the debounced reference. If the original\nreference changes value rapidly, settling on a value different from the debounced reference\u0027s\ncurrent value, an update event is produced, using the cause of the final update, even if an\nearlier cause was associated with the same final value.",
+      "javadoc": "Obtain a new {@link AsyncReference} whose value is updated after this reference has settled\n\n\u003cp\u003e\nThe original {@link AsyncReference} continues to behave as usual, except that is has an\nadditional listener on it. When this reference is updated, the update is passed through an\n{@link AsyncDebouncer} configured with the given timer and window. When the debouncer\nsettles, the debounced reference is updated.\n\n\u003cp\u003e\nDirectly updating, i.e., calling {@link #set(Object, Object)} on, the debounced reference\nsubverts the debouncing mechanism, and will result in an exception. Only the original\nreference should be updated directly.\n\n\u003cp\u003e\nSetting a filter on the debounced reference may have undefined behavior.\n\n\u003cp\u003e\nIf the original reference changes value rapidly, settling on the debounced reference\u0027s\ncurrent value, no update event is produced by the debounced reference. If the original\nreference changes value rapidly, settling on a value different from the debounced reference\u0027s\ncurrent value, an update event is produced, using the cause of the final update, even if an\nearlier cause was associated with the same final value.\n@param timer a timer for measuring the window\n@param windowMillis the period of inactive time to consider this reference settled\n@return the new {@link AsyncReference}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "timer",
+          "type_long": "ghidra.async.AsyncTimer",
+          "type_short": "AsyncTimer",
+          "comment": "a timer for measuring the window"
+        },
+        {
+          "name": "windowMillis",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the period of inactive time to consider this reference settled"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncReference\u003cT,C\u003e",
+        "type_short": "AsyncReference",
+        "comment": "the new AsyncReference"
+      },
+      "throws": []
+    }
+  ]
+}

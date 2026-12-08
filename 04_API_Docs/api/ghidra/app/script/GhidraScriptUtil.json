@@ -1,0 +1,631 @@
+{
+  "name": "GhidraScriptUtil",
+  "comment": "A utility class for managing script directories and ScriptInfo objects.",
+  "javadoc": "A utility class for managing script directories and ScriptInfo objects.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "USER_SCRIPTS_DIR",
+      "comment": "User\u0027s home scripts directory",
+      "javadoc": "User\u0027s home scripts directory",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "bundleHost",
+      "comment": "this instance is Ghidra\u0027s singleton, a reference is held here and in GhidraScriptMgrPlugin",
+      "javadoc": "this instance is Ghidra\u0027s singleton, a reference is held here and in {@link GhidraScriptMgrPlugin}",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.core.osgi.BundleHost",
+      "type_short": "BundleHost",
+      "constant_value": null
+    },
+    {
+      "name": "SCRIPTS_SUBDIR_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra_scripts\""
+    },
+    {
+      "name": "DEV_SCRIPTS_SUBDIR_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"developer_scripts\""
+    },
+    {
+      "name": "providers",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.app.script.GhidraScriptProvider\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "referenceCount",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.concurrent.atomic.AtomicInteger",
+      "type_short": "AtomicInteger",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBundleHost",
+      "comment": "",
+      "javadoc": "@return the bundle host used for scripting",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.core.osgi.BundleHost",
+        "type_short": "BundleHost",
+        "comment": "the bundle host used for scripting"
+      },
+      "throws": []
+    },
+    {
+      "name": "initialize",
+      "comment": "Initialize state of GhidraScriptUtil with user and system paths",
+      "javadoc": "Initialize state of GhidraScriptUtil with user and system paths\n@param aBundleHost the host to use",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "aBundleHost",
+          "type_long": "ghidra.app.plugin.core.osgi.BundleHost",
+          "type_short": "BundleHost",
+          "comment": "the host to use"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "dispose of the bundle host and providers list",
+      "javadoc": "dispose of the bundle host and providers list",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getScriptSourceDirectories",
+      "comment": "Returns a list of the current script directories.",
+      "javadoc": "Returns a list of the current script directories.\n@return a list of the current script directories",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+        "type_short": "List",
+        "comment": "a list of the current script directories"
+      },
+      "throws": []
+    },
+    {
+      "name": "getEnabledScriptSourceDirectories",
+      "comment": "Returns a list of the current enabled script directories.",
+      "javadoc": "Returns a list of the current enabled script directories.\n@return a list of the current enabled script directories",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+        "type_short": "List",
+        "comment": "a list of the current enabled script directories"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSourceDirectoryContaining",
+      "comment": "Search the currently managed source directories for the given script file.",
+      "javadoc": "Search the currently managed source directories for the given script file.\n@param sourceFile the source file\n@return the source directory if found, or null if not",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the source file"
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": "the source directory if found, or null if not"
+      },
+      "throws": []
+    },
+    {
+      "name": "findScriptByName",
+      "comment": "Search the currently managed scripts for one with the given name.",
+      "javadoc": "Search the currently managed scripts for one with the given name.\n@param scriptName the name\n@return the first file found or null if none are found",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "scriptName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name"
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": "the first file found or null if none are found"
+      },
+      "throws": []
+    },
+    {
+      "name": "buildUserScriptsDirectory",
+      "comment": "User\u0027s home scripts directory. Some tests may override the default using the \nSystemUtilities.USER_SCRIPTS_DIR system property.",
+      "javadoc": "User\u0027s home scripts directory. Some tests may override the default using the \nSystemUtilities.USER_SCRIPTS_DIR system property.\n@return the path to the default user scripts directory",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the path to the default user scripts directory"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSystemScriptDirectories",
+      "comment": "Returns a list of the default script directories.",
+      "javadoc": "Returns a list of the default script directories.\n@return a list of the default script directories",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+        "type_short": "List",
+        "comment": "a list of the default script directories"
+      },
+      "throws": []
+    },
+    {
+      "name": "getUserScriptDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addScriptDirectories",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dirList",
+          "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "directoryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSystemScript",
+      "comment": "Determine if the specified file is contained within the Ghidra installation.",
+      "javadoc": "Determine if the specified file is contained within the Ghidra installation.\n@param file script file or directory\n@return true if file contained within Ghidra installation area",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "script file or directory"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if file contained within Ghidra installation area"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSystemFile",
+      "comment": "Determine if the specified file is contained within the Ghidra installation.",
+      "javadoc": "Determine if the specified file is contained within the Ghidra installation.\n@param file file or directory to check\n@return true if file is contained within Ghidra application root.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "file or directory to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if file is contained within Ghidra application root."
+      },
+      "throws": []
+    },
+    {
+      "name": "getExplodedCompiledSourceBundlePaths",
+      "comment": "Returns the list of exploded bundle directories",
+      "javadoc": "Returns the list of exploded bundle directories\n@return the list\n@deprecated accessing class file directly precludes OSGi wiring according to requirements and capabilities",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+        "type_short": "List",
+        "comment": "the list"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBaseName",
+      "comment": "Returns the base name give a script file.\nFor example, given \"C:\\Temp\\SomeClass.java\",\nit will return \"SomeClass\".",
+      "javadoc": "Returns the base name give a script file.\nFor example, given \"C:\\Temp\\SomeClass.java\",\nit will return \"SomeClass\".\n@param script the script\n@return the base name",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "script",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the script"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the base name"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProviders",
+      "comment": "Returns a list of all supported Ghidra script providers.\n\nNOTE: The list is ExtensionPointProperties#priority()",
+      "javadoc": "Returns a list of all supported Ghidra script providers.\n\u003cp\u003e\nNOTE: The list is {@link ExtensionPointProperties#priority() priority-sorted}\n@return a list of all supported Ghidra script providers\n@apiNote this method is synchronized so that two threads do not try to create the list when \n  null",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.app.script.GhidraScriptProvider\u003e",
+        "type_short": "List",
+        "comment": "a list of all supported Ghidra script providers"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProvider",
+      "comment": "Returns the corresponding Ghidra script provider for the specified script file.",
+      "javadoc": "Returns the corresponding Ghidra script provider for the specified script file.\n@param scriptFile the script file\n@return the Ghidra script provider or {@link UnsupportedScriptProvider} if the script file\n  does not exist or no provider matches",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "scriptFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the script file"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.script.GhidraScriptProvider",
+        "type_short": "GhidraScriptProvider",
+        "comment": "the Ghidra script provider or UnsupportedScriptProvider if the script file\n  does not exist or no provider matches"
+      },
+      "throws": []
+    },
+    {
+      "name": "hasScriptProvider",
+      "comment": "Returns true if a provider exists that can process the specified file.",
+      "javadoc": "Returns true if a provider exists that can process the specified file.\n@param scriptFile the script file\n@return true if a provider exists that can process the specified file",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "scriptFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the script file"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a provider exists that can process the specified file"
+      },
+      "throws": []
+    },
+    {
+      "name": "findProvider",
+      "comment": "Find the first provider whose extension matches the given file\u0027s extension and whose \nScriptInfo#AT_RUNTIME matches",
+      "javadoc": "Find the first provider whose extension matches the given file\u0027s extension and whose \n{@link ScriptInfo#AT_RUNTIME} matches\n@param scriptFile the script file (not guaranteed to exist if this method is called because\n  the script manager is creating a new script and all it has to go off of initially is\n  the desired file extension...in this case there will not be a @runtime tag yet)\n@return the matching provider or null if no provider matches",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "scriptFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the script file (not guaranteed to exist if this method is called because\n  the script manager is creating a new script and all it has to go off of initially is\n  the desired file extension...in this case there will not be a @runtime tag yet)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.script.GhidraScriptProvider",
+        "type_short": "GhidraScriptProvider",
+        "comment": "the matching provider or null if no provider matches"
+      },
+      "throws": []
+    },
+    {
+      "name": "findProvider",
+      "comment": "Find the first provider whose extension matches the given filename extension.",
+      "javadoc": "Find the first provider whose extension matches the given filename extension.\n@param fileName name of script file\n@return the first matching provider or null if no provider matches",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of script file"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.script.GhidraScriptProvider",
+        "type_short": "GhidraScriptProvider",
+        "comment": "the first matching provider or null if no provider matches"
+      },
+      "throws": []
+    },
+    {
+      "name": "createNewScript",
+      "comment": "Creates a new script with a unique name using the specified provider in the \nspecified directory.",
+      "javadoc": "Creates a new script with a unique name using the specified provider in the \nspecified directory.\n@param provider the Ghidra script provider\n@param parentDirectory the directory where the new script will be created.\n@param scriptDirectories The list of directories containing scripts (used to find a \n       unique name).\n@return the newly created script file\n@throws IOException if an i/o error occurs",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.script.GhidraScriptProvider",
+          "type_short": "GhidraScriptProvider",
+          "comment": "the Ghidra script provider"
+        },
+        {
+          "name": "parentDirectory",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": "the directory where the new script will be created."
+        },
+        {
+          "name": "scriptDirectories",
+          "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+          "type_short": "List",
+          "comment": "The list of directories containing scripts (used to find a \n       unique name)."
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": "the newly created script file"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an i/o error occurs"
+        }
+      ]
+    },
+    {
+      "name": "createNewScript",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "scriptName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "extension",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "parentDirctory",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        },
+        {
+          "name": "scriptDirectories",
+          "type_long": "java.util.List\u003cgeneric.jar.ResourceFile\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "newScriptInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.script.ScriptInfo",
+        "type_short": "ScriptInfo",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fixupName",
+      "comment": "Fix script name issues for searching in script directories.\nIf no provider can be identified, Java is assumed.\n\nThis method is part of a poorly specified behavior that is due for future amendment.\n\nIt is used by GhidraScript#runScript(String) methods, \n#createNewScript(String, String, ResourceFile, List), and by HeadlessAnalyzer for \n and .  The intent was to allow some freedom in how a user specifies\na script in two ways: 1) if the extension is omitted \".java\" is assumed and 2) if a Java class name is\ngiven it\u0027s converted to a relative path.",
+      "javadoc": "Fix script name issues for searching in script directories.\nIf no provider can be identified, Java is assumed.\n\n\u003cp\u003eThis method is part of a poorly specified behavior that is due for future amendment.\n\n\u003cp\u003eIt is used by {@link GhidraScript#runScript(String)} methods, \n{@link #createNewScript(String, String, ResourceFile, List)}, and by {@link HeadlessAnalyzer} for \n{@code preScript} and {@code postScript}.  The intent was to allow some freedom in how a user specifies\na script in two ways: 1) if the extension is omitted \".java\" is assumed and 2) if a Java class name is\ngiven it\u0027s converted to a relative path.\n@param name the name of the script\n@return the name as a file path",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the script"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name as a file path"
+      },
+      "throws": []
+    },
+    {
+      "name": "findScriptFileInPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "scriptDirectories",
+          "type_long": "java.util.Collection\u003cgeneric.jar.ResourceFile\u003e",
+          "type_short": "Collection",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "generic.jar.ResourceFile",
+        "type_short": "ResourceFile",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "acquireBundleHostReference",
+      "comment": "When running the GUI, GhidraScriptUtil manages a single BundleHost instance.",
+      "javadoc": "When running the GUI, {@link GhidraScriptUtil} manages a single {@link BundleHost} instance.\n@return the BundleHost singleton",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.core.osgi.BundleHost",
+        "type_short": "BundleHost",
+        "comment": "the BundleHost singleton"
+      },
+      "throws": []
+    },
+    {
+      "name": "releaseBundleHostReference",
+      "comment": "release the reference the BundleHost reference.  When no references remain, \n#dispose() is called.",
+      "javadoc": "release the reference the BundleHost reference.  When no references remain, \n{@link #dispose()} is called.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

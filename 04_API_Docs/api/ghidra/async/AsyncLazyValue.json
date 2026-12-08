@@ -1,0 +1,148 @@
+{
+  "name": "AsyncLazyValue",
+  "comment": "A value to be completed once upon the first request, asynchronously\n\nThis contains a single lazy value. It is computed only if requested. When requested, a future is\nreturned and the computation is started. If the computation succeeds, the completed future is\ncached indefinitely. Any subsequent requests return the same future, even if the computation has\nnot yet completed. Thus, when it completes, all requests will be fulfilled by the result of the\nfirst request. If the computation completes exceptionally, the result is immediately discarded.\nThus, a subsequent request will retry the computation.",
+  "javadoc": "A value to be completed once upon the first request, asynchronously\n\nThis contains a single lazy value. It is computed only if requested. When requested, a future is\nreturned and the computation is started. If the computation succeeds, the completed future is\ncached indefinitely. Any subsequent requests return the same future, even if the computation has\nnot yet completed. Thus, when it completes, all requests will be fulfilled by the result of the\nfirst request. If the computation completes exceptionally, the result is immediately discarded.\nThus, a subsequent request will retry the computation.\n@param \u003cT\u003e the type of the value",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "future",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+      "type_short": "CompletableFuture",
+      "constant_value": null
+    },
+    {
+      "name": "lastExc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Throwable",
+      "type_short": "Throwable",
+      "constant_value": null
+    },
+    {
+      "name": "supplier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Supplier\u003cjava.util.concurrent.CompletableFuture\u003cT\u003e\u003e",
+      "type_short": "Supplier",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a lazy value for the given computation",
+      "javadoc": "Construct a lazy value for the given computation\n@param supplier specifies the computation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "supplier",
+          "type_long": "java.util.function.Supplier\u003cjava.util.concurrent.CompletableFuture\u003cT\u003e\u003e",
+          "type_short": "Supplier",
+          "comment": "specifies the computation"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "request",
+      "comment": "Request the value\n\nIf this is called before #provide(), the computation given at construction is\nlaunched. The CompletableFuture it provides is returned immediately. Subsequent calls\nto either #request() or #provide() return the same future without starting\nany new computation.",
+      "javadoc": "Request the value\n\nIf this is called before {@link #provide()}, the computation given at construction is\nlaunched. The {@link CompletableFuture} it provides is returned immediately. Subsequent calls\nto either {@link #request()} or {@link #provide()} return the same future without starting\nany new computation.\n@return a future, possibly already completed, for the value",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a future, possibly already completed, for the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "provide",
+      "comment": "Provide the value out of band\n\nIf this is called before #request(), the computation given at construction is\nignored. A new CompletableFuture is returned instead. The caller must see to this\nfuture\u0027s completion. Subsequent calls to either #request() or #provide()\nreturn this same future without starting any computation.\n\nUnder normal circumstances, the caller cannot determine whethor or not is has \"claimed\" the\ncomputation. If the usual computation is already running, then the computations are\nessentially in a race. As such, it is essential that alternative computations result in the\nsame value as the usual computation. In other words, the functions must not differ, but the\nmeans of computation can differ. Otherwise, race conditions may arise.",
+      "javadoc": "Provide the value out of band\n\nIf this is called before {@link #request()}, the computation given at construction is\nignored. A new {@link CompletableFuture} is returned instead. The caller must see to this\nfuture\u0027s completion. Subsequent calls to either {@link #request()} or {@link #provide()}\nreturn this same future without starting any computation.\n\nUnder normal circumstances, the caller cannot determine whethor or not is has \"claimed\" the\ncomputation. If the usual computation is already running, then the computations are\nessentially in a race. As such, it is essential that alternative computations result in the\nsame value as the usual computation. In other words, the functions must not differ, but the\nmeans of computation can differ. Otherwise, race conditions may arise.\n@return a promise that the caller must fulfill or arrange to have fulfilled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cT\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "a promise that the caller must fulfill or arrange to have fulfilled"
+      },
+      "throws": []
+    },
+    {
+      "name": "forget",
+      "comment": "Forget the value\n\nInstead of returning a completed (or even in-progress) future, the next request will cause\nthe value to be re-computed.",
+      "javadoc": "Forget the value\n\nInstead of returning a completed (or even in-progress) future, the next request will cause\nthe value to be re-computed.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBusy",
+      "comment": "Check if the value has been requested, but not yet completed\n\n\nThis will also return true if something is providing the value out of band.",
+      "javadoc": "Check if the value has been requested, but not yet completed\n\n\u003cp\u003e\nThis will also return true if something is providing the value out of band.\n@return true if {@link #request()} or {@link #provide()} has been called, but not completed",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if #request() or #provide() has been called, but not completed"
+      },
+      "throws": []
+    },
+    {
+      "name": "isDone",
+      "comment": "Check if the value is available immediately",
+      "javadoc": "Check if the value is available immediately\n@return true if {@link #request()} or {@link #provide()} has been called and completed.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if #request() or #provide() has been called and completed."
+      },
+      "throws": []
+    }
+  ]
+}

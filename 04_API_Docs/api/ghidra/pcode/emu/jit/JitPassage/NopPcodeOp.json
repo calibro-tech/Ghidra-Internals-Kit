@@ -1,0 +1,39 @@
+{
+  "name": "NopPcodeOp",
+  "comment": "A synthetic p-code op meant to encode \"no operation\"\n\nP-code does not have a NOP opcode, because there\u0027s usually no reason to produce such. A NOP\nmachine instruction just produces an empty list of p-code ops, denoting \"no operation.\"\nHowever, for bookkeeping purposes in our JIT translator, we occasionally need some op to hold\nan important place, but that op needs to do nothing. We use this in two situations:\n\nAn instruction (possibly because of an inject) that does nothing. Yes, essentially a NOP\nmachine instruction. Because another op may target this instruction, and Branches\nneed to target a p-code op, we synthesize a p-code \"nop\" to hold that position. The\nalternative is to figure out what op immediately follows the branch target, but such an op\nmay not have been decoded, yet. It\u0027s easier just to synthesize the nop.\nA p-code branch to the end of an instruction. Most often a slaspec author that means to\nskip the remainder of an instruction will use ; however, because of\nsub-table structuring and/or personal preferences, sometimes we see  where\n is at the end of the instruction, and thus, no p-code op actually follows it.\nWe essentially have the same situation and the NOP machine instruction where we can either\nsynthesize a placeholder nop, or else we have to figure out what op does (or will) actually\nfollow the label.\n",
+  "javadoc": "A synthetic p-code op meant to encode \"no operation\"\n\u003cp\u003e\nP-code does not have a NOP opcode, because there\u0027s usually no reason to produce such. A NOP\nmachine instruction just produces an empty list of p-code ops, denoting \"no operation.\"\nHowever, for bookkeeping purposes in our JIT translator, we occasionally need some op to hold\nan important place, but that op needs to do nothing. We use this in two situations:\n\u003cul\u003e\n\u003cli\u003eAn instruction (possibly because of an inject) that does nothing. Yes, essentially a NOP\nmachine instruction. Because another op may target this instruction, and {@link Branch}es\nneed to target a p-code op, we synthesize a p-code \"nop\" to hold that position. The\nalternative is to figure out what op immediately follows the branch target, but such an op\nmay not have been decoded, yet. It\u0027s easier just to synthesize the nop.\u003c/li\u003e\n\u003cli\u003eA p-code branch to the end of an instruction. Most often a slaspec author that means to\nskip the remainder of an instruction will use {@code goto inst_next}; however, because of\nsub-table structuring and/or personal preferences, sometimes we see {@code goto \u003cend\u003e;} where\n{@code \u003cend\u003e} is at the end of the instruction, and thus, no p-code op actually follows it.\nWe essentially have the same situation and the NOP machine instruction where we can either\nsynthesize a placeholder nop, or else we have to figure out what op does (or will) actually\nfollow the label.\u003c/li\u003e\n\u003c/ul\u003e",
+  "static": true,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.emu.jit.JitPassage.DecodedPcodeOp",
+  "fields": [],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a synthetic p-code \"nop\"",
+      "javadoc": "Construct a synthetic p-code \"nop\"\n@param at the address-context pair where the op was generated\n@param seq the sequence where the nop is inserted. For machine-code NOP, this should be\n           0. For a branch to the end of an instruction, this should be the next sequence\n           number (so that the branch targets this nop)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the address-context pair where the op was generated"
+        },
+        {
+          "name": "seq",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the sequence where the nop is inserted. For machine-code NOP, this should be\n           0. For a branch to the end of an instruction, this should be the next sequence\n           number (so that the branch targets this nop)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

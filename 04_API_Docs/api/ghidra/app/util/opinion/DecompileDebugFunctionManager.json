@@ -1,0 +1,313 @@
+{
+  "name": "DecompileDebugFunctionManager",
+  "comment": "Manage the parsing and population of function objects. All functions are loaded the same way, \neven if it\u0027s only referenced by the \"central function\" (the function that was in the decompiler \npane when the Decompile Debug (@DecompileDebug.java) feature was used).",
+  "javadoc": "Manage the parsing and population of function objects. All functions are loaded the same way, \neven if it\u0027s only referenced by the \"central function\" (the function that was in the decompiler \npane when the Decompile Debug (@DecompileDebug.java) feature was used).",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "prog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    },
+    {
+      "name": "dataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.app.util.opinion.DecompileDebugDataTypeManager",
+      "type_short": "DecompileDebugDataTypeManager",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Each function requires a program, task monitor and the program\u0027s Data Type Manager in order\nto be generated.",
+      "javadoc": "Each function requires a program, task monitor and the program\u0027s Data Type Manager in order\nto be generated.\n@param prog Program\n@param monitor TaskMonitor\n@param dataTypeManager Program\u0027s DataTypeManager",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prog",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor"
+        },
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.app.util.opinion.DecompileDebugDataTypeManager",
+          "type_short": "DecompileDebugDataTypeManager",
+          "comment": "Program\u0027s DataTypeManager"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseFunctionSignature",
+      "comment": "Setup functions from within the  tag.\nFunctions referenced by the central function are loaded the same except we do not \n(currently) have the memory/program context for them. Thus, they will show up in the Listing\nwith a red \"X\". \nNOTE: This is the expected functionality.",
+      "javadoc": "Setup functions from within the {@code \u003csymbollist\u003e} tag.\nFunctions referenced by the central function are loaded the same except we do not \n(currently) have the memory/program context for them. Thus, they will show up in the Listing\nwith a red \"X\". \nNOTE: This is the expected functionality.\n@param parser XmlPullParser\n@param scopeMap {@code Map\u003cString, Namespace\u003e} used for getting parent namespace\n@param log XmlMessageLog",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "XmlPullParser"
+        },
+        {
+          "name": "scopeMap",
+          "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.program.model.symbol.Namespace\u003e",
+          "type_short": "Map",
+          "comment": " used for getting parent namespace"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XmlMessageLog"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getParentNamespace",
+      "comment": "Parse the  subtag under  and generate the function\u0027s Namespace.",
+      "javadoc": "Parse the \u003cparent\u003e subtag under \u003cscope\u003e and generate the function\u0027s Namespace.\n@param parser XmlPullParser\n@param scopeMap Map\u003cString, Namespace\u003e used for looking up parent Namespace based on ID from \u003cparent\u003e tag\n@param scopeName String from \u003cscope\u003e tag\n@return Namespace generated namespace",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "XmlPullParser"
+        },
+        {
+          "name": "scopeMap",
+          "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.program.model.symbol.Namespace\u003e",
+          "type_short": "Map",
+          "comment": "MapString, Namespace\u003e used for looking up parent Namespace based on ID from  tag"
+        },
+        {
+          "name": "scopeName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "String from  tag"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.Namespace",
+        "type_short": "Namespace",
+        "comment": "Namespace generated namespace"
+      },
+      "throws": []
+    },
+    {
+      "name": "handleScopeSubtags",
+      "comment": "Step through the  subtags, including:\n- \n- \n- \n\nNOTE: A populated  is not currently supported.",
+      "javadoc": "Step through the \u003cscope\u003e subtags, including:\n- \u003cparent\u003e\n- \u003crangelist\u003e\n- \u003csymbollist\u003e\n\nNOTE: A populated \u003crangelist\u003e is not currently supported.\n@param createdFunction Function\n@param parser XmlPullParser\n@param log XmlMessageLog",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "createdFunction",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "Function"
+        },
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "XmlPullParser"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XmlMessageLog"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "retrieveReturnType",
+      "comment": "Parse and retrieve the return type from the program\u0027s data type manager.",
+      "javadoc": "Parse and retrieve the return type from the program\u0027s data type manager.\n@param parser XmlPullParser\n@param log XmlMessageLog\n@return DataType return type",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "XmlPullParser"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XmlMessageLog"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "DataType return type"
+      },
+      "throws": []
+    },
+    {
+      "name": "findFunctionVariables",
+      "comment": "Parse and load parameter and local variables for the given function by \ncycling through the  tags within the symbollist\n\nNOTE: populated  tags within a mapsym tag are not currently supported.\n\nNOTE: Keep a list of parameters and modify the function only once \n(ie. 1 call to updateFunction()) after all variables have been parsed.",
+      "javadoc": "Parse and load parameter and local variables for the given function by \ncycling through the \u003cmapsym\u003e tags within the symbollist\n\nNOTE: populated \u003crangelist\u003e tags within a mapsym tag are not currently supported.\n\nNOTE: Keep a list of parameters and modify the function only once \n(ie. 1 call to updateFunction()) after all variables have been parsed.\n@param parser XmlPullParser\n@param createdFunction Function\n@param log XmlMessageLog",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "XmlPullParser"
+        },
+        {
+          "name": "createdFunction",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "Function"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XmlMessageLog"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFunctionNamespaceAndStorage",
+      "comment": "Set the Name and Namespace / custom variable storage on the function symbol after the \ninitial function signature has been created.",
+      "javadoc": "Set the Name and Namespace / custom variable storage on the function symbol after the \ninitial function signature has been created.\n@param functionName name\n@param functionAddr address offset\n@param namespace Namespace parent namespace\n@param log XmlMessageLog\n@return generated Function",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name"
+        },
+        {
+          "name": "functionAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "address offset"
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "Namespace parent namespace"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XmlMessageLog"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Function",
+        "type_short": "Function",
+        "comment": "generated Function"
+      },
+      "throws": []
+    },
+    {
+      "name": "createFunction",
+      "comment": "Create Function object for populating later using the program\u0027s function manager. \n The central function is the one processed first.",
+      "javadoc": "Create Function object for populating later using the program\u0027s function manager. \n The central function is the one processed first.\n@param functionName String\n@param functionAddr Address\n@param namespace Namespace parent namespace\n@param log XmlMessageLog\n@return generated function",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "functionName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "String"
+        },
+        {
+          "name": "functionAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "Address"
+        },
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "Namespace parent namespace"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XmlMessageLog"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Function",
+        "type_short": "Function",
+        "comment": "generated function"
+      },
+      "throws": []
+    }
+  ]
+}

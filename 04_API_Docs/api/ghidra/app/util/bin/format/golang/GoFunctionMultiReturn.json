@@ -1,0 +1,471 @@
+{
+  "name": "GoFunctionMultiReturn",
+  "comment": "Handles creating a Ghidra structure to represent multiple return values returned from a golang\nfunction.\n\nAssigning custom storage for the return value is complicated by:\n\n golang storage allocations depend on the formal ordering of the return values\n\tstack storage must be last in a list of varnodes\n\tthe decompiler maps a structure\u0027s contents to the list of varnodes in an endian-dependent\n\tmanner.\n\nTo meet these complications, the structure\u0027s layout is modified to put all items that were\nmarked as being stack parameters to either the front or back of the structure.\n\nTo allow this artificial structure to adjusted by the user and reused at some later time\nto re-calculate the correct storage, the items in the structure are tagged with the original\nordinal of that item as a text comment of each structure field, so that the correct ordering\nof items can be re-created when needed.\n\nIf the structure layout is modified to conform to an arch\u0027s requirements, the structure\u0027s\nname will be modified to include that arch\u0027s description at the end (eg. \"_x86_64\")",
+  "javadoc": "Handles creating a Ghidra structure to represent multiple return values returned from a golang\nfunction.\n\u003cp\u003e\nAssigning custom storage for the return value is complicated by:\n\u003cul\u003e\n \u003cli\u003egolang storage allocations depend on the formal ordering of the return values\u003c/li\u003e\n\t\u003cli\u003estack storage must be last in a list of varnodes\u003c/li\u003e\n\t\u003cli\u003ethe decompiler maps a structure\u0027s contents to the list of varnodes in an endian-dependent\n\tmanner.\u003c/li\u003e\n\u003c/ul\u003e\nTo meet these complications, the structure\u0027s layout is modified to put all items that were\nmarked as being stack parameters to either the front or back of the structure.\n\u003cp\u003e\nTo allow this artificial structure to adjusted by the user and reused at some later time\nto re-calculate the correct storage, the items in the structure are tagged with the original\nordinal of that item as a text comment of each structure field, so that the correct ordering\nof items can be re-created when needed.\n\u003cp\u003e\nIf the structure layout is modified to conform to an arch\u0027s requirements, the structure\u0027s\nname will be modified to include that arch\u0027s description at the end (eg. \"_x86_64\")",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MULTIVALUE_RETURNTYPE_SUFFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"_multivalue_return_type\""
+    },
+    {
+      "name": "SHORT_MULTIVALUE_RETURNTYPE_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"multireturn{\""
+    },
+    {
+      "name": "SHORT_MULTIVALUE_RETURNTYPE_SUFFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"}\""
+    },
+    {
+      "name": "ORDINAL_PREFIX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ordinal: \""
+    },
+    {
+      "name": "TMP_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"--TEMP_NAME_REPLACE_ASAP--\""
+    },
+    {
+      "name": "ORDINAL_REGEX",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "struct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.data.Structure",
+      "type_short": "Structure",
+      "constant_value": null
+    },
+    {
+      "name": "normalStorageComponents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeComponent\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "stackStorageComponents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeComponent\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "isMultiReturnDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fromStructure",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "storageAllocator",
+          "type_long": "ghidra.app.util.bin.format.golang.GoParamStorageAllocator",
+          "type_short": "GoParamStorageAllocator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.golang.GoFunctionMultiReturn",
+        "type_short": "GoFunctionMultiReturn",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "categoryPath",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        },
+        {
+          "name": "returnParams",
+          "type_long": "java.util.List\u003cghidra.app.util.bin.format.dwarf.DWARFVariable\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "dfunc",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFFunction",
+          "type_short": "DWARFFunction",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "storageAllocator",
+          "type_long": "ghidra.app.util.bin.format.golang.GoParamStorageAllocator",
+          "type_short": "GoParamStorageAllocator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "categoryPath",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        },
+        {
+          "name": "types",
+          "type_long": "java.util.List\u003cghidra.program.model.data.DataType\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "storageAllocator",
+          "type_long": "ghidra.app.util.bin.format.golang.GoParamStorageAllocator",
+          "type_short": "GoParamStorageAllocator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "categoryPath",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        },
+        {
+          "name": "returnParams",
+          "type_long": "ghidra.program.model.data.ParameterDefinition[]",
+          "type_short": "ghidra.program.model.data.ParameterDefinition[]",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "storageAllocator",
+          "type_long": "ghidra.app.util.bin.format.golang.GoParamStorageAllocator",
+          "type_short": "GoParamStorageAllocator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mkStruct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cp",
+          "type_long": "ghidra.program.model.data.CategoryPath",
+          "type_short": "CategoryPath",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "storageAllocator",
+          "type_long": "ghidra.app.util.bin.format.golang.GoParamStorageAllocator",
+          "type_short": "GoParamStorageAllocator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStruct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.data.Structure",
+        "type_short": "Structure",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNormalStorageComponents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeComponent\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStackStorageComponents",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeComponent\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getComponentsInOriginalOrder",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeComponent\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "regenerateMultireturnStruct",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "newStruct",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": ""
+        },
+        {
+          "name": "dtm",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "storageAllocator",
+          "type_long": "ghidra.app.util.bin.format.golang.GoParamStorageAllocator",
+          "type_short": "GoParamStorageAllocator",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrdinalNumber",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dtc",
+          "type_long": "ghidra.program.model.data.DataTypeComponent",
+          "type_short": "DataTypeComponent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getComponentsInOriginalOrder",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "struct",
+          "type_long": "ghidra.program.model.data.Structure",
+          "type_short": "Structure",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.DataTypeComponent\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

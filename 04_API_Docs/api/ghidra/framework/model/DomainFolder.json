@@ -1,0 +1,690 @@
+{
+  "name": "DomainFolder",
+  "comment": "DomainFolder provides a storage interface for a project folder.  A \ndomain folder is an immutable reference to a folder contained within a project.  Provided the\ncorresponding path exists within the project it may continue to be used to create and access\nits files and sub-folders.  The state of a folder object does not track name/parent changes made \nto the referenced project file.  An up-to-date instance may be obtained from \nProjectData#getFolder(String) or may be returned by any method used to move or rename it.  \nThe project data object for the active Project  may be obtained via \nProject#getProjectData().\n\nLink Files\n\nLink files may exist or be created within a folder.  See DomainFile for more information.\n\nObtaining the folder which corresponds to a linked-folder is done indirectly via a link file.\nThere are different ways to arrive on a linked-folder:\n\nObtained directly via a folder request by path, or\ndiscovered by the presence of a link file which corresponds to a linked-folder.\n\n\nExample #1, where folder path is known (external links will be followed):\n\n   DomainFolder folder \u003d projectData.getFolder(\"/A/B/linkedFolder\");\n   if (folder !\u003d null) {\n      if (folder.isLinked())\n         LinkedDomainFolder linkedFolder \u003d (LinkedDomainFolder) folder;\n         // linkedFolder behaves the same as a normal folder\n      }\n      DomainFile[] files \u003d folder.getFiles();\n   }\n\n\nExample #2, where we locate via a link file:\n\n\nThe utility method ProjectDataUtils#descendantFiles(DomainFolder, DomainFileFilter)\nmay also come in handy to iterate over folder contents while restricting treatment of\nlinked content.",
+  "javadoc": "{@link DomainFolder} provides a storage interface for a project folder.  A \ndomain folder is an immutable reference to a folder contained within a project.  Provided the\ncorresponding path exists within the project it may continue to be used to create and access\nits files and sub-folders.  The state of a folder object does not track name/parent changes made \nto the referenced project file.  An up-to-date instance may be obtained from \n{@link ProjectData#getFolder(String)} or may be returned by any method used to move or rename it.  \nThe project data object for the active {@link Project}  may be obtained via \n{@link Project#getProjectData()}.\n\u003cP\u003e\n\u003cB\u003e\u003cU\u003eLink Files\u003c/U\u003e\u003c/B\u003e\n\u003cP\u003e\nLink files may exist or be created within a folder.  See {@link DomainFile} for more information.\n\u003cP\u003e\nObtaining the folder which corresponds to a linked-folder is done indirectly via a link file.\nThere are different ways to arrive on a linked-folder:\n\u003col\u003e\n\u003cli\u003eObtained directly via a folder request by path, or\u003c/li\u003e\n\u003cli\u003ediscovered by the presence of a link file which corresponds to a linked-folder.\u003c/li\u003e\n\u003c/ol\u003e\n\u003cP\u003e\nExample #1, where folder path is known (external links will be followed):\n\u003cpre\u003e\n   DomainFolder folder \u003d projectData.getFolder(\"/A/B/linkedFolder\");\n   if (folder !\u003d null) {\n      if (folder.isLinked())\n         LinkedDomainFolder linkedFolder \u003d (LinkedDomainFolder) folder;\n         // linkedFolder behaves the same as a normal folder\n      }\n      DomainFile[] files \u003d folder.getFiles();\n   }\n\u003c/pre\u003e\n\u003cP\u003e\nExample #2, where we locate via a link file:\n\u003cpre\u003e{@code    DomainFile file \u003d ...\n   LinkFileInfo linkInfo \u003d file.getLinkInfo();\n   if (linkInfo !\u003d null \u0026\u0026 linkInfo.isFolderLink()) {\n      LinkStatus status \u003d linkInfo.getLinkStatus(null);\n      if (status !\u003d LinkStatus.INTERNAL) {\n         return; // Only consider internally linked-folder, skip broken or external link\n      }\n      LinkedDomainFolder linkedFolder \u003d linkInfo.getLinkedFolder();\n      if (linkedFolder !\u003d null) {    \n         DomainFile[] files \u003d linkedFolder.getFiles();\n      }\n   }\n}\u003c/pre\u003e\n\u003cP\u003e\nThe utility method {@link ProjectDataUtils#descendantFiles(DomainFolder, DomainFileFilter)}\nmay also come in handy to iterate over folder contents while restricting treatment of\nlinked content.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.lang.Comparable"
+  ],
+  "fields": [
+    {
+      "name": "OPEN_FOLDER_ICON",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "CLOSED_FOLDER_ICON",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "javax.swing.Icon",
+      "type_short": "Icon",
+      "constant_value": null
+    },
+    {
+      "name": "SEPARATOR",
+      "comment": "Character used to separate folder and item names within a path string.",
+      "javadoc": "Character used to separate folder and item names within a path string.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"/\""
+    },
+    {
+      "name": "COPY_SUFFIX",
+      "comment": "Name extension to add when attempting to avoid a duplicate name.",
+      "javadoc": "Name extension to add when attempting to avoid a duplicate name.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\".copy\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "getName",
+      "comment": "Return this folder\u0027s name.",
+      "javadoc": "Return this folder\u0027s name.\n@return the name",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name"
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "Set the name on this domain folder.",
+      "javadoc": "Set the name on this domain folder.\n@param newName domain folder name\n@return renamed domain file (the original DomainFolder object becomes invalid since it is \nimmutable)\n@throws InvalidNameException if newName contains illegal characters\n@throws DuplicateFileException if a folder named newName \nalready exists in this files domain folder.\n@throws FileInUseException if any file within this folder or its descendants is \nin-use / checked-out.\n@throws IOException thrown if an IO or access error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain folder name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "renamed domain file (the original DomainFolder object becomes invalid since it is \nimmutable)"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if newName contains illegal characters"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if an IO or access error occurs."
+        }
+      ]
+    },
+    {
+      "name": "getProjectLocator",
+      "comment": "Returns the local storage location for the project that this DomainFolder belongs to.",
+      "javadoc": "Returns the local storage location for the project that this DomainFolder belongs to.\n@return the locator",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.ProjectLocator",
+        "type_short": "ProjectLocator",
+        "comment": "the locator"
+      },
+      "throws": []
+    },
+    {
+      "name": "getProjectData",
+      "comment": "Returns the project data",
+      "javadoc": "Returns the project data\n@return the project data",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.ProjectData",
+        "type_short": "ProjectData",
+        "comment": "the project data"
+      },
+      "throws": []
+    },
+    {
+      "name": "getPathname",
+      "comment": "Returns the full path name to this folder",
+      "javadoc": "Returns the full path name to this folder\n@return the path name",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the path name"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSame",
+      "comment": "Returns true if the given folder is the same as this folder based on path\nand underlying project/repository.  Unlike the Object#equals(Object) check, this \nmethod handles cases where the folder provided may correspond to another project instance \nwhich is considered the same as the project that this folder is contained within.",
+      "javadoc": "Returns true if the given folder is the same as this folder based on path\nand underlying project/repository.  Unlike the {@link Object#equals(Object)} check, this \nmethod handles cases where the folder provided may correspond to another project instance \nwhich is considered the same as the project that this folder is contained within.\n@param folder the potential same or descendant folder to check\n@return true if the given folder is the same or a child of this folder or \none of its descendants.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folder",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "the potential same or descendant folder to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the given folder is the same or a child of this folder or \none of its descendants."
+      },
+      "throws": []
+    },
+    {
+      "name": "isSameOrAncestor",
+      "comment": "Returns true if the given folder is the same or a child of this folder or \none of its descendants based on path and underlying project/repository.  Unlike the \nObject#equals(Object) check, this method\nhandles cases where the folder provided may correspond to another project instance \nwhich is considered the same as the project that this folder is contained within.",
+      "javadoc": "Returns true if the given folder is the same or a child of this folder or \none of its descendants based on path and underlying project/repository.  Unlike the \n{@link Object#equals(Object)} check, this method\nhandles cases where the folder provided may correspond to another project instance \nwhich is considered the same as the project that this folder is contained within.\n@param folder the potential same or descendant folder to check\n@return true if the given folder is the same or a child of this folder or \none of its descendants.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folder",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "the potential same or descendant folder to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the given folder is the same or a child of this folder or \none of its descendants."
+      },
+      "throws": []
+    },
+    {
+      "name": "getSharedProjectURL",
+      "comment": "Get a remote Ghidra URL for this domain folder if available within an associated shared\nproject repository.  URL path will end with \"/\".  A null value will be returned if shared \nfolder does not exist and may also be returned if shared repository is not connected or a \nconnection error occurs.",
+      "javadoc": "Get a remote Ghidra URL for this domain folder if available within an associated shared\nproject repository.  URL path will end with \"/\".  A null value will be returned if shared \nfolder does not exist and may also be returned if shared repository is not connected or a \nconnection error occurs.\n@return remote Ghidra URL for this folder or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "remote Ghidra URL for this folder or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLocalProjectURL",
+      "comment": "Get a local Ghidra URL for this domain file if available within the associated non-transient\nlocal project.  A null value will be returned if project is transient.",
+      "javadoc": "Get a local Ghidra URL for this domain file if available within the associated non-transient\nlocal project.  A null value will be returned if project is transient.\n@return local Ghidra URL for this folder or null if transient or not applicable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.net.URL",
+        "type_short": "URL",
+        "comment": "local Ghidra URL for this folder or null if transient or not applicable"
+      },
+      "throws": []
+    },
+    {
+      "name": "isInWritableProject",
+      "comment": "Returns true if this file is in a writable project.",
+      "javadoc": "Returns true if this file is in a writable project.\n@return true if writable",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if writable"
+      },
+      "throws": []
+    },
+    {
+      "name": "getParent",
+      "comment": "Return parent folder or null if this DomainFolder is the root folder.",
+      "javadoc": "Return parent folder or null if this DomainFolder is the root folder.\n@return the parent",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "the parent"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolders",
+      "comment": "Get DomainFolders in this folder.\nThis may return cached information and does not force a full refresh.",
+      "javadoc": "Get DomainFolders in this folder.\nThis may return cached information and does not force a full refresh.\n@return list of sub-folders",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder[]",
+        "type_short": "ghidra.framework.model.DomainFolder[]",
+        "comment": "list of sub-folders"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolder",
+      "comment": "Return the folder for the given name.\nFolder link-files are ignored.",
+      "javadoc": "Return the folder for the given name.\nFolder link-files are ignored.\n@param name of folder to retrieve\n@return folder or null if there is no folder by the given name.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "of folder to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "folder or null if there is no folder by the given name."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFile",
+      "comment": "Get the domain file in this folder with the given name.",
+      "javadoc": "Get the domain file in this folder with the given name.\n@param name name of file in this folder to retrieve\n@return domain file or null if there is no domain file in this folder with the given name.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of file in this folder to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "domain file or null if there is no domain file in this folder with the given name."
+      },
+      "throws": []
+    },
+    {
+      "name": "isEmpty",
+      "comment": "Determine if this folder contains any sub-folders or domain files.",
+      "javadoc": "Determine if this folder contains any sub-folders or domain files.\n@return true if this folder is empty.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this folder is empty."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFiles",
+      "comment": "Get all domain files in this folder.\nThis may return cached information and does not force a full refresh.",
+      "javadoc": "Get all domain files in this folder.\nThis may return cached information and does not force a full refresh.\n@return list of domain files",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile[]",
+        "type_short": "ghidra.framework.model.DomainFile[]",
+        "comment": "list of domain files"
+      },
+      "throws": []
+    },
+    {
+      "name": "createFile",
+      "comment": "Add a domain object to this folder.",
+      "javadoc": "Add a domain object to this folder.\n@param name domain file name\n@param obj domain object to be stored\n@param monitor progress monitor\n@return domain file created as a result of adding\nthe domain object to this folder\n@throws DuplicateFileException thrown if the file name already exists\n@throws InvalidNameException if name is an empty string\nor if it contains characters other than alphanumerics.\n@throws IOException if IO or access error occurs\n@throws CancelledException if the user cancels the create.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain file name"
+        },
+        {
+          "name": "obj",
+          "type_long": "ghidra.framework.model.DomainObject",
+          "type_short": "DomainObject",
+          "comment": "domain object to be stored"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "domain file created as a result of adding\nthe domain object to this folder"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is an empty string\nor if it contains characters other than alphanumerics."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the create."
+        }
+      ]
+    },
+    {
+      "name": "createFile",
+      "comment": "Add a new domain file to this folder.",
+      "javadoc": "Add a new domain file to this folder.\n@param name domain file name\n@param packFile packed file containing domain file data\n@param monitor progress monitor\n@return domain file created as a result of adding\nthe domain object to this folder\n@throws DuplicateFileException thrown if the file name already exists\n@throws InvalidNameException if name is an empty string\nor if it contains characters other than alphanumerics.\n@throws IOException if IO or access error occurs\n@throws CancelledException if the user cancels the create.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "domain file name"
+        },
+        {
+          "name": "packFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "packed file containing domain file data"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "progress monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "domain file created as a result of adding\nthe domain object to this folder"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is an empty string\nor if it contains characters other than alphanumerics."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the create."
+        }
+      ]
+    },
+    {
+      "name": "createLinkFile",
+      "comment": "Create a link-file within this folder which references the specified file or folder \n within the project specified by .  The link-file \nmay correspond to various types of content (e.g., Program, Trace, Folder, etc.) based upon \nthe specified LinkHandler instance.",
+      "javadoc": "Create a link-file within this folder which references the specified file or folder \n{@code pathname} within the project specified by {@code sourceProjectData}.  The link-file \nmay correspond to various types of content (e.g., Program, Trace, Folder, etc.) based upon \nthe specified {@link LinkHandler} instance.\n@param sourceProjectData referenced content project data within which specified path exists.\nIf this differ\u0027s from this folder\u0027s project a Ghidra URL will be used, otherwise and internal\nlink path reference will be used.\n@param pathname an absolute path of project folder or file within the specified source \nproject data (a Ghidra URL is not permitted)\n@param makeRelative if true, and this file is contained within the same active \n{@link ProjectData} instance as {@code newParent}, an internal-project relative path \nlink-file will be created.\n@param linkFilename name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder.\n@param lh link-file handler used to create specific link-file (see derived implementations\nof {@link LinkHandler} and their public static INSTANCE.\n@return newly created link-file\n@throws IOException if IO error occurs during link creation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sourceProjectData",
+          "type_long": "ghidra.framework.model.ProjectData",
+          "type_short": "ProjectData",
+          "comment": "referenced content project data within which specified path exists.\nIf this differ\u0027s from this folder\u0027s project a Ghidra URL will be used, otherwise and internal\nlink path reference will be used."
+        },
+        {
+          "name": "pathname",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "an absolute path of project folder or file within the specified source \nproject data (a Ghidra URL is not permitted)"
+        },
+        {
+          "name": "makeRelative",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, and this file is contained within the same active \nProjectData instance as , an internal-project relative path \nlink-file will be created."
+        },
+        {
+          "name": "linkFilename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder."
+        },
+        {
+          "name": "lh",
+          "type_long": "ghidra.framework.data.LinkHandler\u003c?\u003e",
+          "type_short": "LinkHandler",
+          "comment": "link-file handler used to create specific link-file (see derived implementations\nof LinkHandler and their public static INSTANCE."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "newly created link-file"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs during link creation"
+        }
+      ]
+    },
+    {
+      "name": "createLinkFile",
+      "comment": "Create an external link-file within this folder which references the specified \n and whose content is defined by the specified LinkHandler \ninstance.",
+      "javadoc": "Create an external link-file within this folder which references the specified \n{@code ghidraUrl} and whose content is defined by the specified {@link LinkHandler lh} \ninstance.\n@param ghidraUrl a Ghidra URL which corresponds to a file or a folder based on the designated\n{@link LinkHandler lh} instance.  Only rudimentary URL checks are performed.\n@param linkFilename name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder.\n@param lh link-file handler used to create specific link-file (see derived implementations\nof {@link LinkHandler} and their public static INSTANCE.\n@return newly created link-file\n@throws IOException if IO error occurs during link creation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a Ghidra URL which corresponds to a file or a folder based on the designated\nLinkHandler instance.  Only rudimentary URL checks are performed."
+        },
+        {
+          "name": "linkFilename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name of link-file to be created within this folder.  NOTE: This name may \nbe modified to ensure uniqueness within this folder."
+        },
+        {
+          "name": "lh",
+          "type_long": "ghidra.framework.data.LinkHandler\u003c?\u003e",
+          "type_short": "LinkHandler",
+          "comment": "link-file handler used to create specific link-file (see derived implementations\nof LinkHandler and their public static INSTANCE."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "newly created link-file"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO error occurs during link creation"
+        }
+      ]
+    },
+    {
+      "name": "createFolder",
+      "comment": "Create a subfolder within this folder.",
+      "javadoc": "Create a subfolder within this folder.\n@param folderName sub-folder name\n@return the new folder\n@throws DuplicateFileException if a folder by this name already exists\n@throws InvalidNameException if name is an empty string of if it contains characters other \nthan alphanumerics.\n@throws IOException if IO or access error occurs",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folderName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "sub-folder name"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "the new folder"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": "if name is an empty string of if it contains characters other \nthan alphanumerics."
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "comment": "Deletes this folder, if empty, from the local filesystem",
+      "javadoc": "Deletes this folder, if empty, from the local filesystem\n@throws IOException if IO or access error occurs\n@throws FolderNotEmptyException Thrown if this folder is not empty.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if IO or access error occurs"
+        }
+      ]
+    },
+    {
+      "name": "moveTo",
+      "comment": "Move this folder into the newParent folder.  If connected to a repository\nthis moves both private and repository folders/files.  If not\nconnected, only private folders/files are moved.",
+      "javadoc": "Move this folder into the newParent folder.  If connected to a repository\nthis moves both private and repository folders/files.  If not\nconnected, only private folders/files are moved.\n@param newParent new parent folder within the same project\n@return the newly relocated folder (the original DomainFolder object becomes invalid since \nit is immutable)\n@throws DuplicateFileException if a folder with the same name \nalready exists in newParent folder.\n@throws FileInUseException if this folder or one of its descendants \ncontains a file which is in-use / checked-out.\n@throws IOException thrown if an IO or access error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "new parent folder within the same project"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "the newly relocated folder (the original DomainFolder object becomes invalid since \nit is immutable)"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if an IO or access error occurs."
+        }
+      ]
+    },
+    {
+      "name": "copyTo",
+      "comment": "Copy this folder into the newParent folder.",
+      "javadoc": "Copy this folder into the newParent folder.\n@param newParent new parent folder\n@param monitor the task monitor\n@return the new copied folder\n@throws DuplicateFileException if a folder or file by\nthis name already exists in the newParent folder\n@throws IOException thrown if an IO or access error occurs.\n@throws CancelledException if task monitor cancelled operation.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "new parent folder"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFolder",
+        "type_short": "DomainFolder",
+        "comment": "the new copied folder"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "thrown if an IO or access error occurs."
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if task monitor cancelled operation."
+        }
+      ]
+    },
+    {
+      "name": "copyToAsLink",
+      "comment": "Copy this folder into the newParent folder as a folder-link.  A folder-link references another\nfolder without actually copying all of its children.  If this folder is associated with a \ntemporary transient project (i.e., not a locally managed project) the generated link will \nrefer to the this folder with a Ghidra URL.  If this folder is contained within the \nsame active ProjectData instance as  an internal link reference \nwill be made.",
+      "javadoc": "Copy this folder into the newParent folder as a folder-link.  A folder-link references another\nfolder without actually copying all of its children.  If this folder is associated with a \ntemporary transient project (i.e., not a locally managed project) the generated link will \nrefer to the this folder with a Ghidra URL.  If this folder is contained within the \nsame active {@link ProjectData} instance as {@code newParent} an internal link reference \nwill be made.\n@param newParent new parent folder where link-file is to be created\n@param relative if true, and this folder is contained within the same active \n{@link ProjectData} instance as {@code newParent}, an internal-project relative path \nfolder-link will be created.\n@return newly created domain file which is a folder-link (i.e., link-file).\n@throws IOException if an IO or access error occurs.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "new parent folder where link-file is to be created"
+        },
+        {
+          "name": "relative",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, and this folder is contained within the same active \nProjectData instance as , an internal-project relative path \nfolder-link will be created."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.framework.model.DomainFile",
+        "type_short": "DomainFile",
+        "comment": "newly created domain file which is a folder-link (i.e., link-file)."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO or access error occurs."
+        }
+      ]
+    },
+    {
+      "name": "setActive",
+      "comment": "Allows the framework to react to a request to make this folder the \"active\" one.",
+      "javadoc": "Allows the framework to react to a request to make this folder the \"active\" one.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isLinked",
+      "comment": "Determine if this folder corresponds to a linked-folder which directly corresponds to a\nfolder-link file.  While this method is useful for identify a linked-folder root, in some\ncases it may be preferrable to simply check for instanceof LinkedDomainFolder which \napplies to the linked-folder root as well as its child sub-folders.",
+      "javadoc": "Determine if this folder corresponds to a linked-folder which directly corresponds to a\nfolder-link file.  While this method is useful for identify a linked-folder root, in some\ncases it may be preferrable to simply check for instanceof {@link LinkedDomainFolder} which \napplies to the linked-folder root as well as its child sub-folders.\n@return true if folder corresponds to a linked-folder, else false.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if folder corresponds to a linked-folder, else false."
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,657 @@
+{
+  "name": "AbstractBaseDBTraceDefinedUnitsView",
+  "comment": "An abstract implementation of a single-type view for a defined unit type\n\n\nThis is note a base class of DBTraceDefinedUnitsView. This class supports the\nimplementation of one or the other: Instruction or Defined data. DBTraceDefinedUnitsView\nis the implementation of the composition of both.",
+  "javadoc": "An abstract implementation of a single-type view for a defined unit type\n\n\u003cp\u003e\nThis is \u003cem\u003enote\u003c/em\u003e a base class of {@link DBTraceDefinedUnitsView}. This class supports the\nimplementation of one or the other: Instruction or Defined data. {@link DBTraceDefinedUnitsView}\nis the implementation of the composition of both.\n@param \u003cT\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.trace.database.listing.AbstractSingleDBTraceCodeUnitsView",
+  "fields": [
+    {
+      "name": "CHUNK_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4096"
+    },
+    {
+      "name": "CACHE_MAX_REGIONS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1000"
+    },
+    {
+      "name": "CACHE_ADDRESS_BREADTH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "10000"
+    },
+    {
+      "name": "CACHE_MAX_POINTS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "10000"
+    },
+    {
+      "name": "mapSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapSpace\u003cT,T\u003e",
+      "type_short": "DBTraceAddressSnapRangePropertyMapSpace",
+      "constant_value": null
+    },
+    {
+      "name": "cacheForContaining",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.AbstractBaseDBTraceDefinedUnitsView\u003cT\u003e.CacheForGetUnitContainingQueries",
+      "type_short": "CacheForGetUnitContainingQueries",
+      "constant_value": null
+    },
+    {
+      "name": "cacheForSequence",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.AbstractBaseDBTraceDefinedUnitsView\u003cT\u003e.CacheForGetUnitSequenceQueries",
+      "type_short": "CacheForGetUnitSequenceQueries",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the view",
+      "javadoc": "Construct the view\n@param space the space, bound to an address space\n@param mapSpace the map storing the actual code unit entries",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+          "type_short": "DBTraceCodeSpace",
+          "comment": "the space, bound to an address space"
+        },
+        {
+          "name": "mapSpace",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapSpace\u003cT,T\u003e",
+          "type_short": "DBTraceAddressSnapRangePropertyMapSpace",
+          "comment": "the map storing the actual code unit entries"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "size",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "subtractFrom",
+      "comment": "Subtract from cur, the boxes covered by the entries intersecting the given query box\n\n\nCompute C \u003d A - B, where A B and C are sets of (possibly overlapping) boxes. A is given by\n cur, and B is the set of bounding boxes for entries intersecting the query box. Two\ntemporary sets must be provided, and  must be identical to one of them. This\nroutine will mutate them. The returned result will be identical to one of them.\n\n\nIf repeated subtraction is needed, the temporary sets need only be constructed once. For each\nsubsequent round of subtraction,  should be the returned result of the previous\nround. The final result is the return value of the final round.\n\n\nThis is used in the implementation of #coversRange(TraceAddressSnapRange).",
+      "javadoc": "Subtract from cur, the boxes covered by the entries intersecting the given query box\n\n\u003cp\u003e\nCompute C \u003d A - B, where A B and C are sets of (possibly overlapping) boxes. A is given by\n{@code} cur, and B is the set of bounding boxes for entries intersecting the query box. Two\ntemporary sets must be provided, and {@code cur} must be identical to one of them. This\nroutine will mutate them. The returned result will be identical to one of them.\n\n\u003cp\u003e\nIf repeated subtraction is needed, the temporary sets need only be constructed once. For each\nsubsequent round of subtraction, {@code cur} should be the returned result of the previous\nround. The final result is the return value of the final round.\n\n\u003cp\u003e\nThis is used in the implementation of {@link #coversRange(TraceAddressSnapRange)}.\n@param span the lifespan of the query box\n@param range the address range of the query box\n@param cur the set of boxes, identical to one of the temporary working sets.\n@param set1 a temporary set for working\n@param set2 a temporary set for working\n@return the result of subtraction, identical to one of the temporary working sets",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the query box"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the address range of the query box"
+        },
+        {
+          "name": "cur",
+          "type_long": "java.util.Set\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+          "type_short": "Set",
+          "comment": "the set of boxes, identical to one of the temporary working sets."
+        },
+        {
+          "name": "set1",
+          "type_long": "java.util.Set\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+          "type_short": "Set",
+          "comment": "a temporary set for working"
+        },
+        {
+          "name": "set2",
+          "type_long": "java.util.Set\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+          "type_short": "Set",
+          "comment": "a temporary set for working"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+        "type_short": "Set",
+        "comment": "the result of subtraction, identical to one of the temporary working sets"
+      },
+      "throws": []
+    },
+    {
+      "name": "coversRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "intersectsRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFloor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "max",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContaining",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCeiling",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "min",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "min",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "max",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Iterable\u003c? extends T\u003e",
+        "type_short": "Iterable",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getIntersecting",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "tasr",
+          "type_long": "ghidra.trace.model.TraceAddressSnapRange",
+          "type_short": "TraceAddressSnapRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Iterable\u003c? extends T\u003e",
+        "type_short": "Iterable",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSetView",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "within",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearContext",
+      "comment": "Clear the register context in the given box",
+      "javadoc": "Clear the register context in the given box\n@param span the lifespan of the box\n@param range the address range of the box",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the box"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the address range of the box"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "",
+      "javadoc": "@see TraceBaseDefinedUnitsView#clear(Lifespan, AddressRange, boolean, TaskMonitor)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "clearContext",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "unitRemoved",
+      "comment": "Notify domain object listeners that a unit was removed",
+      "javadoc": "Notify domain object listeners that a unit was removed\n@param unit the removed unit",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "unit",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the removed unit"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unitSpanChanged",
+      "comment": "Notify domain object listeners taht a unit\u0027s lifespan changed",
+      "javadoc": "Notify domain object listeners taht a unit\u0027s lifespan changed\n@param oldSpan the old snap\n@param unit the unit (having the new span)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "oldSpan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the old snap"
+        },
+        {
+          "name": "unit",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the unit (having the new span)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "truncateSoonestDefined",
+      "comment": "Select a sub-lifespan from that given so that the box does not overlap an existing unit\n\n\nThe selected lifespan will have the same start snap as that given. The box is the bounding\nbox of a unit the client is trying to create.",
+      "javadoc": "Select a sub-lifespan from that given so that the box does not overlap an existing unit\n\n\u003cp\u003e\nThe selected lifespan will have the same start snap as that given. The box is the bounding\nbox of a unit the client is trying to create.\n@param span the lifespan of the box\n@param extending if applicable, the unit whose lifespan is being extended\n@param range the address range of the box\n@return the selected sub-lifespan\n@throws CodeUnitInsertionException if the start snap is contained in an existing unit",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the lifespan of the box"
+        },
+        {
+          "name": "extending",
+          "type_long": "ghidra.trace.database.listing.AbstractDBTraceCodeUnit\u003c?\u003e",
+          "type_short": "AbstractDBTraceCodeUnit",
+          "comment": "if applicable, the unit whose lifespan is being extended"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the address range of the box"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.Lifespan",
+        "type_short": "Lifespan",
+        "comment": "the selected sub-lifespan"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.util.CodeUnitInsertionException",
+          "type_short": "CodeUnitInsertionException",
+          "comment": "if the start snap is contained in an existing unit"
+        }
+      ]
+    },
+    {
+      "name": "computeTruncatedMax",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "extending",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.util.CodeUnitInsertionException",
+          "type_short": "CodeUnitInsertionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "Invalidate the query-optimizing caches for this view",
+      "javadoc": "Invalidate the query-optimizing caches for this view",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

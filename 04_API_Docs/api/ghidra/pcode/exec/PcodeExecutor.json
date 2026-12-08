@@ -1,0 +1,1413 @@
+{
+  "name": "PcodeExecutor",
+  "comment": "An executor of p-code programs\n\nThis is the kernel of Sleigh expression evaluation and p-code emulation. For a complete example\nof a p-code emulator, see PcodeEmulator.",
+  "javadoc": "An executor of p-code programs\n\u003cp\u003e\nThis is the kernel of Sleigh expression evaluation and p-code emulation. For a complete example\nof a p-code emulator, see {@link PcodeEmulator}.\n@param \u003cT\u003e the type of values processed by the executor",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "OPIDX_BRANCH_TARGET",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "OPIDX_CBRANCH_PRED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "OPIDX_DEFEF_SPACE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "OPIDX_DEREF_OFFSET",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "OPIDX_STORE_VALUE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "2"
+    },
+    {
+      "name": "OPIDX_CALLOTHER_OP_NUMBER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "arithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+      "type_short": "PcodeArithmetic",
+      "constant_value": null
+    },
+    {
+      "name": "state",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+      "type_short": "PcodeExecutorState",
+      "constant_value": null
+    },
+    {
+      "name": "reason",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+      "type_short": "Reason",
+      "constant_value": null
+    },
+    {
+      "name": "pc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "pcSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an executor with the given bindings",
+      "javadoc": "Construct an executor with the given bindings\n@param language the processor language\n@param arithmetic an implementation of arithmetic p-code ops\n@param state an implementation of load/store p-code ops\n@param reason a reason for reading the state with this executor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "the processor language"
+        },
+        {
+          "name": "arithmetic",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+          "type_short": "PcodeArithmetic",
+          "comment": "an implementation of arithmetic p-code ops"
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": "an implementation of load/store p-code ops"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "a reason for reading the state with this executor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an executor with the given bindings",
+      "javadoc": "Construct an executor with the given bindings\n@param state the state, providing arithmetic and storage\n@param reason a reason for reading the state with this executor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": "the state, providing arithmetic and storage"
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": "a reason for reading the state with this executor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguage",
+      "comment": "Get the executor\u0027s Sleigh language (processor model)",
+      "javadoc": "Get the executor\u0027s Sleigh language (processor model)\n@return the language",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+        "type_short": "SleighLanguage",
+        "comment": "the language"
+      },
+      "throws": []
+    },
+    {
+      "name": "getArithmetic",
+      "comment": "Get the arithmetic applied by the executor",
+      "javadoc": "Get the arithmetic applied by the executor\n@return the arithmetic",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+        "type_short": "PcodeArithmetic",
+        "comment": "the arithmetic"
+      },
+      "throws": []
+    },
+    {
+      "name": "getState",
+      "comment": "Get the state bound to this executor",
+      "javadoc": "Get the state bound to this executor\n@return the state",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+        "type_short": "PcodeExecutorState",
+        "comment": "the state"
+      },
+      "throws": []
+    },
+    {
+      "name": "getReason",
+      "comment": "Get the reason for reading state with this executor",
+      "javadoc": "Get the reason for reading state with this executor\n@return the reason",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+        "type_short": "Reason",
+        "comment": "the reason"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeSleigh",
+      "comment": "Compile and execute a block of Sleigh",
+      "javadoc": "Compile and execute a block of Sleigh\n@param source the Sleigh source",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "source",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the Sleigh source"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "begin",
+      "comment": "Begin execution of the given program",
+      "javadoc": "Begin execution of the given program\n@param program the program, e.g., from an injection, or a decoded instruction\n@return the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": "the program, e.g., from an injection, or a decoded instruction"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeFrame",
+        "type_short": "PcodeFrame",
+        "comment": "the frame"
+      },
+      "throws": []
+    },
+    {
+      "name": "execute",
+      "comment": "Execute a program using the given library",
+      "javadoc": "Execute a program using the given library\n@param program the program, e.g., from an injection, or a decoded instruction\n@param library the library\n@return the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.pcode.exec.PcodeProgram",
+          "type_short": "PcodeProgram",
+          "comment": "the program, e.g., from an injection, or a decoded instruction"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeFrame",
+        "type_short": "PcodeFrame",
+        "comment": "the frame"
+      },
+      "throws": []
+    },
+    {
+      "name": "begin",
+      "comment": "Begin execution of a list of p-code ops",
+      "javadoc": "Begin execution of a list of p-code ops\n@param code the ops\n@param userops the map of userop symbols\n@return the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "code",
+          "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+          "type_short": "List",
+          "comment": "the ops"
+        },
+        {
+          "name": "userops",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropSymbolMap",
+          "type_short": "PcodeUseropSymbolMap",
+          "comment": "the map of userop symbols"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeFrame",
+        "type_short": "PcodeFrame",
+        "comment": "the frame"
+      },
+      "throws": []
+    },
+    {
+      "name": "execute",
+      "comment": "Execute a list of p-code ops",
+      "javadoc": "Execute a list of p-code ops\n@param code the ops\n@param library the library of userops\n@return the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "code",
+          "type_long": "java.util.List\u003cghidra.program.model.pcode.PcodeOp\u003e",
+          "type_short": "List",
+          "comment": "the ops"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library of userops"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeFrame",
+        "type_short": "PcodeFrame",
+        "comment": "the frame"
+      },
+      "throws": []
+    },
+    {
+      "name": "finish",
+      "comment": "Finish execution of a frame\n\nTODO: This is not really sufficient for continuation after a break, esp. if that break occurs\nwithin a nested call back into the executor. This would likely become common when using pCode\ninjection.",
+      "javadoc": "Finish execution of a frame\n\u003cp\u003e\nTODO: This is not really sufficient for continuation after a break, esp. if that break occurs\nwithin a nested call back into the executor. This would likely become common when using pCode\ninjection.\n@param frame the incomplete frame\n@param library the library of userops to use",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the incomplete frame"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library of userops to use"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "badOp",
+      "comment": "Handle an unrecognized or unimplemented p-code op",
+      "javadoc": "Handle an unrecognized or unimplemented p-code op\n@param op the op",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stepOp",
+      "comment": "Step one p-code op",
+      "javadoc": "Step one p-code op\n@param op the op\n@param frame the current frame\n@param library the library, invoked in case of {@link PcodeOp#CALLOTHER}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the current frame"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library, invoked in case of PcodeOp#CALLOTHER"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "step",
+      "comment": "Step a single p-code op",
+      "javadoc": "Step a single p-code op\n@param frame the frame whose next op to execute\n@param library the userop library",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame whose next op to execute"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the userop library"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "skip",
+      "comment": "Skip a single p-code op",
+      "javadoc": "Skip a single p-code op\n@param frame the frame whose next op to skip",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame whose next op to skip"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getIntConst",
+      "comment": "Assert that a varnode is constant and get its value as an integer.\n\nHere \"constant\" means a literal or immediate value. It does not read from the state.",
+      "javadoc": "Assert that a varnode is constant and get its value as an integer.\n\u003cp\u003e\nHere \"constant\" means a literal or immediate value. It does not read from the state.\n@param vn the varnode\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeUnaryOp",
+      "comment": "Execute the given unary op",
+      "javadoc": "Execute the given unary op\n@param op the op\n@param b the op behavior",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.opbehavior.UnaryOpBehavior",
+          "type_short": "UnaryOpBehavior",
+          "comment": "the op behavior"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeBinaryOp",
+      "comment": "Execute the given binary op",
+      "javadoc": "Execute the given binary op\n@param op the op\n@param b the op behavior",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.opbehavior.BinaryOpBehavior",
+          "type_short": "BinaryOpBehavior",
+          "comment": "the op behavior"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeLoad",
+      "comment": "Extension point: logic preceding a load",
+      "javadoc": "Extension point: logic preceding a load\n@param op the op performing the load\n@param space the address space to be loaded from\n@param offset the offset about to be loaded from\n@param size the size in bytes to be loaded",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op performing the load"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space to be loaded from"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset about to be loaded from"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes to be loaded"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterLoad",
+      "comment": "Extension point: logic proceeding a load",
+      "javadoc": "Extension point: logic proceeding a load\n@param op the op performing the load\n@param space the address space loaded from\n@param offset the offset about loaded from\n@param size the size in bytes loaded\n@param value the value loaded",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op performing the load"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space loaded from"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset about loaded from"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes loaded"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value loaded"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLoadStoreSpace",
+      "comment": "Get the address space for a PcodeOp#LOAD or PcodeOp#STORE op",
+      "javadoc": "Get the address space for a {@link PcodeOp#LOAD load} or {@link PcodeOp#STORE store} op\n@param op the op\n@return the address space (derived from const input 0)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the address space (derived from const input 0)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLoadStoreOffset",
+      "comment": "Get the offset varnode for a PcodeOp#LOAD or PcodeOp#STORE op",
+      "javadoc": "Get the offset varnode for a {@link PcodeOp#LOAD load} or {@link PcodeOp#STORE store} op\n@param op the op\n@return the offset varnode (input 1)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the offset varnode (input 1)"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeLoad",
+      "comment": "Execute a load",
+      "javadoc": "Execute a load\n@param op the op",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beforeStore",
+      "comment": "Extension point: logic preceding a store",
+      "javadoc": "Extension point: logic preceding a store\n@param op the op performing the store\n@param space the address space to be stored to\n@param offset the offset about to be stored to\n@param size the size in bytes to be stored",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op performing the store"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space to be stored to"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset about to be stored to"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes to be stored"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "afterStore",
+      "comment": "Extension point: logic proceeding a store",
+      "javadoc": "Extension point: logic proceeding a store\n@param op the op performing the store\n@param space the address space to be stored to\n@param offset the offset about to be stored to\n@param size the size in bytes to be stored\n@param value the value stored",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op performing the store"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space to be stored to"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset about to be stored to"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size in bytes to be stored"
+        },
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value stored"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStoreValue",
+      "comment": "Get the value varnode for a PcodeOp#STORE op",
+      "javadoc": "Get the value varnode for a {@link PcodeOp#STORE store} op\n@param op the op\n@return the value varnode (input 2)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the value varnode (input 2)"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeStore",
+      "comment": "Execute a store",
+      "javadoc": "Execute a store\n@param op the op",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToAddress",
+      "comment": "Extension point: Called when execution branches to a target address\n\nNOTE: This is not called for the fall-through case",
+      "javadoc": "Extension point: Called when execution branches to a target address\n\u003cp\u003e\nNOTE: This is \u003cem\u003enot\u003c/em\u003e called for the fall-through case\n@param target the target address",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the target address"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToOffset",
+      "comment": "Convert the given offset to the machine\u0027s type and delegate to\n#branchToOffset(PcodeOp, Object, PcodeFrame).\n\nOverriding this allows extension to avert attempted uses of the arithmetic, when it may not\nbe applicable.",
+      "javadoc": "Convert the given offset to the machine\u0027s type and delegate to\n{@link #branchToOffset(PcodeOp, Object, PcodeFrame)}.\n\u003cp\u003e\nOverriding this allows extension to avert attempted uses of the arithmetic, when it may not\nbe applicable.\n@param op the op\n@param offset the offset (the new value of the program counter)\n@param frame the frame to finish",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset (the new value of the program counter)"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame to finish"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToOffset",
+      "comment": "Set the state\u0027s pc to the given offset and finish the frame\n\nThis implements only part of the p-code control flow semantics. An emulator must also\noverride #branchToAddress(PcodeOp, Address), so that it can update its internal\nprogram counter. The emulator could just read the program counter from the state after\nevery completed frame, but receiving it \"out of band\" is faster.",
+      "javadoc": "Set the state\u0027s pc to the given offset and finish the frame\n\u003cp\u003e\nThis implements only part of the p-code control flow semantics. An emulator must also\noverride {@link #branchToAddress(PcodeOp, Address)}, so that it can update its internal\nprogram counter. The emulator could just read the program counter from the state after\n\u003cem\u003eevery\u003c/em\u003e completed frame, but receiving it \"out of band\" is faster.\n@param op the op\n@param offset the offset (the new value of the program counter)\n@param frame the frame to finish",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset (the new value of the program counter)"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame to finish"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchInternal",
+      "comment": "Branch internally",
+      "javadoc": "Branch internally\n@param frame the frame\n@param relative the relative offset to branch",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        },
+        {
+          "name": "relative",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the relative offset to branch"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBranchTarget",
+      "comment": "Get the target address of a PcodeOp#BRANCH, PcodeOp#CBRANCH, or PcodeOp#CALL op",
+      "javadoc": "Get the target address of a {@link PcodeOp#BRANCH branch}, {@link PcodeOp#CBRANCH conditional\nbranch}, or {@link PcodeOp#CALL call} op\n@param op the op\n@return the target address (input 0\u0027s address)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the target address (input 0\u0027s address)"
+      },
+      "throws": []
+    },
+    {
+      "name": "doExecuteBranch",
+      "comment": "Perform the actual logic of a branch p-code op\n\nThis is a separate method, so that overriding #executeBranch(PcodeOp, PcodeFrame)\ndoes not implicitly modify #executeConditionalBranch(PcodeOp, PcodeFrame).",
+      "javadoc": "Perform the actual logic of a branch p-code op\n\u003cp\u003e\nThis is a separate method, so that overriding {@link #executeBranch(PcodeOp, PcodeFrame)}\ndoes not implicitly modify {@link #executeConditionalBranch(PcodeOp, PcodeFrame)}.\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeBranch",
+      "comment": "Execute a branch\n\nThis merely defers to #doExecuteBranch(PcodeOp, PcodeFrame). To instrument the\noperation, override this. To modify or instrument branching in general, override\n#doExecuteBranch(PcodeOp, PcodeFrame),\n#branchToOffset(PcodeOp, Object, PcodeFrame), and/or\n#branchToAddress(PcodeOp, Address).",
+      "javadoc": "Execute a branch\n\u003cp\u003e\nThis merely defers to {@link #doExecuteBranch(PcodeOp, PcodeFrame)}. To instrument the\noperation, override this. To modify or instrument branching in general, override\n{@link #doExecuteBranch(PcodeOp, PcodeFrame)},\n{@link #branchToOffset(PcodeOp, Object, PcodeFrame)}, and/or\n{@link #branchToAddress(PcodeOp, Address)}.\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConditionalBranchPredicate",
+      "comment": "Get the predicate varnode of a PcodeOp#CBRANCH op",
+      "javadoc": "Get the predicate varnode of a {@link PcodeOp#CBRANCH conditional branch} op\n@param op the op\n@return the predicate varnode (input 1)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the predicate varnode (input 1)"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeConditionalBranch",
+      "comment": "Execute a conditional branch",
+      "javadoc": "Execute a conditional branch\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getIndirectBranchTarget",
+      "comment": "Get the target of an PcodeOp#BRANCHIND, PcodeOp#CALLIND, or PcodeOp#RETURN op.",
+      "javadoc": "Get the target of an {@link PcodeOp#BRANCHIND indirect branch}, {@link PcodeOp#CALLIND indirect call}, or {@link PcodeOp#RETURN return} op.\n@param op the op\n@return the target varnode (input 0)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the target varnode (input 0)"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkInjectedTarget",
+      "comment": "Check and correct the given target address, if it resides in \"NO ADDRESS\" space.\n\nAt some point, we made a change to set the \"target address\" of compiled p-code userops to\nAddress#NO_ADDRESS instead of pretending its at . This is\nphilosophically cleaner, but leads to a practical issue in that the p-code compiler sets the\ntarget address of any branch to be in the same space, which for injects, will wind up in \"NO\nADDRESS.\" I don\u0027t know the use case for having target addresses anywhere but default space,\nso I\u0027ll maintain that behavior, but if it ever lands in \"NO ADDRESS,\" we\u0027re going to assume\nit was an inject, and that the intended target was the default space.",
+      "javadoc": "Check and correct the given target address, if it resides in \"NO ADDRESS\" space.\n\u003cp\u003e\nAt some point, we made a change to set the \"target address\" of compiled p-code userops to\n{@link Address#NO_ADDRESS} instead of pretending its at {@code ram:00000000}. This is\nphilosophically cleaner, but leads to a practical issue in that the p-code compiler sets the\ntarget address of any branch to be in the same space, which for injects, will wind up in \"NO\nADDRESS.\" I don\u0027t know the use case for having target addresses anywhere but default space,\nso I\u0027ll maintain that behavior, but if it ever lands in \"NO ADDRESS,\" we\u0027re going to assume\nit was an inject, and that the intended target was the default space.\n@param target the proposed target address\n@return the same or corrected target address",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the proposed target address"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the same or corrected target address"
+      },
+      "throws": []
+    },
+    {
+      "name": "doExecuteIndirectBranch",
+      "comment": "Perform the actual logic of an indirect branch p-code op\n\nThis is a separate method, so that overriding\n#executeIndirectBranch(PcodeOp, PcodeFrame) does not implicitly modify\n#executeIndirectCall(PcodeOp, PcodeFrame) and\n#executeReturn(PcodeOp, PcodeFrame).",
+      "javadoc": "Perform the actual logic of an indirect branch p-code op\n\u003cp\u003e\nThis is a separate method, so that overriding\n{@link #executeIndirectBranch(PcodeOp, PcodeFrame)} does not implicitly modify\n{@link #executeIndirectCall(PcodeOp, PcodeFrame)} and\n{@link #executeReturn(PcodeOp, PcodeFrame)}.\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeIndirectBranch",
+      "comment": "Execute an indirect branch\n\nThis merely defers to #doExecuteIndirectBranch(PcodeOp, PcodeFrame). To instrument\nthe operation, override this. To modify or instrument indirect branching in general, override\n#doExecuteIndirectBranch(PcodeOp, PcodeFrame).",
+      "javadoc": "Execute an indirect branch\n\u003cp\u003e\nThis merely defers to {@link #doExecuteIndirectBranch(PcodeOp, PcodeFrame)}. To instrument\nthe operation, override this. To modify or instrument indirect branching in general, override\n{@link #doExecuteIndirectBranch(PcodeOp, PcodeFrame)}.\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCall",
+      "comment": "Execute a call",
+      "javadoc": "Execute a call\n@param op the op\n@param frame the frame\n@param library the userop library",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the userop library"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeIndirectCall",
+      "comment": "Execute an indirect call",
+      "javadoc": "Execute an indirect call\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUseropName",
+      "comment": "Get the name of a userop",
+      "javadoc": "Get the name of a userop\n@param opNo the userop number\n@param frame the frame\n@return the name, or null if it is not defined",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "opNo",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the userop number"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the name, or null if it is not defined"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCallotherOpNumber",
+      "comment": "Get the userop number of a PcodeOp#CALLOTHER op",
+      "javadoc": "Get the userop number of a {@link PcodeOp#CALLOTHER callother} op\n@param op the op\n@return the userop number (const input 0)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the userop number (const input 0)"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCallother",
+      "comment": "Execute a userop call",
+      "javadoc": "Execute a userop call\n@param op the op\n@param frame the frame\n@param library the library of userops",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library of userops"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "onMissingUseropDef",
+      "comment": "Extension point: Behavior when a userop definition was not found in the library\n\nThe default behavior is to throw a SleighLinkException.",
+      "javadoc": "Extension point: Behavior when a userop definition was not found in the library\n\u003cp\u003e\nThe default behavior is to throw a {@link SleighLinkException}.\n@param op the op\n@param frame the frame\n@param opName the name of the p-code userop\n@param library the library",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        },
+        {
+          "name": "opName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the p-code userop"
+        },
+        {
+          "name": "library",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+          "type_short": "PcodeUseropLibrary",
+          "comment": "the library"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeReturn",
+      "comment": "Execute a return",
+      "javadoc": "Execute a return\n@param op the op\n@param frame the frame",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "frame",
+          "type_long": "ghidra.pcode.exec.PcodeFrame",
+          "type_short": "PcodeFrame",
+          "comment": "the frame"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

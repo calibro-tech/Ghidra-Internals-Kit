@@ -1,0 +1,354 @@
+{
+  "name": "GhidraURLConnection",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.net.URLConnection",
+  "fields": [
+    {
+      "name": "GHIDRA_WRAPPED_CONTENT",
+      "comment": "Ghidra content type - domain folder/file wrapped within GhidraURLWrappedContent object.",
+      "javadoc": "Ghidra content type - domain folder/file wrapped within GhidraURLWrappedContent object.\n@see GhidraURLWrappedContent",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"GhidraWrappedContent\""
+    },
+    {
+      "name": "REPOSITORY_SERVER_CONTENT",
+      "comment": "Ghidra content type - repository server in the form of a RepositoryAdapter",
+      "javadoc": "Ghidra content type - repository server in the form of a RepositoryAdapter\n@see RepositoryAdapter",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"RepositoryServer\""
+    },
+    {
+      "name": "statusCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.protocol.ghidra.GhidraURLConnection.StatusCode",
+      "type_short": "StatusCode",
+      "constant_value": null
+    },
+    {
+      "name": "protocolConnector",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.protocol.ghidra.GhidraProtocolConnector",
+      "type_short": "GhidraProtocolConnector",
+      "constant_value": null
+    },
+    {
+      "name": "projectData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.data.DefaultProjectData",
+      "type_short": "DefaultProjectData",
+      "constant_value": null
+    },
+    {
+      "name": "refObject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.Object",
+      "type_short": "Object",
+      "constant_value": null
+    },
+    {
+      "name": "readOnly",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a Ghidra URL connection which uses the default handler without\nany extension protocol.",
+      "javadoc": "Construct a Ghidra URL connection which uses the default handler without\nany extension protocol.\n@param ghidraUrl ghidra protocol URL (e.g., {@literal ghidra://server/repo})\n@throws MalformedURLException if URL is invalid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraUrl",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "ghidra protocol URL (e.g., )"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": "if URL is invalid"
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a Ghidra URL connection which requires an Ghidra protocol extension",
+      "javadoc": "Construct a Ghidra URL connection which requires an Ghidra protocol extension\n@param url extension URL without the ghidra protocol prefix (e.g., {@literal http://server/repo})\n@param protocolHandler Ghidra protocol extension handler\n@throws MalformedURLException if URL is invalid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "url",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "extension URL without the ghidra protocol prefix (e.g., )"
+        },
+        {
+          "name": "protocolHandler",
+          "type_long": "ghidra.framework.protocol.ghidra.GhidraProtocolHandler",
+          "type_short": "GhidraProtocolHandler",
+          "comment": "Ghidra protocol extension handler"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.net.MalformedURLException",
+          "type_short": "MalformedURLException",
+          "comment": "if URL is invalid"
+        }
+      ]
+    },
+    {
+      "name": "isReadOnly",
+      "comment": "Connection was opened as read-only",
+      "javadoc": "Connection was opened as read-only\n@return true if read-only connection",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if read-only connection"
+      },
+      "throws": []
+    },
+    {
+      "name": "setReadOnly",
+      "comment": "Set the read-only state for this connection prior to connecting or getting content.  \nThe default access is read-only.  Extreme care must be taken when setting the state to false \nfor local projects without the use of a ProjectLock.\n\nNOTE: Local project URL connections only support read-only access.",
+      "javadoc": "Set the read-only state for this connection prior to connecting or getting content.  \nThe default access is read-only.  Extreme care must be taken when setting the state to false \nfor local projects without the use of a ProjectLock.\n\u003cP\u003e\n\u003cB\u003eNOTE:\u003c/B\u003e Local project URL connections only support read-only access.\n@param state read-only if true, otherwise read-write\n@throws UnsupportedOperationException if an attempt is made to enable write access for\na local project URL.\n@throws IllegalStateException if already connected",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "read-only if true, otherwise read-write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRepositoryName",
+      "comment": "Gets the repository name associated with this GhidraURLConnection.",
+      "javadoc": "Gets the repository name associated with this \u003ccode\u003eGhidraURLConnection\u003c/code\u003e.\n@return the repository name or null if URL does not identify a specific repository",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the repository name or null if URL does not identify a specific repository"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolderPath",
+      "comment": "Gets the repository folder path associated with this connection.\nIf an ambiguous path has been specified, the folder path may change\nafter a connection is established (e.g., folder item name will be appended \nto folder path and item name will become null if item turns out to\nbe a folder).",
+      "javadoc": "Gets the repository folder path associated with this connection.\nIf an ambiguous path has been specified, the folder path may change\nafter a connection is established (e.g., folder item name will be appended \nto folder path and item name will become null if item turns out to\nbe a folder).\n@return repository folder path or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "repository folder path or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFolderItemName",
+      "comment": "Gets the repository folder item name associated with this connection.\nIf an ambiguous path has been specified, the folder item name may become null\nafter a connection is established (e.g., folder item name will be appended \nto folder path and item name will become null if item turns out to\nbe a folder).",
+      "javadoc": "Gets the repository folder item name associated with this connection.\nIf an ambiguous path has been specified, the folder item name may become null\nafter a connection is established (e.g., folder item name will be appended \nto folder path and item name will become null if item turns out to\nbe a folder).\n@return folder item name or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "folder item name or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStatusCode",
+      "comment": "Gets the status code from a Ghidra URL connect attempt.",
+      "javadoc": "Gets the status code from a Ghidra URL connect attempt.\n@throws IOException if an error occurred connecting to the server.\n@return the Ghidra connection status code or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.protocol.ghidra.GhidraURLConnection.StatusCode",
+        "type_short": "StatusCode",
+        "comment": "the Ghidra connection status code or null"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an error occurred connecting to the server."
+        }
+      ]
+    },
+    {
+      "name": "getContentType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContent",
+      "comment": "Get content associated with the URL",
+      "javadoc": "Get content associated with the URL\n@return URL content generally in the form of GhidraURLWrappedContent, although other\nspecial cases may result in different content (Example: a server-only URL could result in\ncontent class of RepositoryServerAdapter).\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": "URL content generally in the form of GhidraURLWrappedContent, although other\nspecial cases may result in different content (Example: a server-only URL could result in\ncontent class of RepositoryServerAdapter)."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "getProjectData",
+      "comment": "If URL connects and corresponds to a valid repository or local project, this method\nmay be used to obtain the associated ProjectData object.  The caller is\nresponsible for properly ProjectData#close() the returned project data \ninstance when no longer in-use, failure to do so may prevent release of repository handle \nto server until process exits.  It is important that ProjectData#close() is\ninvoked once, and only once, per call to this method to ensure project \"use\" tracking \nis properly maintained.  Improperly invoking the close method on a shared transient \nProjectData instance may cause the underlying storage to be prematurely\ndisposed.",
+      "javadoc": "If URL connects and corresponds to a valid repository or local project, this method\nmay be used to obtain the associated ProjectData object.  The caller is\nresponsible for properly {@link ProjectData#close() closing} the returned project data \ninstance when no longer in-use, failure to do so may prevent release of repository handle \nto server until process exits.  It is important that {@link ProjectData#close()} is\ninvoked once, and only once, per call to this method to ensure project \"use\" tracking \nis properly maintained.  Improperly invoking the close method on a shared transient \n{@link ProjectData} instance may cause the underlying storage to be prematurely\ndisposed.\n@return project data which corresponds to this connection or null if unavailable\n@throws IOException if an IO error occurs",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.framework.model.ProjectData",
+        "type_short": "ProjectData",
+        "comment": "project data which corresponds to this connection or null if unavailable"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an IO error occurs"
+        }
+      ]
+    },
+    {
+      "name": "connect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getInputStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.InputStream",
+        "type_short": "InputStream",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getOutputStream",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.OutputStream",
+        "type_short": "OutputStream",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    }
+  ]
+}

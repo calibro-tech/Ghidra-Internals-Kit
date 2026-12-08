@@ -1,0 +1,2235 @@
+{
+  "name": "DBTraceMemorySpace",
+  "comment": "Implements TraceMemorySpace using a database-backed copy-on-write store.",
+  "javadoc": "Implements {@link TraceMemorySpace} using a database-backed copy-on-write store.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.memory.TraceMemorySpace",
+    "ghidra.trace.database.memory.InternalTraceMemoryOperations",
+    "ghidra.trace.database.space.DBTraceSpaceBased"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "BLOCK_SHIFT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "12"
+    },
+    {
+      "name": "BLOCK_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4096"
+    },
+    {
+      "name": "BLOCK_MASK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "-4096"
+    },
+    {
+      "name": "DEPENDENT_COMPRESSED_SIZE_TOLERANCE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1024"
+    },
+    {
+      "name": "BLOCK_CACHE_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "10"
+    },
+    {
+      "name": "BLOCKS_PER_BUFFER",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "256"
+    },
+    {
+      "name": "STATE_BLOCK_SHIFT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "8"
+    },
+    {
+      "name": "STATE_BLOCK_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "256"
+    },
+    {
+      "name": "STATE_BLOCK_MASK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "-256"
+    },
+    {
+      "name": "STATE_CACHE_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "500"
+    },
+    {
+      "name": "STATE_MR_CACHE_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "100"
+    },
+    {
+      "name": "manager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.memory.DBTraceMemoryManager",
+      "type_short": "DBTraceMemoryManager",
+      "constant_value": null
+    },
+    {
+      "name": "dbh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "db.DBHandle",
+      "type_short": "DBHandle",
+      "constant_value": null
+    },
+    {
+      "name": "space",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.address.AddressSpace",
+      "type_short": "AddressSpace",
+      "constant_value": null
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.concurrent.locks.ReadWriteLock",
+      "type_short": "ReadWriteLock",
+      "constant_value": null
+    },
+    {
+      "name": "trace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.DBTrace",
+      "type_short": "DBTrace",
+      "constant_value": null
+    },
+    {
+      "name": "stateMapSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapSpace\u003cghidra.trace.model.memory.TraceMemoryState,ghidra.trace.database.memory.DBTraceMemoryStateEntry\u003e",
+      "type_short": "DBTraceAddressSnapRangePropertyMapSpace",
+      "constant_value": null
+    },
+    {
+      "name": "bufferStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cghidra.trace.database.memory.DBTraceMemoryBufferEntry\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "blockStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cghidra.trace.database.memory.DBTraceMemoryBlockEntry\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "blocksByOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.database.memory.DBTraceMemoryBlockEntry\u003e",
+      "type_short": "DBCachedObjectIndex",
+      "constant_value": null
+    },
+    {
+      "name": "blockCacheMostRecent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.database.memory.DBTraceMemoryBlockEntry\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "addressSetStateCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.trace.database.memory.DBTraceMemorySpace.AddressSetStateCacheKey,ghidra.program.model.address.AddressSetView\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "mostRecentStateEntryCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.trace.database.memory.DBTraceMemorySpace.MostRecentStateCacheKey,java.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "viewport",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.DBTraceTimeViewport",
+      "type_short": "DBTraceTimeViewport",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.trace.database.memory.DBTraceMemoryManager",
+          "type_short": "DBTraceMemoryManager",
+          "comment": ""
+        },
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "ent",
+          "type_long": "ghidra.trace.database.space.AbstractDBTraceSpaceBasedManager.DBTraceSpaceEntry",
+          "type_short": "DBTraceSpaceEntry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.locks.ReadWriteLock",
+        "type_short": "ReadWriteLock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.Trace",
+        "type_short": "Trace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doPutState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doTruncateAndPut",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "remains",
+          "type_long": "ghidra.program.model.address.AddressSet",
+          "type_short": "AddressSet",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "end",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkStateMapIntegrity",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "end",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "state",
+          "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+          "type_short": "TraceMemoryState",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.memory.TraceMemoryState",
+        "type_short": "TraceMemoryState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cjava.lang.Long,ghidra.trace.model.memory.TraceMemoryState\u003e",
+        "type_short": "Entry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostRecentStateEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e",
+        "type_short": "Entry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewMostRecentStateEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e",
+        "type_short": "Entry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewMostRecentStateEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cghidra.trace.model.memory.TraceMemoryState\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e",
+        "type_short": "Entry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressesWithState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cghidra.trace.model.memory.TraceMemoryState\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressesWithState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cghidra.trace.model.memory.TraceMemoryState\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressesWithState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cghidra.trace.model.memory.TraceMemoryState\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetAddressesWithState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.Predicate\u003cghidra.trace.model.memory.TraceMemoryState\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetStates",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cjava.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStates",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cjava.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostRecentStates",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "within",
+          "type_long": "ghidra.trace.model.TraceAddressSnapRange",
+          "type_short": "TraceAddressSnapRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Iterable\u003cjava.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e\u003e",
+        "type_short": "Iterable",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findMostRecentBlockEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "inclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.memory.DBTraceMemoryBlockEntry",
+        "type_short": "DBTraceMemoryBlockEntry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSoonestBlockEntry",
+      "comment": "Locate the soonest block entry for the given offset-snap pair\n\n\nTo qualify, the entry must have a snap greater than (or optionally equal to) that given and\nan offset exactly equal to that given. That is, it is the earliest in time, but most follow\nthe given snap. Additionally, if the given snap is in scratch space, the found entry must\nalso be in scratch space.",
+      "javadoc": "Locate the soonest block entry for the given offset-snap pair\n\n\u003cp\u003e\nTo qualify, the entry must have a snap greater than (or optionally equal to) that given and\nan offset exactly equal to that given. That is, it is the earliest in time, but most follow\nthe given snap. Additionally, if the given snap is in scratch space, the found entry must\nalso be in scratch space.\n@param loc the offset-snap pair\n@param inclusive true to allow equal snap\n@return the found entry, or null",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": "the offset-snap pair"
+        },
+        {
+          "name": "inclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to allow equal snap"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.memory.DBTraceMemoryBlockEntry",
+        "type_short": "DBTraceMemoryBlockEntry",
+        "comment": "the found entry, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "doPutBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "dstOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "maxLen",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doPutFutureBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "dstOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "maxLen",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "lastSnap",
+          "type_long": "ghidra.trace.database.memory.DBTraceMemorySpace.OutSnap",
+          "type_short": "OutSnap",
+          "comment": ""
+        },
+        {
+          "name": "changed",
+          "type_long": "java.util.Set\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doPutBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "lastSnap",
+          "type_long": "ghidra.trace.database.memory.DBTraceMemorySpace.OutSnap",
+          "type_short": "OutSnap",
+          "comment": ""
+        },
+        {
+          "name": "changed",
+          "type_long": "java.util.Set\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "putBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doGetBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "srcOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "maxLen",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "truncateLen",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFindBytesInRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "mask",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "mask",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doCheckBytesChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "srcOffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "maxLen",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "eBuf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "pBuf",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doCheckBytesChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "buf1",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "buf2",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getSnapOfMostRecentChangeToBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBlockSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isCross",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lower",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "upper",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFirstChange",
+      "comment": "Determine the truncation snap if the given span and range include byte changes\n\n\nCode units do not understand or accommodate changes in time, so the underlying bytes of the\nunit must be the same throughout its lifespan. Typically, units are placed with a desired\ncreation snap, and then its life is extended into the future opportunistically. Thus, when\ntruncating, we desire to keep the start snap, then search for the soonest byte change within\nthe desired lifespan. Furthermore, we generally don\u0027t permit a unit to exist in both record\nand scratch spaces, i.e., it cannot span both the -1 and 0 snaps.",
+      "javadoc": "Determine the truncation snap if the given span and range include byte changes\n\n\u003cp\u003e\nCode units do not understand or accommodate changes in time, so the underlying bytes of the\nunit must be the same throughout its lifespan. Typically, units are placed with a desired\ncreation snap, and then its life is extended into the future opportunistically. Thus, when\ntruncating, we desire to keep the start snap, then search for the soonest byte change within\nthe desired lifespan. Furthermore, we generally don\u0027t permit a unit to exist in both record\nand scratch spaces, i.e., it cannot span both the -1 and 0 snaps.\n@param span the desired lifespan\n@param range the address range covered\n@return the first snap that should be excluded, or {@link Long#MIN_VALUE} to indicate no\n        change.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the desired lifespan"
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the address range covered"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the first snap that should be excluded, or Long#MIN_VALUE to indicate no\n        change."
+      },
+      "throws": []
+    },
+    {
+      "name": "removeBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "withinBlockMatchOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "buf",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "pattern",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Integer\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "partialUpperBoundaryMatchOffsets",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "buf",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "pattern",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Integer\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "coalesceLifespansAndPruneToExactSearch",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "hitLength",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "hits",
+          "type_long": "java.util.Map\u003cghidra.program.model.address.Address,java.util.List\u003cghidra.trace.model.Lifespan\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "targetRange",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "targetSpan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStates",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cjava.util.Map.Entry\u003cghidra.trace.model.TraceAddressSnapRange,ghidra.trace.model.memory.TraceMemoryState\u003e\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findBytesAcrossLifespan",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "pattern",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.trace.model.TraceAddressSnapRange\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "searchBytesByMemoryBlocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "pattern",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.program.model.address.Address,java.util.List\u003cghidra.trace.model.Lifespan\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "patternSearchWithinBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "pattern",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "ent",
+          "type_long": "java.util.Map.Entry\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.database.memory.DBTraceMemoryBlockEntry\u003e",
+          "type_short": "Entry",
+          "comment": ""
+        },
+        {
+          "name": "blockBuf",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "hits",
+          "type_long": "java.util.Map\u003cghidra.program.model.address.Address,java.util.List\u003cghidra.trace.model.Lifespan\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "lifespanCache",
+          "type_long": "java.util.Map\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.model.Lifespan\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "patternSearchSpanningBlocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "pattern",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "ent",
+          "type_long": "java.util.Map.Entry\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.database.memory.DBTraceMemoryBlockEntry\u003e",
+          "type_short": "Entry",
+          "comment": ""
+        },
+        {
+          "name": "blockBuf",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "hits",
+          "type_long": "java.util.Map\u003cghidra.program.model.address.Address,java.util.List\u003cghidra.trace.model.Lifespan\u003e\u003e",
+          "type_short": "Map",
+          "comment": ""
+        },
+        {
+          "name": "lifespanCache",
+          "type_long": "java.util.Map\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.model.Lifespan\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lowerMemoryBlockExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offsetSnap",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "upperMemoryBlockExists",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offsetSnap",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLifespanOfBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offsetSnap",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "cache",
+          "type_long": "java.util.Map\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.model.Lifespan\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.Lifespan",
+        "type_short": "Lifespan",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getIntersectingLifespansOfAdjacentBlocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offsetSnap",
+          "type_long": "ghidra.trace.database.DBTraceUtils.OffsetSnap",
+          "type_short": "OffsetSnap",
+          "comment": ""
+        },
+        {
+          "name": "numberOfBlocks",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "accumulatorSpan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "lifespanCache",
+          "type_long": "java.util.Map\u003cghidra.trace.database.DBTraceUtils.OffsetSnap,ghidra.trace.model.Lifespan\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.trace.model.Lifespan\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBufferAt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "byteOrder",
+          "type_long": "java.nio.ByteOrder",
+          "type_short": "ByteOrder",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemBuffer",
+        "type_short": "MemBuffer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "pack",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "paint",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.\n@param painter painter\n@param depth depth",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "painter",
+          "type_long": "ghidra.trace.database.map.DBTraceAddressSnapRangePropertyMapTree.Painter",
+          "type_short": "Painter",
+          "comment": "painter"
+        },
+        {
+          "name": "depth",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "depth"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDepth",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.\n@return depth",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "depth"
+      },
+      "throws": []
+    },
+    {
+      "name": "getRootBounds",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.\n@return root bounds",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.TraceAddressSnapRange",
+        "type_short": "TraceAddressSnapRange",
+        "comment": "root bounds"
+      },
+      "throws": []
+    },
+    {
+      "name": "getChildrenOf",
+      "comment": "For developers and testers.",
+      "javadoc": "For developers and testers.\n@param rec record\n@return children",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rec",
+          "type_long": "ghidra.util.database.spatial.DBTreeNodeRecord\u003c?\u003e",
+          "type_short": "DBTreeNodeRecord",
+          "comment": "record"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.util.database.spatial.DBTreeRecord\u003c?,? extends ghidra.trace.model.TraceAddressSnapRange\u003e\u003e",
+        "type_short": "Collection",
+        "comment": "children"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1000 @@
+{
+  "name": "CreateFunctionCmd",
+  "comment": "Command for Creating a function at an address.  It will copy off the\nparameters used to create the function (Selection or just an address) and\ncreate the function on redo and clear on undo.",
+  "javadoc": "Command for Creating a function at an address.  It will copy off the\nparameters used to create the function (Selection or just an address) and\ncreate the function on redo and clear on undo.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.framework.cmd.BackgroundCommand",
+  "fields": [
+    {
+      "name": "origEntries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSetView",
+      "type_short": "AddressSetView",
+      "constant_value": null
+    },
+    {
+      "name": "origBody",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSetView",
+      "type_short": "AddressSetView",
+      "constant_value": null
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "newFunc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Function",
+      "type_short": "Function",
+      "constant_value": null
+    },
+    {
+      "name": "source",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.symbol.SourceType",
+      "type_short": "SourceType",
+      "constant_value": null
+    },
+    {
+      "name": "findEntryPoint",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "recreateFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "referringThunkAddresses",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.model.address.Address\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating a function.  The default name\nfor a function is the name associated with the current primary symbol which\nwill be removed.",
+      "javadoc": "Constructs a new command for creating a function.  The default name\nfor a function is the name associated with the current primary symbol which\nwill be removed.\n@param name function name or null for default name.\n@param entries the entry points at which to create functions.\n@param body set of addresses to associated with the function to be created.\nThe addresses must not already be included in the body of any existing function.\n@param source the source of this function\n@param findEntryPoint true if the entry point should be computed (entry could be in the middle of a function)\n@param recreateFunction true if the function body should be recreated even if the function exists.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "function name or null for default name."
+        },
+        {
+          "name": "entries",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the entry points at which to create functions."
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "set of addresses to associated with the function to be created.\nThe addresses must not already be included in the body of any existing function."
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this function"
+        },
+        {
+          "name": "findEntryPoint",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the entry point should be computed (entry could be in the middle of a function)"
+        },
+        {
+          "name": "recreateFunction",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the function body should be recreated even if the function exists."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating a function.  The default name\nfor a function is the name associated with the current primary symbol which\nwill be removed.",
+      "javadoc": "Constructs a new command for creating a function.  The default name\nfor a function is the name associated with the current primary symbol which\nwill be removed.\n@param name function name or null for default name.\n@param entry entry point address for the function to be created.\n@param body set of addresses to associated with the function to be created.\nThe addresses must not already be included in the body of any existing function.\n@param source the source of this function\n@param findEntryPoint true if the entry point should be computed (entry could be in the middle of a function)\n@param recreateFunction true if the function body should be recreated even if the function exists.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "function name or null for default name."
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point address for the function to be created."
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "set of addresses to associated with the function to be created.\nThe addresses must not already be included in the body of any existing function."
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this function"
+        },
+        {
+          "name": "findEntryPoint",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the entry point should be computed (entry could be in the middle of a function)"
+        },
+        {
+          "name": "recreateFunction",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if the function body should be recreated even if the function exists."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating functions that automatically computes\nthe body of each function.",
+      "javadoc": "Constructs a new command for creating functions that automatically computes\nthe body of each function.\n@param entries the entry points at which to create functions.\n@param findEntryPoint true if entry point is unknown and should be found",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entries",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the entry points at which to create functions."
+        },
+        {
+          "name": "findEntryPoint",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if entry point is unknown and should be found"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating functions that automatically computes\nthe body of each function.",
+      "javadoc": "Constructs a new command for creating functions that automatically computes\nthe body of each function.\n@param entries the entry points at which to create functions.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entries",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the entry points at which to create functions."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating functions that automatically computes\nthe body of each function.",
+      "javadoc": "Constructs a new command for creating functions that automatically computes\nthe body of each function.\n@param entries the entry points at which to create functions.\n@param source SourceType for created function",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entries",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the entry points at which to create functions."
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "SourceType for created function"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating a function that automatically computes\nthe body of the function.",
+      "javadoc": "Constructs a new command for creating a function that automatically computes\nthe body of the function.\n@param entry the entry point at which to create a function.\n@param referringThunkAddresses provides a list of referring Thunk functions which lead to\nthe creation of the function at entry.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the entry point at which to create a function."
+        },
+        {
+          "name": "referringThunkAddresses",
+          "type_long": "java.util.List\u003cghidra.program.model.address.Address\u003e",
+          "type_short": "List",
+          "comment": "provides a list of referring Thunk functions which lead to\nthe creation of the function at entry."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new command for creating a function that automatically computes\nthe body of the function.",
+      "javadoc": "Constructs a new command for creating a function that automatically computes\nthe body of the function.\n@param entry the entry point at which to create a function.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the entry point at which to create a function."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "findEntryPoint",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applyTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunction",
+      "comment": "Returns function if create command was successful",
+      "javadoc": "Returns function if create command was successful\n@return last new created function, null if failed",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Function",
+        "type_short": "Function",
+        "comment": "last new created function, null if failed"
+      },
+      "throws": []
+    },
+    {
+      "name": "createFunction",
+      "comment": "Creates a function in the program.",
+      "javadoc": "Creates a function in the program.\n@param entry The address of the entry point for the new function\n@param body The address set containing all the addresses to be included in\n           the body of the new function.\n@param nameSource the source of this function\u0027s name\n@return true if a function was created, or already exists\n@throws OverlappingFunctionException if new function overlaps with existing and couldn\u0027t fix\n@throws InvalidInputException bad characters in function name",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "funcName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "nameSpace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "The address of the entry point for the new function"
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "The address set containing all the addresses to be included in\n           the body of the new function."
+        },
+        {
+          "name": "nameSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source of this function\u0027s name"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a function was created, or already exists"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": "bad characters in function name"
+        },
+        {
+          "type_long": "ghidra.program.database.function.OverlappingFunctionException",
+          "type_short": "OverlappingFunctionException",
+          "comment": "if new function overlaps with existing and couldn\u0027t fix"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createFunction",
+      "comment": "create the function, undoing any changes to other functions bodies if the function creation fails",
+      "javadoc": "create the function, undoing any changes to other functions bodies if the function creation fails\n@param nameSpace - functions namespace\n@param funcName - functions name\n@param entry - entry point of function\n@param body - body of function\n@param nameSource - source of the name\n@param bodyChangeMap - change map to restore other affected functions bodies if this fails\n@param monitor task monitor\n@return true if function created\n@throws OverlappingFunctionException if functions overlaps with existing function\n@throws InvalidInputException if function name has bad chars",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "nameSpace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": "- functions namespace"
+        },
+        {
+          "name": "funcName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "- functions name"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "- entry point of function"
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "- body of function"
+        },
+        {
+          "name": "nameSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "- source of the name"
+        },
+        {
+          "name": "bodyChangeMap",
+          "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,ghidra.program.model.address.AddressSetView\u003e",
+          "type_short": "Map",
+          "comment": "- change map to restore other affected functions bodies if this fails"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if function created"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.database.function.OverlappingFunctionException",
+          "type_short": "OverlappingFunctionException",
+          "comment": "if functions overlaps with existing function"
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": "if function name has bad chars"
+        }
+      ]
+    },
+    {
+      "name": "subtractBodyFromExisting",
+      "comment": "Subtract this functions entire body from existing functions.\nNewFuncBody keeps any overlapping code that occurs between its entry point and the next entry point.\nThis rule helps functions keep a contiguous function body if functions share code such as a return, or\neven an internal branch.\n\nNOTE: This will change the other functions bodies",
+      "javadoc": "Subtract this functions entire body from existing functions.\nNewFuncBody keeps any overlapping code that occurs between its entry point and the next entry point.\nThis rule helps functions keep a contiguous function body if functions share code such as a return, or\neven an internal branch.\n\nNOTE: This will change the other functions bodies\n@param entry - entry point of new function\n@param newFuncBody - new functions body\n@param bodyChangeMap - map of functions that have their bodies changed by creating this function\n@param monitor task monitor\n@return address set of non-overlapping function body, some addresses may be grabbed from existing functions\n@throws CancelledException user cancelled\n@throws OverlappingFunctionException existing functions overlap and couldn\u0027t reconcile",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "- entry point of new function"
+        },
+        {
+          "name": "newFuncBody",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "- new functions body"
+        },
+        {
+          "name": "bodyChangeMap",
+          "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,ghidra.program.model.address.AddressSetView\u003e",
+          "type_short": "Map",
+          "comment": "- map of functions that have their bodies changed by creating this function"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "address set of non-overlapping function body, some addresses may be grabbed from existing functions"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "user cancelled"
+        },
+        {
+          "type_long": "ghidra.program.database.function.OverlappingFunctionException",
+          "type_short": "OverlappingFunctionException",
+          "comment": "existing functions overlap and couldn\u0027t reconcile"
+        }
+      ]
+    },
+    {
+      "name": "handleExistingFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "existingFunction",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.database.function.OverlappingFunctionException",
+          "type_short": "OverlappingFunctionException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "resolveThunk",
+      "comment": "resolve thunks by checking for a thunk and creating the thunk if it is one",
+      "javadoc": "resolve thunks by checking for a thunk and creating the thunk if it is one\n@param entry function entry point to check for thunk\n@param body new function body\n@param monitor task monitor\n@return true if the entry resolved to a thunk\n@throws OverlappingFunctionException if thunk thunks itself",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "function entry point to check for thunk"
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "new function body"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the entry resolved to a thunk"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.database.function.OverlappingFunctionException",
+          "type_short": "OverlappingFunctionException",
+          "comment": "if thunk thunks itself"
+        }
+      ]
+    },
+    {
+      "name": "restoreOriginalBodies",
+      "comment": "using the body map revert any changes made to function bodies",
+      "javadoc": "using the body map revert any changes made to function bodies\n@param bodyChangeMap map of functions to original bodies",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "bodyChangeMap",
+          "type_long": "java.util.Map\u003cghidra.program.model.listing.Function,ghidra.program.model.address.AddressSetView\u003e",
+          "type_short": "Map",
+          "comment": "map of functions to original bodies"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findFunctionEntry",
+      "comment": "Follow flow back from the address trying to find an existing function or reasonable entry point \nthat flows to the specified bodyAddr.  Search is very limited and gives preference to a contiguous \nfall-through flow.",
+      "javadoc": "Follow flow back from the address trying to find an existing function or reasonable entry point \nthat flows to the specified bodyAddr.  Search is very limited and gives preference to a contiguous \nfall-through flow.\n@param bodyAddr address that should be in the body of a function\n@return a possible entry point that flows to bodyAddr or null if a reasonable entry not found.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "bodyAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "address that should be in the body of a function"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "a possible entry point that flows to bodyAddr or null if a reasonable entry not found."
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionBody",
+      "comment": "Find the function body by following all flows other than a call from the\nentry point.",
+      "javadoc": "Find the function body by following all flows other than a call from the\nentry point.\n@param monitor task monitor\n@param program the program where the function is being created.\n@param entry entry point to start tracing flow\n@return AddressSetView address set representing the body of the function",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program where the function is being created."
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point to start tracing flow"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "AddressSetView address set representing the body of the function"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionBody",
+      "comment": "Find the function body by following all flows other than a call from the\nentry point.",
+      "javadoc": "Find the function body by following all flows other than a call from the\nentry point.\n@param program the program where the function is being created.\n@param entry entry point to start tracing flow\n@return AddressSetView address set representing the body of the function",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program where the function is being created."
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point to start tracing flow"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "AddressSetView address set representing the body of the function"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionBody",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionBody",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "includeOtherFunctions",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fixupFunctionBody",
+      "comment": "Recompute function body.  An open transaction must already exist.",
+      "javadoc": "Recompute function body.  An open transaction must already exist.\n@param program the program the function is in.\n@param start_inst instruction that is within the function to be fixed up.\n@param monitor task monitor\n@return true if successful, false if cancelled or unable to fixup function or\nno function found containing the start address of the indicated instruction\n@throws CancelledException if the function fixup is cancelled.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program the function is in."
+        },
+        {
+          "name": "start_inst",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": "instruction that is within the function to be fixed up."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if successful, false if cancelled or unable to fixup function or\nno function found containing the start address of the indicated instruction"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the function fixup is cancelled."
+        }
+      ]
+    },
+    {
+      "name": "fixupFunctionBody",
+      "comment": "Recompute function body.  An open transaction must already exist.",
+      "javadoc": "Recompute function body.  An open transaction must already exist.\n@param program the program the function is in.\n@param func the function to be fixed up.  A null function will return false.\n@param monitor task monitor\n@return true if successful, false if unable to fixup function or\nno function found containing the start address of the indicated instruction\n@throws CancelledException if the function fixup is cancelled.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program the function is in."
+        },
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "the function to be fixed up.  A null function will return false."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if successful, false if unable to fixup function or\nno function found containing the start address of the indicated instruction"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the function fixup is cancelled."
+        }
+      ]
+    },
+    {
+      "name": "resolveThunk",
+      "comment": "Check and create a thunk function at entry.\nCalled due to a function body change, or a reference having been created\nso there is no body",
+      "javadoc": "Check and create a thunk function at entry.\nCalled due to a function body change, or a reference having been created\nso there is no body\n@param program function is in\n@param entry entry point of the function\n@param monitor to allow canceling\n@return true if a thunk was created.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "function is in"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "entry point of the function"
+        },
+        {
+          "name": "body",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "to allow canceling"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if a thunk was created."
+      },
+      "throws": []
+    }
+  ]
+}

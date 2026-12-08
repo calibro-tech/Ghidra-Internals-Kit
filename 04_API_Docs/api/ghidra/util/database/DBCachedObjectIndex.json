@@ -1,0 +1,833 @@
+{
+  "name": "DBCachedObjectIndex",
+  "comment": "An index on a field in a DBCachedObjectStore\n\n\nThis provides access to a table index backing the store, allowing clients to retrieve objects\nhaving specified field values. Its methods are inspired by NavigableMap; however, its\nsemantics permit duplicate keys, so this cannot implement it in the manner desired.",
+  "javadoc": "An index on a field in a {@link DBCachedObjectStore}\n\n\u003cp\u003e\nThis provides access to a table index backing the store, allowing clients to retrieve objects\nhaving specified field values. Its methods are inspired by {@link NavigableMap}; however, its\nsemantics permit duplicate keys, so this cannot implement it in the manner desired.\n@implNote This seems rife for implementing a collection interface, but each defies implementation\n          on our DB framework. Probably because it\u0027s better understood as a multimap, which is\n          not a standard Java collection. Guava\u0027s proved too burdensome to implement. We never\n          tried Apache\u0027s.\n@param \u003cK\u003e the type of keys in the index, i.e., the indexed field\u0027s type\n@param \u003cT\u003e the type of objects in the store",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "store",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cT\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "errHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "db.util.ErrorHandler",
+      "type_short": "ErrorHandler",
+      "constant_value": null
+    },
+    {
+      "name": "codec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStoreFactory.DBFieldCodec\u003cK,T,?\u003e",
+      "type_short": "DBFieldCodec",
+      "constant_value": null
+    },
+    {
+      "name": "columnIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "fieldSpan",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.FieldSpan",
+      "type_short": "FieldSpan",
+      "constant_value": null
+    },
+    {
+      "name": "direction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DirectedIterator.Direction",
+      "type_short": "Direction",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an index\n\n\nClients should use DBCachedObjectStore#getIndex(Class, DBObjectColumn).",
+      "javadoc": "Construct an index\n\n\u003cp\u003e\nClients should use {@link DBCachedObjectStore#getIndex(Class, DBObjectColumn)}.\n@param store the store containing the indexed objects\n@param errHandler an error handler\n@param codec the codec for the indexed field/column\n@param columnIndex the column number\n@param fieldSpan required: the restricted range, can be {@link FieldSpan#ALL}\n@param direction the sort order / direction of iteration",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "store",
+          "type_long": "ghidra.util.database.DBCachedObjectStore\u003cT\u003e",
+          "type_short": "DBCachedObjectStore",
+          "comment": "the store containing the indexed objects"
+        },
+        {
+          "name": "errHandler",
+          "type_long": "db.util.ErrorHandler",
+          "type_short": "ErrorHandler",
+          "comment": "an error handler"
+        },
+        {
+          "name": "codec",
+          "type_long": "ghidra.util.database.DBCachedObjectStoreFactory.DBFieldCodec\u003cK,T,?\u003e",
+          "type_short": "DBFieldCodec",
+          "comment": "the codec for the indexed field/column"
+        },
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the column number"
+        },
+        {
+          "name": "fieldSpan",
+          "type_long": "ghidra.util.database.FieldSpan",
+          "type_short": "FieldSpan",
+          "comment": "required: the restricted range, can be FieldSpan#ALL"
+        },
+        {
+          "name": "direction",
+          "type_long": "ghidra.util.database.DirectedIterator.Direction",
+          "type_short": "Direction",
+          "comment": "the sort order / direction of iteration"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "encoded",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cT\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Get the objects having the given value in the indexed field\n\n\nNOTE: The objects\u0027 primary keys are retrieved immediately, but the returned collection\nloads each requested object lazily. This may have timing implications. If the returned\ncollection is used at a later time, the keys found may no longer be valid, and even if they\nare, the indexed field may no longer have the requested value when retrieved. See\n#getLazily(Object).",
+      "javadoc": "Get the objects having the given value in the indexed field\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e The objects\u0027 primary keys are retrieved immediately, but the returned collection\nloads each requested object lazily. This may have timing implications. If the returned\ncollection is used at a later time, the keys found may no longer be valid, and even if they\nare, the indexed field may no longer have the requested value when retrieved. See\n{@link #getLazily(Object)}.\n@param key the value\n@return the collection of objects",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cT\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of objects"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLazily",
+      "comment": "Get the objects having the given value in the index field\n\n\nThis differs from #get(Object) in that the keys are retrieved each time the\ncollection is iterated. The returned collection can be saved and used later. The iterator\nitself still has a fixed set of keys, though, so clients should use it and discard it in a\ntimely fashion, and/or while holding the domain object\u0027s lock.",
+      "javadoc": "Get the objects having the given value in the index field\n\n\u003cp\u003e\nThis differs from {@link #get(Object)} in that the keys are retrieved each time the\ncollection is iterated. The returned collection can be saved and used later. The iterator\nitself still has a fixed set of keys, though, so clients should use it and discard it in a\ntimely fashion, and/or while holding the domain object\u0027s lock.\n@param key the value\n@return the lazy collection of objects",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cT\u003e",
+        "type_short": "Collection",
+        "comment": "the lazy collection of objects"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOne",
+      "comment": "Get a unique object having the given value in the index field\n\n\nClients should use this method when the index behaves like a map, rather than a multimap. It\nis the client\u0027s responsibility to ensure that duplicate values do not exist in the indexed\ncolumn.",
+      "javadoc": "Get a unique object having the given value in the index field\n\n\u003cp\u003e\nClients should use this method when the index behaves like a map, rather than a multimap. It\nis the client\u0027s responsibility to ensure that duplicate values do not exist in the indexed\ncolumn.\n@param value the value\n@return the object, if found, or null\n@throws IllegalStateException if the object is not unique",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the object, if found, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "keys",
+      "comment": "Iterate over the values of the indexed column, in order\n\n\nDespite being called keys, the values may not be unique",
+      "javadoc": "Iterate over the values of the indexed column, in order\n\n\u003cp\u003e\nDespite being called keys, the values may not be unique\n@return the iterator",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Iterable\u003cK\u003e",
+        "type_short": "Iterable",
+        "comment": "the iterator"
+      },
+      "throws": []
+    },
+    {
+      "name": "values",
+      "comment": "Iterate over the objects as ordered by the index",
+      "javadoc": "Iterate over the objects as ordered by the index\n@return the iterator",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Iterable\u003cT\u003e",
+        "type_short": "Iterable",
+        "comment": "the iterator"
+      },
+      "throws": []
+    },
+    {
+      "name": "entries",
+      "comment": "Iterate over the entries as ordered by the index\n\n\nEach entry is a key-value value where the \"key\" is the value of the indexed field, and the\n\"value\" is the object.",
+      "javadoc": "Iterate over the entries as ordered by the index\n\n\u003cp\u003e\nEach entry is a key-value value where the \"key\" is the value of the indexed field, and the\n\"value\" is the object.\n@return the iterator",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Iterable\u003cjava.util.Map.Entry\u003cK,T\u003e\u003e",
+        "type_short": "Iterable",
+        "comment": "the iterator"
+      },
+      "throws": []
+    },
+    {
+      "name": "firstOf",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "of",
+          "type_long": "java.lang.Iterable\u003cT\u003e",
+          "type_short": "Iterable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEmpty",
+      "comment": "Check if this index is empty\n\n\nExcept for sub-ranged indexes, this is equivalent to checking if the object store is empty.\nFor sub-ranged indexes, this checks if the store contains any object whose value for the\nindexed field falls within the restricted range.",
+      "javadoc": "Check if this index is empty\n\n\u003cp\u003e\nExcept for sub-ranged indexes, this is equivalent to checking if the object store is empty.\nFor sub-ranged indexes, this checks if the store contains any object whose value for the\nindexed field falls within the restricted range.\n@return true if empty",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if empty"
+      },
+      "throws": []
+    },
+    {
+      "name": "containsKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "encoded",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsKey",
+      "comment": "Check if there is any object having the given value for its indexed field\n\n\nThis method is more efficient than using , since it need only find\none match, whereas #get(Object) will retrieve every match. Granted, it doesn\u0027t make\nsense to immediately call #get(Object) after #containsKey(Object) returns\ntrue.",
+      "javadoc": "Check if there is any object having the given value for its indexed field\n\n\u003cp\u003e\nThis method is more efficient than using {@code get(key).isEmpty()}, since it need only find\none match, whereas {@link #get(Object)} will retrieve every match. Granted, it doesn\u0027t make\nsense to immediately call {@link #get(Object)} after {@link #containsKey(Object)} returns\ntrue.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsValue",
+      "comment": "Check if the given object is in the index\n\n\nExcept for sub-ranged indexes, this is equivalent to checking if the object is in the store.\nFor a sub-ranged index, the value of its indexed field must fall within the restricted range.",
+      "javadoc": "Check if the given object is in the index\n\n\u003cp\u003e\nExcept for sub-ranged indexes, this is equivalent to checking if the object is in the store.\nFor a sub-ranged index, the value of its indexed field must fall within the restricted range.\n@param value the object\n@return true if it appears in this (sub-ranged) index.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the object"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if it appears in this (sub-ranged) index."
+      },
+      "throws": []
+    },
+    {
+      "name": "countKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "encoded",
+          "type_long": "db.Field",
+          "type_short": "Field",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "countKey",
+      "comment": "Count the number of objects whose indexed field has the given value",
+      "javadoc": "Count the number of objects whose indexed field has the given value\n@param key the value\n@return the count",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the count"
+      },
+      "throws": []
+    },
+    {
+      "name": "firstKey",
+      "comment": "Get the first key in the index",
+      "javadoc": "Get the first key in the index\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the first key, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "K",
+        "type_short": "K",
+        "comment": "the first key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "firstValue",
+      "comment": "Get the first object in the index",
+      "javadoc": "Get the first object in the index\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the first object, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the first object, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "firstEntry",
+      "comment": "Get the first entry in the index",
+      "javadoc": "Get the first entry in the index\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the first key, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cK,T\u003e",
+        "type_short": "Entry",
+        "comment": "the first key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lastKey",
+      "comment": "Get the last key in the index",
+      "javadoc": "Get the last key in the index\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the first key, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "K",
+        "type_short": "K",
+        "comment": "the first key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lastValue",
+      "comment": "Get the last object in the index",
+      "javadoc": "Get the last object in the index\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the first object, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the first object, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lastEntry",
+      "comment": "Get the last entry in the index",
+      "javadoc": "Get the last entry in the index\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the first key, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cK,T\u003e",
+        "type_short": "Entry",
+        "comment": "the first key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lowerKey",
+      "comment": "Get the key before the given key",
+      "javadoc": "Get the key before the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the previous key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "K",
+        "type_short": "K",
+        "comment": "the previous key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lowerValue",
+      "comment": "Get the value before the given key",
+      "javadoc": "Get the value before the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the value of the previous key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value of the previous key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "lowerEntry",
+      "comment": "Get the entry before the given key",
+      "javadoc": "Get the entry before the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the entry of the previous key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cK,T\u003e",
+        "type_short": "Entry",
+        "comment": "the entry of the previous key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "floorKey",
+      "comment": "Get the key at or before the given key",
+      "javadoc": "Get the key at or before the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the same or previous key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "K",
+        "type_short": "K",
+        "comment": "the same or previous key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "floorValue",
+      "comment": "Get the value at or before the given key",
+      "javadoc": "Get the value at or before the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the value of the same or previous key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value of the same or previous key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "floorEntry",
+      "comment": "Get the entry at or before the given key",
+      "javadoc": "Get the entry at or before the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the entry of the same or previous key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cK,T\u003e",
+        "type_short": "Entry",
+        "comment": "the entry of the same or previous key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "ceilingKey",
+      "comment": "Get the key at or after the given key",
+      "javadoc": "Get the key at or after the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the same or next key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "K",
+        "type_short": "K",
+        "comment": "the same or next key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "ceilingValue",
+      "comment": "Get the value at or after the given key",
+      "javadoc": "Get the value at or after the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the value of the same or next key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value of the same or next key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "ceilingEntry",
+      "comment": "Get the entry at or after the given key",
+      "javadoc": "Get the entry at or after the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the entry of the same or next key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cK,T\u003e",
+        "type_short": "Entry",
+        "comment": "the entry of the same or next key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "higherKey",
+      "comment": "Get the key after the given key",
+      "javadoc": "Get the key after the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the same or next key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "K",
+        "type_short": "K",
+        "comment": "the same or next key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "higherValue",
+      "comment": "Get the value after the given key",
+      "javadoc": "Get the value after the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the value of the next key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value of the next key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "higherEntry",
+      "comment": "Get the entry after the given key",
+      "javadoc": "Get the entry after the given key\n@param key the key\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the entry of the next key, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map.Entry\u003cK,T\u003e",
+        "type_short": "Entry",
+        "comment": "the entry of the next key, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "head",
+      "comment": "Get a sub-ranged view of this index, limited to entries whose keys occur before the given key",
+      "javadoc": "Get a sub-ranged view of this index, limited to entries whose keys occur before the given key\n@param to the upper bound\n@param toInclusive whether the upper bound is included in the restricted view\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the restricted view",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "to",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the upper bound"
+        },
+        {
+          "name": "toInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "whether the upper bound is included in the restricted view"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the restricted view"
+      },
+      "throws": []
+    },
+    {
+      "name": "tail",
+      "comment": "Get a sub-ranged view of this index, limited to entries whose keys occur after the given key",
+      "javadoc": "Get a sub-ranged view of this index, limited to entries whose keys occur after the given key\n@param from the lower bound\n@param fromInclusive whether the lower bound is included in the restricted view\n@see #descending()\n@see #sub(Object, boolean, Object, boolean)\n@return the restricted view",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the lower bound"
+        },
+        {
+          "name": "fromInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "whether the lower bound is included in the restricted view"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the restricted view"
+      },
+      "throws": []
+    },
+    {
+      "name": "sub",
+      "comment": "Get a sub-ranged view of this index",
+      "javadoc": "Get a sub-ranged view of this index\n@param from the lower bound\n@param fromInclusive whether the lower bound is included in the restricted view\n@param to the upper bound\n@param toInclusive whether the upper bound is included in the restricted view\n@see #descending()\n@return the restricted view",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the lower bound"
+        },
+        {
+          "name": "fromInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "whether the lower bound is included in the restricted view"
+        },
+        {
+          "name": "to",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the upper bound"
+        },
+        {
+          "name": "toInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "whether the upper bound is included in the restricted view"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the restricted view"
+      },
+      "throws": []
+    },
+    {
+      "name": "descending",
+      "comment": "Get a reversed view of this index\n\n\nThis affects iteration as well as all the navigation and sub-ranging methods. E.g.,\n#lowerKey(Object) in the reversed view will behave like #higherKey(Object) in\nthe original. In other words, the returned index is equivalent to the original, but with a\nnegated comparator. Calling #descending() on the returned view will return a view\nequivalent to the original.",
+      "javadoc": "Get a reversed view of this index\n\n\u003cp\u003e\nThis affects iteration as well as all the navigation and sub-ranging methods. E.g.,\n{@link #lowerKey(Object)} in the reversed view will behave like {@link #higherKey(Object)} in\nthe original. In other words, the returned index is equivalent to the original, but with a\nnegated comparator. Calling {@link #descending()} on the returned view will return a view\nequivalent to the original.\n@return the reversed view",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectIndex\u003cK,T\u003e",
+        "type_short": "DBCachedObjectIndex",
+        "comment": "the reversed view"
+      },
+      "throws": []
+    }
+  ]
+}

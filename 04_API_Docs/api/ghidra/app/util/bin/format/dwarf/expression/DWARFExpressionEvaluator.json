@@ -1,0 +1,917 @@
+{
+  "name": "DWARFExpressionEvaluator",
+  "comment": "Evaluates a DWARFExpression.\n\nIf an instruction needs a value in a register or memory location, the current ValueReader\ncallback will be called to fetch the value.  The default implementation is to throw an exception,\nbut future work may plug in a constant propagation callback.",
+  "javadoc": "Evaluates a {@link DWARFExpression}.\n\u003cp\u003e\nIf an instruction needs a value in a register or memory location, the current {@link ValueReader}\ncallback will be called to fetch the value.  The default implementation is to throw an exception,\nbut future work may plug in a constant propagation callback.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEFAULT_MAX_STEP_COUNT",
+      "comment": "Default limit for the number of execution steps to allow in an expression.",
+      "javadoc": "Default limit for the number of execution steps to allow in an expression.",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1000"
+    },
+    {
+      "name": "dprog",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFProgram",
+      "type_short": "DWARFProgram",
+      "constant_value": null
+    },
+    {
+      "name": "cu",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFCompilationUnit",
+      "type_short": "DWARFCompilationUnit",
+      "constant_value": null
+    },
+    {
+      "name": "lang",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Language",
+      "type_short": "Language",
+      "constant_value": null
+    },
+    {
+      "name": "valReader",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionEvaluator.ValueReader",
+      "type_short": "ValueReader",
+      "constant_value": null
+    },
+    {
+      "name": "maxStepCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "registerMappings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.DWARFRegisterMappings",
+      "type_short": "DWARFRegisterMappings",
+      "constant_value": null
+    },
+    {
+      "name": "frameBaseVal",
+      "comment": "The subprogram\u0027s DW_AT_frame_base value",
+      "javadoc": "The subprogram\u0027s DW_AT_frame_base value",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.Varnode",
+      "type_short": "Varnode",
+      "constant_value": null
+    },
+    {
+      "name": "stack",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cjava.lang.Object\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "expr",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpression",
+      "type_short": "DWARFExpression",
+      "constant_value": null
+    },
+    {
+      "name": "instr",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionInstruction",
+      "type_short": "DWARFExpressionInstruction",
+      "constant_value": null
+    },
+    {
+      "name": "instrIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "stepCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cu",
+          "type_long": "ghidra.app.util.bin.format.dwarf.DWARFCompilationUnit",
+          "type_short": "DWARFCompilationUnit",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDWARFCompilationUnit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.DWARFCompilationUnit",
+        "type_short": "DWARFCompilationUnit",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExpr",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpression",
+        "type_short": "DWARFExpression",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEmpty",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPtrSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFrameBaseStackLocation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFrameBaseVal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frameBaseVal",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setValReader",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "valReader",
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionEvaluator.ValueReader",
+          "type_short": "ValueReader",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "withStaticStackRegisterValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "stackOffset",
+          "type_long": "java.lang.Integer",
+          "type_short": "Integer",
+          "comment": ""
+        },
+        {
+          "name": "stackFrameOffset",
+          "type_long": "java.lang.Integer",
+          "type_short": "Integer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionEvaluator.ValueReader",
+        "type_short": "ValueReader",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxStepCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setMaxStepCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "maxStepCount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "push",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "push",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "reg",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "push",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "push",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "push",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "peek",
+      "comment": "Peek at the top value of the stack.",
+      "javadoc": "Peek at the top value of the stack.\n@return top value of the stack\n@throws DWARFExpressionException if stack is empty",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": "top value of the stack"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if stack is empty"
+        }
+      ]
+    },
+    {
+      "name": "pop",
+      "comment": "Pop the top value off the stack.",
+      "javadoc": "Pop the top value off the stack.\n@return top value of the stack\n@throws DWARFExpressionException if stack is empty",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": "top value of the stack"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if stack is empty"
+        }
+      ]
+    },
+    {
+      "name": "popScalar",
+      "comment": "Pop the top value off the stack, and coerce it into a scalar.",
+      "javadoc": "Pop the top value off the stack, and coerce it into a scalar.\n@return top value of the stack, as a scalar\n@throws DWARFExpressionException if stack is empty or value can not be used as a scalar",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.scalar.Scalar",
+        "type_short": "Scalar",
+        "comment": "top value of the stack, as a scalar"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if stack is empty or value can not be used as a scalar"
+        }
+      ]
+    },
+    {
+      "name": "stackValueToScalar",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.scalar.Scalar",
+        "type_short": "Scalar",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "popVarnode",
+      "comment": "Pop the top value off the stack, and coerce it into a varnode.",
+      "javadoc": "Pop the top value off the stack, and coerce it into a varnode.\n@return top value of the stack, as a varnode\n@throws DWARFExpressionException if stack is empty or value can not be used as a varnode",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "top value of the stack, as a varnode"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if stack is empty or value can not be used as a varnode"
+        }
+      ]
+    },
+    {
+      "name": "popLong",
+      "comment": "Pop the top value off the stack, and coerce it into a scalar long.",
+      "javadoc": "Pop the top value off the stack, and coerce it into a scalar long.\n@return top value of the stack, as a scalar long\n@throws DWARFExpressionException if stack is empty or value can not be used as a long",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "top value of the stack, as a scalar long"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if stack is empty or value can not be used as a long"
+        }
+      ]
+    },
+    {
+      "name": "evaluate",
+      "comment": "Executes the instructions found in the expression.",
+      "javadoc": "Executes the instructions found in the expression.\n@param exprBytes raw bytes of the expression\n@throws DWARFExpressionException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "exprBytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "raw bytes of the expression"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "evaluate",
+      "comment": "Executes the instructions found in the expression.",
+      "javadoc": "Executes the instructions found in the expression.\n@param exprBytes raw bytes of the expression\n@param stackArgs any values to push onto the stack before execution\n@throws DWARFExpressionException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "exprBytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "raw bytes of the expression"
+        },
+        {
+          "name": "stackArgs",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": "any values to push onto the stack before execution"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "setExpression",
+      "comment": "Sets the current expression.",
+      "javadoc": "Sets the current expression.\n@param expr {@link DWARFExpression}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "expr",
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpression",
+          "type_short": "DWARFExpression",
+          "comment": "DWARFExpression"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasNext",
+      "comment": "true if there are instructions that can be evaluated",
+      "javadoc": "{@return true if there are instructions that can be evaluated}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "step",
+      "comment": "Evaluates the next instruction in the expression.",
+      "javadoc": "Evaluates the next instruction in the expression.\n@return true if there are more instructions\n@throws DWARFExpressionException if error",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if there are more instructions"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "evaluate",
+      "comment": "Executes the instructions found in the expression.",
+      "javadoc": "Executes the instructions found in the expression.\n@param expr {@link DWARFException} to evaluate\n@param stackArgs - pushed 0..N, so stackArgs[0] will be deepest, stackArgs[N] will be topmost.\n@throws DWARFExpressionException if error",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "expr",
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpression",
+          "type_short": "DWARFExpression",
+          "comment": "DWARFException to evaluate"
+        },
+        {
+          "name": "stackArgs",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": "- pushed 0..N, so stackArgs[0] will be deepest, stackArgs[N] will be topmost."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": "if error"
+        }
+      ]
+    },
+    {
+      "name": "evaluate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "expr",
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpression",
+          "type_short": "DWARFExpression",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getReg",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dwarfRegNum",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Register",
+        "type_short": "Register",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "evaluateInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "_instr",
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionInstruction",
+          "type_short": "DWARFExpressionInstruction",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.util.bin.format.dwarf.expression.DWARFExpressionException",
+          "type_short": "DWARFExpressionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "newStackVarnode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newRegisterVarnode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "reg",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newAddrVarnode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStackAsString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStatusString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1056 @@
+{
+  "name": "GDynamicColumnTableModel",
+  "comment": "An abstract table model for showing DynamicTableColumns where each row is based on an object of\ntype ROW_TYPE. The client is responsible for implementing #createTableColumnDescriptor().\nThis method specifies which default columns the table should have and whether they should be\nvisible or hidden. Hidden columns can be made visible through the UI.\n\nThis model will also discover other system columns that understand how to render\nROW_TYPE data directly. Also, if you create a TableRowMapper(s) for\nyour row type, then this model will load columns for each type for which a mapper was created,\nall as optional, hidden columns.\n\nThe various attributes of the columns of this model (visibility, position, size, etc) are saved\nto disk as tool preferences when the user exits the tool.\n\nImplementation Note: this model loads all columns, specific and discovered, as being visible.\nThen, during initialization, the TableColumnModelState class will either hide all\nnon-default columns, or reload the column state if any previous saved state is found.",
+  "javadoc": "An abstract table model for showing DynamicTableColumns where each row is based on an object of\ntype ROW_TYPE. The client is responsible for implementing {@link #createTableColumnDescriptor()}.\nThis method specifies which default columns the table should have and whether they should be\nvisible or hidden. Hidden columns can be made visible through the UI.\n\u003cp\u003e\nThis model will also discover other system columns that understand how to render\n\u003ccode\u003eROW_TYPE\u003c/code\u003e data directly. Also, if you create a {@link TableRowMapper mapper}(s) for\nyour row type, then this model will load columns for each type for which a mapper was created,\nall as optional, hidden columns.\n\u003cp\u003e\nThe various attributes of the columns of this model (visibility, position, size, etc) are saved\nto disk as tool preferences when the user exits the tool.\n\u003cp\u003e\nImplementation Note: this model loads all columns, specific and discovered, as being visible.\nThen, during initialization, the {@link TableColumnModelState} class will either hide all\nnon-default columns, or reload the column state if any previous saved state is found.\n@param \u003cROW_TYPE\u003e the row object class for this table model.\n@param \u003cDATA_SOURCE\u003e the type of data that will be returned from {@link #getDataSource()}. This\n           object will be given to the {@link DynamicTableColumn} objects used by this table\n           model when\n           {@link DynamicTableColumn#getValue(Object, ghidra.docking.settings.Settings, Object, ServiceProvider)}\n           is called.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "javax.swing.event.ChangeListener",
+    "docking.widgets.table.VariableColumnTableModel",
+    "docking.widgets.table.DynamicColumnTableModel"
+  ],
+  "extends": "docking.widgets.table.AbstractSortedTableModel",
+  "fields": [
+    {
+      "name": "serviceProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.framework.plugintool.ServiceProvider",
+      "type_short": "ServiceProvider",
+      "constant_value": null
+    },
+    {
+      "name": "columnDescriptor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.table.TableColumnDescriptor\u003cROW_TYPE\u003e",
+      "type_short": "TableColumnDescriptor",
+      "constant_value": null
+    },
+    {
+      "name": "columnSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e,ghidra.docking.settings.Settings\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "tableColumns",
+      "comment": "All currently visible columns",
+      "javadoc": "All currently visible columns",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.List\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "defaultTableColumns",
+      "comment": "The initially visible columns before user changes or state restoring",
+      "javadoc": "The initially visible columns before user changes or state restoring",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "ignoreSettingChanges",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "serviceProvider",
+          "type_long": "ghidra.framework.plugintool.ServiceProvider",
+          "type_short": "ServiceProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createTableColumnDescriptor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.table.TableColumnDescriptor\u003cROW_TYPE\u003e",
+        "type_short": "TableColumnDescriptor",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSortable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadDiscoveredTableColumns",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadDefaultTableColumns",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reloadColumns",
+      "comment": "Allows clients to defer column creation until after this parent class\u0027s constructor has been\ncalled.\n\nThis method will not restore any column settings that have been changed after construction.\nThus, this method is intended only to be called during the construction process.",
+      "javadoc": "Allows clients to defer column creation until after this parent class\u0027s constructor has been\ncalled.\n\u003cp\u003e\nThis method will not restore any column settings that have been changed after construction.\nThus, this method is intended only to be called during the construction process.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTableColumnDescriptor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.table.TableColumnDescriptor\u003cROW_TYPE\u003e",
+        "type_short": "TableColumnDescriptor",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnForDefaultColumnIdentifier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+        "type_short": "DynamicTableColumn",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isColumnClassMatch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+          "type_short": "DynamicTableColumn",
+          "comment": ""
+        },
+        {
+          "name": "clazz",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSortComparator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Comparator\u003cROW_TYPE\u003e",
+        "type_short": "Comparator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSortComparatorForColumn",
+      "comment": "This differs from #createSortComparator(int) in that the other method creates a\ncomparator that operates on a full row value, whereas this method operates on column values.",
+      "javadoc": "This differs from {@link #createSortComparator(int)} in that the other method creates a\ncomparator that operates on a full row value, whereas this method operates on column values.\n@param columnIndex the column index\n@return a comparator for the specific column values",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the column index"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Comparator\u003cjava.lang.Object\u003e",
+        "type_short": "Comparator",
+        "comment": "a comparator for the specific column values"
+      },
+      "throws": []
+    },
+    {
+      "name": "stateChanged",
+      "comment": "Callback when column settings have changed",
+      "javadoc": "Callback when column settings have changed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "javax.swing.event.ChangeEvent",
+          "type_short": "ChangeEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resortIfNeeded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "javax.swing.event.ChangeEvent",
+          "type_short": "ChangeEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addTableColumn",
+      "comment": "Adds the given column at the end of the list of columns.\n\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\nNote: this method assumes that the columns have already been sorted",
+      "javadoc": "Adds the given column at the end of the list of columns.\n\u003cp\u003e\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\u003cp\u003e\n\u003cb\u003eNote: this method assumes that the columns have already been sorted\u003c/b\u003e\n@param column The field to add",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+          "type_short": "DynamicTableColumn",
+          "comment": "The field to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addTableColumns",
+      "comment": "Adds the given columns to the end of the list of columns.\n\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\nNote: this method assumes that the columns have already been sorted.",
+      "javadoc": "Adds the given columns to the end of the list of columns.\n\u003cp\u003e\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\u003cp\u003e\n\u003cb\u003eNote: this method assumes that the columns have already been sorted.\u003c/b\u003e\n@param columns The columns to add",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columns",
+          "type_long": "java.util.Set\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e\u003e",
+          "type_short": "Set",
+          "comment": "The columns to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addTableColumns",
+      "comment": "Adds the given columns to the end of the list of columns.\n\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\nNote: this method assumes that the columns have already been sorted.",
+      "javadoc": "Adds the given columns to the end of the list of columns.\n\u003cp\u003e\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\u003cp\u003e\n\u003cb\u003eNote: this method assumes that the columns have already been sorted.\u003c/b\u003e\n@param columns The columns to add\n@param isDefault true if these are default columns",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columns",
+          "type_long": "java.util.Set\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e\u003e",
+          "type_short": "Set",
+          "comment": "The columns to add"
+        },
+        {
+          "name": "isDefault",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if these are default columns"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addTableColumn",
+      "comment": "Adds the given field at the given index to the list of fields in this class.\n\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\nNote: this method assumes that the columns have already been sorted.",
+      "javadoc": "Adds the given field at the given index to the list of fields in this class.\n\u003cp\u003e\nThis method is intended for implementations to add custom column objects, rather than relying\non generic, discovered DynamicTableColumn implementations.\n\u003cp\u003e\n\u003cb\u003eNote: this method assumes that the columns have already been sorted.\u003c/b\u003e\n@param column The field to add.\n@param index The index at which to add the field. If the index value is invalid (negative or\n           greater than the number of columns), then the column will be added to the end of\n           the columns list.\n@param isDefault true if this is a default column",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+          "type_short": "DynamicTableColumn",
+          "comment": "The field to add."
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The index at which to add the field. If the index value is invalid (negative or\n           greater than the number of columns), then the column will be added to the end of\n           the columns list."
+        },
+        {
+          "name": "isDefault",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if this is a default column"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doAddTableColumn",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+          "type_short": "DynamicTableColumn",
+          "comment": ""
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "isDefault",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeTableColumn",
+      "comment": "Removes the given column from this model",
+      "javadoc": "Removes the given column from this model\n@param column the column to remove",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+          "type_short": "DynamicTableColumn",
+          "comment": "the column to remove"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeTableColumns",
+      "comment": "Removes the given columns from this model.\n\nThis method allows the client to remove multiple columns at once, firing only one event when\nthe work is finished.",
+      "javadoc": "Removes the given columns from this model.\n\u003cp\u003e\nThis method allows the client to remove multiple columns at once, firing only one event when\nthe work is finished.\n@param columns the columns to remove",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "columns",
+          "type_long": "java.util.Set\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e\u003e",
+          "type_short": "Set",
+          "comment": "the columns to remove"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultColumnCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultTableColumns",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cdocking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isVisibleByDefault",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "modelIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDefaultColumn",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "modelIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnClass",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c?\u003e",
+        "type_short": "Class",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPreferredColumnWidth",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxColumnWidth",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMinColumnWidth",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnDisplayName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnDescription",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUniqueIdentifier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnValueForRow",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "ROW_TYPE",
+          "type_short": "ROW_TYPE",
+          "comment": ""
+        },
+        {
+          "name": "columnIndex",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataSource",
+      "comment": "the table\u0027s context for the data",
+      "javadoc": "{@return the table\u0027s context for the data}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "DATA_SOURCE",
+        "type_short": "DATA_SOURCE",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnIndex",
+      "comment": "the column index of the given column class, or -1 if not found",
+      "javadoc": "{@return the column index of the given column class, or -1 if not found}\n@param columnClass the class for the type of DynamicTableColumn you want to find.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "columnClass",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "the class for the type of DynamicTableColumn you want to find."
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "identifier",
+          "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+          "type_short": "DynamicTableColumn",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumn",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.table.DynamicTableColumn\u003cROW_TYPE,?,?\u003e",
+        "type_short": "DynamicTableColumn",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnSettingsDefinitions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.docking.settings.SettingsDefinition[]",
+        "type_short": "ghidra.docking.settings.SettingsDefinition[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getColumnSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.docking.settings.Settings",
+        "type_short": "Settings",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "applySettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "newSettings",
+          "type_long": "ghidra.docking.settings.Settings",
+          "type_short": "Settings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAllColumnSettings",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newSettings",
+          "type_long": "ghidra.docking.settings.Settings[]",
+          "type_short": "ghidra.docking.settings.Settings[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRenderer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.table.TableCellRenderer",
+        "type_short": "TableCellRenderer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEditor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.table.TableCellEditor",
+        "type_short": "TableCellEditor",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getHeaderRenderer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.table.TableCellRenderer",
+        "type_short": "TableCellRenderer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxLines",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disposeDynamicColumnData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

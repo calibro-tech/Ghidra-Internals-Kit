@@ -1,0 +1,3257 @@
+{
+  "name": "GTree",
+  "comment": "Class for creating a JTree that supports filtering, threading, and a progress bar.\n\nNote: when calling methods on this class to select nodes, if those nodes are threaded, or extend\nfrom GTreeSlowLoadingNode, then you must first expand the paths you wish to select.  You\ncan do this by calling #expandAndSelectPaths(List).  The various select methods of this \nclass will not expand nodes, but they will trigger children to be loaded.  If those nodes are not\nthreaded, then the tree will add and expand the children by default.  When using threaded nodes, \nthe delay in loading prevents the tree from correctly expanding the paths.",
+  "javadoc": "Class for creating a JTree that supports filtering, threading, and a progress bar.\n\u003cp\u003e\nNote: when calling methods on this class to select nodes, if those nodes are threaded, or extend\nfrom {@link GTreeSlowLoadingNode}, then you must first expand the paths you wish to select.  You\ncan do this by calling {@link #expandAndSelectPaths(List)}.  The various select methods of this \nclass will not expand nodes, but they will trigger children to be loaded.  If those nodes are not\nthreaded, then the tree will add and expand the children by default.  When using threaded nodes, \nthe delay in loading prevents the tree from correctly expanding the paths.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.util.task.BusyListener"
+  ],
+  "extends": "javax.swing.JPanel",
+  "fields": [
+    {
+      "name": "BACKGROUND",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.awt.Color",
+      "type_short": "Color",
+      "constant_value": null
+    },
+    {
+      "name": "tree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTree.AutoScrollTree",
+      "type_short": "AutoScrollTree",
+      "constant_value": null
+    },
+    {
+      "name": "model",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.internal.GTreeModel",
+      "type_short": "GTreeModel",
+      "constant_value": null
+    },
+    {
+      "name": "realModelRootNode",
+      "comment": "This is the root node of the tree\u0027s data model. It may or may not be the root node that is\ncurrently being displayed by the tree. If there is currently a filter applied, then the\ndisplayed root node will be a clone whose children have been trimmed to only those that match\nthe filter. By keeping this variable around, we can give this node to clients, regardless of\nthe root node visible in the tree.",
+      "javadoc": "This is the root node of the tree\u0027s data model. It may or may not be the root node that is\ncurrently being displayed by the tree. If there is currently a filter applied, then the\ndisplayed root node will be a clone whose children have been trimmed to only those that match\nthe filter. By keeping this variable around, we can give this node to clients, regardless of\nthe root node visible in the tree.",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeNode",
+      "type_short": "GTreeNode",
+      "constant_value": null
+    },
+    {
+      "name": "realViewRootNode",
+      "comment": "This is the root that is currently being displayed. This node will be either exactly the same\ninstance as the realModelRootNode (if no filter has been applied) or it will be the filtered\nclone of the realModelRootNode.",
+      "javadoc": "This is the root that is currently being displayed. This node will be either exactly the same\ninstance as the realModelRootNode (if no filter has been applied) or it will be the filtered\nclone of the realModelRootNode.",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeNode",
+      "type_short": "GTreeNode",
+      "constant_value": null
+    },
+    {
+      "name": "rootParent",
+      "comment": "The rootParent is a node that is assigned as the parent to the realRootNode. It\u0027s primary\npurpose is to allow nodes access to the tree. It overrides the getTree() method on GTreeNode\nto return this tree. This eliminated the need for clients to create special root nodes that\nhad public setTree/getTree methods.",
+      "javadoc": "The rootParent is a node that is assigned as the parent to the realRootNode. It\u0027s primary\npurpose is to allow nodes access to the tree. It overrides the getTree() method on GTreeNode\nto return this tree. This eliminated the need for clients to create special root nodes that\nhad public setTree/getTree methods.",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeRootParentNode",
+      "type_short": "GTreeRootParentNode",
+      "constant_value": null
+    },
+    {
+      "name": "scrollPane",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.swing.JScrollPane",
+      "type_short": "JScrollPane",
+      "constant_value": null
+    },
+    {
+      "name": "renderer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.support.GTreeRenderer",
+      "type_short": "GTreeRenderer",
+      "constant_value": null
+    },
+    {
+      "name": "transformer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.FilterTransformer\u003cdocking.widgets.tree.GTreeNode\u003e",
+      "type_short": "FilterTransformer",
+      "constant_value": null
+    },
+    {
+      "name": "mouseListenerDelegate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.JTreeMouseListenerDelegate",
+      "type_short": "JTreeMouseListenerDelegate",
+      "constant_value": null
+    },
+    {
+      "name": "dragNDropHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.support.GTreeDragNDropHandler",
+      "type_short": "GTreeDragNDropHandler",
+      "constant_value": null
+    },
+    {
+      "name": "isFilteringEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "themeListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.theme.ThemeListener",
+      "type_short": "ThemeListener",
+      "constant_value": null
+    },
+    {
+      "name": "threadLocalMonitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.ThreadLocal\u003cghidra.util.task.TaskMonitor\u003e",
+      "type_short": "ThreadLocal",
+      "constant_value": null
+    },
+    {
+      "name": "worker",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.worker.PriorityWorker",
+      "type_short": "PriorityWorker",
+      "constant_value": null
+    },
+    {
+      "name": "showTimer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.swing.Timer",
+      "type_short": "Timer",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitorComponent",
+      "type_short": "TaskMonitorComponent",
+      "constant_value": null
+    },
+    {
+      "name": "progressPanel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.swing.JComponent",
+      "type_short": "JComponent",
+      "constant_value": null
+    },
+    {
+      "name": "mainPanel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.swing.JPanel",
+      "type_short": "JPanel",
+      "constant_value": null
+    },
+    {
+      "name": "filterRestoreTreeState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeState",
+      "type_short": "GTreeState",
+      "constant_value": null
+    },
+    {
+      "name": "lastFilterTask",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeFilterTask",
+      "type_short": "GTreeFilterTask",
+      "constant_value": null
+    },
+    {
+      "name": "uniquePreferenceKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "filter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.support.GTreeFilter",
+      "type_short": "GTreeFilter",
+      "constant_value": null
+    },
+    {
+      "name": "filterProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeFilterProvider",
+      "type_short": "GTreeFilterProvider",
+      "constant_value": null
+    },
+    {
+      "name": "filterUpdateManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.SwingUpdateManager",
+      "type_short": "SwingUpdateManager",
+      "constant_value": null
+    },
+    {
+      "name": "ignoredNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cdocking.widgets.tree.GTreeNode\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Creates a GTree with the given root node. The created GTree will use a threaded model for\nperforming tasks, which allows the GUI to be responsive for reaaaaaaaaly big trees.",
+      "javadoc": "Creates a GTree with the given root node. The created GTree will use a threaded model for\nperforming tasks, which allows the GUI to be responsive for reaaaaaaaaly big trees.\n@param root The root node of the tree.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "root",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "The root node of the tree."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setThreadLocalMonitor",
+      "comment": "Should be called by threads running GTreeTasks.",
+      "javadoc": "Should be called by threads running {@link GTreeTask}s.\n@param monitor the monitor being used for the currently running task.\n@see #getThreadLocalMonitor()",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the monitor being used for the currently running task."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getThreadLocalMonitor",
+      "comment": "Returns the monitor in associated with the GTree for the calling thread. This method is\ndesigned to be used by slow loading nodes that are loading off the Swing thread. Some\nof the loading methods are called by the slow loading node at a point when it is not passed a\nmonitor (like when clients ask how many children the node has).\n\nWhen a GTreeTask is run in thread from a thread pool, it registers its monitor (which\nis different than the GTree\u0027s) with this tree. Then, if a node performing work, like loading,\nneeds a monitor, it can call #getThreadLocalMonitor() in order to get the monitor\nthat was registered with that thread.\n\nThis method is necessary because the concurrent library used by this tree will provide a\nunique monitor for each task that is run, which will be different (but connected) to the\nmonitor created by this tree.\n\nIf this method is called from a client other than a GTreeTask, then a dummy monitor\nwill be returned.",
+      "javadoc": "Returns the monitor in associated with the GTree for the calling thread. This method is\ndesigned to be used by slow loading nodes that are loading \u003cb\u003eoff the Swing thread\u003c/b\u003e. Some\nof the loading methods are called by the slow loading node at a point when it is not passed a\nmonitor (like when clients ask how many children the node has).\n\u003cp\u003e\nWhen a {@link GTreeTask} is run in thread from a thread pool, it registers its monitor (which\nis different than the GTree\u0027s) with this tree. Then, if a node performing work, like loading,\nneeds a monitor, it can call {@link #getThreadLocalMonitor()} in order to get the monitor\nthat was registered with that thread.\n\u003cP\u003e\nThis method is necessary because the concurrent library used by this tree will provide a\nunique monitor for each task that is run, which will be different (but connected) to the\nmonitor created by this tree.\n\u003cp\u003e\nIf this method is called from a client other than a {@link GTreeTask}, then a dummy monitor\nwill be returned.\n@return the monitor associated with the calling thread; null if the monitor was not set\n@see #setThreadLocalMonitor(TaskMonitor)",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.task.TaskMonitor",
+        "type_short": "TaskMonitor",
+        "comment": "the monitor associated with the calling thread; null if the monitor was not set"
+      },
+      "throws": []
+    },
+    {
+      "name": "setEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setEventsEnabled",
+      "comment": "Turns tree event notifications on/off",
+      "javadoc": "Turns tree event notifications on/off\n@param b true to enable events, false to disable events",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to enable events, false to disable events"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDragNDropHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dragNDropHandler",
+          "type_long": "docking.widgets.tree.support.GTreeDragNDropHandler",
+          "type_short": "GTreeDragNDropHandler",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setTransferHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "handler",
+          "type_long": "javax.swing.TransferHandler",
+          "type_short": "TransferHandler",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDragNDropHandler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.support.GTreeDragNDropHandler",
+        "type_short": "GTreeDragNDropHandler",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "requestFocus",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAccessibleNamePrefix",
+      "comment": "Sets an accessible name on the GTree. This prefix will be used to assign\nmeaningful accessible names to the tree, filter text field and the filter options button such\nthat screen readers will properly describe them.\n\nThis prefix should be the base name that describes the type of items in the tree.\nThis method will then append the necessary information to name the text field and the button.",
+      "javadoc": "Sets an accessible name on the GTree. This prefix will be used to assign\nmeaningful accessible names to the tree, filter text field and the filter options button such\nthat screen readers will properly describe them.\n\u003cP\u003e\nThis prefix should be the base name that describes the type of items in the tree.\nThis method will then append the necessary information to name the text field and the button.\n@param namePrefix the accessible name prefix to assign to the filter component. For\nexample if the tree contains fruits, then \"Fruits\" would be an appropriate prefix name.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "namePrefix",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the accessible name prefix to assign to the filter component. For\nexample if the tree contains fruits, then \"Fruits\" would be an appropriate prefix name."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCellRenderer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "renderer",
+          "type_long": "docking.widgets.tree.support.GTreeRenderer",
+          "type_short": "GTreeRenderer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCellRenderer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.support.GTreeRenderer",
+        "type_short": "GTreeRenderer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDisposed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "cancelWork",
+      "comment": "Signals that any multithreaded work should be cancelled.",
+      "javadoc": "Signals that any multithreaded work should be cancelled.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "filterChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ignoreFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateModelFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createMouseListenerDelegate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.JTreeMouseListenerDelegate",
+        "type_short": "JTreeMouseListenerDelegate",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTreeState",
+      "comment": "Returns a state object that allows this tree to later restore its expanded and selected\nstate.\n\nNote: See the usage note at the header of this class concerning how tree state is used\nrelative to the equals() method.",
+      "javadoc": "Returns a state object that allows this tree to later restore its expanded and selected\nstate.\n\u003cp\u003e\n\u003cb\u003eNote: \u003c/b\u003eSee the usage note at the header of this class concerning how tree state is used\nrelative to the \u003ccode\u003eequals()\u003c/code\u003e method.\n@return the saved state",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeState",
+        "type_short": "GTreeState",
+        "comment": "the saved state"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTreeState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeState",
+        "type_short": "GTreeState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "restoreTreeState",
+      "comment": "Restores the expanded and selected state of this tree to that contained in the given state\nobject.\n\nNote: See the usage note at the header of this class concerning how tree state is used\nrelative to the equals() method.",
+      "javadoc": "Restores the expanded and selected state of this tree to that contained in the given state\nobject.\n\u003cp\u003e\n\u003cb\u003eNote: \u003c/b\u003eSee the usage note at the header of this class concerning how tree state is used\nrelative to the \u003ccode\u003eequals()\u003c/code\u003e method.\n@param state the state to restore\n@see #getTreeState()\n@see #getTreeState(GTreeNode)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "docking.widgets.tree.GTreeState",
+          "type_short": "GTreeState",
+          "comment": "the state to restore"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFilterRestoreState",
+      "comment": "Sets the filter restore state.  This method is a way to override the tree\u0027s filtering\nbehavior, which is usually set by a call to #saveFilterRestoreState().  Most clients\nwill never need to call this method.",
+      "javadoc": "Sets the filter restore state.  This method is a way to override the tree\u0027s filtering\nbehavior, which is usually set by a call to {@link #saveFilterRestoreState()}.  Most clients\nwill never need to call this method.\n@param state the state to set",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "docking.widgets.tree.GTreeState",
+          "type_short": "GTreeState",
+          "comment": "the state to set"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "saveFilterRestoreState",
+      "comment": "Signal to the tree that it should record its expanded and selected state when a new filter is\napplied",
+      "javadoc": "Signal to the tree that it should record its expanded and selected state when a new filter is\napplied",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFilterRestoreState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeState",
+        "type_short": "GTreeState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearFilterRestoreState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPreferenceKey",
+      "comment": "Returns the key that this tree uses to store preferences.",
+      "javadoc": "Returns the key that this tree uses to store preferences.\n@return the key that this tree uses to store preferences.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the key that this tree uses to store preferences."
+      },
+      "throws": []
+    },
+    {
+      "name": "expandedStateRestored",
+      "comment": "A method that subclasses can use to be notified when tree state has been restored. This\nmethod is called after a major structural tree change has happened and the paths that\nshould be opened have been opened. Thus any other nodes are closed and can be disposed, if\ndesired.",
+      "javadoc": "A method that subclasses can use to be notified when tree state has been restored. This\nmethod is called after a major structural tree change has happened \u003cb\u003eand\u003c/b\u003e the paths that\nshould be opened have been opened. Thus any other nodes are closed and can be disposed, if\ndesired.\n@param taskMonitor the TaskMonitor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "taskMonitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the TaskMonitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExpandedPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjavax.swing.tree.TreePath\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExpandedPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjavax.swing.tree.TreePath\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandTree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandAll",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "collapseAll",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "javax.swing.tree.TreePath[]",
+          "type_short": "javax.swing.tree.TreePath[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "java.util.List\u003cjavax.swing.tree.TreePath\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearSelectionPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "expandAndSelectPaths",
+      "comment": "Expands and then selects the given paths.  You must use this method if your tree is using\nGTreeSlowLoadingNodes.  Otherwise, if the given paths are not expanded, then the \nselect will not work.  More info at the class javadoc.",
+      "javadoc": "Expands and then selects the given paths.  You must use this method if your tree is using\n{@link GTreeSlowLoadingNode}s.  Otherwise, if the given paths are not expanded, then the \nselect will not work.  More info at the class javadoc.\n@param paths the paths",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "java.util.List\u003cjavax.swing.tree.TreePath\u003e",
+          "type_short": "List",
+          "comment": "the paths"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addSelectionPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectedNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectedNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "nodes",
+          "type_long": "docking.widgets.tree.GTreeNode[]",
+          "type_short": "docking.widgets.tree.GTreeNode[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectedNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "nodes",
+          "type_long": "java.util.Collection\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Collection",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectionPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "javax.swing.tree.TreePath[]",
+          "type_short": "javax.swing.tree.TreePath[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectionPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pathsList",
+          "type_long": "java.util.List\u003cjavax.swing.tree.TreePath\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectionPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectedNodeByNamePath",
+      "comment": "A convenience method to select a node by a path, starting with the tree root name, down each\nlevel until the desired node name.",
+      "javadoc": "A convenience method to select a node by a path, starting with the tree root name, down each\nlevel until the desired node name.\n@param namePath The path to select",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "namePath",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": "The path to select"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSeletedNodeByName",
+      "comment": "A convenience method that allows clients that have created a new child node to select that\nnode in the tree, without having to lookup the actual GTreeNode implementation.",
+      "javadoc": "A convenience method that allows clients that have created a new child node to select that\nnode in the tree, without having to lookup the actual GTreeNode implementation.\n@param parentNode The parent containing a child by the given name\n@param childName The name of the child to select",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parentNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "The parent containing a child by the given name"
+        },
+        {
+          "name": "childName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The name of the child to select"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectedNodeByPathName",
+      "comment": "Selects the node that matches the each name in the given tree path. It is worth noting that\nthe items in the tree path themselves are not used to identify nodes, but the\n#toString() of those items will be used.",
+      "javadoc": "Selects the node that matches the each name in the given tree path. It is worth noting that\nthe items in the tree path themselves are not used to identify nodes, but the\n{@link #toString()} of those items will be used.\n@param treePath The path containing the names of the path of the node to select",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "treePath",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": "The path containing the names of the path of the node to select"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectionPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "javax.swing.tree.TreePath[]",
+          "type_short": "javax.swing.tree.TreePath[]",
+          "comment": ""
+        },
+        {
+          "name": "origin",
+          "type_long": "docking.widgets.tree.support.GTreeSelectionEvent.EventOrigin",
+          "type_short": "EventOrigin",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectionPaths",
+      "comment": "Selects the given paths, expanding them first if requested.",
+      "javadoc": "Selects the given paths, expanding them first if requested.\n@param paths the paths to select\n@param expandPaths true to expand the paths first; this is only needed for multi-threaded \nnodes.  Non-threaded nodes should use false, as it increase performance.\n@param origin the event type; use {@link EventOrigin#API_GENERATED} if unsure",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "java.util.List\u003cjavax.swing.tree.TreePath\u003e",
+          "type_short": "List",
+          "comment": "the paths to select"
+        },
+        {
+          "name": "expandPaths",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to expand the paths first; this is only needed for multi-threaded \nnodes.  Non-threaded nodes should use false, as it increase performance."
+        },
+        {
+          "name": "origin",
+          "type_long": "docking.widgets.tree.support.GTreeSelectionEvent.EventOrigin",
+          "type_short": "EventOrigin",
+          "comment": "the event type; use EventOrigin#API_GENERATED if unsure"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isCollapsed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setHorizontalScrollPolicy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "policy",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getScrollPane",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.JScrollPane",
+        "type_short": "JScrollPane",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setScrollableUnitIncrement",
+      "comment": "Sets the size of the scroll when mouse scrolling or pressing the scroll up/down buttons. Most\nclients will not need this method, as the default behavior of the tree is correct, which is\nto scroll based upon the size of the nodes (which is usually uniform and a single row in\nsize). However, some clients that have variable row height, with potentially large rows, may\nwish to change the scrolling behavior so that it is not too fast.",
+      "javadoc": "Sets the size of the scroll when mouse scrolling or pressing the scroll up/down buttons. Most\nclients will not need this method, as the default behavior of the tree is correct, which is\nto scroll based upon the size of the nodes (which is usually uniform and a single row in\nsize). However, some clients that have variable row height, with potentially large rows, may\nwish to change the scrolling behavior so that it is not too fast.\n@param increment the new (uniform) scroll increment.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "increment",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the new (uniform) scroll increment."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModel",
+      "comment": "Returns the model for this tree",
+      "javadoc": "Returns the model for this tree\n@return the model for this tree",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.internal.GTreeModel",
+        "type_short": "GTreeModel",
+        "comment": "the model for this tree"
+      },
+      "throws": []
+    },
+    {
+      "name": "getJTree",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.JTree",
+        "type_short": "JTree",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewPosition",
+      "comment": "Returns the current viewport position of the scrollable tree.",
+      "javadoc": "Returns the current viewport position of the scrollable tree.\n@return the current viewport position of the scrollable tree.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.Point",
+        "type_short": "Point",
+        "comment": "the current viewport position of the scrollable tree."
+      },
+      "throws": []
+    },
+    {
+      "name": "setViewPosition",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "java.awt.Point",
+          "type_short": "Point",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewRect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.Rectangle",
+        "type_short": "Rectangle",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNodeForLocation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "x",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "y",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModelNode",
+      "comment": "Gets the model node for the given node. This is useful if the node that is in the path has\nbeen replaced by a new node that is equal, but a different instance. One way this happens is\nif the tree is filtered and therefor the displayed nodes are clones of the model nodes. This\ncan also happen if the tree nodes are rebuilt for some reason.",
+      "javadoc": "Gets the model node for the given node. This is useful if the node that is in the path has\nbeen replaced by a new node that is equal, but a different instance. One way this happens is\nif the tree is filtered and therefor the displayed nodes are clones of the model nodes. This\ncan also happen if the tree nodes are rebuilt for some reason.\n@param node the node\n@return the corresponding model node in the tree. If the tree is filtered the viewed node\n        will be a clone of the corresponding model node.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node"
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the corresponding model node in the tree. If the tree is filtered the viewed node\n        will be a clone of the corresponding model node."
+      },
+      "throws": []
+    },
+    {
+      "name": "getModelNodeForPath",
+      "comment": "Gets the model node for the given path. This is useful if the node that is in the path has\nbeen replaced by a new node that is equal, but a different instance. One way this happens is\nif the tree is filtered and therefor the displayed nodes are clones of the model nodes. This\ncan also happen if the tree nodes are rebuilt for some reason.",
+      "javadoc": "Gets the model node for the given path. This is useful if the node that is in the path has\nbeen replaced by a new node that is equal, but a different instance. One way this happens is\nif the tree is filtered and therefor the displayed nodes are clones of the model nodes. This\ncan also happen if the tree nodes are rebuilt for some reason.\n@param path the path of the node\n@return the corresponding model node in the tree. If the tree is filtered the viewed node\n        will be a clone of the corresponding model node.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": "the path of the node"
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the corresponding model node in the tree. If the tree is filtered the viewed node\n        will be a clone of the corresponding model node."
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewNode",
+      "comment": "Gets the view node for the given node. This is useful to translate to a tree path that is\nvalid for the currently displayed tree. (Remember that if the tree is filtered, then the\ndisplayed nodes are clones of the model nodes.)",
+      "javadoc": "Gets the view node for the given node. This is useful to translate to a tree path that is\nvalid for the currently displayed tree. (Remember that if the tree is filtered, then the\ndisplayed nodes are clones of the model nodes.)\n@param node the node\n@return the current node in the displayed (possibly filtered) tree",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node"
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the current node in the displayed (possibly filtered) tree"
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewNodeForPath",
+      "comment": "Gets the view node for the given path. This is useful to translate to a tree path that is\nvalid for the currently displayed tree. (Remember that if the tree is filtered, then the\ndisplayed nodes are clones of the model nodes.)",
+      "javadoc": "Gets the view node for the given path. This is useful to translate to a tree path that is\nvalid for the currently displayed tree. (Remember that if the tree is filtered, then the\ndisplayed nodes are clones of the model nodes.)\n@param path the path of the node\n@return the current node in the displayed (possibly filtered) tree",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": "the path of the node"
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the current node in the displayed (possibly filtered) tree"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNodeForPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "root",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        },
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setActiveDropTargetNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFilterText",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFilterProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeFilterProvider",
+        "type_short": "GTreeFilterProvider",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFilterProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filterProvider",
+          "type_long": "docking.widgets.tree.GTreeFilterProvider",
+          "type_short": "GTreeFilterProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFilterFieldEnabled",
+      "comment": "Disabled the filter text field, but allows the tree to still filter. This is useful if you\nwant to allow programmatic filtering, but to not allow the user to filter.",
+      "javadoc": "Disabled the filter text field, but allows the tree to still filter. This is useful if you\nwant to allow programmatic filtering, but to not allow the user to filter.\n@param enabled True makes the filter field editable; false makes it uneditable\n@see #setFilteringEnabled(boolean)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "True makes the filter field editable; false makes it uneditable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFilteringEnabled",
+      "comment": "Disables all filtering performed by this tree. Also, the filter field of the tree will be\ndisabled.\n\nUse this method to temporarily disable filtering.",
+      "javadoc": "Disables all filtering performed by this tree. Also, the filter field of the tree will be\ndisabled.\n\u003cp\u003e\nUse this method to temporarily disable filtering.\n@param enabled True to allow normal filtering; false to disable all filtering\n@see #setFilterFieldEnabled(boolean)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "True to allow normal filtering; false to disable all filtering"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFilterVisible",
+      "comment": "Hides the filter field. Filtering will still take place, as defined by the\nGTreeFilterProvider.",
+      "javadoc": "Hides the filter field. Filtering will still take place, as defined by the\n{@link GTreeFilterProvider}.\n@param visible true to show the filter; false to hide it.\n@see #setFilteringEnabled(boolean)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "visible",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to show the filter; false to hide it."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isFilteringEnabled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDataTransformer",
+      "comment": "Sets a transformer object used to perform filtering. This object is responsible for turning\nthe tree\u0027s nodes into a list of strings that can be searched when filtering.",
+      "javadoc": "Sets a transformer object used to perform filtering. This object is responsible for turning\nthe tree\u0027s nodes into a list of strings that can be searched when filtering.\n@param transformer the transformer to set",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "transformer",
+          "type_long": "ghidra.util.FilterTransformer\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "FilterTransformer",
+          "comment": "the transformer to set"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFilterField",
+      "comment": "Returns the filter text field in this tree.",
+      "javadoc": "Returns the filter text field in this tree.\n@return the filter text field in this tree.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.Component",
+        "type_short": "Component",
+        "comment": "the filter text field in this tree."
+      },
+      "throws": []
+    },
+    {
+      "name": "isMyJTree",
+      "comment": "Returns true if the given JTree is the actual JTree used by this GTree.",
+      "javadoc": "Returns true if the given JTree is the actual JTree used by this GTree.\n@param jTree the tree to test\n@return true if the given JTree is the actual JTree used by this GTree.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "jTree",
+          "type_long": "javax.swing.JTree",
+          "type_short": "JTree",
+          "comment": "the tree to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the given JTree is the actual JTree used by this GTree."
+      },
+      "throws": []
+    },
+    {
+      "name": "setRootNode",
+      "comment": "Sets the root node for this tree.\n\nNOTE: if this method is not called from the Swing thread, then the root node will be set\nlater on the Swing thread. That is, this method will return before the work has been done.",
+      "javadoc": "Sets the root node for this tree.\n\u003cP\u003e\nNOTE: if this method is not called from the Swing thread, then the root node will be set\nlater on the Swing thread. That is, this method will return before the work has been done.\n@param rootNode The node to set as the new root.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rootNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "The node to set as the new root."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disposeOldRoots",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "oldModelRoot",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        },
+        {
+          "name": "oldViewRoot",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "swingSetFilteredRootNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "filteredRootNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "swingRestoreNonFilteredRootNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "swingSetModelRootNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rootNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModelRoot",
+      "comment": "This method returns the root node that was provided to the tree by the client, whether from\nthe constructor or from #setRootNode(GTreeNode). This node represents the data model\nand always contains all the nodes regardless of any filter being applied. If a filter is\napplied to the tree, then this is not the actual root node being displayed by the\nJTree.",
+      "javadoc": "This method returns the root node that was provided to the tree by the client, whether from\nthe constructor or from {@link #setRootNode(GTreeNode)}. This node represents the data model\nand always contains all the nodes regardless of any filter being applied. If a filter is\napplied to the tree, then this is not the actual root node being displayed by the\n{@link JTree}.\n@return the root node as provided by the client.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the root node as provided by the client."
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewRoot",
+      "comment": "This method returns the root node currently being displayed by the JTree. If there\nare no filters applied, then this will be the same as the model root (See\n#getModelRoot()). If a filter is applied, then this will be a clone of the model root\nthat contains clones of all nodes matching the filter.",
+      "javadoc": "This method returns the root node currently being displayed by the {@link JTree}. If there\nare no filters applied, then this will be the same as the model root (See\n{@link #getModelRoot()}). If a filter is applied, then this will be a clone of the model root\nthat contains clones of all nodes matching the filter.\n@return the root node currently being display by the {@link JTree}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the root node currently being display by the JTree"
+      },
+      "throws": []
+    },
+    {
+      "name": "printEvent",
+      "comment": "This method is useful for debugging tree problems. Don\u0027t know where else to put it.",
+      "javadoc": "This method is useful for debugging tree problems. Don\u0027t know where else to put it.\n@param out the output writer\n@param name use this to indicate what tree event occurred (\"node inserted\" \"node removed\",\n           etc.)\n@param e the TreeModelEvent;",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "out",
+          "type_long": "java.io.PrintWriter",
+          "type_short": "PrintWriter",
+          "comment": "the output writer"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "use this to indicate what tree event occurred (\"node inserted\" \"node removed\",\n           etc.)"
+        },
+        {
+          "name": "e",
+          "type_long": "javax.swing.event.TreeModelEvent",
+          "type_short": "TreeModelEvent",
+          "comment": "the TreeModelEvent;"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectionModel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.tree.TreeSelectionModel",
+        "type_short": "TreeSelectionModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getGTSelectionModel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.internal.GTreeSelectionModel",
+        "type_short": "GTreeSelectionModel",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelectionModel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "selectionModel",
+          "type_long": "docking.widgets.tree.internal.GTreeSelectionModel",
+          "type_short": "GTreeSelectionModel",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRowCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRowForPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "treePath",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPathForRow",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "row",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.tree.TreePath",
+        "type_short": "TreePath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectionPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.tree.TreePath",
+        "type_short": "TreePath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectionPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.tree.TreePath[]",
+        "type_short": "javax.swing.tree.TreePath[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectedNodes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isExpanded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "treePath",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isPathSelected",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "treePath",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isRootVisible",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setRootVisible",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setShowsRootHandles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "scrollPathToVisible",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "treePath",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCellEditor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.CellEditor",
+        "type_short": "CellEditor",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPathForLocation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "x",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "y",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.swing.tree.TreePath",
+        "type_short": "TreePath",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPathBounds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.awt.Rectangle",
+        "type_short": "Rectangle",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setRowHeight",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rowHeight",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addTreeExpansionListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "javax.swing.event.TreeExpansionListener",
+          "type_short": "TreeExpansionListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeTreeExpansionListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "javax.swing.event.TreeExpansionListener",
+          "type_short": "TreeExpansionListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addGTreeSelectionListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "docking.widgets.tree.support.GTreeSelectionListener",
+          "type_short": "GTreeSelectionListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeGTreeSelectionListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "docking.widgets.tree.support.GTreeSelectionListener",
+          "type_short": "GTreeSelectionListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addGTModelListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "javax.swing.event.TreeModelListener",
+          "type_short": "TreeModelListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeGTModelListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "javax.swing.event.TreeModelListener",
+          "type_short": "TreeModelListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setEditable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "editable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModelNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        },
+        {
+          "name": "matches",
+          "type_long": "java.util.function.Predicate\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getViewNode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        },
+        {
+          "name": "matches",
+          "type_long": "java.util.function.Predicate\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Consumer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "whenNodeIsReady",
+      "comment": "A specialized method that will get the child node from the given parent node when it becomes\navailable to the model. This method will ensure that the matching child passes any current\nfilter in order for the child to appear in the tree. This effect is temporary and will be\nundone when next the filter changes.\n\n\nThis method is intended to be used by clients using an asynchronous node model, where new\nnodes will get created by application-level events. Such clients may wish to perform work\nwhen newly created nodes become available. This method simplifies the concurrent nature of\nthe GTree, asynchronous nodes and the processing of asynchronous application-level events by\nproviding a callback mechanism for clients. This method is non-blocking.\n\n\nNote: this method assumes that the given parent node is in the view and not filtered out of\nthe view. This method makes no attempt to ensure the given parent node passes any existing\nfilter.\n\n\nNote: this method will not wait forever for the given node to appear. It will eventually give\nup if the node never arrives.",
+      "javadoc": "A specialized method that will get the child node from the given parent node when it becomes\navailable to the model. This method will ensure that the matching child passes any current\nfilter in order for the child to appear in the tree. This effect is temporary and will be\nundone when next the filter changes.\n\n\u003cp\u003e\nThis method is intended to be used by clients using an asynchronous node model, where new\nnodes will get created by application-level events. Such clients may wish to perform work\nwhen newly created nodes become available. This method simplifies the concurrent nature of\nthe GTree, asynchronous nodes and the processing of asynchronous application-level events by\nproviding a callback mechanism for clients. \u003cb\u003eThis method is non-blocking.\u003c/b\u003e\n\n\u003cp\u003e\nNote: this method assumes that the given parent node is in the view and not filtered out of\nthe view. This method makes no attempt to ensure the given parent node passes any existing\nfilter.\n\n\u003cp\u003e\nNote: this method will not wait forever for the given node to appear. It will eventually give\nup if the node never arrives.\n@param parent the model\u0027s parent node. If the view\u0027s parent node is passed, it will be\n           translated to the model node.\n@param matches the predicate that returns true when the given node is the desired node\n@param consumer the consumer callback to which the child node will be given when available",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the model\u0027s parent node. If the view\u0027s parent node is passed, it will be\n           translated to the model node."
+        },
+        {
+          "name": "matches",
+          "type_long": "java.util.function.Predicate\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Predicate",
+          "comment": "the predicate that returns true when the given node is the desired node"
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer callback to which the child node will be given when available"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "whenNodeIsReady",
+      "comment": "A specialized method that will get the child node from the given parent node when it becomes\navailable to the model. This method will ensure that the named child passes any current\nfilter in order for the child to appear in the tree. This effect is temporary and will be\nundone when next the filter changes.\n\n\nThis method is intended to be used by clients using an asynchronous node model, where new\nnodes will get created by application-level events. Such clients may wish to perform work\nwhen newly created nodes become available. This method simplifies the concurrent nature of\nthe GTree, asynchronous nodes and the processing of asynchronous application-level events by\nproviding a callback mechanism for clients. This method is non-blocking.\n\n\nNote: this method assumes that the given parent node is in the view and not filtered out of\nthe view. This method makes no attempt to ensure the given parent node passes any existing\nfilter.\n\n\nNote: this method will not wait forever for the given node to appear. It will eventually give\nup if the node never arrives.\n\n\nNote: if your parent node allows duplicate nodes then this method may not match the correct\nnode.  If that is the case, then use \n#whenNodeIsReady(GTreeNode, Predicate, Consumer).",
+      "javadoc": "A specialized method that will get the child node from the given parent node when it becomes\navailable to the model. This method will ensure that the named child passes any current\nfilter in order for the child to appear in the tree. This effect is temporary and will be\nundone when next the filter changes.\n\n\u003cp\u003e\nThis method is intended to be used by clients using an asynchronous node model, where new\nnodes will get created by application-level events. Such clients may wish to perform work\nwhen newly created nodes become available. This method simplifies the concurrent nature of\nthe GTree, asynchronous nodes and the processing of asynchronous application-level events by\nproviding a callback mechanism for clients. \u003cb\u003eThis method is non-blocking.\u003c/b\u003e\n\n\u003cp\u003e\nNote: this method assumes that the given parent node is in the view and not filtered out of\nthe view. This method makes no attempt to ensure the given parent node passes any existing\nfilter.\n\n\u003cp\u003e\nNote: this method will not wait forever for the given node to appear. It will eventually give\nup if the node never arrives.\n\n\u003cp\u003e\nNote: if your parent node allows duplicate nodes then this method may not match the correct\nnode.  If that is the case, then use \n{@link #whenNodeIsReady(GTreeNode, Predicate, Consumer)}.\n@param parent the model\u0027s parent node. If the view\u0027s parent node is passed, it will be\n           translated to the model node.\n@param childName the name of the desired child\n@param consumer the consumer callback to which the child node will be given when available",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the model\u0027s parent node. If the view\u0027s parent node is passed, it will be\n           translated to the model node."
+        },
+        {
+          "name": "childName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the desired child"
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.util.function.Consumer\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "Consumer",
+          "comment": "the consumer callback to which the child node will be given when available"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "startEditing",
+      "comment": "Requests that the node with the given name, in the given parent, be edited. This operation is\nasynchronous. This request will be buffered as needed to wait for the given node to be added\nto the parent, up to a timeout period.\n\nNote: if there are multiple nodes by the given name under the given parent, then no editing\nwill take place.  In that case, you can instead use #startEditing(GTreeNode), if you\nhave the node.  If you have duplicates and do not yet have the node, then you will need to \ncreate your own mechanism for waiting for the desired node and then starting the edit.",
+      "javadoc": "Requests that the node with the given name, in the given parent, be edited. This operation is\nasynchronous. This request will be buffered as needed to wait for the given node to be added\nto the parent, up to a timeout period.\n\u003cp\u003e\nNote: if there are multiple nodes by the given name under the given parent, then no editing\nwill take place.  In that case, you can instead use {@link #startEditing(GTreeNode)}, if you\nhave the node.  If you have duplicates and do not yet have the node, then you will need to \ncreate your own mechanism for waiting for the desired node and then starting the edit.\n@param parent the parent node\n@param childName the name of the child to edit",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the parent node"
+        },
+        {
+          "name": "childName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the child to edit"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "startEditing",
+      "comment": "Requests that the node be edited. This operation is asynchronous.",
+      "javadoc": "Requests that the node be edited. This operation is asynchronous.\n@param node the node to edit",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node to edit"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addMouseListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "java.awt.event.MouseListener",
+          "type_short": "MouseListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeMouseListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "java.awt.event.MouseListener",
+          "type_short": "MouseListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMouseListeners",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.event.MouseListener[]",
+        "type_short": "java.awt.event.MouseListener[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCellEditor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "editor",
+          "type_long": "javax.swing.tree.TreeCellEditor",
+          "type_short": "TreeCellEditor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isPathEditable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "javax.swing.tree.TreePath",
+          "type_short": "TreePath",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setPaintHandlesForLeafNodes",
+      "comment": "Passing a value of false signals to disable the JTree\u0027s default behavior\nof showing handles for leaf nodes until they are opened.",
+      "javadoc": "Passing a value of \u003ccode\u003efalse\u003c/code\u003e signals to disable the {@link JTree}\u0027s default behavior\nof showing handles for leaf nodes until they are opened.\n@param enable False to disable the default JTree behavior",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "enable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "False to disable the default JTree behavior"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isRootAllowedToCollapse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setRootNodeAllowedToCollapse",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "allowed",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showProgressPanel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "show",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showProgress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "delay",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "busy",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refilterNow",
+      "comment": "Causes the tree to refilter immediately (before this method returns)",
+      "javadoc": "Causes the tree to refilter immediately (before this method returns)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refilterLater",
+      "comment": "Causes the tree to refilter some time later",
+      "javadoc": "Causes the tree to refilter some time later",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "refilterLater",
+      "comment": "Re-filters the tree if the newNode should be included in the current filter results. If the\nnew node doesn\u0027t match the filter, there is no need to refilter the tree.",
+      "javadoc": "Re-filters the tree if the newNode should be included in the current filter results. If the\nnew node doesn\u0027t match the filter, there is no need to refilter the tree.\n@param newNode the node that may cause the tree to refilter.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node that may cause the tree to refilter."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.support.GTreeFilter",
+        "type_short": "GTreeFilter",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isFiltered",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasFilterText",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFilterText",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "runTask",
+      "comment": "Used to run tree tasks. This method is not meant for general clients of this tree, but rather\nfor tasks to tell the tree to perform subtasks.",
+      "javadoc": "Used to run tree tasks. This method is not meant for general clients of this tree, but rather\nfor tasks to tell the tree to perform subtasks.\n@param task the task to run",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "task",
+          "type_long": "docking.widgets.tree.GTreeTask",
+          "type_short": "GTreeTask",
+          "comment": "the task to run"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "runTask",
+      "comment": "Used to run simple GTree tasks that can be expressed as a MonitoredRunnable (or a\nlambda taking a TaskMonitor).",
+      "javadoc": "Used to run simple GTree tasks that can be expressed as a {@link MonitoredRunnable} (or a\nlambda taking a {@link TaskMonitor}).\n@param runnableTask {@link TaskMonitor} to watch and update with progress.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "runnableTask",
+          "type_long": "ghidra.util.task.MonitoredRunnable",
+          "type_short": "MonitoredRunnable",
+          "comment": "TaskMonitor to watch and update with progress."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "runBulkTask",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "task",
+          "type_long": "docking.widgets.tree.tasks.GTreeBulkTask",
+          "type_short": "GTreeBulkTask",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isEditing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stopEditing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "cancelEditing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setNodeEditable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "child",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getToolTipText",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "event",
+          "type_long": "java.awt.event.MouseEvent",
+          "type_short": "MouseEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearSizeCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "recurseClearSizeCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isAddToPopup",
+      "comment": "A method that subclasses can override to decide if the given action should appear in the \npopup menu.  Most subclasses will not need to override this method.  An example for \noverriding this method is one of the subclasses that have their own version of one of the \nbuilt-in actions, such as Expand All.  Some clients have a custom expand action.  In that \ncase, the client wants their action in the menu and not the built-in version.",
+      "javadoc": "A method that subclasses can override to decide if the given action should appear in the \npopup menu.  Most subclasses will not need to override this method.  An example for \noverriding this method is one of the subclasses that have their own version of one of the \nbuilt-in actions, such as Expand All.  Some clients have a custom expand action.  In that \ncase, the client wants their action in the menu and not the built-in version.\n@param action the action\n@return true to have the action appear in the popup; the default is true",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "action",
+          "type_long": "docking.action.DockingAction",
+          "type_short": "DockingAction",
+          "comment": "the action"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true to have the action appear in the popup; the default is true"
+      },
+      "throws": []
+    },
+    {
+      "name": "setDoubleClickExpansionEnabled",
+      "comment": "Enable or disable using double-click to open and close tree nodes.  The default is true.",
+      "javadoc": "Enable or disable using double-click to open and close tree nodes.  The default is true.\n@param b true to enable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to enable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSharedActions",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "tool",
+          "type_long": "docking.Tool",
+          "type_short": "Tool",
+          "comment": ""
+        },
+        {
+          "name": "toolActions",
+          "type_long": "docking.actions.ToolActions",
+          "type_short": "ToolActions",
+          "comment": ""
+        },
+        {
+          "name": "owner",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generateFilterPreferenceKey",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInceptionInformationFromTheFirstClassThatIsNotUs",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "stackTrace",
+          "type_long": "java.lang.StackTraceElement[]",
+          "type_short": "java.lang.StackTraceElement[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

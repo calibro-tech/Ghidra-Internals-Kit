@@ -1,0 +1,807 @@
+{
+  "name": "TaintVec",
+  "comment": "A mutable, but fixed-size, buffer of taint sets\n\n\nThis is the auxiliary type used by the Taint Analyzer\u0027s emulator.\n\n\nRegarding serialization, we do not serialize the vector for storage, but only for display. For\nstorage, we instead serialize and store each taint set on an address-by-address basis. Thus, we\ndo not (yet) have a  method.",
+  "javadoc": "A mutable, but fixed-size, buffer of taint sets\n\n\u003cp\u003e\nThis is the auxiliary type used by the Taint Analyzer\u0027s emulator.\n\n\u003cp\u003e\nRegarding serialization, we do not serialize the vector for storage, but only for display. For\nstorage, we instead serialize and store each taint set on an address-by-address basis. Thus, we\ndo not (yet) have a {@code parse(String)} method.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "sets",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.taint.model.TaintSet[]",
+      "type_short": "ghidra.taint.model.TaintSet[]",
+      "constant_value": null
+    },
+    {
+      "name": "setsView",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.taint.model.TaintSet\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "length",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "originatingOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.PcodeOp",
+      "type_short": "PcodeOp",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "of",
+      "comment": "Create a vector of taint sets",
+      "javadoc": "Create a vector of taint sets\n@param op the originating p-code op\n@param taints the taint set\n@return the new vector",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the originating p-code op"
+        },
+        {
+          "name": "taints",
+          "type_long": "ghidra.taint.model.TaintSet[]",
+          "type_short": "ghidra.taint.model.TaintSet[]",
+          "comment": "the taint set"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the new vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "empties",
+      "comment": "Create a vector of empty taint sets",
+      "javadoc": "Create a vector of empty taint sets\n@param size the length of the vector\n@return the new vector",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length of the vector"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the new vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "copies",
+      "comment": "Broadcast the given set into a new vector or the given length",
+      "javadoc": "Broadcast the given set into a new vector or the given length\n@param taint the taint set\n@param size the length of the vector\n@return the new vector",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "taint",
+          "type_long": "ghidra.taint.model.TaintSet",
+          "type_short": "TaintSet",
+          "comment": "the taint set"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length of the vector"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the new vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "array",
+      "comment": "Create a taint vector representing a new tainted byte array, where each element is given a\ndistinct name\n\n\nFor example, the parameters  will produce the vector\n\"\". Each element is a singleton set containing the mark\nfor a byte in the tainted array.",
+      "javadoc": "Create a taint vector representing a new tainted byte array, where each element is given a\ndistinct name\n\n\u003cp\u003e\nFor example, the parameters {@code (\"arr\", 0, 4)} will produce the vector\n\"{@code [arr_0][arr_1][arr_2][arr_3]}\". Each element is a singleton set containing the mark\nfor a byte in the tainted array.\n@param name the base for naming each element\n@param start the starting index for naming each element\n@param size the number of bytes, i.e., the length of the vector\n@return the new vector",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the base for naming each element"
+        },
+        {
+          "name": "start",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the starting index for naming each element"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes, i.e., the length of the vector"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the new vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sets",
+          "type_long": "ghidra.taint.model.TaintSet[]",
+          "type_short": "ghidra.taint.model.TaintSet[]",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a new uninitialized taint vector of the given length",
+      "javadoc": "Create a new uninitialized taint vector of the given length\n@param length the length",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a new uninitialized taint vector of the given length",
+      "javadoc": "Create a new uninitialized taint vector of the given length\n@param length the length\n@param op the originating op",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the originating op"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toDisplay",
+      "comment": "Convert the vector to a string suitable for display in the UI",
+      "javadoc": "Convert the vector to a string suitable for display in the UI\n@return the string",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the string"
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSets",
+      "comment": "Get the vector as a list",
+      "javadoc": "Get the vector as a list\n@return the list",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.taint.model.TaintSet\u003e",
+        "type_short": "List",
+        "comment": "the list"
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Get an element from the vector",
+      "javadoc": "Get an element from the vector\n@param i the index\n@return the taint set",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "i",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintSet",
+        "type_short": "TaintSet",
+        "comment": "the taint set"
+      },
+      "throws": []
+    },
+    {
+      "name": "set",
+      "comment": "Set an element in the vector",
+      "javadoc": "Set an element in the vector\n@param i the index\n@param s the taint set",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "i",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index"
+        },
+        {
+          "name": "s",
+          "type_long": "ghidra.taint.model.TaintSet",
+          "type_short": "TaintSet",
+          "comment": "the taint set"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "set",
+      "comment": "Set several elements in the vector\n\n\nThis is essentially just an array copy. The entire source  is copied into this\nvector such that the first element of the source is placed at the start index of the\ndestination.",
+      "javadoc": "Set several elements in the vector\n\n\u003cp\u003e\nThis is essentially just an array copy. The entire source {@code vec} is copied into this\nvector such that the first element of the source is placed at the start index of the\ndestination.\n@param start the starting index\n@param vec the vector of sets\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the starting index"
+        },
+        {
+          "name": "vec",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the vector of sets"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "zip",
+      "comment": "Perform an operation on each same-indexed element from this and another vector, forming a\nthird result vector\n\n\nIn essence return, a vector where . The two input\nvectors must match in length.",
+      "javadoc": "Perform an operation on each same-indexed element from this and another vector, forming a\nthird result vector\n\n\u003cp\u003e\nIn essence return, a vector where {@code result[n] \u003d this[n] op that[n]}. The two input\nvectors must match in length.\n@param that the other vector\n@param op the operation to apply\n@return the result",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "that",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the other vector"
+        },
+        {
+          "name": "op",
+          "type_long": "java.util.function.BinaryOperator\u003cghidra.taint.model.TaintSet\u003e",
+          "type_short": "BinaryOperator",
+          "comment": "the operation to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "each",
+      "comment": "Perform an operation on a given taint set and each element from this array, forming a result\nvector\n\n\nIn essence, return a vector where .",
+      "javadoc": "Perform an operation on a given taint set and each element from this array, forming a result\nvector\n\n\u003cp\u003e\nIn essence, return a vector where {@code result[n] \u003d this[n] op set}.\n@param set the taint set\n@param op the operation to apply\n@return the result",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.taint.model.TaintSet",
+          "type_short": "TaintSet",
+          "comment": "the taint set"
+        },
+        {
+          "name": "op",
+          "type_long": "java.util.function.BinaryOperator\u003cghidra.taint.model.TaintSet\u003e",
+          "type_short": "BinaryOperator",
+          "comment": "the operation to apply"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "zipUnion",
+      "comment": "Union each element with its corresponding element from another vector, forming a new result\nvector",
+      "javadoc": "Union each element with its corresponding element from another vector, forming a new result\nvector\n@param that the other vector\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "that",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the other vector"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "eachUnion",
+      "comment": "Union each element with the given set, forming a new result vector",
+      "javadoc": "Union each element with the given set, forming a new result vector\n@param set the taint set\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.taint.model.TaintSet",
+          "type_short": "TaintSet",
+          "comment": "the taint set"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "union",
+      "comment": "Reduce this vector to a single taint set by union",
+      "javadoc": "Reduce this vector to a single taint set by union\n@return the resulting taint set",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintSet",
+        "type_short": "TaintSet",
+        "comment": "the resulting taint set"
+      },
+      "throws": []
+    },
+    {
+      "name": "tagIndirectRead",
+      "comment": "Combine this and another taint vector to represent a tainted indirect read\n\n\nBecause the all bytes of the address offset \"affect\" the value read, we first union all the\ntaint sets of the that offset. We then tag each mark in that union with \"\".\nFinally we union that result with each element of this vector (this vector representing the\nbytes read from memory).",
+      "javadoc": "Combine this and another taint vector to represent a tainted indirect read\n\n\u003cp\u003e\nBecause the all bytes of the address offset \"affect\" the value read, we first union all the\ntaint sets of the that offset. We then tag each mark in that union with \"{@code indR}\".\nFinally we union that result with each element of this vector (this vector representing the\nbytes read from memory).\n@param offset the vector representing the bytes that encode the offset\n@return the vector representing the tainted bytes read from memory",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the vector representing the bytes that encode the offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the vector representing the tainted bytes read from memory"
+      },
+      "throws": []
+    },
+    {
+      "name": "tagIndirectWrite",
+      "comment": "Combine this and another taint vector to represent a tainted indirect write\n\n\nThis works the same as #tagIndirectRead(TaintVec), except with the tag \"\"\nand it occurs before the actual write.",
+      "javadoc": "Combine this and another taint vector to represent a tainted indirect write\n\n\u003cp\u003e\nThis works the same as {@link #tagIndirectRead(TaintVec)}, except with the tag \"{@code indW}\"\nand it occurs before the actual write.\n@param offset the vector representing the bytes that encode the offset\n@return the vector representing the tainted bytes to be written to memory",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "ghidra.taint.model.TaintVec",
+          "type_short": "TaintVec",
+          "comment": "the vector representing the bytes that encode the offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the vector representing the tainted bytes to be written to memory"
+      },
+      "throws": []
+    },
+    {
+      "name": "setCopies",
+      "comment": "Broadcast the given set over this vector, modifying it in place",
+      "javadoc": "Broadcast the given set over this vector, modifying it in place\n@param taint the taint set\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "taint",
+          "type_long": "ghidra.taint.model.TaintSet",
+          "type_short": "TaintSet",
+          "comment": "the taint set"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "setEmpties",
+      "comment": "Broadcast the empty taint set over this vector, modifying it in place",
+      "javadoc": "Broadcast the empty taint set over this vector, modifying it in place\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "setArray",
+      "comment": "Fill this vector as in #array(String, long, int), modifying it in place",
+      "javadoc": "Fill this vector as in {@link #array(String, long, int)}, modifying it in place\n@param name the base for naming each element\n@param start the starting index for naming each element\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the base for naming each element"
+        },
+        {
+          "name": "start",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the starting index for naming each element"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "setCascade",
+      "comment": "Modify the vector so each element becomes the union of itself and all elements of lesser\nsignificance\n\n\nThis should be used after #zipUnion(TaintVec) to model operations with carries.",
+      "javadoc": "Modify the vector so each element becomes the union of itself and all elements of lesser\nsignificance\n\n\u003cp\u003e\nThis should be used after {@link #zipUnion(TaintVec)} to model operations with carries.\n@param isBigEndian true if smaller indices have greater significance\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if smaller indices have greater significance"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "setBlur",
+      "comment": "Modify the vector so each element becomes the union of itself and its neighbor\n\n\nThis should be used to model shift operations. Both the shift direction and the endianness\nmust be considered.",
+      "javadoc": "Modify the vector so each element becomes the union of itself and its neighbor\n\n\u003cp\u003e\nThis should be used to model shift operations. Both the shift direction and the endianness\nmust be considered.\n@param right true to cause each greater index to be unioned in place with less-indexed\n           neighbor\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "right",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to cause each greater index to be unioned in place with less-indexed\n           neighbor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "setShifted",
+      "comment": "Shift this vector some number of elements, in place",
+      "javadoc": "Shift this vector some number of elements, in place\n@param right the number of elements to shift right, or negative for left\n@param mode the behavior of the shift\n@return this vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "right",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of elements to shift right, or negative for left"
+        },
+        {
+          "name": "mode",
+          "type_long": "ghidra.taint.model.TaintVec.ShiftMode",
+          "type_short": "ShiftMode",
+          "comment": "the behavior of the shift"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "this vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "truncated",
+      "comment": "Drop all but length elements from this vector, creating a new vector\n\n\nDrops the most significant elements of this vector, as specified by the endianness",
+      "javadoc": "Drop all but length elements from this vector, creating a new vector\n\n\u003cp\u003e\nDrops the most significant elements of this vector, as specified by the endianness\n@param length the length fo the new vector\n@param isBigEndian true to drop lower-indexed elements, false to drop higher-indexed elements\n@return the truncated vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length fo the new vector"
+        },
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to drop lower-indexed elements, false to drop higher-indexed elements"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the truncated vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "copy",
+      "comment": "Create a copy of this vector",
+      "javadoc": "Create a copy of this vector\n@return the copy",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the copy"
+      },
+      "throws": []
+    },
+    {
+      "name": "extended",
+      "comment": "Extend this vector to create a new vector of the given length\n\n\nElements are appended at the most significant end, as specified by the endianness. If signed,\nthe appended elements are copies of the most significant element in this vector. Otherwise,\nthey are empty taint sets.",
+      "javadoc": "Extend this vector to create a new vector of the given length\n\n\u003cp\u003e\nElements are appended at the most significant end, as specified by the endianness. If signed,\nthe appended elements are copies of the most significant element in this vector. Otherwise,\nthey are empty taint sets.\n@param length the length of the new vector\n@param isBigEndian true to append to the lower-indexed end, false to append to the\n           higher-indexed end\n@param isSigned true to append copies of the most significant element, false to append empty\n           sets\n@return the new vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length of the new vector"
+        },
+        {
+          "name": "isBigEndian",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to append to the lower-indexed end, false to append to the\n           higher-indexed end"
+        },
+        {
+          "name": "isSigned",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to append copies of the most significant element, false to append empty\n           sets"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the new vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "sub",
+      "comment": "Extract a subpiece of this vector",
+      "javadoc": "Extract a subpiece of this vector\n@param offset the offset into this vector\n@param length the number of sets to extract\n@return the resulting vector",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset into this vector"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of sets to extract"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the resulting vector"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOriginatingOp",
+      "comment": "",
+      "javadoc": "@return the originating op",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.PcodeOp",
+        "type_short": "PcodeOp",
+        "comment": "the originating op"
+      },
+      "throws": []
+    },
+    {
+      "name": "withOp",
+      "comment": "Supply the originating op",
+      "javadoc": "Supply the originating op\n@param op originating op\n@return the tagged TaintVec",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "originating op"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.taint.model.TaintVec",
+        "type_short": "TaintVec",
+        "comment": "the tagged TaintVec"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,796 @@
+{
+  "name": "Emulate",
+  "comment": "A SLEIGH based implementation of the Emulate interface\n\nThis implementation uses a Translate object to translate machine instructions into pcode and\ncaches pcode ops for later use by the emulator. The pcode is cached as soon as the execution\naddress is set, either explicitly, or via branches and fallthrus. There are additional methods\nfor inspecting the pcode ops in the current instruction as a sequence.",
+  "javadoc": "A SLEIGH based implementation of the Emulate interface\n\u003cp\u003e\nThis implementation uses a Translate object to translate machine instructions into pcode and\ncaches pcode ops for later use by the emulator. The pcode is cached as soon as the execution\naddress is set, either explicitly, or via branches and fallthrus. There are additional methods\nfor inspecting the pcode ops in the current instruction as a sequence.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "memstate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.memstate.MemoryState",
+      "type_short": "MemoryState",
+      "constant_value": null
+    },
+    {
+      "name": "uniqueBank",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.memstate.UniqueMemoryBank",
+      "type_short": "UniqueMemoryBank",
+      "constant_value": null
+    },
+    {
+      "name": "breaktable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emulate.BreakTable",
+      "type_short": "BreakTable",
+      "constant_value": null
+    },
+    {
+      "name": "current_address",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "last_execute_address",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "executionState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emulate.EmulateExecutionState",
+      "type_short": "EmulateExecutionState",
+      "constant_value": null
+    },
+    {
+      "name": "faultCause",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.RuntimeException",
+      "type_short": "RuntimeException",
+      "constant_value": null
+    },
+    {
+      "name": "current_op",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "last_op",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "instruction_length",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "addrFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressFactory",
+      "type_short": "AddressFactory",
+      "constant_value": null
+    },
+    {
+      "name": "pcReg",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "lastPseudoInstructionBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.InstructionBlock",
+      "type_short": "InstructionBlock",
+      "constant_value": null
+    },
+    {
+      "name": "pseudoDisassembler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.disassemble.Disassembler",
+      "type_short": "Disassembler",
+      "constant_value": null
+    },
+    {
+      "name": "pseudoInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Instruction",
+      "type_short": "Instruction",
+      "constant_value": null
+    },
+    {
+      "name": "pcode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.PcodeOp[]",
+      "type_short": "ghidra.program.model.pcode.PcodeOp[]",
+      "constant_value": null
+    },
+    {
+      "name": "nextContextRegisterValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.RegisterValue",
+      "type_short": "RegisterValue",
+      "constant_value": null
+    },
+    {
+      "name": "memBuffer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emulate.EmulateMemoryStateBuffer",
+      "type_short": "EmulateMemoryStateBuffer",
+      "constant_value": null
+    },
+    {
+      "name": "instructionStateModifier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emulate.EmulateInstructionStateModifier",
+      "type_short": "EmulateInstructionStateModifier",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Creates a new Emulate object",
+      "javadoc": "Creates a new {@link Emulate} object\n@param lang is the SLEIGH language\n@param s is the MemoryState the emulator should manipulate\n@param b is the table of breakpoints the emulator should invoke",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lang",
+          "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+          "type_short": "SleighLanguage",
+          "comment": "is the SLEIGH language"
+        },
+        {
+          "name": "s",
+          "type_long": "ghidra.pcode.memstate.MemoryState",
+          "type_short": "MemoryState",
+          "comment": "is the MemoryState the emulator should manipulate"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.emulate.BreakTable",
+          "type_short": "BreakTable",
+          "comment": "is the table of breakpoints the emulator should invoke"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initInstuctionStateModifier",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Language",
+        "type_short": "Language",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isInstructionStart",
+      "comment": "Since the emulator can single step through individual pcode operations, the machine state may\nbe halted in the middle of a single machine instruction, unlike conventional debuggers. This\nroutine can be used to determine if execution is actually at the beginning of a machine\ninstruction.",
+      "javadoc": "Since the emulator can single step through individual pcode operations, the machine state may\nbe halted in the middle of a single machine instruction, unlike conventional debuggers. This\nroutine can be used to determine if execution is actually at the beginning of a machine\ninstruction.\n@return true if the next pcode operation is at the start of the instruction translation",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the next pcode operation is at the start of the instruction translation"
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecutionState",
+      "comment": "the current emulator execution state",
+      "javadoc": "{@return the current emulator execution state}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emulate.EmulateExecutionState",
+        "type_short": "EmulateExecutionState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecuteAddress",
+      "comment": "the currently executing machine address",
+      "javadoc": "{@return the currently executing machine address}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastExecuteAddress",
+      "comment": "the last address",
+      "javadoc": "{@return the last address}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNewDisassemblerContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emulate.EmulateDisassemblerContext",
+        "type_short": "EmulateDisassemblerContext",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstructionLength",
+      "comment": "Get length of instruction including any delay-slotted instructions. Must be called by\nemitPcode with lastPseudoInstructionBlock properly set.",
+      "javadoc": "Get length of instruction including any delay-slotted instructions. Must be called by\nemitPcode with lastPseudoInstructionBlock properly set.\n@param instr\n@return length of instruction in bytes for use in computing fall-through location",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "instr",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "length of instruction in bytes for use in computing fall-through location"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.pcode.emulate.InstructionDecodeException",
+          "type_short": "InstructionDecodeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "emitPcode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.PcodeOp[]",
+        "type_short": "ghidra.program.model.pcode.PcodeOp[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.pcode.emulate.InstructionDecodeException",
+          "type_short": "InstructionDecodeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getContextRegisterValue",
+      "comment": "Returns the current context register value. The context value returned reflects its state\nwhen the previously executed instruction was parsed/executed. The context value returned will\nfeed into the next instruction to be parsed with its non-flowing bits cleared and any future\ncontext state merged in. If no instruction has been executed, the explicitly set context will\nbe returned. A null value is returned if no context register is defined by the language or\ninitial context has not been set.",
+      "javadoc": "Returns the current context register value. The context value returned reflects its state\nwhen the previously executed instruction was parsed/executed. The context value returned will\nfeed into the next instruction to be parsed with its non-flowing bits cleared and any future\ncontext state merged in. If no instruction has been executed, the explicitly set context will\nbe returned. A null value is returned if no context register is defined by the language or\ninitial context has not been set.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setContextRegisterValue",
+      "comment": "Sets the context register value at the current execute address. The Emulator should not be\nrunning when this method is invoked. Only flowing context bits should be set, as non-flowing\nbits will be cleared prior to parsing on instruction. In addition, any future context state\nset by the pcode emitter will take precedence over context set using this method. This method\nis primarily intended to be used to establish the initial context state.",
+      "javadoc": "Sets the context register value at the current execute address. The Emulator should not be\nrunning when this method is invoked. Only flowing context bits should be set, as non-flowing\nbits will be cleared prior to parsing on instruction. In addition, any future context state\nset by the pcode emitter will take precedence over context set using this method. This method\nis primarily intended to be used to establish the initial context state.\n@param regValue",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "regValue",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fallthruOp",
+      "comment": "Update the iterator into the current pcode cache, and if necessary, generate the pcode for\nthe fallthru instruction and reset the iterator.",
+      "javadoc": "Update the iterator into the current pcode cache, and if necessary, generate the pcode for\nthe fallthru instruction and reset the iterator.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeConditionalBranch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeBranch",
+      "comment": "Since the full instruction is cached, we can do relative branches properly",
+      "javadoc": "Since the full instruction is cached, we can do relative branches properly\n@param op is the particular branch op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular branch op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCallother",
+      "comment": "Give instuctionStateModifier first shot at executing custom pcodeop, if not supported look\nfor a breakpoint for the given user-defined op and invoke it. If it doesn\u0027t exist, or doesn\u0027t\nreplace the action, throw an exception",
+      "javadoc": "Give instuctionStateModifier first shot at executing custom pcodeop, if not supported look\nfor a breakpoint for the given user-defined op and invoke it. If it doesn\u0027t exist, or doesn\u0027t\nreplace the action, throw an exception\n@param op is the particular user-defined op being executed\n@throws UnimplementedCallOtherException",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular user-defined op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.pcode.emulate.UnimplementedCallOtherException",
+          "type_short": "UnimplementedCallOtherException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setExecuteAddress",
+      "comment": "Set the current execution address and cache the pcode translation of the machine instruction\nat that address",
+      "javadoc": "Set the current execution address and cache the pcode translation of the machine instruction\nat that address\n@param addr is the address where execution should continue",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the address where execution should continue"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCurrentAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeInstruction",
+      "comment": "This routine executes an entire machine instruction at once, as a conventional debugger step\nfunction would do. If execution is at the start of an instruction, the breakpoints are\nchecked and invoked as needed for the current address. If this routine is invoked while\nexecution is in the middle of a machine instruction, execution is continued until the current\ninstruction completes.",
+      "javadoc": "This routine executes an entire machine instruction at once, as a conventional debugger step\nfunction would do. If execution is at the start of an instruction, the breakpoints are\nchecked and invoked as needed for the current address. If this routine is invoked while\nexecution is in the middle of a machine instruction, execution is continued until the current\ninstruction completes.\n@param stopAtBreakpoint\n@param monitor\n@throws CancelledException\n@throws LowlevelError\n@throws InstructionDecodeException",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "stopAtBreakpoint",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.pcode.error.LowlevelError",
+          "type_short": "LowlevelError",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.pcode.emulate.InstructionDecodeException",
+          "type_short": "InstructionDecodeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getMemoryState",
+      "comment": "the memory state object which this emulator uses",
+      "javadoc": "{@return the memory state object which this emulator uses}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.memstate.MemoryState",
+        "type_short": "MemoryState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCurrentOp",
+      "comment": "This method executes a single pcode operation, the current one (returned by getCurrentOp()).\nThe MemoryState of the emulator is queried and changed as needed to accomplish this.",
+      "javadoc": "This method executes a single pcode operation, the current one (returned by getCurrentOp()).\nThe MemoryState of the emulator is queried and changed as needed to accomplish this.",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.pcode.error.LowlevelError",
+          "type_short": "LowlevelError",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "executeLoad",
+      "comment": "This routine performs a standard pcode load operation on the memory state",
+      "javadoc": "This routine performs a standard pcode load operation on the memory state\n@param op is the particular load op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular load op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeStore",
+      "comment": "This routine performs a standard pcode store operation on the memory state",
+      "javadoc": "This routine performs a standard pcode store operation on the memory state\n@param op is the particular store op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular store op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeBranchind",
+      "comment": "This routine performs a standard pcode branch indirect operation on the memory state",
+      "javadoc": "This routine performs a standard pcode branch indirect operation on the memory state\n@param op is the particular branchind op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular branchind op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCall",
+      "comment": "This routine performs a standard pcode call operation on the memory state",
+      "javadoc": "This routine performs a standard pcode call operation on the memory state\n@param op is the particular call op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular call op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeCallind",
+      "comment": "This routine performs a standard pcode call indirect operation on the memory state",
+      "javadoc": "This routine performs a standard pcode call indirect operation on the memory state\n@param op is the particular callind op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular callind op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeMultiequal",
+      "comment": "This kind of pcode op should not come up in ordinary emulation, so this routine throws an\nexception.",
+      "javadoc": "This kind of pcode op should not come up in ordinary emulation, so this routine throws an\nexception.\n@param op is the particular multiequal op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular multiequal op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeIndirect",
+      "comment": "This kind of pcode op should not come up in ordinary emulation, so this routine throws an\nexception.",
+      "javadoc": "This kind of pcode op should not come up in ordinary emulation, so this routine throws an\nexception.\n@param op is the particular indirect op being executed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.pcoderaw.PcodeOpRaw",
+          "type_short": "PcodeOpRaw",
+          "comment": "is the particular indirect op being executed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "name": "DbObject",
+  "comment": "Base class for objects stored in the database. \n\nThe general contract for database objects is that there should only ever be one instance for \na specific database object at any given time. To facilitate this, instances of database objects\nshould be stored in a DbCache and the cache should be queried before creating\nany new instances.\n\nDatabase objects have keys that are used by the database record and also serves as the key for\ncache lookup. They are marked as invalid when a database cache is invalidated and can be revived\non a refresh as long as they haven\u0027t been deleted.",
+  "javadoc": "Base class for objects stored in the database. \n\u003cP\u003e\nThe general contract for database objects is that there should only ever be one instance for \na specific database object at any given time. To facilitate this, instances of database objects\nshould be stored in a {@link DbCache} and the cache should be queried before creating\nany new instances.\n\u003cP\u003e\nDatabase objects have keys that are used by the database record and also serves as the key for\ncache lookup. They are marked as invalid when a database cache is invalidated and can be revived\non a refresh as long as they haven\u0027t been deleted.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "key",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "deleted",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "cache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.DbCache\u003c?\u003e",
+      "type_short": "DbCache",
+      "constant_value": null
+    },
+    {
+      "name": "lastValidModificationCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "refreshing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new DatabaseObject and adds it to the specified cache.",
+      "javadoc": "Constructs a new DatabaseObject and adds it to the specified cache.\n@param key database key to uniquely identify this object",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "database key to uniquely identify this object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCache",
+      "comment": "This is a special method for setting the cache and should ONLY be used by the\nDbCache when an object is added to the cache.",
+      "javadoc": "This is a special method for setting the cache and should ONLY be used by the\n{@link DbCache} when an object is added to the cache.\n@param cache the cache this object was added to.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "cache",
+          "type_long": "ghidra.program.database.DbCache\u003c?\u003e",
+          "type_short": "DbCache",
+          "comment": "the cache this object was added to."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getKey",
+      "comment": "Get the database key for this object.",
+      "javadoc": "Get the database key for this object.\n@return the database key for this object.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the database key for this object."
+      },
+      "throws": []
+    },
+    {
+      "name": "setDeleted",
+      "comment": "Marks the object as deleted.",
+      "javadoc": "Marks the object as deleted.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setInvalid",
+      "comment": "Invalidate this object. This does not necessarily mean that this object can never be used\nagain. If the object can refresh itself, it may still be usable.",
+      "javadoc": "Invalidate this object. This does not necessarily mean that this object can never be used\nagain. If the object can refresh itself, it may still be usable.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setValid",
+      "comment": "Marks this object as valid. Note that this call does no checking on its own should be used\nvery carefully and only when the caller is absolutely sure that the object is valid. Used\nin a special case for default symbols that have no corresponding record.",
+      "javadoc": "Marks this object as valid. Note that this call does no checking on its own should be used\nvery carefully and only when the caller is absolutely sure that the object is valid. Used\nin a special case for default symbols that have no corresponding record.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "keyChanged",
+      "comment": "Method for updating the cache if a object record key changed. This is a very unusual \nsituation and should generally be avoided.",
+      "javadoc": "Method for updating the cache if a object record key changed. This is a very unusual \nsituation and should generally be avoided.\n@param newKey the new key for the associated record for this object",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the new key for the associated record for this object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "needsRefreshing",
+      "comment": "Returns true if the object needs to be refreshed prior to further use.  An object needs\nto be refreshed if the cache has been invalidated since the last time the object was \nchecked for validity. There is a special case if the object has been deleted. It certainly\ndoesn\u0027t need to be refreshed but clients that have the object already in hand still want to\nbe able to call its getter methods without encountering an error. The assumption is that\neventually the client will be kicked so it knows it needs to re-aquire its objects.\n\nAn object that has not been deleted may be marked as stale and in need of a refresh in one of\ntwo ways. The cache was invalidated or the object was specifically marked as invalid via its\n#setInvalid() method. A common situation where this can occur is an undo/redo\noperation against the underlying database.  The methods #refreshIfNeeded(),\n#checkDeleted(), #validate(Lock) and #isDeleted(Lock) are methods\nwhich will force a re-validation if required.\n\nThis method is final as it is intended to be a \"fast\" check that doesn\u0027t require a lock\nto see if the object is possibly in need of a refresh. We don\u0027t want any subclass to add\nadditional checks that might require a database lock. The idea is that if the cache\nmodification hasn\u0027t  changed, then we know the object is valid. If the modification count\nhas changed then we may or may not be valid and stronger checks are needed which will require\na lock. Subclasses should override #refreshIfNeeded(), \n#refresh(DBRecord) to do the more robust validation checking.",
+      "javadoc": "Returns true if the object needs to be refreshed prior to further use.  An object needs\nto be refreshed if the cache has been invalidated since the last time the object was \nchecked for validity. There is a special case if the object has been deleted. It certainly\ndoesn\u0027t need to be refreshed but clients that have the object already in hand still want to\nbe able to call its getter methods without encountering an error. The assumption is that\neventually the client will be kicked so it knows it needs to re-aquire its objects.\n\u003cP\u003e\nAn object that has not been deleted may be marked as stale and in need of a refresh in one of\ntwo ways. The cache was invalidated or the object was specifically marked as invalid via its\n{@link #setInvalid()} method. A common situation where this can occur is an undo/redo\noperation against the underlying database.  The methods {@link #refreshIfNeeded()},\n{@link #checkDeleted()}, {@link #validate(Lock)} and {@link #isDeleted(Lock)} are methods\nwhich will force a re-validation if required.\n\u003cP\u003e\nThis method is final as it is intended to be a \"fast\" check that doesn\u0027t require a lock\nto see if the object is possibly in need of a refresh. We don\u0027t want any subclass to add\nadditional checks that might require a database lock. The idea is that if the cache\nmodification hasn\u0027t  changed, then we know the object is valid. If the modification count\nhas changed then we may or may not be valid and stronger checks are needed which will require\na lock. Subclasses should override {@link #refreshIfNeeded()}, \n{@link #refresh(DBRecord)} to do the more robust validation checking.\n@return true if this object is invalid and must be re-validated, else false if object state\nis currently valid which may include a deleted state.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this object is invalid and must be re-validated, else false if object state\nis currently valid which may include a deleted state."
+      },
+      "throws": []
+    },
+    {
+      "name": "isValid",
+      "comment": "Return true if the object is known to be valid at this time. Note that this is is subtly \ndifferent from being the inverse of #needsRefreshing(), specifically in the case\nwhere the object has been deleted. For a deleted object, the #isValid method\nwill return false, but the #needsRefreshing() will also return false.",
+      "javadoc": "Return true if the object is known to be valid at this time. Note that this is is subtly \ndifferent from being the inverse of {@link #needsRefreshing()}, specifically in the case\nwhere the object has been deleted. For a deleted object, the {@link #isValid} method\nwill return false, but the {@link #needsRefreshing()} will also return false.\n@return true if the object is known to be valid at this time.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the object is known to be valid at this time."
+      },
+      "throws": []
+    },
+    {
+      "name": "refreshIfNeeded",
+      "comment": "Refreshes the object\u0027s state from the database if it is possibly stale. The check to see\nif an object is stale is fast, so this generally is a quick call unless an undo or \nredo has taken place and a true refresh is required. If a refresh is performed, the\nobject may be discovered to be deleted. This method should only be called while\nholding a Lock#readLock()",
+      "javadoc": "Refreshes the object\u0027s state from the database if it is possibly stale. The check to see\nif an object is stale is fast, so this generally is a quick call unless an undo or \nredo has taken place and a true refresh is required. If a refresh is performed, the\nobject may be discovered to be deleted. This method should only be called while\nholding a {@link Lock#readLock()}\n@return true if the object is valid, else false if deleted",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the object is valid, else false if deleted"
+      },
+      "throws": []
+    },
+    {
+      "name": "refreshIfNeeded",
+      "comment": "Refreshes the object\u0027s state if it is stale using the given record. \nIf the object has already been deleted, it will immediately return false. Otherwise, it \nwill check to see if it needs to be refreshed, and if so, refresh it. While refreshing the\nobject, it may be discovered that it has been deleted and marked as such.",
+      "javadoc": "Refreshes the object\u0027s state if it is stale using the given record. \nIf the object has already been deleted, it will immediately return false. Otherwise, it \nwill check to see if it needs to be refreshed, and if so, refresh it. While refreshing the\nobject, it may be discovered that it has been deleted and marked as such.\n@param record a known valid record the object can use to refresh itself, if a refresh is\nneeded. Null is permitted, in which case the object will have to do a database lookup to\nretrieve a record if a refresh is needed.\n@return true if the object is valid, else false if deleted",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "a known valid record the object can use to refresh itself, if a refresh is\nneeded. Null is permitted, in which case the object will have to do a database lookup to\nretrieve a record if a refresh is needed."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the object is valid, else false if deleted"
+      },
+      "throws": []
+    },
+    {
+      "name": "checkDeleted",
+      "comment": "Checks if this object has been deleted, in which case any use of the object is not allowed.\nThis method should be invoked before any modifications to the object are performed to \nensure it still exists and is in a valid state.",
+      "javadoc": "Checks if this object has been deleted, in which case any use of the object is not allowed.\nThis method should be invoked before any modifications to the object are performed to \nensure it still exists and is in a valid state.\n@throws ConcurrentModificationException if the object has been deleted from the database.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRefresh",
+      "comment": "Internal method for performing a refresh on a database object. This method may be called\nrecursively, which it can detect and short circuit.",
+      "javadoc": "Internal method for performing a refresh on a database object. This method may be called\nrecursively, which it can detect and short circuit.\n@param record a known valid record the object can use to refresh itself or null. If null\nthe object will have to do its own database retrieval of its record.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "a known valid record the object can use to refresh itself or null. If null\nthe object will have to do its own database retrieval of its record."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "validate",
+      "comment": "This method provides a cheap (lock free) way to test if an object is valid. If this object is\ninvalid and not deleted, then the lock will be used to refresh as needed.  A deleted object\nwill not be refreshed.",
+      "javadoc": "This method provides a cheap (lock free) way to test if an object is valid. If this object is\ninvalid and not deleted, then the lock will be used to refresh as needed.  A deleted object\nwill not be refreshed.\n@param lock the lock that will be used if the object needs to be refreshed.\n@return true if object is valid or false if deleted",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lock",
+          "type_long": "ghidra.util.Lock",
+          "type_short": "Lock",
+          "comment": "the lock that will be used if the object needs to be refreshed."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if object is valid or false if deleted"
+      },
+      "throws": []
+    },
+    {
+      "name": "isDeleted",
+      "comment": "Returns true if this object has been deleted. Note: once an object has been deleted, it will\nnever be \"refreshed\". For example, if an object is ever deleted and is resurrected via an\n\"undo\", you will have get a fresh instance of the object.",
+      "javadoc": "Returns true if this object has been deleted. Note: once an object has been deleted, it will\nnever be \"refreshed\". For example, if an object is ever deleted and is resurrected via an\n\"undo\", you will have get a fresh instance of the object.\n@param lock object cache lock object\n@return true if this object has been deleted.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lock",
+          "type_long": "ghidra.util.Lock",
+          "type_short": "Lock",
+          "comment": "object cache lock object"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this object has been deleted."
+      },
+      "throws": []
+    },
+    {
+      "name": "refresh",
+      "comment": "Tells the object to refresh its state from the database using the specified record if \nprovided. The  record may be null and the object is generally expected to be able to \nretrieve its own record from the database as needed. Is is mostly passed as a parameter for\nefficiency to keep an object from having to look up its record when the client already has\nthe record in hand such as when it is iterating over records.\n\nThis method generally should not be called directly as it provides no recursion protection. Instead,\nmost clients should call #refreshIfNeeded() instead which WILL provide recursion protection.\nIf clients must call this method, they either need to provided their own recursion protection or\nbe absolutely certain that recursive calls won\u0027t occur.",
+      "javadoc": "Tells the object to refresh its state from the database using the specified record if \nprovided. The  record may be null and the object is generally expected to be able to \nretrieve its own record from the database as needed. Is is mostly passed as a parameter for\nefficiency to keep an object from having to look up its record when the client already has\nthe record in hand such as when it is iterating over records.\n\u003cP\u003e\nThis method generally should not be called directly as it provides no recursion protection. Instead,\nmost clients should call {@link #refreshIfNeeded()} instead which WILL provide recursion protection.\nIf clients must call this method, they either need to provided their own recursion protection or\nbe absolutely certain that recursive calls won\u0027t occur.\n@param record valid record associated with object\u0027s key (optional, may be null to force\n           record lookup or other refresh technique)\n@return true if the object was able to refresh itself. Return false if record is null and\n        object was deleted. Objects that extend this class must implement a refresh method.\n        If an object can never refresh itself, then it should always return false.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "valid record associated with object\u0027s key (optional, may be null to force\n           record lookup or other refresh technique)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the object was able to refresh itself. Return false if record is null and\n        object was deleted. Objects that extend this class must implement a refresh method.\n        If an object can never refresh itself, then it should always return false."
+      },
+      "throws": []
+    }
+  ]
+}

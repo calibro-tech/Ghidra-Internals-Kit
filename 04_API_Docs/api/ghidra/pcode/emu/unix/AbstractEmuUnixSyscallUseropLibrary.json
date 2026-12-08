@@ -1,0 +1,523 @@
+{
+  "name": "AbstractEmuUnixSyscallUseropLibrary",
+  "comment": "An abstract library of UNIX system calls, suitable for use with any processor\n\nSee the UNIX manual pages for more information about each specific system call, error numbers,\netc.\n\nTODO: The rest of the system calls common to UNIX.",
+  "javadoc": "An abstract library of UNIX system calls, suitable for use with any processor\n\u003cp\u003e\nSee the UNIX manual pages for more information about each specific system call, error numbers,\netc.\n\u003cp\u003e\nTODO: The rest of the system calls common to UNIX.\n@param \u003cT\u003e the type of values processed by the library",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.emu.sys.AnnotatedEmuSyscallUseropLibrary",
+  "fields": [
+    {
+      "name": "fs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.unix.EmuUnixFileSystem\u003cT\u003e",
+      "type_short": "EmuUnixFileSystem",
+      "constant_value": null
+    },
+    {
+      "name": "user",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.unix.EmuUnixUser",
+      "type_short": "EmuUnixUser",
+      "constant_value": null
+    },
+    {
+      "name": "intSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "closedFds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.NavigableSet\u003cjava.lang.Integer\u003e",
+      "type_short": "NavigableSet",
+      "constant_value": null
+    },
+    {
+      "name": "descriptors",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Integer,ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new library",
+      "javadoc": "Construct a new library\n@param machine the machine emulating the hardware\n@param fs the file system to export to the user-space program\n@param program a program containing the syscall definitions and conventions, likely the\n           target program",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": "the machine emulating the hardware"
+        },
+        {
+          "name": "fs",
+          "type_long": "ghidra.pcode.emu.unix.EmuUnixFileSystem\u003cT\u003e",
+          "type_short": "EmuUnixFileSystem",
+          "comment": "the file system to export to the user-space program"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "a program containing the syscall definitions and conventions, likely the\n           target program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new library",
+      "javadoc": "Construct a new library\n@param machine the machine emulating the hardware\n@param fs a file system to export to the user-space program\n@param program a program containing the syscall definitions and conventions, likely the\n           target program\n@param user the \"current user\" to simulate",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": "the machine emulating the hardware"
+        },
+        {
+          "name": "fs",
+          "type_long": "ghidra.pcode.emu.unix.EmuUnixFileSystem\u003cT\u003e",
+          "type_short": "EmuUnixFileSystem",
+          "comment": "a file system to export to the user-space program"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "a program containing the syscall definitions and conventions, likely the\n           target program"
+        },
+        {
+          "name": "user",
+          "type_long": "ghidra.pcode.emu.unix.EmuUnixUser",
+          "type_short": "EmuUnixUser",
+          "comment": "the \"current user\" to simulate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lowestFd",
+      "comment": "Get the first available file descriptor",
+      "javadoc": "Get the first available file descriptor\n@return the lowest available descriptor",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the lowest available descriptor"
+      },
+      "throws": []
+    },
+    {
+      "name": "claimFd",
+      "comment": "Claim the lowest available file descriptor number for the given descriptor object\n\nThe descriptor will be added to the descriptor table for the claimed number",
+      "javadoc": "Claim the lowest available file descriptor number for the given descriptor object\n\u003cp\u003e\nThe descriptor will be added to the descriptor table for the claimed number\n@param desc the descriptor object\n@return the descriptor number",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "desc",
+          "type_long": "ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e",
+          "type_short": "EmuUnixFileDescriptor",
+          "comment": "the descriptor object"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the descriptor number"
+      },
+      "throws": []
+    },
+    {
+      "name": "findFd",
+      "comment": "Get the file descriptor object for the given file descriptor number",
+      "javadoc": "Get the file descriptor object for the given file descriptor number\n@param fd the descriptor number\n@return the descriptor object\n@throws EmuUnixException with {@link Errno#EBADF} if the file descriptor is invalid",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "fd",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the descriptor number"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e",
+        "type_short": "EmuUnixFileDescriptor",
+        "comment": "the descriptor object"
+      },
+      "throws": []
+    },
+    {
+      "name": "releaseFd",
+      "comment": "Release/invalidate the given file descriptor number",
+      "javadoc": "Release/invalidate the given file descriptor number\n@param fd the file descriptor number\n@return the removed descriptor object\n@throws EmuUnixException with {@link Errno#EBADF} if the file descriptor is invalid",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "fd",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the file descriptor number"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e",
+        "type_short": "EmuUnixFileDescriptor",
+        "comment": "the removed descriptor object"
+      },
+      "throws": []
+    },
+    {
+      "name": "newStructuredPart",
+      "comment": "Plug our Sleigh-defined syscalls in",
+      "javadoc": "Plug our Sleigh-defined syscalls in",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.sys.AnnotatedEmuSyscallUseropLibrary\u003cT\u003e.StructuredPart",
+        "type_short": "StructuredPart",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "convertFlags",
+      "comment": "Convert the flags as defined for this platform to flags understood by the simulator",
+      "javadoc": "Convert the flags as defined for this platform to flags understood by the simulator\n@param flags the platform-defined flags\n@return the simulator-defined flags",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "flags",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the platform-defined flags"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.pcode.emu.unix.EmuUnixFileSystem.OpenFlag\u003e",
+        "type_short": "Set",
+        "comment": "the simulator-defined flags"
+      },
+      "throws": []
+    },
+    {
+      "name": "createHandle",
+      "comment": "A factory method for creating an open file handle",
+      "javadoc": "A factory method for creating an open file handle\n@param file the file opened by the handle\n@param flags the open flags, as specified by the user, as defined by the platform\n@return the handle",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.pcode.emu.unix.EmuUnixFile\u003cT\u003e",
+          "type_short": "EmuUnixFile",
+          "comment": "the file opened by the handle"
+        },
+        {
+          "name": "flags",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the open flags, as specified by the user, as defined by the platform"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e",
+        "type_short": "EmuUnixFileDescriptor",
+        "comment": "the handle"
+      },
+      "throws": []
+    },
+    {
+      "name": "getErrno",
+      "comment": "Get the platform-specific errno value for the given simulator-defined errno",
+      "javadoc": "Get the platform-specific errno value for the given simulator-defined errno\n@param err the simulator-defined errno\n@return the platform-defined errno",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "err",
+          "type_long": "ghidra.pcode.emu.unix.AbstractEmuUnixSyscallUseropLibrary.Errno",
+          "type_short": "Errno",
+          "comment": "the simulator-defined errno"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the platform-defined errno"
+      },
+      "throws": []
+    },
+    {
+      "name": "putDescriptor",
+      "comment": "Put a descriptor into the process\u0027 open file handles",
+      "javadoc": "Put a descriptor into the process\u0027 open file handles\n@param fd the file descriptor value\n@param desc the simulated descriptor (handle, console, etc.)\n@return the previous descriptor, which probably ought to be {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fd",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the file descriptor value"
+        },
+        {
+          "name": "desc",
+          "type_long": "ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e",
+          "type_short": "EmuUnixFileDescriptor",
+          "comment": "the simulated descriptor (handle, console, etc.)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.unix.EmuUnixFileDescriptor\u003cT\u003e",
+        "type_short": "EmuUnixFileDescriptor",
+        "comment": "the previous descriptor, which probably ought to be "
+      },
+      "throws": []
+    },
+    {
+      "name": "unix_exit",
+      "comment": "The UNIX  system call\n\nThis just throws an exception, which the overall simulator or script should catch.",
+      "javadoc": "The UNIX {@code exit} system call\n\u003cp\u003e\nThis just throws an exception, which the overall simulator or script should catch.\n@param status the status code\n@throws EmuProcessExitedException always",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "status",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the status code"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "abstract_unix_read",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "state",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": ""
+        },
+        {
+          "name": "fd",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "bufPtr",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "count",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "unix_read",
+      "comment": "The UNIX  system call",
+      "javadoc": "The UNIX {@code read} system call\n@param fd the file descriptor\n@param bufPtr the pointer to the buffer to receive the data\n@param count the number of bytes to read\n@return the number of bytes successfully read",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fd",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the file descriptor"
+        },
+        {
+          "name": "bufPtr",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the pointer to the buffer to receive the data"
+        },
+        {
+          "name": "count",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to read"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of bytes successfully read"
+      },
+      "throws": []
+    },
+    {
+      "name": "unix_write",
+      "comment": "The UNIX  system call",
+      "javadoc": "The UNIX {@code write} system call\n@param fd the file descriptor\n@param bufPtr the pointer to the buffer of data to write\n@param count the number of bytes to write\n@return the number of bytes successfully written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fd",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the file descriptor"
+        },
+        {
+          "name": "bufPtr",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the pointer to the buffer of data to write"
+        },
+        {
+          "name": "count",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to write"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of bytes successfully written"
+      },
+      "throws": []
+    },
+    {
+      "name": "unix_open",
+      "comment": "The UNIX  system call",
+      "javadoc": "The UNIX {@code open} system call\n@param pathnamePtr the file\u0027s path (pointer to character string)\n@param flags the flags\n@param mode the mode\n@return the file descriptor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pathnamePtr",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the file\u0027s path (pointer to character string)"
+        },
+        {
+          "name": "flags",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the flags"
+        },
+        {
+          "name": "mode",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the mode"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the file descriptor"
+      },
+      "throws": []
+    },
+    {
+      "name": "unix_close",
+      "comment": "The UNIX  system call",
+      "javadoc": "The UNIX {@code close} system call\n@param fd the file descriptor\n@return 0 for success",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fd",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the file descriptor"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "0 for success"
+      },
+      "throws": []
+    },
+    {
+      "name": "unix_group_exit",
+      "comment": "The UNIX  system call\n\nThis just throws an exception, which the overall simulator or script should catch.",
+      "javadoc": "The UNIX {@code group_exit} system call\n\u003cp\u003e\nThis just throws an exception, which the overall simulator or script should catch.\n@param status the status code\n@throws EmuProcessExitedException always",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "status",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the status code"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

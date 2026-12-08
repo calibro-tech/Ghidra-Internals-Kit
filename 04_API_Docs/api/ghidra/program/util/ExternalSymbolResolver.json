@@ -1,0 +1,296 @@
+{
+  "name": "ExternalSymbolResolver",
+  "comment": "Moves dangling external function symbols found in the Library#UNKNOWN\nnamespace into the namespace of the external library that publishes a matching symbol.",
+  "javadoc": "Moves dangling external function symbols found in the {@link Library#UNKNOWN EXTERNAL/UNKNOWN}\nnamespace into the namespace of the external library that publishes a matching symbol.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.io.Closeable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "projectData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.model.ProjectData",
+      "type_short": "ProjectData",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    },
+    {
+      "name": "programsToFix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.program.util.ExternalSymbolResolver.ProgramSymbolResolver\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "loadedPrograms",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.program.model.listing.Program\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "problemLibraries",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Throwable\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "projectData",
+          "type_long": "ghidra.framework.model.ProjectData",
+          "type_short": "ProjectData",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addProgramToFixup",
+      "comment": "Queues a program into this session that will be fixed when #fixUnresolvedExternalSymbols()\nis called.\n\nThe program should be fully persisted to the project if using this method, otherwise use\n#addProgramToFixup(Loaded).",
+      "javadoc": "Queues a program into this session that will be fixed when {@link #fixUnresolvedExternalSymbols()}\nis called.\n\u003cp\u003e\nThe program should be fully persisted to the project if using this method, otherwise use\n{@link #addProgramToFixup(Loaded)}.\n@param program {@link Program} to fix",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program to fix"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addProgramToFixup",
+      "comment": "Queues a Loaded Program into this session that will be fixed when \n#fixUnresolvedExternalSymbols() is called.",
+      "javadoc": "Queues a {@link Loaded} {@link Program} into this session that will be fixed when \n{@link #fixUnresolvedExternalSymbols()} is called.\n@param loaded The {@link Loaded} {@link Program} to fix",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loaded",
+          "type_long": "ghidra.app.util.opinion.Loaded\u003cghidra.program.model.listing.Program\u003e",
+          "type_short": "Loaded",
+          "comment": "The Loaded Program to fix"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasProblemLibraries",
+      "comment": "Returns true if there was an error encountered when trying to open an external library.",
+      "javadoc": "Returns true if there was an error encountered when trying to open an external library.\n@return boolean flag, true if there was a problem opening an external library",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "boolean flag, true if there was a problem opening an external library"
+      },
+      "throws": []
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fixUnresolvedExternalSymbols",
+      "comment": "Resolves any unresolved external symbols in each program that has been queued up via\n#addProgramToFixup(Loaded) or #addProgramToFixup(Program).",
+      "javadoc": "Resolves any unresolved external symbols in each program that has been queued up via\n{@link #addProgramToFixup(Loaded)} or {@link #addProgramToFixup(Program)}.\n@throws CancelledException if cancelled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if cancelled"
+        }
+      ]
+    },
+    {
+      "name": "logInfo",
+      "comment": "Logs information about the libraries and symbols that were found during the fixup.",
+      "javadoc": "Logs information about the libraries and symbols that were found during the fixup.\n@param logger consumer that will log a string\n@param shortSummary boolean flag, if true individual symbol names will be omitted",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "logger",
+          "type_long": "java.util.function.Consumer\u003cjava.lang.String\u003e",
+          "type_short": "Consumer",
+          "comment": "consumer that will log a string"
+        },
+        {
+          "name": "shortSummary",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean flag, if true individual symbol names will be omitted"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLibraryProgram",
+      "comment": "Fetches a program from a cache of Program instances.  If the requested program\nisn\u0027t currently in the cache, it will be opened (if possible).\n\nThis cache of programs are pinned by registering a consumer on the program, and will be\nreleased during #close() of this ExternalSymbolServer instance.\n\nThis cache is shared between all ProgramSymbolResolver instances (that were created\nby calling #addProgramToFixup(Loaded) or #addProgramToFixup(Program)).",
+      "javadoc": "Fetches a program from a cache of Program instances.  If the requested program\nisn\u0027t currently in the cache, it will be opened (if possible).\n\u003cp\u003e\nThis cache of programs are pinned by registering a consumer on the program, and will be\nreleased during {@link #close()} of this ExternalSymbolServer instance.\n\u003cp\u003e\nThis cache is shared between all ProgramSymbolResolver instances (that were created\nby calling {@link #addProgramToFixup(Loaded)} or {@link #addProgramToFixup(Program)}).\n@param libPath project path to a library program\n@return {@link Program}, or null if not found or other error during opening\n@throws CancelledException if cancelled",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "libPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "project path to a library program"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": "Program, or null if not found or other error during opening"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if cancelled"
+        }
+      ]
+    },
+    {
+      "name": "openLibraryFile",
+      "comment": "Opens a library binary.",
+      "javadoc": "Opens a library binary.\n@param libDf optional, reference to a the DomainFile that was found in a project.  If null\n(meaning a lookup in the project failed to find a matching file), libPath will be used when\ncreating error strings that reference the problematic file\n@param libPath project path for the DomainFile\n@return a opened {@link Program}\n@throws CancelledException if cancelled",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "libDf",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": "optional, reference to a the DomainFile that was found in a project.  If null\n(meaning a lookup in the project failed to find a matching file), libPath will be used when\ncreating error strings that reference the problematic file"
+        },
+        {
+          "name": "libPath",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "project path for the DomainFile"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Program",
+        "type_short": "Program",
+        "comment": "a opened Program"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if cancelled"
+        }
+      ]
+    },
+    {
+      "name": "isExportedSymbol",
+      "comment": "Returns true if the specified program publishes a symbol with the specified name.",
+      "javadoc": "Returns true if the specified program publishes a symbol with the specified name.\n@param program {@link Program}\n@param name symbol name\n@return true if program publishes a symbol the specified name",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "symbol name"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if program publishes a symbol the specified name"
+      },
+      "throws": []
+    }
+  ]
+}

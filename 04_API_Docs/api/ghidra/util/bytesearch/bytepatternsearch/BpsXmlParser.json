@@ -1,0 +1,536 @@
+{
+  "name": "BpsXmlParser",
+  "comment": "This is the main class which parses pattern search XML files as used by the Byte Pattern Search\ncapability within Ghidra.\n\nThe design of the Byte pattern Searcher and its supporting sub-capabilities and classes can be\nfound in the \"Search For Byte Patterns\" page in the help viewer.\n\nThis class parses the provided byte pattern search XML files, populating corresponding Byte\nPattern Searcher objects: BpsSearch,BpsSearchItem, and BpsPattern for\nprocessing and searching downstream.\n\nA search pattern XML file contains a set of byte patterns, organized into a simple hierarchy,\nwhich contain specific meta-data details that will shape the search criteria. A full discussion\non the required XML schema can be found in the \"Search For Byte Patterns\" page in the help\nviewer.\n\nNote: All XML search documents must adhere to the structure outlined in the Byte\nPattern Search help file. Parse errors due to malformed XML or an XML structure that does not\nfollow the form, will result in accumulated parse errors which will be displayed once parsing has\ncompleted.",
+  "javadoc": "This is the main class which parses pattern search XML files as used by the Byte Pattern Search\ncapability within Ghidra.\n\u003cP\u003e\nThe design of the Byte pattern Searcher and its supporting sub-capabilities and classes can be\nfound in the \"Search For Byte Patterns\" page in the help viewer.\n\u003cP\u003e\nThis class parses the provided byte pattern search XML files, populating corresponding Byte\nPattern Searcher objects: {@link BpsSearch},{@link BpsSearchItem}, and {@link BpsPattern} for\nprocessing and searching downstream.\n\u003cP\u003e\nA search pattern XML file contains a set of byte patterns, organized into a simple hierarchy,\nwhich contain specific meta-data details that will shape the search criteria. A full discussion\non the required XML schema can be found in the \"Search For Byte Patterns\" page in the help\nviewer.\n\u003cP\u003e\n\u003cstrong\u003eNote:\u003c/strong\u003e All XML search documents must adhere to the structure outlined in the Byte\nPattern Search help file. Parse errors due to malformed XML or an XML structure that does not\nfollow the form, will result in accumulated parse errors which will be displayed once parsing has\ncompleted.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "BPS_LIBRARY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"library\""
+    },
+    {
+      "name": "NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Name\""
+    },
+    {
+      "name": "SEARCH_TYPE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SearchType\""
+    },
+    {
+      "name": "DATA_TYPE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"DataType\""
+    },
+    {
+      "name": "WORD_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"WordSize\""
+    },
+    {
+      "name": "SEARCH_ITEM",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SearchItem\""
+    },
+    {
+      "name": "keyCounter",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseSearchFile",
+      "comment": "Parse the provided XML file, generating a list of BpsSearch objects. A map is used to\nsupport the skipping of patterns at the  and  levels.\n\nAll pattern files must have surrounding  tags and adhere to\nthe structure outlined in the Byte pattern Search help file.",
+      "javadoc": "Parse the provided XML file, generating a list of {@link BpsSearch} objects. A map is used to\nsupport the skipping of patterns at the {@code \u003cSearch\u003e} and {@code \u003cSearchItem\u003e} levels.\n\u003cP\u003e\nAll pattern files must have surrounding {@code \u003cBytePatternSearchLibrary\u003e} tags and adhere to\nthe structure outlined in the Byte pattern Search help file.\n@param searchFile XML file to be parsed\n@param monitor the task monitor\n@return Byte pattern searches\n@throws SAXException for malformed XML parse errors",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "searchFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "XML file to be parsed"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.util.bytesearch.bytepatternsearch.BpsSearch\u003e",
+        "type_short": "List",
+        "comment": "Byte pattern searches"
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for malformed XML parse errors"
+        }
+      ]
+    },
+    {
+      "name": "doParseSearchFile",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "searchFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.util.bytesearch.bytepatternsearch.BpsSearch\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "parseSearch",
+      "comment": "Parse a  tag and subsequent  tags. Searches are stored as\nBpsSearch objects and have 1 required tag attribute: \"Name\".\n",
+      "javadoc": "Parse a {@code \u003cSearch\u003e} tag and subsequent {@code \u003cSearchItem\u003e} tags. Searches are stored as\n{@link BpsSearch} objects and have 1 required tag attribute: \"Name\".\n\u003cP\u003e\n@param parser the parser\n@param log message log\n@param errorHandler for standard violation XML errors\n@param monitor the task monitor\n@return the search items\n@throws SAXException for malformed XML parse errors",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "the parser"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "message log"
+        },
+        {
+          "name": "errorHandler",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.AccumulatingErrorHandler",
+          "type_short": "AccumulatingErrorHandler",
+          "comment": "for standard violation XML errors"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.util.bytesearch.bytepatternsearch.BpsSearch\u003e",
+        "type_short": "List",
+        "comment": "the search items"
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for malformed XML parse errors"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "generateKey",
+      "comment": "The key helps differentiate between searches to support skipping patterns at the\n and  levels.\n\nExample key: filename.xml_SearchName_1",
+      "javadoc": "The key helps differentiate between searches to support skipping patterns at the\n{@code \u003cSearch\u003e} and {@code \u003cSearchItem\u003e} levels.\n\u003cP\u003e\nExample key: filename.xml_SearchName_1\n@param fileName pattern file name\n@param name parsed {@code \u003cSearch\u003e} or {@code \u003cSearchItem\u003e} name\n@return generated key",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "fileName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "pattern file name"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "parsed  or  name"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "generated key"
+      },
+      "throws": []
+    },
+    {
+      "name": "populateSearchAttributes",
+      "comment": "Unroll the mapping of key/value attribute pairs parsed from the XML  tag and\npopulate attribute values in BpsSearch.\n\nNOTE: this is kept separate from buildSearchItem because there are some attributes between\nthe two tags ( and ) which overlap in name, but not in\nvalue. Specifically, both tags may contain \"Description\" and \"Submitter\" keys but their\nvalues will likely be different and need to be maintained separately. Keeping these separate\nrequires two different managers to populate their corresponding object values.\n",
+      "javadoc": "Unroll the mapping of key/value attribute pairs parsed from the XML {@code \u003cSearch\u003e} tag and\npopulate attribute values in {@link BpsSearch}.\n\u003cP\u003e\nNOTE: this is kept separate from buildSearchItem because there are some attributes between\nthe two tags ({@code \u003cSearch\u003e} and {@code \u003cSearchItem\u003e}) which overlap in name, but not in\nvalue. Specifically, both tags may contain \"Description\" and \"Submitter\" keys but their\nvalues will likely be different and need to be maintained separately. Keeping these separate\nrequires two different managers to populate their corresponding object values.\n\u003cP\u003e\n@param additionalTagAttributes extra parsed attributes on the {@code \u003cSearch\u003e} tag\n@param search object that the tag attributes are assigned to\n@param log the XML log",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "additionalTagAttributes",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": "extra parsed attributes on the  tag"
+        },
+        {
+          "name": "search",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.BpsSearch",
+          "type_short": "BpsSearch",
+          "comment": "object that the tag attributes are assigned to"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "the XML log"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseSearchItem",
+      "comment": "Parse a  tag and subsequent  tags. SearchItems are stored as\nBpsSearchItem objects and have 3 required tag attributes: \"Name\", \"WordSize\", and\n\"SearchType\".",
+      "javadoc": "Parse a {@code \u003cSearchItem\u003e} tag and subsequent {@code \u003cByte\u003e} tags. SearchItems are stored as\n{@link BpsSearchItem} objects and have 3 required tag attributes: \"Name\", \"WordSize\", and\n\"SearchType\".\n@param parser the parser\n@param log the XML log\n@param errorHandler for handling standard violation XML errors\n@throws SAXException for malformed XML parse errors",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "the parser"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "the XML log"
+        },
+        {
+          "name": "errorHandler",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.AccumulatingErrorHandler",
+          "type_short": "AccumulatingErrorHandler",
+          "comment": "for handling standard violation XML errors"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.bytesearch.bytepatternsearch.BpsSearchItem",
+        "type_short": "BpsSearchItem",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for malformed XML parse errors"
+        }
+      ]
+    },
+    {
+      "name": "buildSearchItem",
+      "comment": "Generate BpsSearchItem object from parsed  tag.\n",
+      "javadoc": "Generate {@link BpsSearchItem} object from parsed {@code \u003cSearchItem\u003e} tag.\n\u003cP\u003e\n@param name SearchItem name\n@param wordSize byte pattern word size\n@param parsedSearchType the search type (e.g. function, constant, table, or orderedFunction)\n           default is constant search\n@param additionalAttributes parsed extra attributes on the {@code \u003cSearchItem\u003e} tag\n@param log the XML log\n@param errorHandler for handling invalid \"searchType\" attribute value\n@return the search item\n@throws SAXException for malformed XML parse errors",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "SearchItem name"
+        },
+        {
+          "name": "filename",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "wordSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "byte pattern word size"
+        },
+        {
+          "name": "parsedSearchType",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the search type (e.g. function, constant, table, or orderedFunction)\n           default is constant search"
+        },
+        {
+          "name": "additionalAttributes",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+          "type_short": "Map",
+          "comment": "parsed extra attributes on the  tag"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "the XML log"
+        },
+        {
+          "name": "errorHandler",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.AccumulatingErrorHandler",
+          "type_short": "AccumulatingErrorHandler",
+          "comment": "for handling invalid \"searchType\" attribute value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.bytesearch.bytepatternsearch.BpsSearchItem",
+        "type_short": "BpsSearchItem",
+        "comment": "the search item"
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for malformed XML parse errors"
+        }
+      ]
+    },
+    {
+      "name": "gatherSearchItemBytes",
+      "comment": "Parse each  sub tag. Bytes are currently assumed to be Hex or ASCII values and\nare parsed  stored accordingly. ASCII values are indicated in the XML as having a word size\n\u003d -1. Each  has at least 1  tag but could have hundreds of\nseparate ones.\n\nThis method parses all  tags and returns the list of BpsPattern objects\nwhich contain, not just the parsed byte string, but also metadata about the bytes.\n\nNOTE: All byte patterns must be in big endian arrangement upon parsing.",
+      "javadoc": "Parse each {@code \u003cByte\u003e} sub tag. Bytes are currently assumed to be Hex or ASCII values and\nare parsed \u0026 stored accordingly. ASCII values are indicated in the XML as having a word size\n\u003d -1. Each {@code \u003cSearchItem\u003e} has at least 1 {@code \u003cByte\u003e} tag but could have hundreds of\nseparate ones.\n\u003cP\u003e\nThis method parses all {@code \u003cbyte\u003e} tags and returns the list of {@link BpsPattern} objects\nwhich contain, not just the parsed byte string, but also metadata about the bytes.\n\u003cP\u003e\n\u003cB\u003eNOTE:\u003c/B\u003e All byte patterns must be in big endian arrangement upon parsing.\n@param parser the parser\n@param wordSize the byte pattern word size\n@param log XML log\n@param errorHandler for standard XML violation errors\n@return list of byte patterns in the {@code \u003cSearchItem\u003e}\n@throws SAXException for malformed hex errors",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": "the parser"
+        },
+        {
+          "name": "wordSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the byte pattern word size"
+        },
+        {
+          "name": "parentSearchItem",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.BpsSearchItem",
+          "type_short": "BpsSearchItem",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "XML log"
+        },
+        {
+          "name": "errorHandler",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.AccumulatingErrorHandler",
+          "type_short": "AccumulatingErrorHandler",
+          "comment": "for standard XML violation errors"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.util.bytesearch.bytepatternsearch.BpsPattern\u003e",
+        "type_short": "List",
+        "comment": "list of byte patterns in the "
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for malformed hex errors"
+        }
+      ]
+    },
+    {
+      "name": "gatherTagAttributes",
+      "comment": "Parse attribute values in the form of \"Name\"\u003d\"Value\". Any number of attributes may be\nincluded in the tag. Any attributes not outlined as required or optional will still be kept\nin a map for filtering downstream.\n\nNOTE: All required attributes for a particular tag must be handled separately and are\nincluded in the skipList parameter so that they are not processed twice.\n",
+      "javadoc": "Parse attribute values in the form of \"Name\"\u003d\"Value\". Any number of attributes may be\nincluded in the tag. Any attributes not outlined as required or optional will still be kept\nin a map for filtering downstream.\n\u003cP\u003e\n\u003cB\u003eNOTE:\u003c/B\u003e All required attributes for a particular tag must be handled separately and are\nincluded in the skipList parameter so that they are not processed twice.\n\u003cP\u003e\n@param currTag current XML element\n@param skipList required attributes to skip and not be parsed/stored twice\n@return gathered tag attributes",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "currTag",
+          "type_long": "ghidra.xml.XmlElement",
+          "type_short": "XmlElement",
+          "comment": "current XML element"
+        },
+        {
+          "name": "skipList",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": "required attributes to skip and not be parsed/stored twice"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": "gathered tag attributes"
+      },
+      "throws": []
+    },
+    {
+      "name": "lookUpWordSize",
+      "comment": "Word sizes in the XML are indicated as String word sizes. Translate these to int values for\nuse later. ASCII is encoded with a value of -1 and an unknown data type is encoded as the\ndefault size of 16 (word) with an error message appended to the handler.\n",
+      "javadoc": "Word sizes in the XML are indicated as String word sizes. Translate these to int values for\nuse later. ASCII is encoded with a value of -1 and an unknown data type is encoded as the\ndefault size of 16 (word) with an error message appended to the handler.\n\u003cP\u003e\n@param wordSize parsed from \"WordSize\" attribute on {@code \u003cSearchItem\u003e} tag\n@param errorHandler track any errors encountered with parsing the word size\n@param log for logging progress\n@return word size, default 16 indicates an invalid word size\n@throws SAXException for invalid word size",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "wordSize",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "parsed from \"WordSize\" attribute on  tag"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "for logging progress"
+        },
+        {
+          "name": "errorHandler",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.AccumulatingErrorHandler",
+          "type_short": "AccumulatingErrorHandler",
+          "comment": "track any errors encountered with parsing the word size"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "word size, default 16 indicates an invalid word size"
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for invalid word size"
+        }
+      ]
+    },
+    {
+      "name": "trackParseError",
+      "comment": "Helper for generating error alerts during parsing.\n",
+      "javadoc": "Helper for generating error alerts during parsing.\n\u003cP\u003e\n@param specificMessage error message specific to the problem encountered.\n@param log for tracking progress\n@param errorHandler for handling standard XML violation errors\n@throws SAXException for handling malformed XML parse errors",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "specificMessage",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "error message specific to the problem encountered."
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.xml.XmlMessageLog",
+          "type_short": "XmlMessageLog",
+          "comment": "for tracking progress"
+        },
+        {
+          "name": "errorHandler",
+          "type_long": "ghidra.util.bytesearch.bytepatternsearch.AccumulatingErrorHandler",
+          "type_short": "AccumulatingErrorHandler",
+          "comment": "for handling standard XML violation errors"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "for handling malformed XML parse errors"
+        }
+      ]
+    }
+  ]
+}

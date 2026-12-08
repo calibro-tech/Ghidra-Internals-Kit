@@ -1,0 +1,336 @@
+{
+  "name": "JitPcodeEmulator",
+  "comment": "An extension of PcodeEmulator that applies Just-in-Time (JIT) translation to accelerate\nexecution.\n\nThis is meant as a near drop-in replacement for the class it extends. Aside from some additional\nconfiguration, and some annotations you might add to a PcodeUseropLibrary, you can simply\nreplace \"\" with \".\"\n\nA JIT-Accelerated P-code Emulator for the Java Virtual Machine\n\nThere are two major tasks to achieving JIT-accelerated p-code emulation: 1) The translation of\np-code to a suitable target\u0027s machine language, and 2) The selection, decoding, and cache\nmanagement of passages of machine code translations. For our purposes, the target language is JVM\nbytecode, which introduces some restrictions which make the translation process substantially\ndifferent than targeting native machine language.\n\nTerminology\n\nBecause of the potential for confusion of terms with similar meanings from similar disciplines,\nand to distinguish our particular use of the terms, we establish some definitions up front:\n\n\n\nBasic block: A block of p-code ops for which there are no branches into or\nfrom, except at its top and bottom. Note that this definition pertains only to p-code ops in the\nsame passage. Branches into a block from ops generated elsewhere in the translation source need\nnot be considered. Note also that p-code basic blocks might not coincide with machine-code basic\nblocks.\n\nBytecode: Shorthand for \"JVM bytecode.\" Others sometimes use this to mean any machine\ncode, but for us \"bytecode\" only refers to the JVM\u0027s machine code.\n\nDecode context: The input contextreg value for decoding an instruction. This is often\npaired with an address to seed passages, identify an instruction\u0027s \"location,\" and identify an\nentry point.\n\nEmulation host: The machine or environment on which the emulation target is being\nhosted. This is usually also the translation target. For our purposes, this is the JVM,\noften the same JVM executing Ghidra.\n\nEmulation target: The machine being emulated. As opposed to the translation\ntarget or emulation host. While this can include many aspects of a target platform, we\noften just mean the Instruction Set Architecture (ISA, or language) of the machine.\n\nEntry point: An address (and contextreg value) by which execution may enter a passage.\nIn addition to the decode seed, the translator may expose many entries into a given passage,\nusually at branch targets or the start of each basic block coinciding with an instruction.\n\nInstruction: A single machine-code instruction.\n\nMachine code: The sequence of bytes and/or decoded instructions executed by a\nmachine.\n\nPassage: A collection of strides connected by branches. Often each stride begins at\nthe target of some branch in another stride.\n\nP-code: An intermediate representation used by Ghidra in much of its analysis and\nexecution modeling. For our purposes, we mean \"low p-code,\" which is the common language into\nwhich the source machine code is translated before final translation to bytecode.\n\nP-code op: A single p-code operation. A single instruction usually generates several\np-code ops.\n\nStride: A contiguous sequence of instructions (and their emitted p-code) connected by\nfall-through. Note that conditional branches may appear in the middle of the stride. So long as\nfall-through is possible, the stride may continue.\n\nTranslation source: The machine code of the emulation target that is being\ntranslated and subsequently executed by the emulation host.\n\nTranslation target: The target of the JIT translation, usually the emulation\nhost. For our purposes, this is always JVM bytecode.\n\nVarnode: The triple (space, offset, size) giving the address and size of a variable in\nthe emulation target\u0027s machine state. This is distinct from a variable node (see JitVal)\nin the JitDataFlowModel graph. The name \"Varnode\" is an unfortunate\ninheritance from the Ghidra API, where they can represent genuine variable nodes in the\n\"high p-code\" returned by the decompiler. However, the emulator consumes the \"low p-code\" where\nvarnodes are mere triples, which is how we use the term.\n\n\n\nJust-in-Time Translation\n\nFor details of the translation process, see JitCompiler.\n\nTranslation Cache\n\nThis class, aside from overriding and replacing the state and thread objects with respective\nextensions, manages a part of the translation cache. For reasons discussed in the translation\nsection, there are two levels of caching. Once a passage is translated into a classfile, it must\nbe loaded as a class and then instantiated for the thread executing it. Thus, at the machine (or\nemulator) level, each translated passage\u0027s class is cached. Then, each thread caches its instance\nof that class. When a thread encounters an address (and contextreg value) that it has not yet\ntranslated, it requests that the emulator perform that translation. The details of this check are\ndescribed in #getEntryPrototype(AddrCtx, JitPassageDecoder) and\nJitPcodeThread#getEntry(AddrCtx).",
+  "javadoc": "An extension of {@link PcodeEmulator} that applies Just-in-Time (JIT) translation to accelerate\nexecution.\n\u003cp\u003e\nThis is meant as a near drop-in replacement for the class it extends. Aside from some additional\nconfiguration, and some annotations you might add to a {@link PcodeUseropLibrary}, you can simply\nreplace \"{@code new PcodeEmulator()}\" with \"{@code new JitPcodeEmulator(...)}.\"\n\n\u003ch1\u003eA JIT-Accelerated P-code Emulator for the Java Virtual Machine\u003c/h1\u003e\n\u003cp\u003e\nThere are two major tasks to achieving JIT-accelerated p-code emulation: 1) The translation of\np-code to a suitable target\u0027s machine language, and 2) The selection, decoding, and cache\nmanagement of passages of machine code translations. For our purposes, the target language is JVM\nbytecode, which introduces some restrictions which make the translation process substantially\ndifferent than targeting native machine language.\n\n\u003ch2\u003eTerminology\u003c/h2\u003e\n\u003cp\u003e\nBecause of the potential for confusion of terms with similar meanings from similar disciplines,\nand to distinguish our particular use of the terms, we establish some definitions up front:\n\n\u003cul\u003e\n\n\u003cli\u003e\u003cb\u003eBasic block\u003c/b\u003e: A block of \u003cem\u003ep-code\u003c/em\u003e ops for which there are no branches into or\nfrom, except at its top and bottom. Note that this definition pertains only to p-code ops in the\nsame passage. Branches into a block from ops generated elsewhere in the translation source need\nnot be considered. Note also that p-code basic blocks might not coincide with machine-code basic\nblocks.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eBytecode\u003c/b\u003e: Shorthand for \"JVM bytecode.\" Others sometimes use this to mean any machine\ncode, but for us \"bytecode\" only refers to the JVM\u0027s machine code.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eDecode context\u003c/b\u003e: The input contextreg value for decoding an instruction. This is often\npaired with an address to seed passages, identify an instruction\u0027s \"location,\" and identify an\nentry point.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eEmulation host\u003c/b\u003e: The machine or environment on which the emulation target is being\nhosted. This is usually also the \u003cb\u003etranslation target\u003c/b\u003e. For our purposes, this is the JVM,\noften the same JVM executing Ghidra.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eEmulation target\u003c/b\u003e: The machine being emulated. As opposed to the \u003cb\u003etranslation\ntarget\u003c/b\u003e or \u003cb\u003eemulation host\u003c/b\u003e. While this can include many aspects of a target platform, we\noften just mean the Instruction Set Architecture (ISA, or \u003cb\u003elanguage\u003c/b\u003e) of the machine.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eEntry point\u003c/b\u003e: An address (and contextreg value) by which execution may enter a passage.\nIn addition to the decode seed, the translator may expose many entries into a given passage,\nusually at branch targets or the start of each basic block coinciding with an instruction.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eInstruction\u003c/b\u003e: A single machine-code instruction.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eMachine code\u003c/b\u003e: The sequence of bytes and/or decoded instructions executed by a\nmachine.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003ePassage\u003c/b\u003e: A collection of strides connected by branches. Often each stride begins at\nthe target of some branch in another stride.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eP-code\u003c/b\u003e: An intermediate representation used by Ghidra in much of its analysis and\nexecution modeling. For our purposes, we mean \"low p-code,\" which is the common language into\nwhich the source machine code is translated before final translation to bytecode.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eP-code op\u003c/b\u003e: A single p-code operation. A single instruction usually generates several\np-code ops.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eStride\u003c/b\u003e: A contiguous sequence of instructions (and their emitted p-code) connected by\nfall-through. Note that conditional branches may appear in the middle of the stride. So long as\nfall-through is possible, the stride may continue.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eTranslation source\u003c/b\u003e: The machine code of the \u003cb\u003eemulation target\u003c/b\u003e that is being\ntranslated and subsequently executed by the \u003cb\u003eemulation host\u003c/b\u003e.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eTranslation target\u003c/b\u003e: The target of the JIT translation, usually the \u003cb\u003eemulation\nhost\u003c/b\u003e. For our purposes, this is always JVM bytecode.\u003c/li\u003e\n\n\u003cli\u003e\u003cb\u003eVarnode\u003c/b\u003e: The triple (space, offset, size) giving the address and size of a variable in\nthe emulation target\u0027s machine state. This is distinct from a variable node (see {@link JitVal})\nin the {@link JitDataFlowModel use-def} graph. The name \"{@link Varnode}\" is an unfortunate\ninheritance from the Ghidra API, where they \u003cem\u003ecan\u003c/em\u003e represent genuine variable nodes in the\n\"high p-code\" returned by the decompiler. However, the emulator consumes the \"low p-code\" where\nvarnodes are mere triples, which is how we use the term.\u003c/li\u003e\n\n\u003c/ul\u003e\n\n\u003ch2\u003eJust-in-Time Translation\u003c/h2\u003e\n\u003cp\u003e\nFor details of the translation process, see {@link JitCompiler}.\n\n\u003ch2\u003eTranslation Cache\u003c/h2\u003e\n\u003cp\u003e\nThis class, aside from overriding and replacing the state and thread objects with respective\nextensions, manages a part of the translation cache. For reasons discussed in the translation\nsection, there are two levels of caching. Once a passage is translated into a classfile, it must\nbe loaded as a class and then instantiated for the thread executing it. Thus, at the machine (or\nemulator) level, each translated passage\u0027s class is cached. Then, each thread caches its instance\nof that class. When a thread encounters an address (and contextreg value) that it has not yet\ntranslated, it requests that the emulator perform that translation. The details of this check are\ndescribed in {@link #getEntryPrototype(AddrCtx, JitPassageDecoder)} and\n{@link JitPcodeThread#getEntry(AddrCtx)}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.emu.PcodeEmulator",
+  "fields": [
+    {
+      "name": "compiler",
+      "comment": "The compiler which translates passages into JVM classes",
+      "javadoc": "The compiler which translates passages into JVM classes",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.jit.JitCompiler",
+      "type_short": "JitCompiler",
+      "constant_value": null
+    },
+    {
+      "name": "lookup",
+      "comment": "A lookup to access non-public things",
+      "javadoc": "A lookup to access non-public things",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.invoke.MethodHandles.Lookup",
+      "type_short": "Lookup",
+      "constant_value": null
+    },
+    {
+      "name": "codeCache",
+      "comment": "This emulator\u0027s cache of passage translations, incl. all entry points.\n\nTODO: Invalidation of entries. One possible complication is any thread may still have an\ninstance of one, and could possibly be executing it. Perhaps this could be a weak hash map,\nand they\u0027ll stay alive by virtue of the instances pointing to their classes? Still, we might\nlike to impose a total size max, which would have to be implemented among the threads. Other\nreasons we may need to invalidate include:\n\nSelf-modifying code (we\u0027ll probably want to provide a configuration toggle given how\nexpensive that may become).\nChanges to the memory map. At the moment, however, the p-code emulator does not provide a\nmemory management unit (MMU).\nAddition of a new inject by the user or script. This one\u0027s actually pretty likely. For\nnow, we might just document that injects should not be changes once execution starts.\n",
+      "javadoc": "This emulator\u0027s cache of passage translations, incl. all entry points.\n\u003cp\u003e\nTODO: Invalidation of entries. One possible complication is any thread may still have an\ninstance of one, and could possibly be executing it. Perhaps this could be a weak hash map,\nand they\u0027ll stay alive by virtue of the instances pointing to their classes? Still, we might\nlike to impose a total size max, which would have to be implemented among the threads. Other\nreasons we may need to invalidate include:\n\u003col\u003e\n\u003cli\u003eSelf-modifying code (we\u0027ll probably want to provide a configuration toggle given how\nexpensive that may become).\u003c/li\u003e\n\u003cli\u003eChanges to the memory map. At the moment, however, the p-code emulator does not provide a\nmemory management unit (MMU).\u003c/li\u003e\n\u003cli\u003eAddition of a new inject by the user or script. This one\u0027s actually pretty likely. For\nnow, we might just document that injects should not be changes once execution starts.\u003c/li\u003e\n\u003c/ol\u003e",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.JitPassage.AddrCtx,java.util.concurrent.CompletableFuture\u003cghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPointPrototype\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a JIT-accelerated p-code emulator",
+      "javadoc": "Create a JIT-accelerated p-code emulator\n@param language the emulation target language\n@param cb callbacks to receive emulation events. WARNING. Callbacks are not completely\n           implemented, and so are not recommended, yet. For that reason, this constructor is\n           made private until the caveats are completely documented and/or some alternatives\n           made available.\n@param config configuration options for this emulator\n@param lookup a lookup in case the emulator (or its target) needs access to non-public\n           elements, e.g., to access a nested {@link PcodeUseropLibrary}.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "the emulation target language"
+        },
+        {
+          "name": "cb",
+          "type_long": "ghidra.pcode.emu.PcodeEmulationCallbacks\u003cbyte[]\u003e",
+          "type_short": "PcodeEmulationCallbacks",
+          "comment": "callbacks to receive emulation events. WARNING. Callbacks are not completely\n           implemented, and so are not recommended, yet. For that reason, this constructor is\n           made private until the caveats are completely documented and/or some alternatives\n           made available."
+        },
+        {
+          "name": "config",
+          "type_long": "ghidra.pcode.emu.jit.JitConfiguration",
+          "type_short": "JitConfiguration",
+          "comment": "configuration options for this emulator"
+        },
+        {
+          "name": "lookup",
+          "type_long": "java.lang.invoke.MethodHandles.Lookup",
+          "type_short": "Lookup",
+          "comment": "a lookup in case the emulator (or its target) needs access to non-public\n           elements, e.g., to access a nested PcodeUseropLibrary."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a JIT-accelerated p-code emulator",
+      "javadoc": "Create a JIT-accelerated p-code emulator\n@param language the emulation target language\n@param config configuration options for this emulator\n@param lookup a lookup in case the emulator (or its target) needs access to non-public\n           elements, e.g., to access a nested {@link PcodeUseropLibrary}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "the emulation target language"
+        },
+        {
+          "name": "config",
+          "type_long": "ghidra.pcode.emu.jit.JitConfiguration",
+          "type_short": "JitConfiguration",
+          "comment": "configuration options for this emulator"
+        },
+        {
+          "name": "lookup",
+          "type_long": "java.lang.invoke.MethodHandles.Lookup",
+          "type_short": "Lookup",
+          "comment": "a lookup in case the emulator (or its target) needs access to non-public\n           elements, e.g., to access a nested PcodeUseropLibrary."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSharedState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cbyte[]\u003e",
+        "type_short": "PcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createLocalState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cbyte[]\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cbyte[]\u003e",
+        "type_short": "PcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createThread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPcodeThread",
+        "type_short": "JitPcodeThread",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newThread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPcodeThread",
+        "type_short": "JitPcodeThread",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newThread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitPcodeThread",
+        "type_short": "JitPcodeThread",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createUseropLibrary",
+      "comment": "\n\nUserops can be optimized by the JIT translator under certain circumstances. To read more, see\nJitDataFlowUseropLibrary. DO NOT extend that library. The internals use it to wrap\nthe library you provide here, but its documentation describes when and how the JIT translator\noptimizes invocations to your userops.\n\nWARNING: Userops that accept floating point types via direct invocation should be\ncareful that the sizes match exactly. That is, if you pass a  argument to a\n parameter, you may have problems. This does not imply a conversion of\nfloating point type. Instead, it will simply zero-fill the upper bits (as if zero-exending an\ninteger) and reinterpret the resulting bits as a double. This is almost certainly\nnot what you want. Until/unless we resolve this, the userop implementor must accept\nthe proper types. It\u0027s possible multiple versions of the userop must be provided (overloading\nis not supported) to accept types of various sizes.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nUserops can be optimized by the JIT translator under certain circumstances. To read more, see\n{@link JitDataFlowUseropLibrary}. DO NOT extend that library. The internals use it to wrap\nthe library you provide here, but its documentation describes when and how the JIT translator\noptimizes invocations to your userops.\n\u003cp\u003e\n\u003cb\u003eWARNING\u003c/b\u003e: Userops that accept floating point types via direct invocation should be\ncareful that the sizes match exactly. That is, if you pass a {@code float} argument to a\n{@code double} parameter, you may have problems. This \u003cem\u003edoes not\u003c/em\u003e imply a conversion of\nfloating point type. Instead, it will simply zero-fill the upper bits (as if zero-exending an\ninteger) and reinterpret the resulting bits as a double. This is almost certainly\n\u003cem\u003enot\u003c/em\u003e what you want. Until/unless we resolve this, the userop implementor must accept\nthe proper types. It\u0027s possible multiple versions of the userop must be provided (overloading\nis not supported) to accept types of various sizes.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cbyte[]\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasEntryPrototype",
+      "comment": "Check if the emulator already has translated a given entry point.\n\nThis is used by the decoder to detect if it should end a stride before reaching its natural\nend (i.e., a non-fall-through instruction.) This was a design decision to reduce\nre-translation of the same machine code. Terminating the stride will cause execution to exit\nthe translated passage, but it will then immediately enter the existing translated passage.",
+      "javadoc": "Check if the emulator already has translated a given entry point.\n\u003cp\u003e\nThis is used by the decoder to detect if it should end a stride before reaching its natural\nend (i.e., a non-fall-through instruction.) This was a design decision to reduce\nre-translation of the same machine code. Terminating the stride will cause execution to exit\nthe translated passage, but it will then immediately enter the existing translated passage.\n@param pcCtx the program counter and contextreg value to check\n@return true if the emulator has a translation which can be entered at the given pcCtx.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pcCtx",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the program counter and contextreg value to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the emulator has a translation which can be entered at the given pcCtx."
+      },
+      "throws": []
+    },
+    {
+      "name": "compileWithMaxOpsBackoff",
+      "comment": "Translate a new passage starting at the given seed.\n\nNote the compiler must provide an entry to the resulting passage at the requested seed. It\nand any additional entry points are placed into the code cache. Each thread executing the\npassage must still create (and ought to cache) an instance of the translation.",
+      "javadoc": "Translate a new passage starting at the given seed.\n\u003cp\u003e\nNote the compiler must provide an entry to the resulting passage at the requested seed. It\nand any additional entry points are placed into the code cache. Each thread executing the\npassage must still create (and ought to cache) an instance of the translation.\n@param pcCtx the seed address and contextreg value for decoding and selecting a passage\n@param decoder the passage decoder, provided by the thread\n@return the class that is the translation of the passage, and information about its entry\n        points.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "pcCtx",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the seed address and contextreg value for decoding and selecting a passage"
+        },
+        {
+          "name": "decoder",
+          "type_long": "ghidra.pcode.emu.jit.decode.JitPassageDecoder",
+          "type_short": "JitPassageDecoder",
+          "comment": "the passage decoder, provided by the thread"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.tgt.JitCompiledPassageClass",
+        "type_short": "JitCompiledPassageClass",
+        "comment": "the class that is the translation of the passage, and information about its entry\n        points."
+      },
+      "throws": []
+    },
+    {
+      "name": "getEntryPrototype",
+      "comment": "Get the entry prototype for a given address and contextreg value.\n\nAn entry prototype is a class representing a translated passage and an index\nidentifying the point at which to enter the passage. The compiler numbers each entry point it\ngenerates and provides those indices via a static field in the output class. Those entry\npoint indices are entered into the code cache for each translated passage. If no entry point\nexists for the requested address and contextreg value, the emulator will decode and translate\na new passage at the requested seed.\n\nIt\u0027s a bit odd to take the thread\u0027s decoder for a machine-level thing; however, all thread\ndecoders ought to have the same behavior. The particular thread\u0027s decoder will have better\ncached instruction block state for decoding in the vicinity of its past execution, though.",
+      "javadoc": "Get the entry prototype for a given address and contextreg value.\n\u003cp\u003e\nAn \u003cb\u003eentry prototype\u003c/b\u003e is a class representing a translated passage and an index\nidentifying the point at which to enter the passage. The compiler numbers each entry point it\ngenerates and provides those indices via a static field in the output class. Those entry\npoint indices are entered into the code cache for each translated passage. If no entry point\nexists for the requested address and contextreg value, the emulator will decode and translate\na new passage at the requested seed.\n\u003cp\u003e\nIt\u0027s a bit odd to take the thread\u0027s decoder for a machine-level thing; however, all thread\ndecoders ought to have the same behavior. The particular thread\u0027s decoder will have better\ncached instruction block state for decoding in the vicinity of its past execution, though.\n@param pcCtx the counter and decoder context\n@param decoder the thread\u0027s decoder needing this entry point prototype\n@return the entry point prototype\n@see JitPcodeThread#getEntry(AddrCtx)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pcCtx",
+          "type_long": "ghidra.pcode.emu.jit.JitPassage.AddrCtx",
+          "type_short": "AddrCtx",
+          "comment": "the counter and decoder context"
+        },
+        {
+          "name": "decoder",
+          "type_long": "ghidra.pcode.emu.jit.decode.JitPassageDecoder",
+          "type_short": "JitPassageDecoder",
+          "comment": "the thread\u0027s decoder needing this entry point prototype"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.tgt.JitCompiledPassage.EntryPointPrototype",
+        "type_short": "EntryPointPrototype",
+        "comment": "the entry point prototype"
+      },
+      "throws": []
+    },
+    {
+      "name": "getConfiguration",
+      "comment": "Get the configuration for this emulator.",
+      "javadoc": "Get the configuration for this emulator.\n@return the configuration",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.JitConfiguration",
+        "type_short": "JitConfiguration",
+        "comment": "the configuration"
+      },
+      "throws": []
+    },
+    {
+      "name": "addAccessBreakpoint",
+      "comment": "\n\nTODO: The JIT-accelerated emulator does not currently implement access breakpoints.\nFurthermore, because JIT generated code is granted direct access to the emulator\u0027s state\ninternals, it is not sufficient to override\nPcodeExecutorStatePiece#getVar(AddressSpace, Object, int, boolean, Reason) and\nrelated.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\n\u003cb\u003eTODO\u003c/b\u003e: The JIT-accelerated emulator does not currently implement access breakpoints.\nFurthermore, because JIT generated code is granted direct access to the emulator\u0027s state\ninternals, it is not sufficient to override\n{@link PcodeExecutorStatePiece#getVar(AddressSpace, Object, int, boolean, Reason) getVar} and\nrelated.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "kind",
+          "type_long": "ghidra.pcode.emu.PcodeMachine.AccessKind",
+          "type_short": "AccessKind",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

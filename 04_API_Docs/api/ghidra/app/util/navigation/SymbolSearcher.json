@@ -1,0 +1,377 @@
+{
+  "name": "SymbolSearcher",
+  "comment": "Class for searching for symbols that match a given query string.\n\nThe query string may include full or partial (absolute or relative) namespace path information.\nThe standard namespace delimiter (\"::\") is used to separate the query into it separate pieces,\nwith each piece used to either match a namespace or a symbol name, with the symbol\nname piece always being the last piece (or the only piece).\n\nBoth the namespace pieces and the symbol name piece may contain wildcards (\"*\" or \"?\") and those\nwildcards only apply to a single element. For example, if a symbol\u0027s full path was \"a::b::c::d\"\nand the query was \"a::*::d\", it would not match as the \"*\" can only match one element. \n\nBy default all queries are considered relative. In other words, the first namespace element\ndoes not need to be at the root global level. For example, in the \"a::b::c::d\" example, the \"d\"\nsymbol could be found by \"d\", \"c::d\", \"b::c::d\". To avoid this behavior, the query may begin\nwith a \"::\" delimiter which means the path is absolute and the first element must be at the\nroot level. So, in the previous example, \"::a::b::c::d\" would match but, \"::c::d\" would not.\n\nThere are also two parameters in the QueryData object that affect how the search algorithm is\nconducted. One is \"Case Sensitive\" and the other is \"Include Dynamic Labels\". If the search\nis case insensitive or there are wild cards in the symbol name, the only option is to do a full\nsearch of all defined symbols, looking for matches. If that is not the case, the search can\ndo a direct look up of matching symbols using the program database\u0027s symbol index.\n\nIf the \"Include Dynamic Labels\" options is on, then a brute force of the defined references is\nalso performed, looking at all addresses that a reference points to, getting the dynamic \n(not stored) symbol at that address and checking if it matches.\n\nOne last behavior to note is that the search takes a list of programs to search. However, it\nonly returns results from the FIRST program to have any results. If the need to search all\nprograms completely is ever needed, a second \"find\" method could easily be added.",
+  "javadoc": "Class for searching for symbols that match a given query string.\n\u003cP\u003e\nThe query string may include full or partial (absolute or relative) namespace path information.\nThe standard namespace delimiter (\"::\") is used to separate the query into it separate pieces,\nwith each piece used to either match a namespace or a symbol name, with the symbol\nname piece always being the last piece (or the only piece).\n\u003cP\u003e\nBoth the namespace pieces and the symbol name piece may contain wildcards (\"*\" or \"?\") and those\nwildcards only apply to a single element. For example, if a symbol\u0027s full path was \"a::b::c::d\"\nand the query was \"a::*::d\", it would not match as the \"*\" can only match one element. \n\u003cP\u003e\nBy default all queries are considered relative. In other words, the first namespace element\ndoes not need to be at the root global level. For example, in the \"a::b::c::d\" example, the \"d\"\nsymbol could be found by \"d\", \"c::d\", \"b::c::d\". To avoid this behavior, the query may begin\nwith a \"::\" delimiter which means the path is absolute and the first element must be at the\nroot level. So, in the previous example, \"::a::b::c::d\" would match but, \"::c::d\" would not.\n\u003cP\u003e\nThere are also two parameters in the QueryData object that affect how the search algorithm is\nconducted. One is \"Case Sensitive\" and the other is \"Include Dynamic Labels\". If the search\nis case insensitive or there are wild cards in the symbol name, the only option is to do a full\nsearch of all defined symbols, looking for matches. If that is not the case, the search can\ndo a direct look up of matching symbols using the program database\u0027s symbol index.\n\u003cP\u003e\nIf the \"Include Dynamic Labels\" options is on, then a brute force of the defined references is\nalso performed, looking at all addresses that a reference points to, getting the dynamic \n(not stored) symbol at that address and checking if it matches.\n\u003cP\u003e\nOne last behavior to note is that the search takes a list of programs to search. However, it\nonly returns results from the FIRST program to have any results. If the need to search all\nprograms completely is ever needed, a second \"find\" method could easily be added.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "symbolMatcher",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.util.navigation.SymbolMatcher",
+      "type_short": "SymbolMatcher",
+      "constant_value": null
+    },
+    {
+      "name": "queryData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.services.QueryData",
+      "type_short": "QueryData",
+      "constant_value": null
+    },
+    {
+      "name": "limit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "monitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.TaskMonitor",
+      "type_short": "TaskMonitor",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "ghidra.app.services.QueryData",
+          "type_short": "QueryData",
+          "comment": ""
+        },
+        {
+          "name": "limit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findMatchingSymbolLocations",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "searchPrograms",
+          "type_long": "java.util.List\u003cghidra.program.model.listing.Program\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findMatchingSymbolLocations",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSymbolsByDirectLookup",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSymbolsByBruteForce",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "searchDynamicSymbolsByReference",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addSymbolIfMatches",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "s",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addExternalLinkageLocations",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbol",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "parseDynamic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "searchDefinedSymbols",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "scanSymbols",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "it",
+          "type_long": "ghidra.program.model.symbol.SymbolIterator",
+          "type_short": "SymbolIterator",
+          "comment": ""
+        },
+        {
+          "name": "locations",
+          "type_long": "java.util.List\u003cghidra.program.util.ProgramLocation\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgramLocationForSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "symbol",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.util.ProgramLocation",
+        "type_short": "ProgramLocation",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

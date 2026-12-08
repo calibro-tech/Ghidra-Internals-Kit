@@ -1,0 +1,675 @@
+{
+  "name": "AccessibleFieldPanelDelegate",
+  "comment": "Contains all the code for implementing the AccessibleFieldPanel which is an inner class in\nthe FieldPanel class. The AccessibleFieldPanel has to be declared as an inner class because\nit needs to extend AccessibleJComponent which is a non-static inner class of JComponent. \nHowever, we did not want to put all the logic in there as FieldPanel is already an\nextremely large and complex class. Also, by delegating the logic, testing is much\neasier.\n\nThe model for accessibility for the FieldPanel is a bit complex because\nthe field panel displays text, but in a 2 dimensional array of fields, where each field\nhas potentially 2 dimensional text.  So for the purpose of accessibility, the FieldPanel \nacts as both a text field and a text component.\n\nTo support screen readers reacting to cursor movements in the FieldPanel, the FieldPanel\nacts like a text field, but it acts like it only has the text of one inner Field at a time\n(The one where the cursor is). The other approach that was considered was to treat the field\npanel as a single text document. This would be difficult to implement because of the way fields\nare multi-lined. Also, the user of the screen reader would lose all concepts that there are\nfields. By maintaining the fields as a concept to the screen reader, it can provide more\nmeaningful descriptions as the cursor is moved between fields. \n\nThe Field panel also acts as an AccessibleComponent with virtual children for each of its \nvisible fields. This is what allows screen readers to read the context of whatever the mouse\nis hovering over keeping the data separated by the field boundaries.",
+  "javadoc": "Contains all the code for implementing the AccessibleFieldPanel which is an inner class in\nthe FieldPanel class. The AccessibleFieldPanel has to be declared as an inner class because\nit needs to extend AccessibleJComponent which is a non-static inner class of JComponent. \nHowever, we did not want to put all the logic in there as FieldPanel is already an\nextremely large and complex class. Also, by delegating the logic, testing is much\neasier.\n\u003cP\u003e\nThe model for accessibility for the FieldPanel is a bit complex because\nthe field panel displays text, but in a 2 dimensional array of fields, where each field\nhas potentially 2 dimensional text.  So for the purpose of accessibility, the FieldPanel \nacts as both a text field and a text component.\n\u003cP\u003e\nTo support screen readers reacting to cursor movements in the FieldPanel, the FieldPanel\nacts like a text field, but it acts like it only has the text of one inner Field at a time\n(The one where the cursor is). The other approach that was considered was to treat the field\npanel as a single text document. This would be difficult to implement because of the way fields\nare multi-lined. Also, the user of the screen reader would lose all concepts that there are\nfields. By maintaining the fields as a concept to the screen reader, it can provide more\nmeaningful descriptions as the cursor is moved between fields. \n\u003cP\u003e\nThe Field panel also acts as an {@link AccessibleComponent} with virtual children for each of its \nvisible fields. This is what allows screen readers to read the context of whatever the mouse\nis hovering over keeping the data separated by the field boundaries.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "accessibleLayouts",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cdocking.widgets.fieldpanel.AccessibleFieldPanelDelegate.AccessibleLayout\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "totalFieldCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "fieldsCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.fieldpanel.AccessibleField[]",
+      "type_short": "docking.widgets.fieldpanel.AccessibleField[]",
+      "constant_value": null
+    },
+    {
+      "name": "panel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.fieldpanel.FieldPanel",
+      "type_short": "FieldPanel",
+      "constant_value": null
+    },
+    {
+      "name": "cursorLoc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.fieldpanel.support.FieldLocation",
+      "type_short": "FieldLocation",
+      "constant_value": null
+    },
+    {
+      "name": "caretPos",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "cursorField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.fieldpanel.AccessibleField",
+      "type_short": "AccessibleField",
+      "constant_value": null
+    },
+    {
+      "name": "fieldDescriber",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.fieldpanel.FieldDescriptionProvider",
+      "type_short": "FieldDescriptionProvider",
+      "constant_value": null
+    },
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "javax.accessibility.AccessibleContext",
+      "type_short": "AccessibleContext",
+      "constant_value": null
+    },
+    {
+      "name": "description",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "currentSelection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.fieldpanel.support.FieldSelection",
+      "type_short": "FieldSelection",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "layouts",
+          "type_long": "java.util.List\u003cdocking.widgets.fieldpanel.support.AnchoredLayout\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "context",
+          "type_long": "javax.accessibility.AccessibleContext",
+          "type_short": "AccessibleContext",
+          "comment": ""
+        },
+        {
+          "name": "panel",
+          "type_long": "docking.widgets.fieldpanel.FieldPanel",
+          "type_short": "FieldPanel",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setLayouts",
+      "comment": "Whenever the set of visible layouts changes, the field panel rebuilds its info for the\nnew visible fields and notifies the accessibility system that its children changed.",
+      "javadoc": "Whenever the set of visible layouts changes, the field panel rebuilds its info for the\nnew visible fields and notifies the accessibility system that its children changed.\n@param layouts the new set of visible layouts.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "layouts",
+          "type_long": "java.util.List\u003cdocking.widgets.fieldpanel.support.AnchoredLayout\u003e",
+          "type_short": "List",
+          "comment": "the new set of visible layouts."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCaret",
+      "comment": "Tells this delegate that the cursor moved. It updates its internal state and fires\nevents to the accessibility system.",
+      "javadoc": "Tells this delegate that the cursor moved. It updates its internal state and fires\nevents to the accessibility system.\n@param newCursorLoc the new FieldLoation of the cursor\n@param trigger the event trigger",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newCursorLoc",
+          "type_long": "docking.widgets.fieldpanel.support.FieldLocation",
+          "type_short": "FieldLocation",
+          "comment": "the new FieldLoation of the cursor"
+        },
+        {
+          "name": "trigger",
+          "type_long": "docking.widgets.EventTrigger",
+          "type_short": "EventTrigger",
+          "comment": "the event trigger"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSelection",
+      "comment": "Tells this delegate that the selection has changed. If the current field is in the selection,\nit sets the current AccessibleField to be selected. (A field is either entirely selected\nor not)",
+      "javadoc": "Tells this delegate that the selection has changed. If the current field is in the selection,\nit sets the current AccessibleField to be selected. (A field is either entirely selected\nor not)\n@param currentSelection the new current field panel selection\n@param trigger the event trigger",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "currentSelection",
+          "type_long": "docking.widgets.fieldpanel.support.FieldSelection",
+          "type_short": "FieldSelection",
+          "comment": "the new current field panel selection"
+        },
+        {
+          "name": "trigger",
+          "type_long": "docking.widgets.EventTrigger",
+          "type_short": "EventTrigger",
+          "comment": "the event trigger"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isFocused",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateCurrentFieldSelectedState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "trigger",
+          "type_long": "docking.widgets.EventTrigger",
+          "type_short": "EventTrigger",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generateDescription",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccessibleTextSequence",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "field",
+          "type_long": "docking.widgets.fieldpanel.AccessibleField",
+          "type_short": "AccessibleField",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "javax.accessibility.AccessibleTextSequence",
+        "type_short": "AccessibleTextSequence",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCaretPosition",
+      "comment": "Returns the caret position relative the current active field.",
+      "javadoc": "Returns the caret position relative the current active field.\n@return the caret position relative the current active field",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the caret position relative the current active field"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCharCount",
+      "comment": "Returns the number of characters in the current active field.",
+      "javadoc": "Returns the number of characters in the current active field.\n@return the number of characters in the current active field.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of characters in the current active field."
+      },
+      "throws": []
+    },
+    {
+      "name": "isSameField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "loc1",
+          "type_long": "docking.widgets.fieldpanel.support.FieldLocation",
+          "type_short": "FieldLocation",
+          "comment": ""
+        },
+        {
+          "name": "loc2",
+          "type_long": "docking.widgets.fieldpanel.support.FieldLocation",
+          "type_short": "FieldLocation",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccessibleField",
+      "comment": "Returns the n\u0027th AccessibleField that is visible on the screen.",
+      "javadoc": "Returns the n\u0027th AccessibleField that is visible on the screen.\n@param fieldNum the number of the field to get\n@return the n\u0027th AccessibleField that is visible on the screen",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fieldNum",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of the field to get"
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.fieldpanel.AccessibleField",
+        "type_short": "AccessibleField",
+        "comment": "the n\u0027th AccessibleField that is visible on the screen"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccessibleField",
+      "comment": "Returns the AccessibleField associated with the given field location.",
+      "javadoc": "Returns the AccessibleField associated with the given field location.\n@param loc the FieldLocation to get the visible field for\n@return the AccessibleField associated with the given field location",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "loc",
+          "type_long": "docking.widgets.fieldpanel.support.FieldLocation",
+          "type_short": "FieldLocation",
+          "comment": "the FieldLocation to get the visible field for"
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.fieldpanel.AccessibleField",
+        "type_short": "AccessibleField",
+        "comment": "the AccessibleField associated with the given field location"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccessibleLayout",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "java.math.BigInteger",
+          "type_short": "BigInteger",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.fieldpanel.AccessibleFieldPanelDelegate.AccessibleLayout",
+        "type_short": "AccessibleLayout",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createAccessibleField",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "fieldNum",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.fieldpanel.AccessibleField",
+        "type_short": "AccessibleField",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCharacterBounds",
+      "comment": "Return the bounds relative to the field panel for the character at the given index",
+      "javadoc": "Return the bounds relative to the field panel for the character at the given index\n@param index the index of the character in the active field whose bounds is to be returned.\n@return the bounds relative to the field panel for the character at the given index",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index of the character in the active field whose bounds is to be returned."
+        }
+      ],
+      "return": {
+        "type_long": "java.awt.Rectangle",
+        "type_short": "Rectangle",
+        "comment": "the bounds relative to the field panel for the character at the given index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getIndexAtPoint",
+      "comment": "Returns the character index at the given point relative to the FieldPanel. Note this\nonly returns chars in the active field.",
+      "javadoc": "Returns the character index at the given point relative to the FieldPanel. Note this\nonly returns chars in the active field.\n@param p the point to get the character for\n@return the character index at the given point relative to the FieldPanel.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "java.awt.Point",
+          "type_short": "Point",
+          "comment": "the point to get the character for"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the character index at the given point relative to the FieldPanel."
+      },
+      "throws": []
+    },
+    {
+      "name": "getAtIndex",
+      "comment": "Returns the char, word, or sentence at the given char index.",
+      "javadoc": "Returns the char, word, or sentence at the given char index.\n@param part specifies char, word or sentence (See {@link AccessibleText})\n@param index the character index to get data for\n@return the char, word, or sentences at the given char index",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "part",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "specifies char, word or sentence (See AccessibleText)"
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the character index to get data for"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the char, word, or sentences at the given char index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAfterIndex",
+      "comment": "Returns the char, word, or sentence after the given char index.",
+      "javadoc": "Returns the char, word, or sentence after the given char index.\n@param part specifies char, word or sentence (See {@link AccessibleText})\n@param index the character index to get data for\n@return the char, word, or sentence after the given char index",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "part",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "specifies char, word or sentence (See AccessibleText)"
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the character index to get data for"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the char, word, or sentence after the given char index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getBeforeIndex",
+      "comment": "Returns the char, word, or sentence at the given char index.",
+      "javadoc": "Returns the char, word, or sentence at the given char index.\n@param part specifies char, word or sentence (See {@link AccessibleText})\n@param index the character index to get data for\n@return the char, word, or sentence at the given char index",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "part",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "specifies char, word or sentence (See AccessibleText)"
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the character index to get data for"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the char, word, or sentence at the given char index"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFieldCount",
+      "comment": "Returns the number of visible field showing on the screen in the field panel.",
+      "javadoc": "Returns the number of visible field showing on the screen in the field panel.\n@return the number of visible field showing on the screen in the field panel",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of visible field showing on the screen in the field panel"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAccessibleAt",
+      "comment": "Returns the AccessibleField that is at the given point relative to the FieldPanel.",
+      "javadoc": "Returns the {@link AccessibleField} that is at the given point relative to the FieldPanel.\n@param p the point to get an Accessble child at\n@return the {@link AccessibleField} that is at the given point relative to the FieldPanel",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "java.awt.Point",
+          "type_short": "Point",
+          "comment": "the point to get an Accessble child at"
+        }
+      ],
+      "return": {
+        "type_long": "javax.accessibility.Accessible",
+        "type_short": "Accessible",
+        "comment": "the AccessibleField that is at the given point relative to the FieldPanel"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFieldDescription",
+      "comment": "Returns a description of the current field",
+      "javadoc": "Returns a description of the current field\n@return a description of the current field",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a description of the current field"
+      },
+      "throws": []
+    },
+    {
+      "name": "setFieldDescriptionProvider",
+      "comment": "Sets the FieldDescriptionProvider that can generate descriptions of the current\nfield.",
+      "javadoc": "Sets the {@link FieldDescriptionProvider} that can generate descriptions of the current\nfield.\n@param provider the description provider",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "docking.widgets.fieldpanel.FieldDescriptionProvider",
+          "type_short": "FieldDescriptionProvider",
+          "comment": "the description provider"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectionStart",
+      "comment": "Returns the selection character start index. This currently always returns 0 as\nselections are all or nothing.",
+      "javadoc": "Returns the selection character start index. This currently always returns 0 as\nselections are all or nothing.\n@return the selection character start index.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the selection character start index."
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectionEnd",
+      "comment": "Returns the selection character end index. This is either 0, indicating there is no selection\nor the index at the end of the text meaning the entire field is selected.",
+      "javadoc": "Returns the selection character end index. This is either 0, indicating there is no selection\nor the index at the end of the text meaning the entire field is selected.\n@return the selection character start index.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the selection character start index."
+      },
+      "throws": []
+    },
+    {
+      "name": "getSelectedText",
+      "comment": "Returns either null if the field is not selected or the full field text if it is selected.",
+      "javadoc": "Returns either null if the field is not selected or the full field text if it is selected.\n@return either null if the field is not selected or the full field text if it is selected",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "either null if the field is not selected or the full field text if it is selected"
+      },
+      "throws": []
+    }
+  ]
+}

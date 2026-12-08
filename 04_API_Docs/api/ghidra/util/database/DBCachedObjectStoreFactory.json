@@ -1,0 +1,320 @@
+{
+  "name": "DBCachedObjectStoreFactory",
+  "comment": "A factory for creating object stores for classes extending DBAnnotatedObject\n\n\nSee DBAnnotatedObject for more documentation, including an example object definition. To\ncreate a store, e.g., for :\n\n\ninterface MyDomainObject {\n\tPerson createPerson(String name, String address);\n\n\tPerson getPerson(long id);\n\n\tCollection? extends Person getPeopleNamed(String name);\n}\n\npublic class DBMyDomainObject extends DBCachedDomainObjectAdapter implements MyDomainObject {\n\tprivate final DBCachedObjectStoreFactory factory;\n\tprivate final DBCachedObjectStoreDBPerson people;\n\tprivate final DBCachedObjectIndexString, DBPerson peopleByName;\n\n\tpublic DBMyDomainObject() { // Constructor parameters elided\n\t\t// super() invocation elided\n\t\tfactory \u003d new DBCachedObjectStoreFactory(this);\n\t\ttry {\n\t\t\tpeople \u003d factory.getOrCreateCachedStore(DBPerson.TABLE_NAME, DBPerson.class,\n\t\t\t\tDBPerson::new, false);\n\t\t\tpeopleByName \u003d people.getIndex(String.class, DBPerson.NAME_COLUMN);\n\t\t}\n\t\tcatch (VersionException e) {\n\t\t\t// ...\n\t\t}\n\t\tcatch (IOException e) {\n\t\t\t// ...\n\t\t}\n\t}\n\n\tOverride\n\tpublic Person createPerson(String name, String address) {\n\t\t// Locking details elided\n\t\tDBPerson person \u003d people.create();\n\t\tperson.set(name, address);\n\t\treturn person;\n\t}\n\n\tOverride\n\tpublic Person getPerson(int id) {\n\t\t// Locking details elided\n\t\treturn people.getAt(id);\n\t}\n\n\tOverride\n\tpublic CollectionPerson getPeopleNamed(String name) {\n\t\t// Locking details elided\n\t\treturn peopleByName.get(name);\n\t}\n}\n\n\n\nThe factory manages tables on behalf of the domain object, so it is typically the first thing\nconstructed. In practice, complex domain objects should be composed of several managers, each of\nwhich constructs its own stores, but for simplicity in this example, we construct the people\nstore in the domain object. This will check the schema and could throw a\nVersionException. Typically, immediately after constructing the store, all desired\nindexes of the store are retrieved. The domain object then provides API methods for creating and\nretrieving people. Providing direct API client access to the store from a domain object is highly\ndiscouraged.",
+  "javadoc": "A factory for creating object stores for classes extending {@link DBAnnotatedObject}\n\n\u003cp\u003e\nSee {@link DBAnnotatedObject} for more documentation, including an example object definition. To\ncreate a store, e.g., for {@code Person}:\n\n\u003cpre\u003e\ninterface MyDomainObject {\n\tPerson createPerson(String name, String address);\n\n\tPerson getPerson(long id);\n\n\tCollection\u0026lt;? extends Person\u0026gt; getPeopleNamed(String name);\n}\n\npublic class DBMyDomainObject extends DBCachedDomainObjectAdapter implements MyDomainObject {\n\tprivate final DBCachedObjectStoreFactory factory;\n\tprivate final DBCachedObjectStore\u0026lt;DBPerson\u0026gt; people;\n\tprivate final DBCachedObjectIndex\u0026lt;String, DBPerson\u0026gt; peopleByName;\n\n\tpublic DBMyDomainObject() { // Constructor parameters elided\n\t\t// super() invocation elided\n\t\tfactory \u003d new DBCachedObjectStoreFactory(this);\n\t\ttry {\n\t\t\tpeople \u003d factory.getOrCreateCachedStore(DBPerson.TABLE_NAME, DBPerson.class,\n\t\t\t\tDBPerson::new, false);\n\t\t\tpeopleByName \u003d people.getIndex(String.class, DBPerson.NAME_COLUMN);\n\t\t}\n\t\tcatch (VersionException e) {\n\t\t\t// ...\n\t\t}\n\t\tcatch (IOException e) {\n\t\t\t// ...\n\t\t}\n\t}\n\n\t\u0026#64;Override\n\tpublic Person createPerson(String name, String address) {\n\t\t// Locking details elided\n\t\tDBPerson person \u003d people.create();\n\t\tperson.set(name, address);\n\t\treturn person;\n\t}\n\n\t\u0026#64;Override\n\tpublic Person getPerson(int id) {\n\t\t// Locking details elided\n\t\treturn people.getAt(id);\n\t}\n\n\t\u0026#64;Override\n\tpublic Collection\u0026lt;Person\u0026gt; getPeopleNamed(String name) {\n\t\t// Locking details elided\n\t\treturn peopleByName.get(name);\n\t}\n}\n\u003c/pre\u003e\n\n\u003cp\u003e\nThe factory manages tables on behalf of the domain object, so it is typically the first thing\nconstructed. In practice, complex domain objects should be composed of several managers, each of\nwhich constructs its own stores, but for simplicity in this example, we construct the people\nstore in the domain object. This will check the schema and could throw a\n{@link VersionException}. Typically, immediately after constructing the store, all desired\nindexes of the store are retrieved. The domain object then provides API methods for creating and\nretrieving people. Providing direct API client access to the store from a domain object is highly\ndiscouraged.\n@implNote This class bears the responsibility of processing the {@link DBAnnotatedField},\n          {@link DBAnnotatedColumn}, and {@link DBAnnotatedObjectInfo} annotations. The relevant\n          entry point is {{@link #buildInfo(Class)}. It creates a {@link TableInfo} for the given\n          class, which builds the schema for creating the {@link Table} that backs an object\n          store for that class.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "INFO_MAP",
+      "comment": "A cache of derived table information by class",
+      "javadoc": "A cache of derived table information by class",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Class\u003c? extends ghidra.util.database.DBAnnotatedObject\u003e,ghidra.util.database.DBCachedObjectStoreFactory.TableInfo\u003c?\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "handle",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.DBHandle",
+      "type_short": "DBHandle",
+      "constant_value": null
+    },
+    {
+      "name": "adapter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.database.DBCachedDomainObjectAdapter",
+      "type_short": "DBCachedDomainObjectAdapter",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "getDefaultCodecClass",
+      "comment": "Get a built-in codec for a field of the given type",
+      "javadoc": "Get a built-in codec for a field of the given type\n@param type the type\n@return the built-in codec\n@throws NoDefaultCodecException if there is no built-in codec for the field",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "type",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "the type"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c?\u003e",
+        "type_short": "Class",
+        "comment": "the built-in codec"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeCodec",
+      "comment": "Construct the codec for the given field\n\n\nThis adheres to the custom codec, if specified on the fields annotation.",
+      "javadoc": "Construct the codec for the given field\n\n\u003cp\u003e\nThis adheres to the custom codec, if specified on the fields annotation.\n@param \u003cOT\u003e the type of objects being described\n@param objectType the class describing {@link OT}\n@param field the field to encode and decode\n@param column the column number in the record\n@return the codec\n@throws IllegalArgumentException if the selected codec\u0027s constructor does not have the\n            required signature",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "objectType",
+          "type_long": "java.lang.Class\u003cOT\u003e",
+          "type_short": "Class",
+          "comment": "the class describing OT"
+        },
+        {
+          "name": "field",
+          "type_long": "java.lang.reflect.Field",
+          "type_short": "Field",
+          "comment": "the field to encode and decode"
+        },
+        {
+          "name": "column",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the column number in the record"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectStoreFactory.DBFieldCodec\u003c?,OT,?\u003e",
+        "type_short": "DBFieldCodec",
+        "comment": "the codec"
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.IllegalArgumentException",
+          "type_short": "IllegalArgumentException",
+          "comment": "if the selected codec\u0027s constructor does not have the\n            required signature"
+        }
+      ]
+    },
+    {
+      "name": "getInfo",
+      "comment": "Get the table information for the given class",
+      "javadoc": "Get the table information for the given class\n@param \u003cT\u003e the type of objects to store in a table\n@param cls the class describing {@link T}\n@return the table information",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the class describing T"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectStoreFactory.TableInfo\u003cT\u003e",
+        "type_short": "TableInfo",
+        "comment": "the table information"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodecs",
+      "comment": "Get the codecs for the given class",
+      "javadoc": "Get the codecs for the given class\n@param \u003cOT\u003e the type of objects to store in the table\n@param objectType the class describing {@link OT}\n@return the codecs, in column order",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "objectType",
+          "type_long": "java.lang.Class\u003cOT\u003e",
+          "type_short": "Class",
+          "comment": "the class describing OT"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.util.database.DBCachedObjectStoreFactory.DBFieldCodec\u003c?,OT,?\u003e\u003e",
+        "type_short": "List",
+        "comment": "the codecs, in column order"
+      },
+      "throws": []
+    },
+    {
+      "name": "buildInfo",
+      "comment": "The non-cached implementation of #getInfo(Class)",
+      "javadoc": "The non-cached implementation of {@link #getInfo(Class)}",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "objectType",
+          "type_long": "java.lang.Class\u003cOT\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectStoreFactory.TableInfo\u003cOT\u003e",
+        "type_short": "TableInfo",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "collectFields",
+      "comment": "Collect the fields of the given class, recursively, starting with its super class",
+      "javadoc": "Collect the fields of the given class, recursively, starting with its super class\n@param cls the class\n@param fields a map to receive the fields\n@param indexFields a list for receiving fields to be indexed\n@param sparseFields a list for receiving fields to have sparse storage",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "the class"
+        },
+        {
+          "name": "fields",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.reflect.Field\u003e",
+          "type_short": "Map",
+          "comment": "a map to receive the fields"
+        },
+        {
+          "name": "indexFields",
+          "type_long": "java.util.List\u003cjava.lang.reflect.Field\u003e",
+          "type_short": "List",
+          "comment": "a list for receiving fields to be indexed"
+        },
+        {
+          "name": "sparseFields",
+          "type_long": "java.util.List\u003cjava.lang.reflect.Field\u003e",
+          "type_short": "List",
+          "comment": "a list for receiving fields to have sparse storage"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an object store factory",
+      "javadoc": "Construct an object store factory\n@param adapter the object whose tables to manage",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "adapter",
+          "type_long": "ghidra.util.database.DBCachedDomainObjectAdapter",
+          "type_short": "DBCachedDomainObjectAdapter",
+          "comment": "the object whose tables to manage"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrCreateTable",
+      "comment": "Get or create the table needed to store objects of the given class\n\n\nSee #getOrCreateCachedStore(String, Class, DBAnnotatedObjectFactory, boolean)",
+      "javadoc": "Get or create the table needed to store objects of the given class\n\n\u003cp\u003e\nSee {@link #getOrCreateCachedStore(String, Class, DBAnnotatedObjectFactory, boolean)}\n@param name the table name\n@param cls the type of objects to store\n@param upgradable true if {@link VersionException}s should be marked upgradable when an\n           existing table\u0027s version is earlier than expected\n@return the table\n@throws IOException if there\u0027s an issue accessing the database\n@throws VersionException if an existing table\u0027s version does not match that expected",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the table name"
+        },
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003c? extends ghidra.util.database.DBAnnotatedObject\u003e",
+          "type_short": "Class",
+          "comment": "the type of objects to store"
+        },
+        {
+          "name": "upgradable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if VersionExceptions should be marked upgradable when an\n           existing table\u0027s version is earlier than expected"
+        }
+      ],
+      "return": {
+        "type_long": "db.Table",
+        "type_short": "Table",
+        "comment": "the table"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an issue accessing the database"
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if an existing table\u0027s version does not match that expected"
+        }
+      ]
+    },
+    {
+      "name": "getOrCreateCachedStore",
+      "comment": "Get or create a cached store of objects of the given class",
+      "javadoc": "Get or create a cached store of objects of the given class\n@param \u003cT\u003e the type of objects in the store\n@param tableName the table name\n@param cls the class describing {@link T}\n@param factory the object\u0027s constructor, usually a method reference or lambda\n@param upgradable true if {@link VersionException}s should be marked upgradable when an\n           existing table\u0027s version is earlier than expected\n@return the table\n@throws IOException if there\u0027s an issue accessing the database\n@throws VersionException if an existing table\u0027s version does not match that expected",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "tableName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the table name"
+        },
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the class describing T"
+        },
+        {
+          "name": "factory",
+          "type_long": "ghidra.util.database.DBAnnotatedObjectFactory\u003cT\u003e",
+          "type_short": "DBAnnotatedObjectFactory",
+          "comment": "the object\u0027s constructor, usually a method reference or lambda"
+        },
+        {
+          "name": "upgradable",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if VersionExceptions should be marked upgradable when an\n           existing table\u0027s version is earlier than expected"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.database.DBCachedObjectStore\u003cT\u003e",
+        "type_short": "DBCachedObjectStore",
+        "comment": "the table"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if an existing table\u0027s version does not match that expected"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an issue accessing the database"
+        }
+      ]
+    }
+  ]
+}

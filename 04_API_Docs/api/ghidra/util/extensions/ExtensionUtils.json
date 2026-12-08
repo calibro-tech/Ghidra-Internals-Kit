@@ -1,0 +1,733 @@
+{
+  "name": "ExtensionUtils",
+  "comment": "Utilities for finding extensions.\n\nExtension searching is cached.  Use #reload() to update the cache.",
+  "javadoc": "Utilities for finding extensions.\n\u003cp\u003e\nExtension searching is cached.  Use {@link #reload()} to update the cache.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "ZIPFILE",
+      "comment": "Magic number that identifies the first bytes of a ZIP archive. This is used to verify that a\nfile is a zip rather than just checking the extension.",
+      "javadoc": "Magic number that identifies the first bytes of a ZIP archive. This is used to verify that a\nfile is a zip rather than just checking the extension.",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1347093252"
+    },
+    {
+      "name": "MAX_ZIP_ENTRIES_DEFAULT",
+      "comment": "The default maximum number of entries in an extension zip archive. Can be overriden with the\n#MAX_ZIP_ENTRIES_OVERRIDE_PROPERTY property.",
+      "javadoc": "The default maximum number of entries in an extension zip archive. Can be overriden with the\n{@link #MAX_ZIP_ENTRIES_OVERRIDE_PROPERTY} property.",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "3000"
+    },
+    {
+      "name": "MAX_ZIP_ENTRIES_OVERRIDE_PROPERTY",
+      "comment": "A property that is used to override the #MAX_ZIP_ENTRIES_DEFAULT value",
+      "javadoc": "A property that is used to override the {@link #MAX_ZIP_ENTRIES_DEFAULT} value",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra.extensions.maxfiles.override\""
+    },
+    {
+      "name": "PROPERTIES_FILE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "PROPERTIES_FILE_NAME_UNINSTALLED",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "log",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "org.apache.logging.log4j.Logger",
+      "type_short": "Logger",
+      "constant_value": null
+    },
+    {
+      "name": "extensions",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.util.extensions.Extensions",
+      "type_short": "Extensions",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initializeExtensions",
+      "comment": "Performs extension maintenance.  This should be called at startup, before any plugins or\nextension points are loaded.",
+      "javadoc": "Performs extension maintenance.  This should be called at startup, before any plugins or\nextension points are loaded.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExtension",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isExtension",
+      "comment": "Returns true if the given file or directory is a valid ghidra extension.\n\nNote: This means that the zip or directory contains an extension.properties file.",
+      "javadoc": "Returns true if the given file or directory is a valid ghidra extension.\n\u003cp\u003e\nNote: This means that the zip or directory contains an extension.properties file.\n@param file the zip or directory to inspect\n@return true if the given file represents a valid extension",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the zip or directory to inspect"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the given file represents a valid extension"
+      },
+      "throws": []
+    },
+    {
+      "name": "install",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "extension",
+          "type_long": "ghidra.util.extensions.ExtensionDetails",
+          "type_short": "ExtensionDetails",
+          "comment": ""
+        },
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getActiveInstalledExtensions",
+      "comment": "all installed extensions that are not marked for uninstall",
+      "javadoc": "{@return all installed extensions that are not marked for uninstall}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.util.extensions.ExtensionDetails\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstalledExtensions",
+      "comment": "Returns all installed extensions. These are all the extensions found in\nApplicationLayout#getExtensionInstallationDirs.",
+      "javadoc": "Returns all installed extensions. These are all the extensions found in\n{@link ApplicationLayout#getExtensionInstallationDirs}.\n@return set of installed extensions",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.util.extensions.ExtensionDetails\u003e",
+        "type_short": "Set",
+        "comment": "set of installed extensions"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllInstalledExtensions",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.extensions.Extensions",
+        "type_short": "Extensions",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExtension",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "quiet",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reload",
+      "comment": "Clears any cached extensions and searches for extensions.",
+      "javadoc": "Clears any cached extensions and searches for extensions.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearCache",
+      "comment": "Clears any cached extensions.",
+      "javadoc": "Clears any cached extensions.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArchiveExtensions",
+      "comment": "Returns all archive extensions. These are all the extensions found in\nApplicationLayout#getExtensionArchiveDir.   This are added to an installation as\npart of the build processes.\n\nArchived extensions may be zip files and directories.",
+      "javadoc": "Returns all archive extensions. These are all the extensions found in\n{@link ApplicationLayout#getExtensionArchiveDir}.   This are added to an installation as\npart of the build processes.\n\u003cp\u003e\nArchived extensions may be zip files and directories.\n@return set of archive extensions",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.util.extensions.ExtensionDetails\u003e",
+        "type_short": "Set",
+        "comment": "set of archive extensions"
+      },
+      "throws": []
+    },
+    {
+      "name": "createExtensionFromProperties",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createExtensionDetailsFromArchive",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "resourceFile",
+          "type_long": "generic.jar.ResourceFile",
+          "type_short": "ResourceFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findExtensionsInArchiveZips",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "archiveFiles",
+          "type_long": "generic.jar.ResourceFile[]",
+          "type_short": "generic.jar.ResourceFile[]",
+          "comment": ""
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.Set\u003cghidra.util.extensions.ExtensionDetails\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "java.util.Set\u003cghidra.util.extensions.ExtensionDetails\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "extension",
+          "type_long": "ghidra.util.extensions.ExtensionDetails",
+          "type_short": "ExtensionDetails",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findExtensionsInArchiveSubfolder",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "results",
+          "type_long": "java.util.Set\u003cghidra.util.extensions.ExtensionDetails\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "tryToGetExtension",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "tryToLoadExtensionFromProperties",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createExtensionDetails",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "props",
+          "type_long": "java.util.Properties",
+          "type_short": "Properties",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.extensions.ExtensionDetails",
+        "type_short": "ExtensionDetails",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProperties",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "zipFile",
+          "type_long": "org.apache.commons.compress.archivers.zip.ZipFile",
+          "type_short": "ZipFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Properties",
+        "type_short": "Properties",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getProperties",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "zipFile",
+          "type_long": "org.apache.commons.compress.archivers.zip.ZipFile",
+          "type_short": "ZipFile",
+          "comment": ""
+        },
+        {
+          "name": "entry",
+          "type_long": "org.apache.commons.compress.archivers.zip.ZipArchiveEntry",
+          "type_short": "ZipArchiveEntry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Properties",
+        "type_short": "Properties",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findExtensionPropertyFiles",
+      "comment": "Returns a list of files representing all the extension.properties files found\nunder a given directory. This will only search the immediate children of the given directory.\n\nSearching the child directories of a directory allows clients to pick an extension parent\ndirectory that contains multiple extension directories.",
+      "javadoc": "Returns a list of files representing all the \u003ccode\u003eextension.properties\u003c/code\u003e files found\nunder a given directory. This will only search the immediate children of the given directory.\n\u003cp\u003e\nSearching the child directories of a directory allows clients to pick an extension parent\ndirectory that contains multiple extension directories.\n@param installDir the directory that contains extension subdirectories\n@return list of extension.properties files",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "installDir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the directory that contains extension subdirectories"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.io.File\u003e",
+        "type_short": "List",
+        "comment": "list of extension.properties files"
+      },
+      "throws": []
+    },
+    {
+      "name": "getPropertyFile",
+      "comment": "Returns an extension.properties or extension.properties.uninstalled file if the given\ndirectory contains one.",
+      "javadoc": "Returns an extension.properties or extension.properties.uninstalled file if the given\ndirectory contains one.\n@param dir the directory to search\n@return the file, or null if doesn\u0027t exist",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the directory to search"
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": "the file, or null if doesn\u0027t exist"
+      },
+      "throws": []
+    },
+    {
+      "name": "isZip",
+      "comment": "Returns true if the given file is a valid .zip archive.",
+      "javadoc": "Returns true if the given file is a valid .zip archive.\n@param file the file to test\n@return true if file is a valid zip",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the file to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if file is a valid zip"
+      },
+      "throws": []
+    },
+    {
+      "name": "copyToInstallationFolder",
+      "comment": "Copies the given folder to the extension install location. Any existing folder at that\nlocation will be deleted.\n\nNote: Any existing folder with the same name will be overwritten.",
+      "javadoc": "Copies the given folder to the extension install location. Any existing folder at that\nlocation will be deleted.\n\u003cp\u003e\nNote: Any existing folder with the same name will be overwritten.\n@param extension the extension\n@param sourceFolder the extension folder\n@param monitor the task monitor\n@return true if successful\n@throws IOException if the delete or copy fails\n@throws CancelledException if the user cancels the copy",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "extension",
+          "type_long": "ghidra.util.extensions.ExtensionDetails",
+          "type_short": "ExtensionDetails",
+          "comment": "the extension"
+        },
+        {
+          "name": "sourceFolder",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the extension folder"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if successful"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the delete or copy fails"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the copy"
+        }
+      ]
+    },
+    {
+      "name": "unzipToInstallationFolder",
+      "comment": "Unpacks a given zip file to ApplicationLayout#getExtensionInstallationDirs. The\nfile permissions in the original zip will be retained.\n\nNote: This method uses the Apache zip files since they keep track of permissions info;\nthe built-in java objects (e.g., ZipEntry) do not.",
+      "javadoc": "Unpacks a given zip file to {@link ApplicationLayout#getExtensionInstallationDirs}. The\nfile permissions in the original zip will be retained.\n\u003cp\u003e\nNote: This method uses the Apache zip files since they keep track of permissions info;\nthe built-in java objects (e.g., ZipEntry) do not.\n@param extension the extension\n@param file the zip file to unpack\n@param monitor the task monitor\n@return true if successful\n@throws IOException if any part of the unzipping fails, or if the target location is invalid\n@throws CancelledException if the user cancels the unzip\n@throws IOException if error unzipping zip file",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "extension",
+          "type_long": "ghidra.util.extensions.ExtensionDetails",
+          "type_short": "ExtensionDetails",
+          "comment": "the extension"
+        },
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the zip file to unpack"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if successful"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancels the unzip"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if any part of the unzipping fails, or if the target location is invalid"
+        }
+      ]
+    },
+    {
+      "name": "hasExistingExtension",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "extensionFolder",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

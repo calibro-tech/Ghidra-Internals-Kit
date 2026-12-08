@@ -1,0 +1,387 @@
+{
+  "name": "WizardStep",
+  "comment": "This is the base class for defining a step in a WizardModel to be displayed using\na WizardDialog.\n\nA wizard dialog collects information from a user in a step by step process. Each step presents\na Gui panel to the user that must be completed and validated before advancing to the next step.\n\nEach step in the wizard must implement several methods to support the wizard step\u0027s life cycle.\nThe basic life cycle for a step that is shown is initialize(), getComponent(), then repeated\ncalls to isValid() and populateData() while it is showing and being modified, followed by\nthe apply() method when moving on to the next step.\n\nIn addition, there are several methods that step\u0027s must implement that are called when the step\nis not showing and should not consider any Gui state that it may have (The Gui state may be stale\nif the user back tracked or it may never have been created or initialized) such as the \nisApplicable() and canFinish().\n\nEach step must implement the following methods:\n\n\n\t\t initialize(T data) - This method is called just before the step\u0027s Gui component\n\t\t\tis shown. This is were the step should use the information in the passed in data object\n\t \t\tto populate its Gui data fields. The component can be lazily created in this method\n\t\t\tif not created in the constructor, as the #getComponent() will not be called\n\t\t\tbefore the initialize method is called. Note that the initialize method can possibly\n \t\tbe called multiple times if the user goes back to a previous panel and then forward\n \t\tagain.\n \n  \t isValid() - This method is called repeatedly while the step is showing as the\n  \t\tstep calls back to the model as any Gui component is modified. When the step reports\n  \t\tback that it is valid, then the next and finish buttons can be enabled. Also, if\n  \t\tvalid, this step\u0027s #populateData(Object) will be called so its data can\n  \t\tbe seen by follow-on steps in their #canFinish(Object) calls.\n  \n  \t canFinish(T data) - This method is called on steps that follow the current step\n  \t\tif the current step is valid. When implementing this method, the data in the step\u0027s Gui\n  \t\tshould be ignored (it may not have been initialized yet or it may be stale if the user\n  \t\tback tracked) and its determination if it can finish should be done\n  \t\tpurely based on the information in the passed in data object. The idea is that if \n  \t\ta step returns true for canFinish(), it does not need to be shown before the wizard\n  \t\tcan complete.\n  \t\n  \t\tpopulateData(T data) - This method is called on the current step whenever the \n  \t\tisValid() method of the current step returns true. The step should simply transfer data\n  \t\tfrom it\u0027s Gui component to the data component. It should not do any time consuming\n  \t\toperations in this method.\n  \t\n  \t\tapply(T data) - This method is called on each step when it is the current step \n  \t\tand the next button is pressed. It is also called on each follow-on step when the finish\n  \t\tbutton is pressed. Expensive operations should be done here when a step is completed and \n  \t\tmoving to the next step. Typically, the implementer of the apply method should perform\n  \t\tthe operation in a task. One example, might be the user is picking files to open, the\n  \t\tpopulateData() method might copy the file names to the data object, but the apply() \n  \t\tmethod is used to actually open the files and put them into the data object. Most\n  \t\twizard steps should just return true here.\n  \n  \t\n  \t\tisApplicable(T data) - this method is called to see if a step is applicable based\n  \t\ton choices made in previous steps.\n  ",
+  "javadoc": "This is the base class for defining a step in a {@link WizardModel} to be displayed using\na {@link WizardDialog}.\n\u003cP\u003e\nA wizard dialog collects information from a user in a step by step process. Each step presents\na Gui panel to the user that must be completed and validated before advancing to the next step.\n\u003cP\u003e\nEach step in the wizard must implement several methods to support the wizard step\u0027s life cycle.\nThe basic life cycle for a step that is shown is initialize(), getComponent(), then repeated\ncalls to isValid() and populateData() while it is showing and being modified, followed by\nthe apply() method when moving on to the next step.\n\u003cP\u003e\nIn addition, there are several methods that step\u0027s must implement that are called when the step\nis not showing and should not consider any Gui state that it may have (The Gui state may be stale\nif the user back tracked or it may never have been created or initialized) such as the \nisApplicable() and canFinish().\n\u003cP\u003e\nEach step must implement the following methods:\n\n\u003cUL\u003e\n\t\t\u003cLI\u003e \u003cB\u003einitialize(T data)\u003c/B\u003e - This method is called just before the step\u0027s Gui component\n\t\t\tis shown. This is were the step should use the information in the passed in data object\n\t \t\tto populate its Gui data fields. The component can be lazily created in this method\n\t\t\tif not created in the constructor, as the {@link #getComponent()} will not be called\n\t\t\tbefore the initialize method is called. Note that the initialize method can possibly\n \t\tbe called multiple times if the user goes back to a previous panel and then forward\n \t\tagain.\u003c/LI\u003e\n \n  \t\u003cLI\u003e \u003cB\u003eisValid()\u003c/B\u003e - This method is called repeatedly while the step is showing as the\n  \t\tstep calls back to the model as any Gui component is modified. When the step reports\n  \t\tback that it is valid, then the next and finish buttons can be enabled. Also, if\n  \t\tvalid, this step\u0027s {@link #populateData(Object)} will be called so its data can\n  \t\tbe seen by follow-on steps in their {@link #canFinish(Object)} calls.\u003c/LI\u003e\n  \n  \t\u003cLI\u003e \u003cB\u003ecanFinish(T data)\u003c/B\u003e - This method is called on steps that follow the current step\n  \t\tif the current step is valid. When implementing this method, the data in the step\u0027s Gui\n  \t\tshould be ignored (it may not have been initialized yet or it may be stale if the user\n  \t\tback tracked) and its determination if it can finish should be done\n  \t\tpurely based on the information in the passed in data object. The idea is that if \n  \t\ta step returns true for canFinish(), it does not need to be shown before the wizard\n  \t\tcan complete.\u003c/LI\u003e\n  \t\u003cLI\u003e\n  \t\t\u003cB\u003epopulateData(T data)\u003c/B\u003e - This method is called on the current step whenever the \n  \t\tisValid() method of the current step returns true. The step should simply transfer data\n  \t\tfrom it\u0027s Gui component to the data component. It should not do any time consuming\n  \t\toperations in this method.\u003c/LI\u003e\n  \t\u003cLI\u003e\n  \t\t\u003cB\u003eapply(T data)\u003c/B\u003e - This method is called on each step when it is the current step \n  \t\tand the next button is pressed. It is also called on each follow-on step when the finish\n  \t\tbutton is pressed. Expensive operations should be done here when a step is completed and \n  \t\tmoving to the next step. Typically, the implementer of the apply method should perform\n  \t\tthe operation in a task. One example, might be the user is picking files to open, the\n  \t\tpopulateData() method might copy the file names to the data object, but the apply() \n  \t\tmethod is used to actually open the files and put them into the data object. Most\n  \t\twizard steps should just return true here.\u003c/LI\u003e\n  \n  \t\u003cLI\u003e\n  \t\t\u003cB\u003eisApplicable(T data)\u003c/B\u003e - this method is called to see if a step is applicable based\n  \t\ton choices made in previous steps.\u003c/LI\u003e\n  \u003c/UL\u003e\n@param \u003cT\u003e the custom data object for wizard",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "title",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "helpLocation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.HelpLocation",
+      "type_short": "HelpLocation",
+      "constant_value": null
+    },
+    {
+      "name": "model",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.wizard.WizardModel\u003cT\u003e",
+      "type_short": "WizardModel",
+      "constant_value": null
+    },
+    {
+      "name": "statusMessage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param model the wizard model\n@param title the title for the wizard step (can be null and set later)\n@param help the help location for the wizard step (can be null and set later)",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "model",
+          "type_long": "docking.wizard.WizardModel\u003cT\u003e",
+          "type_short": "WizardModel",
+          "comment": "the wizard model"
+        },
+        {
+          "name": "title",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the title for the wizard step (can be null and set later)"
+        },
+        {
+          "name": "help",
+          "type_long": "ghidra.util.HelpLocation",
+          "type_short": "HelpLocation",
+          "comment": "the help location for the wizard step (can be null and set later)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setTitle",
+      "comment": "Sets the title for this step. Typically, this method is only used if the title is data\ndependent.",
+      "javadoc": "Sets the title for this step. Typically, this method is only used if the title is data\ndependent.\n@param title the new title for the step.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "title",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the new title for the step."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setHelpLocation",
+      "comment": "Sets the help location for this step. Typically, this method is only used if the help is data\ndependent.",
+      "javadoc": "Sets the help location for this step. Typically, this method is only used if the help is data\ndependent.\n@param help the new help location for the step.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "help",
+          "type_long": "ghidra.util.HelpLocation",
+          "type_short": "HelpLocation",
+          "comment": "the new help location for the step."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initialize",
+      "comment": "Initialize the panel as though this is the first time it is\nbeing displayed. This is where the step should initialize all Gui fields from the given\ndata object.\n\nCreating the Gui component can be done lazily in this method if not done in \nthe constructor, as the initialize() method will always be called before the getComponent()\nmethod is called. Just be careful as this method can be called multiple times if the user\nbacktracks in the wizard dialog.",
+      "javadoc": "Initialize the panel as though this is the first time it is\nbeing displayed. This is where the step should initialize all Gui fields from the given\ndata object.\n\u003cP\u003e\nCreating the Gui component can be done lazily in this method if not done in \nthe constructor, as the initialize() method will always be called before the getComponent()\nmethod is called. Just be careful as this method can be called multiple times if the user\nbacktracks in the wizard dialog.\n@param data the custom wizard data containing the information from all previous steps.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the custom wizard data containing the information from all previous steps."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValid",
+      "comment": "Checks if the Gui component has completed and has valid information. Typically, whenever the\nGui state changes, it notifies the model using the statusChangedCallback, which in turn\nwill call the isValid() method on the current step. If the current step is valid, it will\nin turn trigger additional calls to follow-on steps to see if the wizard can finish.",
+      "javadoc": "Checks if the Gui component has completed and has valid information. Typically, whenever the\nGui state changes, it notifies the model using the statusChangedCallback, which in turn\nwill call the isValid() method on the current step. If the current step is valid, it will\nin turn trigger additional calls to follow-on steps to see if the wizard can finish.\n@return true if the Gui component has completed and valid information and is eligible to\ncontinue to the next step.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the Gui component has completed and valid information and is eligible to\ncontinue to the next step."
+      },
+      "throws": []
+    },
+    {
+      "name": "canFinish",
+      "comment": "Reports true if the information in the given data object is sufficient enough that this\nstep does not need to be shown in order to complete the wizard. It is only called on steps\nsubsequent to the current step. Wizard steps should only make their decisions based on the\ninformation in the data object and not their internal GUI, which might not have even been\ninitialized at this point. This method is only called on steps whose\n#isApplicable(Object) method returns true.",
+      "javadoc": "Reports true if the information in the given data object is sufficient enough that this\nstep does not need to be shown in order to complete the wizard. It is only called on steps\nsubsequent to the current step. Wizard steps should only make their decisions based on the\ninformation in the data object and not their internal GUI, which might not have even been\ninitialized at this point. This method is only called on steps whose\n{@link #isApplicable(Object)} method returns true.\n@param data the custom wizard data containing the information from all previous steps.\n@return true if this step does not need to be shown before completing the wizard",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the custom wizard data containing the information from all previous steps."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this step does not need to be shown before completing the wizard"
+      },
+      "throws": []
+    },
+    {
+      "name": "populateData",
+      "comment": "This method should populate the given data object with information from its Gui component.",
+      "javadoc": "This method should populate the given data object with information from its Gui component.\n@param data the custom wizard data containing the information from all previous steps.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the custom wizard data containing the information from all previous steps."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "apply",
+      "comment": "This method is called on the current step when advancing to the next step. It is also called\non all subsequent steps when finishing the wizard as those steps are skipped because the\nfinish button was pressed. This method is for steps to perform more extensive operations \nwhen moving on to subsequent steps. Most steps can just return true here as simple data\nwill be added during the #populateData(Object) method.",
+      "javadoc": "This method is called on the current step when advancing to the next step. It is also called\non all subsequent steps when finishing the wizard as those steps are skipped because the\nfinish button was pressed. This method is for steps to perform more extensive operations \nwhen moving on to subsequent steps. Most steps can just return true here as simple data\nwill be added during the {@link #populateData(Object)} method.\n@param data the custom wizard data containing the information from all previous steps.\n@return true if the apply completes successfully.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the custom wizard data containing the information from all previous steps."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the apply completes successfully."
+      },
+      "throws": []
+    },
+    {
+      "name": "isApplicable",
+      "comment": "Returns true if a step is applicable base on the information in the given data object. \nData from previous steps may make a subsequent step applicable or not.",
+      "javadoc": "Returns true if a step is applicable base on the information in the given data object. \nData from previous steps may make a subsequent step applicable or not.\n@param data the custom wizard data containing the information from all previous steps.\n@return ",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the custom wizard data containing the information from all previous steps."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getComponent",
+      "comment": "Get the panel object",
+      "javadoc": "Get the panel object\n@return JPanel panel",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.JComponent",
+        "type_short": "JComponent",
+        "comment": "JPanel panel"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTitle",
+      "comment": "Get the title for this step.",
+      "javadoc": "Get the title for this step.\n@return the title for this step",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the title for this step"
+      },
+      "throws": []
+    },
+    {
+      "name": "getHelpLocation",
+      "comment": "Returns the help content location for this panel.",
+      "javadoc": "Returns the help content location for this panel.\n@return String help location for this panel; return null if default help\nlocation should be used.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.util.HelpLocation",
+        "type_short": "HelpLocation",
+        "comment": "String help location for this panel; return null if default help\nlocation should be used."
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultFocusComponent",
+      "comment": "Returns the component, if any, that should receive focus when this panel is shown.",
+      "javadoc": "Returns the component, if any, that should receive focus when this panel is shown.\n@return the component, if any, that should receive focus when this panel is shown; null\n        if no preferred focus component exists.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.awt.Component",
+        "type_short": "Component",
+        "comment": "the component, if any, that should receive focus when this panel is shown; null\n        if no preferred focus component exists."
+      },
+      "throws": []
+    },
+    {
+      "name": "getStatusMessage",
+      "comment": "Returns the current status message to be displayed in the wizard dialog for this step.",
+      "javadoc": "Returns the current status message to be displayed in the wizard dialog for this step.\n@return the current status message to be displayed in the wizard dialog for this step.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the current status message to be displayed in the wizard dialog for this step."
+      },
+      "throws": []
+    },
+    {
+      "name": "setStatusMessage",
+      "comment": "Sets the current status message to be displayed in the wizard dialog for this step.",
+      "javadoc": "Sets the current status message to be displayed in the wizard dialog for this step.\n@param message the message to display in the wizard dialog",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "message",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the message to display in the wizard dialog"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearStatus",
+      "comment": "Clears the current status message for this step.",
+      "javadoc": "Clears the current status message for this step.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "notifyStatusChanged",
+      "comment": "Subclasses can call this method to notify the wizard dialog that the user made some\nchange to the current step\u0027s Gui state. This will trigger calls to the #isValid()\nand possibly #populateData(Object)",
+      "javadoc": "Subclasses can call this method to notify the wizard dialog that the user made some\nchange to the current step\u0027s Gui state. This will trigger calls to the {@link #isValid()}\nand possibly {@link #populateData(Object)}",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "Called for steps to possibly do any clean up.",
+      "javadoc": "Called for steps to possibly do any clean up.\n@param data the custom data object",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "data",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the custom data object"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

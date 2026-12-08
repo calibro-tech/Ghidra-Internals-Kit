@@ -1,0 +1,480 @@
+{
+  "name": "CoreGTreeNode",
+  "comment": "This class exists to help prevent threading errors in GTreeNode and subclasses,\nby privately maintaining synchronous access to the parent and children of a node. \n\nThis implementation uses a CopyOnWriteArrayList to store its children. The theory is\nthat this will allow direct thread-safe access to the children without having to worry about\nConcurrentModificationExceptions while iterating the children.  Also, the assumption\nis that accessing the children will occur much more frequently than modifying the children.  \nThis should only be a problem if a direct descendant of GTreeNode creates its children by calling\naddNode many times. But in that case, the tree should be using Lazy or \nSlowLoading nodes which always load into another list first and all the children will be set \non a node in a single operation.\n\nSubclasses that need access to the children can call the #children() method which will\nensure that the children are loaded (not null). Since this class uses a\nCopyOnWriteArrayList, subclasses that call the #children() method can safely\niterate the list without having to worry about getting a ConcurrentModificationException.  \n\nThis class uses synchronization to assure that the parent/children relationship is stable across\nthreads.  To avoid deadlocks, the sychronization strategy is that if you have the lock on\na parent node, you can safely acquire the lock on any of its descendants, but never its \nancestors.  To facilitate this strategy, the #getParent() is not synchronized, but it\nis made volatile to assure the current value is always used.\n\nExcept for the #doSetChildren(List) method, all other calls that mutate the\nchildren must be called on the swing thread.  The idea is that bulk operations can work efficiently\nby avoiding constantly switching to the swing thread to mutate the tree. This works because\nthe bulk setting of the children generates a coarse \"node structure changed\" event, which causes the\nunderlying JTree to rebuild its internal cache of the tree.  Individual add/remove operations\nhave to be done very carefully such that the JTree is always updated on one change before any\nadditional changes are done.  This is why those operations are required to be done on the swing\nthread, which combined with the fact that all mutate operations are synchronized, keeps the JTree\nhappy.",
+  "javadoc": "This class exists to help prevent threading errors in {@link GTreeNode} and subclasses,\nby privately maintaining synchronous access to the parent and children of a node. \n\u003cP\u003e\nThis implementation uses a {@link CopyOnWriteArrayList} to store its children. The theory is\nthat this will allow direct thread-safe access to the children without having to worry about\n{@link ConcurrentModificationException}s while iterating the children.  Also, the assumption\nis that accessing the children will occur much more frequently than modifying the children.  \nThis should only be a problem if a direct descendant of GTreeNode creates its children by calling\naddNode many times. But in that case, the tree should be using Lazy or \nSlowLoading nodes which always load into another list first and all the children will be set \non a node in a single operation.\n\u003cP\u003e\nSubclasses that need access to the children can call the {@link #children()} method which will\nensure that the children are loaded (not null). Since this class uses a\n{@link CopyOnWriteArrayList}, subclasses that call the {@link #children()} method can safely\niterate the list without having to worry about getting a {@link ConcurrentModificationException}.  \n\u003cP\u003e\nThis class uses synchronization to assure that the parent/children relationship is stable across\nthreads.  To avoid deadlocks, the sychronization strategy is that if you have the lock on\na parent node, you can safely acquire the lock on any of its descendants, but never its \nancestors.  To facilitate this strategy, the {@link #getParent()} is not synchronized, but it\nis made volatile to assure the current value is always used.\n\u003cP\u003e\nExcept for the {@link #doSetChildren(List)} method, all other calls that mutate the\nchildren must be called on the swing thread.  The idea is that bulk operations can work efficiently\nby avoiding constantly switching to the swing thread to mutate the tree. This works because\nthe bulk setting of the children generates a coarse \"node structure changed\" event, which causes the\nunderlying {@link JTree} to rebuild its internal cache of the tree.  Individual add/remove operations\nhave to be done very carefully such that the {@link JTree} is always updated on one change before any\nadditional changes are done.  This is why those operations are required to be done on the swing\nthread, which combined with the fact that all mutate operations are synchronized, keeps the JTree\nhappy.",
+  "static": false,
+  "access": "",
+  "implements": [
+    "java.lang.Cloneable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "parent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.tree.GTreeNode",
+      "type_short": "GTreeNode",
+      "constant_value": null
+    },
+    {
+      "name": "children",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+      "type_short": "List",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getParent",
+      "comment": "Returns the parent of this node.\n\nNote: this method is deliberately not synchronized (See comments above)",
+      "javadoc": "Returns the parent of this node.\n\nNote: this method is deliberately not synchronized (See comments above)\n@return the parent of this node.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the parent of this node."
+      },
+      "throws": []
+    },
+    {
+      "name": "isRoot",
+      "comment": "Returns true if this is a root node of a GTree",
+      "javadoc": "Returns true if this is a root node of a GTree\n@return true if this is a root node of a GTree",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if this is a root node of a GTree"
+      },
+      "throws": []
+    },
+    {
+      "name": "setParent",
+      "comment": "Sets the parent of this node.  This method should only be used by a parent\nnode when a new child is added to that parent node.",
+      "javadoc": "Sets the parent of this node.  This method should only be used by a parent\nnode when a new child is added to that parent node.\n@param parent the node that this node is being added to.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "parent",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node that this node is being added to."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "children",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generateChildren",
+      "comment": "Subclasses implement this method to initially load the children.",
+      "javadoc": "Subclasses implement this method to initially load the children.\n@return a list of the initial children for this node.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+        "type_short": "List",
+        "comment": "a list of the initial children for this node."
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetChildrenAndFireEvent",
+      "comment": "Sets the children of this node to the given list of child nodes and fires the appropriate\ntree event to kick the tree to update the display.  Note: This method must be called\nfrom the swing thread because it will notify the underlying JTree.",
+      "javadoc": "Sets the children of this node to the given list of child nodes and fires the appropriate\ntree event to kick the tree to update the display.  Note: This method must be called\nfrom the swing thread because it will notify the underlying JTree.\n@param childList the list of child nodes to assign as children to this node\n@see #doSetChildren(List) if calling from a background thread.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "childList",
+          "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "List",
+          "comment": "the list of child nodes to assign as children to this node"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetChildren",
+      "comment": "Sets the children of this node to the given list of child nodes, but does not notify the\ntree. This method does not have to be called from the swing thread.  It is intended to be\nused by background threads that want to populate all or part of the tree, but wait until\nthe bulk operations are completed before notifying the tree.",
+      "javadoc": "Sets the children of this node to the given list of child nodes, but does not notify the\ntree. This method does not have to be called from the swing thread.  It is intended to be\nused by background threads that want to populate all or part of the tree, but wait until\nthe bulk operations are completed before notifying the tree.\n@param childList the list of child nodes to assign as children to this node",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "childList",
+          "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "List",
+          "comment": "the list of child nodes to assign as children to this node"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doAddNode",
+      "comment": "Adds a node to this node\u0027s children. Must be called from the swing thread.",
+      "javadoc": "Adds a node to this node\u0027s children. Must be called from the swing thread.\n@param node the node to add as a child to this node",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node to add as a child to this node"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doAddNode",
+      "comment": "Adds a node to this node\u0027s children at the given index and notifies the tree.\nMust be called from the swing thread.",
+      "javadoc": "Adds a node to this node\u0027s children at the given index and notifies the tree.\nMust be called from the swing thread.\n@param index the index at which to add the new node\n@param node the node to add as a child to this node",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index at which to add the new node"
+        },
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node to add as a child to this node"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRemoveNode",
+      "comment": "Removes the node from this node\u0027s children and notifies the tree.  Must be called\nfrom the swing thread.",
+      "javadoc": "Removes the node from this node\u0027s children and notifies the tree.  Must be called\nfrom the swing thread.\n@param node the node to remove",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "node",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": "the node to remove"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doAddNodes",
+      "comment": "Adds the given nodes to this node\u0027s children. Must be called from the swing thread.",
+      "javadoc": "Adds the given nodes to this node\u0027s children. Must be called from the swing thread.\n@param nodes the nodes to add to the children this node",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "nodes",
+          "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "List",
+          "comment": "the nodes to add to the children this node"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clone",
+      "comment": "Creates a clone of this node.  The clone should contain a shallow copy of all the node\u0027s\nattributes except that the parent and children are null.",
+      "javadoc": "Creates a clone of this node.  The clone should contain a shallow copy of all the node\u0027s\nattributes except that the parent and children are null.\n@return the clone of this object.\n@throws CloneNotSupportedException if some implementation prevents itself from being cloned.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTreeNode",
+        "type_short": "GTreeNode",
+        "comment": "the clone of this object."
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.CloneNotSupportedException",
+          "type_short": "CloneNotSupportedException",
+          "comment": "if some implementation prevents itself from being cloned."
+        }
+      ]
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disconnect",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "dispose",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disposeClone",
+      "comment": "This is used to dispose filtered \"clone\" nodes. When a filter is applied to the tree,\nthe nodes that matched are \"shallow\" cloned.  This is effectively a shallow dispose that will\nclean up any children and disconnect this node from the true, but will *not* call dispose(),\nwhich would affect the original node from which this node was cloned.",
+      "javadoc": "This is used to dispose filtered \"clone\" nodes. When a filter is applied to the tree,\nthe nodes that matched are \"shallow\" cloned.  This is effectively a shallow dispose that will\nclean up any children and disconnect this node from the true, but will *not* call dispose(),\nwhich would affect the original node from which this node was cloned.",
+      "static": false,
+      "access": "",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isInProgress",
+      "comment": "Returns true if the node is in the process of loading its children. \nSee GTreeSlowLoadingNode",
+      "javadoc": "Returns true if the node is in the process of loading its children. \nSee {@link GTreeSlowLoadingNode}\n@return true if the node is in the process of loading its children.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the node is in the process of loading its children."
+      },
+      "throws": []
+    },
+    {
+      "name": "isLoaded",
+      "comment": "True if the children for this node have been loaded yet.  Some GTree nodes are lazy in that they\ndon\u0027t load their children until needed. Nodes that have the IN_PROGRESS node as it child\nis considered loaded if in the swing thread, otherwise they are considered not loaded.",
+      "javadoc": "True if the children for this node have been loaded yet.  Some GTree nodes are lazy in that they\ndon\u0027t load their children until needed. Nodes that have the IN_PROGRESS node as it child\nis considered loaded if in the swing thread, otherwise they are considered not loaded.\n@return true if the children for this node have been loaded.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the children for this node have been loaded."
+      },
+      "throws": []
+    },
+    {
+      "name": "getTree",
+      "comment": "Returns the GTree that this node is attached to",
+      "javadoc": "Returns the GTree that this node is attached to\n@return the GTree that this node is attached to",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.tree.GTree",
+        "type_short": "GTree",
+        "comment": "the GTree that this node is attached to"
+      },
+      "throws": []
+    },
+    {
+      "name": "isInProgress",
+      "comment": "Returns true if the node is in the process of loading its children.  For nodes\nthat directly extend GTreeNode, this is always false.  See GTreeSlowLoadingNode\nfor information on nodes that can be in the progress of loading.",
+      "javadoc": "Returns true if the node is in the process of loading its children.  For nodes\nthat directly extend GTreeNode, this is always false.  See {@link GTreeSlowLoadingNode}\nfor information on nodes that can be in the progress of loading.\n@param childList the list to test.\n@return true if the node is in the progress of loading its children.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "childList",
+          "type_long": "java.util.List\u003cdocking.widgets.tree.GTreeNode\u003e",
+          "type_short": "List",
+          "comment": "the list to test."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the node is in the progress of loading its children."
+      },
+      "throws": []
+    },
+    {
+      "name": "doFireNodeAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFireNodeRemoved",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "removedNode",
+          "type_long": "docking.widgets.tree.GTreeNode",
+          "type_short": "GTreeNode",
+          "comment": ""
+        },
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFireNodeStructureChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doFireNodeChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assertSwing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

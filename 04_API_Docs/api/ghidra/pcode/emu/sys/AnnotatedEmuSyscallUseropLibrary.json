@@ -1,0 +1,315 @@
+{
+  "name": "AnnotatedEmuSyscallUseropLibrary",
+  "comment": "A syscall library wherein Java methods are exported via a special annotated\n\nThis library is both a system call and a sleigh userop library. To export a system call, it must\nalso be exported as a sleigh userop. This is more conventional, as the system call dispatcher\ndoes not require it, however, this library uses a wrapping technique that does require it. In\ngeneral, exporting system calls as userops will make developers and users lives easier. To avoid\nnaming collisions, system calls can be exported with customized names.",
+  "javadoc": "A syscall library wherein Java methods are exported via a special annotated\n\u003cp\u003e\nThis library is both a system call and a sleigh userop library. To export a system call, it must\nalso be exported as a sleigh userop. This is more conventional, as the system call dispatcher\ndoes not require it, however, this library uses a wrapping technique that does require it. In\ngeneral, exporting system calls as userops will make developers and users lives easier. To avoid\nnaming collisions, system calls can be exported with customized names.\n@param \u003cT\u003e the type of data processed by the library, typically {@code byte[]}",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.emu.sys.EmuSyscallLibrary"
+  ],
+  "extends": "ghidra.pcode.exec.AnnotatedPcodeUseropLibrary",
+  "fields": [
+    {
+      "name": "SYSCALL_SPACE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"syscall\""
+    },
+    {
+      "name": "CACHE_BY_CLASS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Class\u003c?\u003e,java.util.Set\u003cjava.lang.reflect.Method\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "machine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+      "type_short": "PcodeMachine",
+      "constant_value": null
+    },
+    {
+      "name": "cSpec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.lang.CompilerSpec",
+      "type_short": "CompilerSpec",
+      "constant_value": null
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "dtMachineWord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.data.DataType",
+      "type_short": "DataType",
+      "constant_value": null
+    },
+    {
+      "name": "syscallMap",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.pcode.emu.sys.EmuSyscallLibrary.EmuSyscallDefinition\u003cT\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "additionalArchives",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Collection\u003cghidra.program.model.data.DataTypeManager\u003e",
+      "type_short": "Collection",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "collectSyscalls",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cjava.lang.reflect.Method\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "chooseOrThrow",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "m1",
+          "type_long": "java.lang.reflect.Method",
+          "type_short": "Method",
+          "comment": ""
+        },
+        {
+          "name": "m2",
+          "type_long": "java.lang.reflect.Method",
+          "type_short": "Method",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.reflect.Method",
+        "type_short": "Method",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "resolveOverrides",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "methods",
+          "type_long": "java.util.Set\u003cjava.lang.reflect.Method\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.reflect.Method\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new library including the \"emu_syscall\" userop\n\nNote that the final library must export the system call entry point. Often, this is the\n\"syscall\" userop. That userop must read the system call number, pass it as an argument to\n\"emu_syscall,\" and store the result according to the ABI of the target platform.",
+      "javadoc": "Construct a new library including the \"emu_syscall\" userop\n\u003cp\u003e\nNote that the final library must export the system call entry point. Often, this is the\n\"syscall\" userop. That userop must read the system call number, pass it as an argument to\n\"emu_syscall,\" and store the result according to the ABI of the target platform.\n@param machine the machine using this library\n@param program a program from which to derive syscall configuration, conventions, etc.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.PcodeMachine\u003cT\u003e",
+          "type_short": "PcodeMachine",
+          "comment": "the machine using this library"
+        },
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "a program from which to derive syscall configuration, conventions, etc."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAdditionalArchives",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.program.model.data.DataTypeManager\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disposeAdditionalArchives",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newStructuredPart",
+      "comment": "Create the structured-sleigh part of this library",
+      "javadoc": "Create the structured-sleigh part of this library\n@return the structured part",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.sys.AnnotatedEmuSyscallUseropLibrary\u003cT\u003e.StructuredPart",
+        "type_short": "StructuredPart",
+        "comment": "the structured part"
+      },
+      "throws": []
+    },
+    {
+      "name": "newBoundSyscall",
+      "comment": "Export a userop as a system call",
+      "javadoc": "Export a userop as a system call\n@param number the syscall number\n@param opdef the userop\n@param convention the syscall calling convention for the emulated platform\n@return the syscall definition",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "number",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the syscall number"
+        },
+        {
+          "name": "opdef",
+          "type_long": "ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropDefinition\u003cT\u003e",
+          "type_short": "PcodeUseropDefinition",
+          "comment": "the userop"
+        },
+        {
+          "name": "convention",
+          "type_long": "ghidra.program.model.lang.PrototypeModel",
+          "type_short": "PrototypeModel",
+          "comment": "the syscall calling convention for the emulated platform"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.sys.UseropEmuSyscallDefinition\u003cT\u003e",
+        "type_short": "UseropEmuSyscallDefinition",
+        "comment": "the syscall definition"
+      },
+      "throws": []
+    },
+    {
+      "name": "mapAndBindSyscalls",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mapAndBindSyscalls",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSyscalls",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.Long,ghidra.pcode.emu.sys.EmuSyscallLibrary.EmuSyscallDefinition\u003cT\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

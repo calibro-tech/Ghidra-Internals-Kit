@@ -1,0 +1,515 @@
+{
+  "name": "JitDataFlowState",
+  "comment": "An implementation of PcodeExecutorState for per-block data flow interpretation\n\nIn p-code interpretation, this interface\u0027s purpose is to store the current value of varnodes in\nthe emulation/interpretation state. Here we implement it using JitVal, and\ntrack the latest variable definition of vanodes in the data flow interpretation. The adaptation\nis fairly straightforward, except when varnode accesses do not match their latest definitions\nexactly, e.g., an access of  when the latest definition is for . Thus, this\nstate object may synthesize JitSynthSubPieceOp and JitCatenateOp ops to model the \"off-cut\" use of one or more such definitions. Additionally, in\npreparation for inter-block data flow analysis, when no definition is present for a varnode (or\npart of a varnode) access, this state will synthesize JitPhiOp ops. See\n#setVar(AddressSpace, JitVal, int, boolean, JitVal) and\n#getVar(AddressSpace, JitVal, int, boolean, Reason) for details.\n\nThis state only serves to analyze data flow through register and unique variables. Because we\nknow these are only accessible to the thread, we stand to save much execution time by bypassing\nthe JitBytesPcodeExecutorState at run time. We can accomplish this by mapping these\nvariables to suitable JVM local variables. Thus, we have one map of entries for register space\nand another for unique space. Accesses to other spaces do not mutate or read from either of those\nmaps, but this class may generate a suitable JitVal for the use-def graph.",
+  "javadoc": "An implementation of {@link PcodeExecutorState} for per-block data flow interpretation\n\u003cp\u003e\nIn p-code interpretation, this interface\u0027s purpose is to store the current value of varnodes in\nthe emulation/interpretation state. Here we implement it using {@code T:\u003d}{@link JitVal}, and\ntrack the latest variable definition of vanodes in the data flow interpretation. The adaptation\nis fairly straightforward, except when varnode accesses do not match their latest definitions\nexactly, e.g., an access of {@code EAX} when the latest definition is for {@code RAX}. Thus, this\nstate object may synthesize {@link JitSynthSubPieceOp subpiece} and {@link JitCatenateOp catenate} ops to model the \"off-cut\" use of one or more such definitions. Additionally, in\npreparation for inter-block data flow analysis, when no definition is present for a varnode (or\npart of a varnode) access, this state will synthesize {@link JitPhiOp phi} ops. See\n{@link #setVar(AddressSpace, JitVal, int, boolean, JitVal) setVar} and\n{@link #getVar(AddressSpace, JitVal, int, boolean, Reason) getVar} for details.\n\u003cp\u003e\nThis state only serves to analyze data flow through register and unique variables. Because we\nknow these are only accessible to the thread, we stand to save much execution time by bypassing\nthe {@link JitBytesPcodeExecutorState} at run time. We can accomplish this by mapping these\nvariables to suitable JVM local variables. Thus, we have one map of entries for register space\nand another for unique space. Accesses to other spaces do not mutate or read from either of those\nmaps, but this class may generate a suitable {@link JitVal} for the use-def graph.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.exec.PcodeExecutorState"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "block",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+      "type_short": "JitBlock",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Language",
+      "type_short": "Language",
+      "constant_value": null
+    },
+    {
+      "name": "arithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowArithmetic",
+      "type_short": "JitDataFlowArithmetic",
+      "constant_value": null
+    },
+    {
+      "name": "mini",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowState.MiniDFState",
+      "type_short": "MiniDFState",
+      "constant_value": null
+    },
+    {
+      "name": "varnodesRead",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.program.model.pcode.Varnode\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "varnodesWritten",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.program.model.pcode.Varnode\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a state",
+      "javadoc": "Construct a state\n@param context the analysis context\n@param dfm the data flow model whose use-def graph to populate\n@param block the block being analyzed (to which generated phi ops belong)",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data flow model whose use-def graph to populate"
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block being analyzed (to which generated phi ops belong)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Language",
+        "type_short": "Language",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowArithmetic",
+        "type_short": "JitDataFlowArithmetic",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "streamPieces",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.stream.Stream\u003cghidra.pcode.exec.PcodeExecutorStatePiece\u003c?,?\u003e\u003e",
+        "type_short": "Stream",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setVar",
+      "comment": "\n\nThis and #getVar(AddressSpace, JitVal, int, boolean, Reason) are where we connect the\ninterpretation to the maps of definitions we keep in this state. We examine the varnode\u0027s\ntype first. We can\u0027t write to a constant, and that shouldn\u0027t be allowed anyway, so we warn if\nwe observe that. We\u0027ll ignore any indirect writes, because those are denoted by\nJitStoreOp ops. We also don\u0027t do much here with direct writes. The writes to\nsuch variables are handled by JitMemoryOutVar. Such output variables are actually\npassed in as  here, but need only be stored in a map if they are register or\nunique variables.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis and {@link #getVar(AddressSpace, JitVal, int, boolean, Reason)} are where we connect the\ninterpretation to the maps of definitions we keep in this state. We examine the varnode\u0027s\ntype first. We can\u0027t write to a constant, and that shouldn\u0027t be allowed anyway, so we warn if\nwe observe that. We\u0027ll ignore any indirect writes, because those are denoted by\n{@link JitStoreOp store} ops. We also don\u0027t do much here with direct writes. The writes to\nsuch variables are handled by {@link JitMemoryOutVar}. Such output variables are actually\npassed in as {@code val} here, but need only be stored in a map if they are register or\nunique variables.\n@implNote We use this only to log possible storage bypasses. All uniques will be bypassed.\n          Registers must be written, but it is safe to bypass subsequent loads. Actually,\n          with a pre-load of register values and a try-finally to write them, we optimize\n          register access, too. Turns out registers and uniques get the same treatment, at\n          least for now, partly for debugging purposes, but also because with crossbuilds,\n          uniques must outlive their generating instruction. LATER: Can we examine an\n          instruction\u0027s named blocks to determine which uniques need saving? LATER: It might\n          also be possible (with significant changes to the strategy in\n          {@link JitVarScopeModel}) to be more selective in which variables become live and\n          are retired. But we must avoid the situation where we might \"save\" a variable that\n          was never restored or written. That would effectively erase a variable that should\n          have been left unmodified.\n          \u003cp\u003e\n          Memory must be written. Unless we can determine for sure the memory is\n          non-volatile, we must presume volatile, so no bypassing is allowed. LATER: We might\n          consider assuming stack-based accesses are non-volatile, but I\u0027m not sure that is\n          appropriate either. Technically one thread may launch another, providing a ref to a\n          stack variable it knows will live for the entire thread\u0027s life.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "quantize",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "val",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setVarInternal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "val",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefinitions",
+      "comment": "Get an ordered list of all values involved in the latest definition of the given varnode.",
+      "javadoc": "Get an ordered list of all values involved in the latest definition of the given varnode.\n@see MiniDFState#getDefinitions(AddressSpace, long, int)\n@param varnode the varnode whose definitions to retrieve\n@return the list of values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "varnode",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode whose definitions to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "List",
+        "comment": "the list of values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefinitions",
+      "comment": "Get an ordered list of all values involved in the latest definition of the given varnode.",
+      "javadoc": "Get an ordered list of all values involved in the latest definition of the given varnode.\n@see MiniDFState#getDefinitions(AddressSpace, long, int)\n@param register the register whose definitions to retrieve\n@return the list of values",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "register",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": "the register whose definitions to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "List",
+        "comment": "the list of values"
+      },
+      "throws": []
+    },
+    {
+      "name": "generatePhis",
+      "comment": "Replace missing variables with phi nodes, mutating the given list in place",
+      "javadoc": "Replace missing variables with phi nodes, mutating the given list in place\n@param defs the definitions\n@return the same list, modified",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "defs",
+          "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+          "type_short": "List",
+          "comment": "the definitions"
+        },
+        {
+          "name": "phiQueue",
+          "type_long": "java.util.SequencedSet\u003cghidra.pcode.emu.jit.op.JitPhiOp\u003e",
+          "type_short": "SequencedSet",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "List",
+        "comment": "the same list, modified"
+      },
+      "throws": []
+    },
+    {
+      "name": "getVar",
+      "comment": "\n\nThis and #setVar(AddressSpace, JitVal, int, boolean, JitVal) are where we connect the\ninterpretation to the maps of definitions we keep in this state. We examine the varnode\u0027s\ntype first. If it\u0027s a constant or memory variable, it just returns the appropriate\nJitConstVal, JitDirectMemoryVar, or JitIndirectMemoryVar. If it\u0027s a\nregister or unique, then we retrieve the latest definition(s) as in\nMiniDFState#getDefinitions(AddressSpace, long, int). In the simple case of an exact\ndefinition, we return it. Otherwise, this synthesizes the appropriate op(s), enters them into\nthe use-def graph, and returns the final output.",
+      "javadoc": "{@inheritDoc}\n\u003cp\u003e\nThis and {@link #setVar(AddressSpace, JitVal, int, boolean, JitVal)} are where we connect the\ninterpretation to the maps of definitions we keep in this state. We examine the varnode\u0027s\ntype first. If it\u0027s a constant or memory variable, it just returns the appropriate\n{@link JitConstVal}, {@link JitDirectMemoryVar}, or {@link JitIndirectMemoryVar}. If it\u0027s a\nregister or unique, then we retrieve the latest definition(s) as in\n{@link MiniDFState#getDefinitions(AddressSpace, long, int)}. In the simple case of an exact\ndefinition, we return it. Otherwise, this synthesizes the appropriate op(s), enters them into\nthe use-def graph, and returns the final output.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "quantize",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getVarInternal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "offset",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": ""
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "reason",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorStatePiece.Reason",
+          "type_short": "Reason",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+        "type_short": "JitVal",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegisterValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cghidra.program.model.lang.Register,ghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getConcreteBuffer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "purpose",
+          "type_long": "ghidra.pcode.exec.PcodeArithmetic.Purpose",
+          "type_short": "Purpose",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.mem.MemBuffer",
+        "type_short": "MemBuffer",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fork",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cb",
+          "type_long": "ghidra.pcode.exec.PcodeStateCallbacks",
+          "type_short": "PcodeStateCallbacks",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+        "type_short": "PcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getVarnodesRead",
+      "comment": "Get a complete catalog of all varnodes read, including overlapping, subregs, etc.",
+      "javadoc": "Get a complete catalog of all varnodes read, including overlapping, subregs, etc.\n@return the set of varnodes",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.model.pcode.Varnode\u003e",
+        "type_short": "Set",
+        "comment": "the set of varnodes"
+      },
+      "throws": []
+    },
+    {
+      "name": "getVarnodesWritten",
+      "comment": "Get a complete catalog of all varnodes written, including overlapping, subregs, etc.",
+      "javadoc": "Get a complete catalog of all varnodes written, including overlapping, subregs, etc.\n@return the set of varnodes",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.model.pcode.Varnode\u003e",
+        "type_short": "Set",
+        "comment": "the set of varnodes"
+      },
+      "throws": []
+    },
+    {
+      "name": "captureState",
+      "comment": "Capture the current state of intra-block analysis.\n\nThis may be required for follow-up op-use analysis by a JitCallOtherOpIf invoked\nusing the standard strategy. All live varnodes at the time of the call must be\nconsidered used.",
+      "javadoc": "Capture the current state of intra-block analysis.\n\u003cp\u003e\nThis may be required for follow-up op-use analysis by a {@link JitCallOtherOpIf} invoked\nusing the standard strategy. All live varnodes \u003cem\u003eat the time of the call\u003c/em\u003e must be\nconsidered used.\n@return the captured state",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowState.MiniDFState",
+        "type_short": "MiniDFState",
+        "comment": "the captured state"
+      },
+      "throws": []
+    }
+  ]
+}

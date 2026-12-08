@@ -1,0 +1,76 @@
+{
+  "name": "JitDataFlowUseropLibrary",
+  "comment": "A wrapper around a userop library that places PcodeOp#CALLOTHER ops into the\nuse-def graph\n\nThis is the library provided to\nJitDataFlowExecutor#execute(PcodeProgram, PcodeUseropLibrary) to cooperate with in the\npopulation of the use-def graph. The Sleigh compiler is very permissive when it comes to userop\ninvocations. Notably, there\u0027s no way to declare the \"prototype\" or \"signature\" of the userop.\nInvocations can have any number of input operands and an optional output operand. Because the\nuse-def graph takes careful notice of variables and their definiting ops, there are two possible\nop nodes: JitCallOtherOp when no output operand is given and JitCallOtherDefOp\nwhen an output operand is given.\n\nWe employ several different strategies to handle a p-code userop:\n\nStandard: Invocation of the userop in the same fashion as the interpreted p-code\nemulator. Any live variables have to be written into the JitBytesPcodeExecutorState\nbefore the invocation and the read back out afterward. If the userop accesses the state directly,\nwe must use this strategy. Most userops whose implementations precede the introduction of JIT\nacceleration can be supported with this strategy, so long as they don\u0027t manipulate the\nemulator/executor directly is some unsupported way.\nInlining: The inclusion of the userop\u0027s p-code directly at its call site, replacing\nthe PcodeOp#CALLOTHER op. This is implemented in the decoder by\nDecoderUseropLibrary. This strategy is only applicable to userops defined using Sleigh\nand/or p-code.\nDirect: The direct invocation of the userop\u0027s defining Java method in the generated\nJVM bytecode. This is applicable when the method\u0027s parameters and return type are primitives that\neach map to a JitTypeBehavior. The input values can be passed directly in, which works\nwell when the inputs are registers or uniques allocated in JVM locals. The return value can be\nhandled similarly.\n\n\nThe default strategy for all userops is Standard. Implementors should set the attributes of\nPcodeUserop and adjust the parameters of the userop\u0027s method accordingly. To allow\ninlining, set PcodeUserop#canInline(). To allow direct invocation, set\nPcodeUserop#functional() and ensure all the parameter types and return type are\nsupported. Supported types include primitives other than . The return type may be\n. No matter the strategy, userops may be subject to removal by the\nJitOpUseModel. To permit removal, clear PcodeUserop#hasSideEffects(). The default\nprevents removal. For the inline strategy, each op from the inlined userop is analyzed\nseparately, so the userop could be partially culled. An inlined userop cannot have side effects,\nand so the attribute is ignored.",
+  "javadoc": "A wrapper around a userop library that places {@link PcodeOp#CALLOTHER callother} ops into the\nuse-def graph\n\u003cp\u003e\nThis is the library provided to\n{@link JitDataFlowExecutor#execute(PcodeProgram, PcodeUseropLibrary)} to cooperate with in the\npopulation of the use-def graph. The Sleigh compiler is very permissive when it comes to userop\ninvocations. Notably, there\u0027s no way to declare the \"prototype\" or \"signature\" of the userop.\nInvocations can have any number of input operands and an optional output operand. Because the\nuse-def graph takes careful notice of variables and their definiting ops, there are two possible\nop nodes: {@link JitCallOtherOp} when no output operand is given and {@link JitCallOtherDefOp}\nwhen an output operand is given.\n\u003cp\u003e\nWe employ several different strategies to handle a p-code userop:\n\u003cul\u003e\n\u003cli\u003e\u003cb\u003eStandard\u003c/b\u003e: Invocation of the userop in the same fashion as the interpreted p-code\nemulator. Any live variables have to be written into the {@link JitBytesPcodeExecutorState state}\nbefore the invocation and the read back out afterward. If the userop accesses the state directly,\nwe must use this strategy. Most userops whose implementations precede the introduction of JIT\nacceleration can be supported with this strategy, so long as they don\u0027t manipulate the\nemulator/executor directly is some unsupported way.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eInlining\u003c/b\u003e: The inclusion of the userop\u0027s p-code directly at its call site, replacing\nthe {@link PcodeOp#CALLOTHER} op. This is implemented in the decoder by\n{@link DecoderUseropLibrary}. This strategy is only applicable to userops defined using Sleigh\nand/or p-code.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eDirect\u003c/b\u003e: The direct invocation of the userop\u0027s defining Java method in the generated\nJVM bytecode. This is applicable when the method\u0027s parameters and return type are primitives that\neach map to a {@link JitTypeBehavior}. The input values can be passed directly in, which works\nwell when the inputs are registers or uniques allocated in JVM locals. The return value can be\nhandled similarly.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\nThe default strategy for all userops is Standard. Implementors should set the attributes of\n{@link PcodeUserop} and adjust the parameters of the userop\u0027s method accordingly. To allow\ninlining, set {@link PcodeUserop#canInline() canInline}. To allow direct invocation, set\n{@link PcodeUserop#functional()} and ensure all the parameter types and return type are\nsupported. Supported types include primitives other than {@code char}. The return type may be\n{@code void}. No matter the strategy, userops may be subject to removal by the\n{@link JitOpUseModel}. To permit removal, clear {@link PcodeUserop#hasSideEffects()}. The default\nprevents removal. For the inline strategy, each op from the inlined userop is analyzed\nseparately, so the userop could be partially culled. An inlined userop cannot have side effects,\nand so the attribute is ignored.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.exec.PcodeUseropLibrary"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "userops",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropDefinition\u003cghidra.pcode.emu.jit.var.JitVal\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a wrapper library",
+      "javadoc": "Construct a wrapper library\n@param context the context from which the decoder\u0027s userop wrapper library is retrieved\n@param dfm the data flow model whose use-def graph to populate.\n@implNote Each time this is constructed, it has to traverse the wrapped userop library and\n          create a wrapper for each individual userop. For a large library, this could get\n          expensive, and it currently must happen for every passage compiled. Part of the\n          cause for this requirement is the reference to the data flow mode used by each\n          userop wrapper.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the context from which the decoder\u0027s userop wrapper library is retrieved"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data flow model whose use-def graph to populate."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUserops",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropDefinition\u003cghidra.pcode.emu.jit.var.JitVal\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1352 @@
+{
+  "name": "BigFloat",
+  "comment": "An IEEE 754 floating point class.\n\nValues represented:\n\n     QUIET_NAN, SIGNALED_NAN\n     -INF, +INF\n     value \u003d sign * unscaled * 2 ^ (scale-fracbits)\n\nsign \u003d -1 or +1, unscaled has at most fracbits+1 bits, and scale is at most expbits bits.\n     \nOperations compute exact result then round to nearest even.",
+  "javadoc": "An IEEE 754 floating point class.\n\n\u003cp\u003eValues represented:\n\u003cul\u003e\n     \u003cli\u003eQUIET_NAN, SIGNALED_NAN\u003c/li\u003e\n     \u003cli\u003e-INF, +INF\u003c/li\u003e\n     \u003cli\u003evalue \u003d sign * unscaled * 2 ^ (scale-fracbits)\u003c/li\u003e\n\u003c/ul\u003e\nsign \u003d -1 or +1, unscaled has at most fracbits+1 bits, and scale is at most expbits bits.\n     \n\u003cp\u003eOperations compute exact result then round to nearest even.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.lang.Comparable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "INFINITY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Infinity\""
+    },
+    {
+      "name": "POSITIVE_INFINITY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"+Infinity\""
+    },
+    {
+      "name": "NEGATIVE_INFINITY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"-Infinity\""
+    },
+    {
+      "name": "NAN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"NaN\""
+    },
+    {
+      "name": "INFINITE_SCALE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "-65536"
+    },
+    {
+      "name": "BIG_POSITIVE_INFINITY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.math.BigDecimal",
+      "type_short": "BigDecimal",
+      "constant_value": null
+    },
+    {
+      "name": "BIG_NEGATIVE_INFINITY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.math.BigDecimal",
+      "type_short": "BigDecimal",
+      "constant_value": null
+    },
+    {
+      "name": "fracbits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "expbits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "maxScale",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "minScale",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "kind",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.floatformat.FloatKind",
+      "type_short": "FloatKind",
+      "constant_value": null
+    },
+    {
+      "name": "sign",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "unscaled",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.math.BigInteger",
+      "type_short": "BigInteger",
+      "constant_value": null
+    },
+    {
+      "name": "scale",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "defaultDisplayContextMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Integer,java.math.MathContext\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a BigFloat.  If kind is FINITE, the value is sign*unscaled*2^(scale-fracbits).\n\nNOTE: Requires that normal values are constructed in a normal form as with denormal values.",
+      "javadoc": "Construct a BigFloat.  If kind is FINITE, the value is \u003ccode\u003esign*unscaled*2^(scale-fracbits)\u003c/code\u003e.\n\u003cp\u003e\nNOTE: Requires that normal values are constructed in a normal form as with denormal values.\n@param fracbits number of fractional bits (positive non-zero value; includes additional \nimplied bit if relavent).\n@param expbits maximum number of bits in exponent (positive non-zero value)\n@param kind the Kind, FINITE, INFINITE, ...\n@param sign +1 or -1\n@param unscaled the value\u0027s mantissa (bit size \u003c\u003d fracbits+1)\n@param scale value\u0027s scale (signed value with the biased range of expbits)\n@throws IllegalArgumentException if invalid unscaled and scale values are specified based upon the fracbits and expbits values.",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "fracbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of fractional bits (positive non-zero value; includes additional \nimplied bit if relavent)."
+        },
+        {
+          "name": "expbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "maximum number of bits in exponent (positive non-zero value)"
+        },
+        {
+          "name": "kind",
+          "type_long": "ghidra.pcode.floatformat.FloatKind",
+          "type_short": "FloatKind",
+          "comment": "the Kind, FINITE, INFINITE, ..."
+        },
+        {
+          "name": "sign",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "+1 or -1"
+        },
+        {
+          "name": "unscaled",
+          "type_long": "java.math.BigInteger",
+          "type_short": "BigInteger",
+          "comment": "the value\u0027s mantissa (bit size \u003d fracbits+1)"
+        },
+        {
+          "name": "scale",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "value\u0027s scale (signed value with the biased range of expbits)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "zero",
+      "comment": "Return the BigFloat with the given number of bits representing zero.",
+      "javadoc": "Return the BigFloat with the given number of bits representing zero.\n@param fracbits number of fractional bits\n@param expbits number of bits in the exponent\n@param sign +1 or -1\n@return a BigFloat representing +zero or -zero",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "fracbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of fractional bits"
+        },
+        {
+          "name": "expbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of bits in the exponent"
+        },
+        {
+          "name": "sign",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "+1 or -1"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": "a BigFloat representing +zero or -zero"
+      },
+      "throws": []
+    },
+    {
+      "name": "zero",
+      "comment": "Return the BigFloat with the given number of bits representing (positive) zero.",
+      "javadoc": "Return the BigFloat with the given number of bits representing (positive) zero.\n@param fracbits number of fractional bits\n@param expbits number of bits in the exponent\n@return a BigFloat representing +zero",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "fracbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of fractional bits"
+        },
+        {
+          "name": "expbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of bits in the exponent"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": "a BigFloat representing +zero"
+      },
+      "throws": []
+    },
+    {
+      "name": "infinity",
+      "comment": "",
+      "javadoc": "@param fracbits number of fractional bits\n@param expbits number of bits in the exponent\n@param sign +1 or -1\n@return +inf or -inf",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "fracbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of fractional bits"
+        },
+        {
+          "name": "expbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of bits in the exponent"
+        },
+        {
+          "name": "sign",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "+1 or -1"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": "+inf or -inf"
+      },
+      "throws": []
+    },
+    {
+      "name": "quietNaN",
+      "comment": "Return the BigFloat with the given number of bits representing (quiet) NaN.",
+      "javadoc": "Return the BigFloat with the given number of bits representing (quiet) NaN.\n@param fracbits number of fractional bits\n@param expbits number of bits in the exponent\n@param sign +1 or -1\n@return a BigFloat representing (quiet) NaN",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "fracbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of fractional bits"
+        },
+        {
+          "name": "expbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of bits in the exponent"
+        },
+        {
+          "name": "sign",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "+1 or -1"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": "a BigFloat representing (quiet) NaN"
+      },
+      "throws": []
+    },
+    {
+      "name": "upscale",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "nbits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "scaleUpTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newLength",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isNormal",
+      "comment": "Determine if the state of this BigFloat reflects a normalized value.\nNOTE: This method relies on the manner of construction and\nonly checks for FloatKind#FINITE and that full size of the\nfractional bits is used for the unscaled value.",
+      "javadoc": "Determine if the state of this BigFloat reflects a normalized value.\n\u003cp\u003eNOTE: This method relies on the manner of construction and\nonly checks for {@link FloatKind#FINITE} and that full size of the\nfractional bits is used for the unscaled value.\n@return {@code true} if this BigFloat is FINITE and normal.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": " if this BigFloat is FINITE and normal."
+      },
+      "throws": []
+    },
+    {
+      "name": "isDenormal",
+      "comment": "Determine if the state of this BigFloat reflects a subnormal/denormal value.\nNOTE: This method relies on the manner of construction and\nonly checks for FloatKind#FINITE and that the non-zero\nunscaled valued does not use all fractional bits.",
+      "javadoc": "Determine if the state of this BigFloat reflects a subnormal/denormal value.\n\u003cp\u003eNOTE: This method relies on the manner of construction and\nonly checks for {@link FloatKind#FINITE} and that the non-zero\nunscaled valued does not use all fractional bits.\n@return {@code true} if this BigFloat is FINITE and denormal",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": " if this BigFloat is FINITE and denormal"
+      },
+      "throws": []
+    },
+    {
+      "name": "internalRound",
+      "comment": "This function is used internally to round after a computation.\n\nAssume that the true value is\n   sign * (unscaled + eps) * 2 ^ (scale-fracbits)\nand\n  unscaled.bitLength()  fracbits+1 \n\n(or the value is subnormal with at least 1 bit of extra precision)\n",
+      "javadoc": "This function is used internally to round after a computation.\n\n\u003cp\u003eAssume that the true value is\n\u003cpre\u003e   sign * (unscaled + eps) * 2 ^ (scale-fracbits)\nand\n  unscaled.bitLength() \u0026gt; fracbits+1 \n\n(or the value is subnormal with at least 1 bit of extra precision)\n\u003c/pre\u003e\n@param eps \u0026lt; 1",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "eps",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": " 1"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLeadBitPos",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toBigDecimal",
+      "comment": "If finite, the returned BigDecimal is exactly equal to this.  If not finite, one of the\nFloatFormat.BIG_* constants is returned.",
+      "javadoc": "If finite, the returned BigDecimal is exactly equal to this.  If not finite, one of the\nFloatFormat.BIG_* constants is returned.\n@return a BigDecimal or null if value is NaN (i.e., {@link FloatKind#QUIET_NAN} or \n{@link FloatKind#SIGNALING_NAN}).",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.math.BigDecimal",
+        "type_short": "BigDecimal",
+        "comment": "a BigDecimal or null if value is NaN (i.e., FloatKind#QUIET_NAN or \nFloatKind#SIGNALING_NAN)."
+      },
+      "throws": []
+    },
+    {
+      "name": "toBinaryString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeSignalingNaN",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeQuietNaN",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isNaN",
+      "comment": "",
+      "javadoc": "@return {@code true} if this BigFloat is NaN",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": " if this BigFloat is NaN"
+      },
+      "throws": []
+    },
+    {
+      "name": "makeZero",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isInfinite",
+      "comment": "",
+      "javadoc": "@return {@code true} if this BigFloat is infinite",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": " if this BigFloat is infinite"
+      },
+      "throws": []
+    },
+    {
+      "name": "isZero",
+      "comment": "",
+      "javadoc": "@return {@code true} if this BigFloat is zero",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": " if this BigFloat is zero"
+      },
+      "throws": []
+    },
+    {
+      "name": "copy",
+      "comment": "",
+      "javadoc": "@return a copy of this BigFloat",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": "a copy of this BigFloat"
+      },
+      "throws": []
+    },
+    {
+      "name": "copyFrom",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "div",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@param b a BigFloat\n@return {@code a/b}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "div",
+      "comment": "",
+      "javadoc": "{@code this/\u003dother}\n@param other a BigFloat",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mul",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@param b a BigFloat\n@return {@code a*b}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "mul",
+      "comment": "",
+      "javadoc": "{@code this*\u003dother}\n@param other a BigFloat",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "add",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@param b a BigFloat\n@return {@code a+b}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "add",
+      "comment": "",
+      "javadoc": "{@code this+\u003dother}\n@param other a BigFloat",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sub",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@param b a BigFloat\n@return {@code a-b}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        },
+        {
+          "name": "b",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sub",
+      "comment": "",
+      "javadoc": "{@code this-\u003dother}\n@param other a BigFloat",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "add0",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sub0",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "sqrt",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return the square root of {@code a}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": "the square root of "
+      },
+      "throws": []
+    },
+    {
+      "name": "sqrt",
+      "comment": "\n\nSquare root by abacus algorithm, Martin Guy @ UKC, June 1985.\nFrom a book on programming abaci by Mr C. Woo.\nArgument is a positive integer, as is result.\n\n adapted from http://medialab.freaknet.org/martin/src/sqrt/sqrt.c",
+      "javadoc": "{@code this\u003dsqrt(this)}\n\n\u003cp\u003eSquare root by abacus algorithm, Martin Guy @ UKC, June 1985.\nFrom a book on programming abaci by Mr C. Woo.\nArgument is a positive integer, as is result.\n\n \u003cp\u003eadapted from http://medialab.freaknet.org/martin/src/sqrt/sqrt.c",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "floor0",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "makeOne",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ceil0",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "floor",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return {@code floor(a)}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "floor",
+      "comment": "",
+      "javadoc": "{@code this\u003dfloor(this)}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ceil",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return {@code ceil(a)}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ceil",
+      "comment": "",
+      "javadoc": "{@code this\u003dceil(this)}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trunc",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return {@code trunc(a)} (round toward zero)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": " (round toward zero)"
+      },
+      "throws": []
+    },
+    {
+      "name": "trunc",
+      "comment": " (round toward zero)",
+      "javadoc": "{@code this\u003dtrunc(this)} (round toward zero)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "negate",
+      "comment": "",
+      "javadoc": "{@code this*\u003d-1}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "negate",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return {@code -a}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "abs",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return {@code abs(a)}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "abs",
+      "comment": "",
+      "javadoc": "{@code this\u003dabs(this)}",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toBigInteger",
+      "comment": "",
+      "javadoc": "@return the truncated integer form of this BigFloat",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.math.BigInteger",
+        "type_short": "BigInteger",
+        "comment": "the truncated integer form of this BigFloat"
+      },
+      "throws": []
+    },
+    {
+      "name": "round",
+      "comment": "",
+      "javadoc": "@param a a BigFloat\n@return {@code round(a)}",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "a",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": "a BigFloat"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.floatformat.BigFloat",
+        "type_short": "BigFloat",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "round",
+      "comment": "Round this value to the nearest whole number",
+      "javadoc": "Round this value to the nearest whole number",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "compareTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.pcode.floatformat.BigFloat",
+          "type_short": "BigFloat",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "formatSpecialCase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "Perform rounding and conversion to BigDecimal prior to generating\na formatted decimal string of the specified BigFloat value.\nA default generated MathContext is used.",
+      "javadoc": "Perform rounding and conversion to BigDecimal prior to generating\na formatted decimal string of the specified BigFloat value.\nA default generated {@link MathContext} is used.\n@return decimal string representation",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "decimal string representation"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "Perform rounding and conversion to BigDecimal prior to generating\na formatted decimal string of the specified BigFloat value.",
+      "javadoc": "Perform rounding and conversion to BigDecimal prior to generating\na formatted decimal string of the specified BigFloat value.\n@param displayContext display context used for rounding and precision.\n@return decimal string representation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "displayContext",
+          "type_long": "java.math.MathContext",
+          "type_short": "MathContext",
+          "comment": "display context used for rounding and precision."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "decimal string representation"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "Perform appropriate rounding and conversion to BigDecimal prior to generating\na formatted decimal string of the specified BigFloat value.  \nSee #toString(FloatFormat, boolean),\nFloatFormat#toDecimalString(BigFloat) and \nFloatFormat#toDecimalString(BigFloat, boolean).",
+      "javadoc": "Perform appropriate rounding and conversion to BigDecimal prior to generating\na formatted decimal string of the specified BigFloat value.  \nSee {@link #toString(FloatFormat, boolean)},\n{@link FloatFormat#toDecimalString(BigFloat)} and \n{@link FloatFormat#toDecimalString(BigFloat, boolean)}.\n@param ff float format\n@param compact if true the precision will be reduced to a form which is still equivalent at\nthe binary encoding level for the specified FloatFormat.\n@return decimal string representation",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ff",
+          "type_long": "ghidra.pcode.floatformat.FloatFormat",
+          "type_short": "FloatFormat",
+          "comment": "float format"
+        },
+        {
+          "name": "compact",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true the precision will be reduced to a form which is still equivalent at\nthe binary encoding level for the specified FloatFormat."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "decimal string representation"
+      },
+      "throws": []
+    },
+    {
+      "name": "stripTrailingZeros",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "decStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "minDigits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeFractionalDigit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "decStr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "minDigits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "stripZeroDigitOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultDisplayContext",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "fracBits",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.math.MathContext",
+        "type_short": "MathContext",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

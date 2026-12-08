@@ -1,0 +1,591 @@
+{
+  "name": "MemoryByteProvider",
+  "comment": "A ByteProvider implementation based on Memory.\n\nThe bytes returned by this provider are indexed relative to the \nsupplied to the constructor, and are limited to MemoryBlock of the\nsame address space.\n\nWarnings:\n\nUsing this ByteProvider with memory block/address spaces that are not simple \"ram\" initialized \nmemory blocks is fraught with peril.\n\nAddresses and address spaces can use all 64 bits of a  as an offset, which \ncauses a problem when trying to express the correct #length() of this ByteProvider as\na long. (this is why address ranges deal with inclusive end values instead of exclusive).\n\n\tThe return value of #length() is constrained to a max of Long.MAX_VALUE\n\t#isValidIndex(long) treats its argument as an unsigned int64, and works\n\tfor the entire address space range.\n\n\nNot all byte provider index locations between 0 and #length() will be valid\n(because gaps between memory blocks), and may generate exceptions when those locations are read.\n\n To avoid this situation, the caller will need to use information from the program\u0027s Memory\n manager to align reads to valid locations.\n",
+  "javadoc": "A {@link ByteProvider} implementation based on {@link Memory}.\n\u003cp\u003e\nThe bytes returned by this provider are indexed relative to the {@code baseAddress}\nsupplied to the constructor, and are limited to {@link MemoryBlock memory blocks} of the\nsame address space.\n\u003cp\u003e\n\u003cb\u003eWarnings:\u003c/b\u003e\n\u003cp\u003e\nUsing this ByteProvider with memory block/address spaces that are not simple \"ram\" initialized \nmemory blocks is fraught with peril.\n\u003cp\u003e\nAddresses and address spaces can use all 64 bits of a {@code long} as an offset, which \ncauses a problem when trying to express the correct {@link #length()} of this ByteProvider as\na long. (this is why address ranges deal with inclusive end values instead of exclusive).\n\u003cul\u003e\n\t\u003cli\u003eThe return value of {@link #length()} is constrained to a max of Long.MAX_VALUE\u003c/li\u003e\n\t\u003cli\u003e{@link #isValidIndex(long)} treats its argument as an unsigned int64, and works\n\tfor the entire address space range.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\nNot all byte provider index locations between 0 and {@link #length()} will be valid\n(because gaps between memory blocks), and may generate exceptions when those locations are read.\n\u003cul\u003e\n \u003cli\u003eTo avoid this situation, the caller will need to use information from the program\u0027s Memory\n manager to align reads to valid locations.\u003c/li\u003e\n\u003c/ul\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.app.util.bin.ByteProvider"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "memory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.mem.Memory",
+      "type_short": "Memory",
+      "constant_value": null
+    },
+    {
+      "name": "baseAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "maxOffset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "isEmtpy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "createMemoryBlockByteProvider",
+      "comment": "Create a ByteProvider that is limited to the specified MemoryBlock.",
+      "javadoc": "Create a {@link ByteProvider} that is limited to the specified {@link MemoryBlock}.\n@param memory {@link Memory} of the program\n@param block {@link MemoryBlock} to read from\n@return new {@link ByteProvider} that contains the bytes of the specified MemoryBlock",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": "Memory of the program"
+        },
+        {
+          "name": "block",
+          "type_long": "ghidra.program.model.mem.MemoryBlock",
+          "type_short": "MemoryBlock",
+          "comment": "MemoryBlock to read from"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.MemoryByteProvider",
+        "type_short": "MemoryByteProvider",
+        "comment": "new ByteProvider that contains the bytes of the specified MemoryBlock"
+      },
+      "throws": []
+    },
+    {
+      "name": "createProgramHeaderByteProvider",
+      "comment": "Create a ByteProvider that starts at the beginning of the specified \nProgram memory, containing either just the first \nmemory block, or all memory blocks (of the same address space).",
+      "javadoc": "Create a {@link ByteProvider} that starts at the beginning of the specified \n{@link Program program\u0027s} memory, containing either just the first \nmemory block, or all memory blocks (of the same address space).\n@param program {@link Program} to read\n@param firstBlockOnly boolean flag, if true, only the first memory block will be accessible\nvia the returned provider, if false, all memory blocks of the address space will be accessible\n@return new {@link MemoryByteProvider}, starting at program\u0027s minAddress",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program to read"
+        },
+        {
+          "name": "firstBlockOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean flag, if true, only the first memory block will be accessible\nvia the returned provider, if false, all memory blocks of the address space will be accessible"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.MemoryByteProvider",
+        "type_short": "MemoryByteProvider",
+        "comment": "new MemoryByteProvider, starting at program\u0027s minAddress"
+      },
+      "throws": []
+    },
+    {
+      "name": "createDefaultAddressSpaceByteProvider",
+      "comment": "Create a ByteProvider that starts at the beginning (e.g. 0) of the specified \nProgram default address space memory, containing either the first memory \nblock, or all memory blocks (of the same address space).",
+      "javadoc": "Create a {@link ByteProvider} that starts at the beginning (e.g. 0) of the specified \n{@link Program program\u0027s} default address space memory, containing either the first memory \nblock, or all memory blocks (of the same address space).\n@param program {@link Program} to read\n@param firstBlockOnly boolean flag, if true, only the first memory block will be accessible\nvia the returned provider, if false, all memory blocks of the address space will be accessible\n@return new {@link MemoryByteProvider}, starting at program\u0027s minAddress",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "Program to read"
+        },
+        {
+          "name": "firstBlockOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean flag, if true, only the first memory block will be accessible\nvia the returned provider, if false, all memory blocks of the address space will be accessible"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.util.bin.MemoryByteProvider",
+        "type_short": "MemoryByteProvider",
+        "comment": "new MemoryByteProvider, starting at program\u0027s minAddress"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new MemoryByteProvider for a specific AddressSpace.  Bytes \nwill be provided relative to the minimum address (typically 0) in the space, and ranges \nto the highest address in the same address space currently found in the memory map.",
+      "javadoc": "Constructs a new {@link MemoryByteProvider} for a specific {@link AddressSpace}.  Bytes \nwill be provided relative to the minimum address (typically 0) in the space, and ranges \nto the highest address in the same address space currently found in the memory map.\n@param memory the {@link Memory}\n@param space the {@link AddressSpace}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": "the Memory"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the AddressSpace"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new MemoryByteProvider relative to the specified base address,\ncontaining the address range to the highest address in the same address space currently\nfound in the memory map.",
+      "javadoc": "Constructs a new {@link MemoryByteProvider} relative to the specified base address,\ncontaining the address range to the highest address in the same address space currently\nfound in the memory map.\n@param memory the {@link Memory}\n@param baseAddress the base address",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": "the Memory"
+        },
+        {
+          "name": "baseAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the base address"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new MemoryByteProvider relative to the specified base address,\ncontaining the address range to the end of the first memory block, or the highest address\nin the same address space, currently found in the memory map.",
+      "javadoc": "Constructs a new {@link MemoryByteProvider} relative to the specified base address,\ncontaining the address range to the end of the first memory block, or the highest address\nin the same address space, currently found in the memory map.\n@param memory the {@link Memory}\n@param baseAddress the base address\n@param firstBlockOnly boolean flag, if true, only the first memory block will be accessible,\nif false, all memory blocks of the address space will be accessible",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": "the Memory"
+        },
+        {
+          "name": "baseAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the base address"
+        },
+        {
+          "name": "firstBlockOnly",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean flag, if true, only the first memory block will be accessible,\nif false, all memory blocks of the address space will be accessible"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new MemoryByteProvider relative to the specified base address, with\nthe specified length.",
+      "javadoc": "Constructs a new {@link MemoryByteProvider} relative to the specified base address, with\nthe specified length.\n@param memory the {@link Memory}\n@param baseAddress the base address\n@param maxAddress the highest address accessible by this provider (inclusive), or null\nif there is no memory",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": "the Memory"
+        },
+        {
+          "name": "baseAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the base address"
+        },
+        {
+          "name": "maxAddress",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the highest address accessible by this provider (inclusive), or null\nif there is no memory"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMemory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.mem.Memory",
+        "type_short": "Memory",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getStartAddress",
+      "comment": "Returns the address of the first byte of this provider.",
+      "javadoc": "Returns the address of the first byte of this provider.\n@return address of the first byte returned by this provider (at index 0)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "address of the first byte returned by this provider (at index 0)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getEndAddress",
+      "comment": "Returns the address of the last byte of this provider.",
+      "javadoc": "Returns the address of the last byte of this provider.\n@return address of the last byte returned by this provider",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "address of the last byte returned by this provider"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSet",
+      "comment": "Returns the address range of the bytes of this provider.",
+      "javadoc": "Returns the address range of the bytes of this provider.\n@return address range of first byte to last byte of this provider",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": "address range of first byte to last byte of this provider"
+      },
+      "throws": []
+    },
+    {
+      "name": "isEmpty",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAbsolutePath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "length",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValidIndex",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readByte",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte",
+        "type_short": "byte",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "readBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ensureBounds",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "length",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "findEndOfBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": ""
+        },
+        {
+          "name": "minAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findAddressSpaceMax",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "memory",
+          "type_long": "ghidra.program.model.mem.Memory",
+          "type_short": "Memory",
+          "comment": ""
+        },
+        {
+          "name": "minAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

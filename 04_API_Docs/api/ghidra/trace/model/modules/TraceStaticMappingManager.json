@@ -1,0 +1,163 @@
+{
+  "name": "TraceStaticMappingManager",
+  "comment": "Manages mappings from this trace into static images (Ghida Programs)\n\n\nMost commonly, this is used to map modules listed by a connected debugger to programs already\nimported into the same Ghidra project. It is vitally important that the image loaded by the\ntarget is an exact copy of the image imported by Ghidra, or else things may not be aligned.\n\n\nNote, to best handle mapping ranges to a variety of programs, and to validate the addition of new\nentries, it is unlikely a client should consume mapping entries directly. Instead, a service\nshould track the mappings among all open traces and programs, permitting clients to mutate and\nconsume mappings more naturally, e.g., by passing in a Program and Address rather\nthan a URL and string-ized address.",
+  "javadoc": "Manages mappings from this trace into static images (Ghida {@link Program}s)\n\n\u003cp\u003e\nMost commonly, this is used to map modules listed by a connected debugger to programs already\nimported into the same Ghidra project. It is vitally important that the image loaded by the\ntarget is an exact copy of the image imported by Ghidra, or else things may not be aligned.\n\n\u003cp\u003e\nNote, to best handle mapping ranges to a variety of programs, and to validate the addition of new\nentries, it is unlikely a client should consume mapping entries directly. Instead, a service\nshould track the mappings among all open traces and programs, permitting clients to mutate and\nconsume mappings more naturally, e.g., by passing in a {@link Program} and {@link Address} rather\nthan a URL and string-ized address.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "add",
+      "comment": "Add a new mapping, if not already covered\n\n\nA new mapping may overlap an existing mapping, so long as they agree in address shift.\nFurthermore, in such cases, the implementation may coalesce mappings to remove duplication.",
+      "javadoc": "Add a new mapping, if not already covered\n\n\u003cp\u003e\nA new mapping may overlap an existing mapping, so long as they agree in address shift.\nFurthermore, in such cases, the implementation may coalesce mappings to remove duplication.\n@param range the range in the trace (\"from\")\n@param lifespan the span of time in the trace\n@param toProgramURL the (Ghidra) URL of the static image (\"to\")\n@param toAddress the starting address (in string form) in the static image (\"to\")\n@throws TraceConflictedMappingException if an existing mapping conflicts. See\n            {@link #findAnyConflicting(AddressRange, Lifespan, URL, String)}\n@return the new entry, or any entry which subsumes the specified mapping",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range in the trace (\"from\")"
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span of time in the trace"
+        },
+        {
+          "name": "toProgramURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "the (Ghidra) URL of the static image (\"to\")"
+        },
+        {
+          "name": "toAddress",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the starting address (in string form) in the static image (\"to\")"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.modules.TraceStaticMapping",
+        "type_short": "TraceStaticMapping",
+        "comment": "the new entry, or any entry which subsumes the specified mapping"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.trace.model.modules.TraceConflictedMappingException",
+          "type_short": "TraceConflictedMappingException",
+          "comment": "if an existing mapping conflicts. See\n            #findAnyConflicting(AddressRange, Lifespan, URL, String)"
+        }
+      ]
+    },
+    {
+      "name": "getAllEntries",
+      "comment": "Get all mappings in the manager",
+      "javadoc": "Get all mappings in the manager\n@return the collection of mappings",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.modules.TraceStaticMapping\u003e",
+        "type_short": "Collection",
+        "comment": "the collection of mappings"
+      },
+      "throws": []
+    },
+    {
+      "name": "findContaining",
+      "comment": "Find any mapping applicable to the given snap and address",
+      "javadoc": "Find any mapping applicable to the given snap and address\n@param address the address\n@param snap the snap\n@return the mapping, or {@code null} if none exist at the given location",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.modules.TraceStaticMapping",
+        "type_short": "TraceStaticMapping",
+        "comment": "the mapping, or  if none exist at the given location"
+      },
+      "throws": []
+    },
+    {
+      "name": "findAnyConflicting",
+      "comment": "Check if another mapping would conflict with the given prospective mapping\n\n\nMappings are allowed to overlap, but they must agree on the destination program and address\nthroughout all overlapping portions.\n\n\nTODO: It\u0027d be nice if the manager automatically merged overlapping mappings in\nagreement or provided a \"de-duplicate\" method which optimized the entries in the database.\nThis gets complicated, since we\u0027re dealing with overlapping rectangles, not strict\none-dimensional ranges. Look into existing research for optimizing coverage of shapes by\nrectangles. The same is needed for property maps in 2 dimensions.",
+      "javadoc": "Check if another mapping would conflict with the given prospective mapping\n\n\u003cp\u003e\nMappings are allowed to overlap, but they must agree on the destination program and address\nthroughout all overlapping portions.\n\n\u003cp\u003e\n\u003cb\u003eTODO\u003c/b\u003e: It\u0027d be nice if the manager automatically merged overlapping mappings in\nagreement or provided a \"de-duplicate\" method which optimized the entries in the database.\nThis gets complicated, since we\u0027re dealing with overlapping rectangles, not strict\none-dimensional ranges. Look into existing research for optimizing coverage of shapes by\nrectangles. The same is needed for property maps in 2 dimensions.\n@param range the range in the trace (\"from\")\n@param lifespan the span of time in the trace\n@param toProgramURL the (Ghidra) URL of the static image (\"to\")\n@param toAddress the starting address (in string form) in the static image (\"to\")\n@return a conflicting mapping, or {@code null} if none exist",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range in the trace (\"from\")"
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span of time in the trace"
+        },
+        {
+          "name": "toProgramURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "the (Ghidra) URL of the static image (\"to\")"
+        },
+        {
+          "name": "toAddress",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the starting address (in string form) in the static image (\"to\")"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.modules.TraceStaticMapping",
+        "type_short": "TraceStaticMapping",
+        "comment": "a conflicting mapping, or  if none exist"
+      },
+      "throws": []
+    },
+    {
+      "name": "findAllOverlapping",
+      "comment": "Find all mappings which overlap the given adddress range and span of time\n\n\nNote, this returns overlapping entries whether or not they conflict.",
+      "javadoc": "Find all mappings which overlap the given adddress range and span of time\n\n\u003cp\u003e\nNote, this returns overlapping entries whether or not they conflict.\n@param range the range in the trace (\"from\")\n@param lifespan the span of time in the trace\n@return an unmodifiable collection of overlapped entries",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range in the trace (\"from\")"
+        },
+        {
+          "name": "lifespan",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": "the span of time in the trace"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.modules.TraceStaticMapping\u003e",
+        "type_short": "Collection",
+        "comment": "an unmodifiable collection of overlapped entries"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,721 @@
+{
+  "name": "AddressXML",
+  "comment": "Utility class for the myriad ways of marshaling/unmarshaling an address and an optional size,\nto/from XML for the various configuration files.\n\nAn object of the class itself is the most general form, where the specified address\n\n  MAY have an associated size given in bytes\n  MAY be in the JOIN address space, with physical pieces making up the logical value explicitly provided\n\nThe static buildXML methods write out an  tag given component elements without allocating an object.\nThe static readXML methods read XML tags (presented in different forms) and returns an Address object.\nThe static appendAttributes methods write out attributes of an address to an arbitrary XML tag.\nThe static restoreXML methods read an  tag and produce a general AddressXML object.",
+  "javadoc": "Utility class for the myriad ways of marshaling/unmarshaling an address and an optional size,\nto/from XML for the various configuration files.\n\u003cp\u003e\nAn object of the class itself is the most general form, where the specified address\n\u003cul\u003e\n  \u003cli\u003eMAY have an associated size given in bytes\u003c/li\u003e\n  \u003cli\u003eMAY be in the JOIN address space, with physical pieces making up the logical value explicitly provided\u003c/li\u003e\n\u003c/ul\u003e\nThe static buildXML methods write out an {@code \u003caddr\u003e} tag given component elements without allocating an object.\nThe static readXML methods read XML tags (presented in different forms) and returns an Address object.\nThe static appendAttributes methods write out attributes of an address to an arbitrary XML tag.\nThe static restoreXML methods read an {@code \u003caddr\u003e} tag and produce a general AddressXML object.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAX_PIECES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "space",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSpace",
+      "type_short": "AddressSpace",
+      "constant_value": null
+    },
+    {
+      "name": "offset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "size",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "joinRecord",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.Varnode[]",
+      "type_short": "ghidra.program.model.pcode.Varnode[]",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Internal constructor for incremental initialization",
+      "javadoc": "Internal constructor for incremental initialization",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct an Address range as a space/offset/size",
+      "javadoc": "Construct an Address range as a space/offset/size\n@param spc is the address space containing the range\n@param off is the starting byte offset of the range\n@param sz is the size of the range in bytes",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "spc",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "is the address space containing the range"
+        },
+        {
+          "name": "off",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the starting byte offset of the range"
+        },
+        {
+          "name": "sz",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the size of the range in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a logical memory range, representing multiple ranges pieced together.\nThe logical range is assigned an address in the JOIN address space.\nThe physical pieces making up the logical range are passed in as a sequence of\nVarnodes representing, in order, the most significant through the least significant\nportions of the value.",
+      "javadoc": "Construct a logical memory range, representing multiple ranges pieced together.\nThe logical range is assigned an address in the JOIN address space.\nThe physical pieces making up the logical range are passed in as a sequence of\nVarnodes representing, in order, the most significant through the least significant\nportions of the value.\n@param spc is the JOIN address space (must have a type of AddressSpace.TYPE_JOIN)\n@param off is the offset of the logical value within the JOIN space\n@param sz is the number of bytes in the logical value\n@param pieces is the array of 1 or more physical pieces",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "spc",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "is the JOIN address space (must have a type of AddressSpace.TYPE_JOIN)"
+        },
+        {
+          "name": "off",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the offset of the logical value within the JOIN space"
+        },
+        {
+          "name": "sz",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the number of bytes in the logical value"
+        },
+        {
+          "name": "pieces",
+          "type_long": "ghidra.program.model.pcode.Varnode[]",
+          "type_short": "ghidra.program.model.pcode.Varnode[]",
+          "comment": "is the array of 1 or more physical pieces"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readJoinXML",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "el",
+          "type_long": "ghidra.xml.XmlElement",
+          "type_short": "XmlElement",
+          "comment": ""
+        },
+        {
+          "name": "cspec",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encode",
+      "comment": "Encode this sized address as an  element to the stream",
+      "javadoc": "Encode this sized address as an {@code \u003caddr\u003e} element to the stream\n@param encoder is the stream encoder\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "restoreXml",
+      "comment": "Restore an Address (as an AddressSpace and an offset) and an optional size from XML tag.\nThe tag can have any name, but it must either have:\n   - A \"name\" attribute, indicating a register name  OR\n   - A \"space\" and \"offset\" attribute, indicating the address space and offset\n   \nIf a register name is given, size is obtained from the register.  If an offset is\ngiven, the size can optionally be specified using a \"size\" attribute.\nIf not explicitly described, the size is set to zero.\n\nThis method supports the \"join\" address space attached to the compiler specification",
+      "javadoc": "Restore an Address (as an AddressSpace and an offset) and an optional size from XML tag.\nThe tag can have any name, but it must either have:\n   - A \"name\" attribute, indicating a register name  OR\n   - A \"space\" and \"offset\" attribute, indicating the address space and offset\n   \nIf a register name is given, size is obtained from the register.  If an offset is\ngiven, the size can optionally be specified using a \"size\" attribute.\nIf not explicitly described, the size is set to zero.\n\nThis method supports the \"join\" address space attached to the compiler specification\n@param el is the XML tag\n@param cspec is the compiler spec for looking up registers\n@return an AddressXML object containing the recovered space,offset,size\n@throws XmlParseException for problems parsing",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "el",
+          "type_long": "ghidra.xml.XmlElement",
+          "type_short": "XmlElement",
+          "comment": "is the XML tag"
+        },
+        {
+          "name": "cspec",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": "is the compiler spec for looking up registers"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.AddressXML",
+        "type_short": "AddressXML",
+        "comment": "an AddressXML object containing the recovered space,offset,size"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "for problems parsing"
+        }
+      ]
+    },
+    {
+      "name": "restoreXml",
+      "comment": "Restore an Address (as an AddressSpace and an offset) and an optional size from XML tag.\nThe tag can have any name, but it must either have:\n   - A \"name\" attribute, indicating a register name  OR\n   - A \"space\" and \"offset\" attribute, indicating the address space and offset\n   \nIf a register name is given, size is obtained from the register.  If an offset is\ngiven, the size can optionally be specified using a \"size\" attribute.\nIf not explicitly described, the size is set to zero.",
+      "javadoc": "Restore an Address (as an AddressSpace and an offset) and an optional size from XML tag.\nThe tag can have any name, but it must either have:\n   - A \"name\" attribute, indicating a register name  OR\n   - A \"space\" and \"offset\" attribute, indicating the address space and offset\n   \nIf a register name is given, size is obtained from the register.  If an offset is\ngiven, the size can optionally be specified using a \"size\" attribute.\nIf not explicitly described, the size is set to zero.\n@param el is the XML tag\n@param language is the processor language for looking up registers and address spaces\n@return an AddressXML object containing the recovered space,offset,size\n@throws XmlParseException for problems parsing",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "el",
+          "type_long": "ghidra.xml.XmlElement",
+          "type_short": "XmlElement",
+          "comment": "is the XML tag"
+        },
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "is the processor language for looking up registers and address spaces"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.AddressXML",
+        "type_short": "AddressXML",
+        "comment": "an AddressXML object containing the recovered space,offset,size"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "for problems parsing"
+        }
+      ]
+    },
+    {
+      "name": "restoreRangeXml",
+      "comment": "A memory range is read from attributes of an XML tag. The tag must either have:\n   - \"name\" attribute - indicating a register \n   - \"space\" attribute - with optional \"first\" and \"last\" attributes\n\nWith the \"space\" attribute, \"first\" defaults to 0 and \"last\" defaults to the last offset in the space.",
+      "javadoc": "A memory range is read from attributes of an XML tag. The tag must either have:\n   - \"name\" attribute - indicating a register \n   - \"space\" attribute - with optional \"first\" and \"last\" attributes\n\nWith the \"space\" attribute, \"first\" defaults to 0 and \"last\" defaults to the last offset in the space.\n@param el is the XML element\n@param cspec is a compiler spec to resolve address spaces and registers\n@return an AddressXML object representing the range\n@throws XmlParseException if the XML is badly formed",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "el",
+          "type_long": "ghidra.xml.XmlElement",
+          "type_short": "XmlElement",
+          "comment": "is the XML element"
+        },
+        {
+          "name": "cspec",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": "is a compiler spec to resolve address spaces and registers"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.AddressXML",
+        "type_short": "AddressXML",
+        "comment": "an AddressXML object representing the range"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.xml.XmlParseException",
+          "type_short": "XmlParseException",
+          "comment": "if the XML is badly formed"
+        }
+      ]
+    },
+    {
+      "name": "getAddressSpace",
+      "comment": "",
+      "javadoc": "@return the space associated of this address",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the space associated of this address"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOffset",
+      "comment": "",
+      "javadoc": "@return the byte offset of this address",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the byte offset of this address"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSize",
+      "comment": "",
+      "javadoc": "@return the size in bytes associated with this address",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the size in bytes associated with this address"
+      },
+      "throws": []
+    },
+    {
+      "name": "getJoinRecord",
+      "comment": "Get the array of physical pieces making up this logical address range, if\nthe range is in the JOIN address space. Otherwise return null.",
+      "javadoc": "Get the array of physical pieces making up this logical address range, if\nthe range is in the JOIN address space. Otherwise return null.\n@return the physical pieces or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode[]",
+        "type_short": "ghidra.program.model.pcode.Varnode[]",
+        "comment": "the physical pieces or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getVarnode",
+      "comment": "Build a raw Varnode from the Address and size",
+      "javadoc": "Build a raw Varnode from the Address and size\n@return the new Varnode",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.pcode.Varnode",
+        "type_short": "Varnode",
+        "comment": "the new Varnode"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFirstAddress",
+      "comment": "",
+      "javadoc": "@return the first address in the range",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the first address in the range"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastAddress",
+      "comment": "",
+      "javadoc": "@return the last address in the range",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the last address in the range"
+      },
+      "throws": []
+    },
+    {
+      "name": "decodeFromAttributes",
+      "comment": "Create an address from \"space\" and \"offset\" attributes of the current element",
+      "javadoc": "Create an address from \"space\" and \"offset\" attributes of the current element\n@param decoder is the stream decoder\n@return the decoded Address\n@throws DecoderException for any problems decoding the stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "decoder",
+          "type_long": "ghidra.program.model.pcode.Decoder",
+          "type_short": "Decoder",
+          "comment": "is the stream decoder"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the decoded Address"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for any problems decoding the stream"
+        }
+      ]
+    },
+    {
+      "name": "decodeStorageFromAttributes",
+      "comment": "Decode a VariableStorage object from the attributes in the current address element.\nThe start of storage corresponds to the decoded address. The size is either passed\nin or is decoded from a size attribute.",
+      "javadoc": "Decode a VariableStorage object from the attributes in the current address element.\nThe start of storage corresponds to the decoded address. The size is either passed\nin or is decoded from a size attribute.\n@param size is the desired size of storage or -1 to use the size attribute\n@param decoder is the stream decoder\n@param pcodeFactory is used to resolve address spaces, etc.\n@return the decoded VariableStorage\n@throws DecoderException for any errors in the encoding or problems creating the storage",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the desired size of storage or -1 to use the size attribute"
+        },
+        {
+          "name": "decoder",
+          "type_long": "ghidra.program.model.pcode.Decoder",
+          "type_short": "Decoder",
+          "comment": "is the stream decoder"
+        },
+        {
+          "name": "pcodeFactory",
+          "type_long": "ghidra.program.model.pcode.PcodeFactory",
+          "type_short": "PcodeFactory",
+          "comment": "is used to resolve address spaces, etc."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.VariableStorage",
+        "type_short": "VariableStorage",
+        "comment": "the decoded VariableStorage"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for any errors in the encoding or problems creating the storage"
+        }
+      ]
+    },
+    {
+      "name": "decode",
+      "comment": "Create an address from a stream encoding. This recognizes elements\n\n  \n  \n   or\n  any element with \"space\" and \"offset\" attributes\n\nAn empty  element, with no attributes, results in Address#NO_ADDRESS\nbeing returned.",
+      "javadoc": "Create an address from a stream encoding. This recognizes elements\n\u003cul\u003e\n  \u003cli\u003e{@code \u003caddr\u003e}\u003c/li\u003e\n  \u003cli\u003e{@code \u003cspaceid\u003e}\u003c/li\u003e\n  \u003cli\u003e{@code \u003ciop\u003e} or\u003c/li\u003e\n  \u003cli\u003eany element with \"space\" and \"offset\" attributes\u003c/li\u003e\n\u003c/ul\u003e\nAn empty {@code \u003caddr\u003e} element, with no attributes, results in {@link Address#NO_ADDRESS}\nbeing returned.\n@param decoder is the stream decoder\n@return Address created from decode info\n@throws DecoderException for any problems decoding the stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "decoder",
+          "type_long": "ghidra.program.model.pcode.Decoder",
+          "type_short": "Decoder",
+          "comment": "is the stream decoder"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "Address created from decode info"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for any problems decoding the stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeAttributes",
+      "comment": "Encode \"space\" and \"offset\" attributes for the current element, describing the\ngiven Address to the stream.",
+      "javadoc": "Encode \"space\" and \"offset\" attributes for the current element, describing the\ngiven Address to the stream.\n@param encoder is the stream encoder\n@param addr is the given Address\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given Address"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeAttributes",
+      "comment": "Encode \"space\" \"offset\" and \"size\" attributes for the current element, describing\nthe given memory range to the stream.",
+      "javadoc": "Encode \"space\" \"offset\" and \"size\" attributes for the current element, describing\nthe given memory range to the stream.\n@param encoder is the stream encoder\n@param addr is the starting Address of the memory range\n@param size is the size of the memory range\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the starting Address of the memory range"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the size of the memory range"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeAttributes",
+      "comment": "Encode a memory range, as \"space\", \"first\", and \"last\" attributes, for the current element,\nto the stream.",
+      "javadoc": "Encode a memory range, as \"space\", \"first\", and \"last\" attributes, for the current element,\nto the stream.\n@param encoder is the stream encoder\n@param startAddr is the first address in the range\n@param endAddr is the last address in the range\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "startAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the first address in the range"
+        },
+        {
+          "name": "endAddr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the last address in the range"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encode",
+      "comment": "Encode the given Address as an  element to the stream",
+      "javadoc": "Encode the given Address as an {@code \u003caddr\u003e} element to the stream\n@param encoder is the stream encoder\n@param addr -- Address to encode\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "-- Address to encode"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encode",
+      "comment": "Encode the given Address and a size as an  element to the stream",
+      "javadoc": "Encode the given Address and a size as an {@code \u003caddr\u003e} element to the stream\n@param encoder is the stream encoder\n@param addr is the given Address\n@param size is the given size\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given Address"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the given size"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encode",
+      "comment": "Encode a sequence of Varnodes as a single  element to the stream.\nIf there is more than one Varnode, or if the logical size is non-zero,\nthe  element will specify the address space as \"join\" and will have\nadditional \"piece\" attributes.",
+      "javadoc": "Encode a sequence of Varnodes as a single {@code \u003caddr\u003e} element to the stream.\nIf there is more than one Varnode, or if the logical size is non-zero,\nthe {@code \u003caddr\u003e} element will specify the address space as \"join\" and will have\nadditional \"piece\" attributes.\n@param encoder is the stream encoder\n@param varnodes is the sequence of storage varnodes\n@param logicalsize is the logical size value of the varnode\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "varnodes",
+          "type_long": "ghidra.program.model.pcode.Varnode[]",
+          "type_short": "ghidra.program.model.pcode.Varnode[]",
+          "comment": "is the sequence of storage varnodes"
+        },
+        {
+          "name": "logicalsize",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the logical size value of the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    }
+  ]
+}

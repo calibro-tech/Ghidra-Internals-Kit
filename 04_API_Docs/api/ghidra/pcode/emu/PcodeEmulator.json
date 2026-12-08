@@ -1,0 +1,130 @@
+{
+  "name": "PcodeEmulator",
+  "comment": "A p-code machine which executes on concrete bytes and incorporates per-architecture state\nmodifiers\n\n\nThis is a simple concrete bytes emulator suitable for unit testing and scripting. More complex\nuse cases likely benefit by extending this or one of its super types. Likewise, the factory\nmethods will likely instantiate classes which extend the default or one of its super types. When\ncreating such an extension, it helps to refer to this default implementation to understand the\noverall architecture of an emulator. The emulator was designed using hierarchies of abstract\nclasses each extension incorporating more complexity (and restrictions) finally culminating here.\nEvery class should be extensible and have overridable factory methods so that those extensions\ncan be incorporated into even more capable emulators. Furthermore, many components, e.g.,\nPcodeExecutorState were designed with composition in mind. Referring to examples, it is\nstraightforward to extend the emulator via composition. Consider using AuxPcodeEmulator\nor one of its derivatives to create a concrete-plus-auxiliary style emulator.\n\n\nNote that extending the emulator and integrating with emulation use two different patterns.\nExtending the emulator generally means advancing its core behavior in some way, e.g., replacing\nits execution engine or adapting it to a new domain. For such cases, extend this class or\nAbstractPcodeMachine or similar. Integrating with an emulator means reacting to events,\ntweaking initialization, serializing state, etc. For such cases, implement\nPcodeEmulationCallbacks and pass it into the emulator\u0027s constructor. In general, favor\nthe callbacks mechanism, as this is more easily composed with other integrations. By their\nnature, and due to restrictions on inheritance in Java, different extensions cannot be easily\ncomposed. Though encouraged, it is possible an extended emulator does not accept/issue callbacks.\nRead its documentation to learn which, if any, of the callbacks are actually supported. The base\nPcodeEmulator supports all the callbacks in PcodeEmulationCallbacks.\n\n\nemulator      : PcodeMachine\n - language     : SleighLanguage\n - arithmetic   : PcodeArithmetic\n - sharedState  : PcodeExecutorState\n - library      : PcodeUseropLibrary\n - injects      : PcodeProgram\n - threads      : PcodeThread\n   - [0]          : PcodeThread\n     - decoder      : InstructionDecoder\n     - executor     : PcodeExecutor\n     - frame        : PcodeFrame\n     - localState   : PcodeExecutorState\n     - library      : PcodeUseropLibrary\n     - injects      : PcodeProgram\n   - [1] ...\n\n\n\nThe root object of an emulator is the PcodeEmulator, usually ascribed the type\nPcodeMachine. At the very least, it must know the language of the processor it emulates.\nIt then derives appropriate arithmetic definitions, a shared (memory) state, and a shared userop\nlibrary. Initially, the machine has no threads. For many use cases creating a single\nPcodeThread suffices; however, this default implementation models multi-threaded\nexecution \"out of the box.\" Upon creation, each thread is assigned a local (register) state, and\na userop library for controlling that particular thread. The thread\u0027s full state and userop\nlibrary are composed from the machine\u0027s shared components and that thread\u0027s particular\ncomponents. For state, the composition directs memory accesses to the machine\u0027s state and\nregister accesses to the thread\u0027s state. (Accesses to the \"unique\" space are also directed to the\nthread\u0027s state.) This properly emulates the thread semantics of most platforms. For the userop\nlibrary, composition is achieved via PcodeUseropLibrary#compose(PcodeUseropLibrary).\nThus, each invocation is directed to the library that exports the invoked userop.\n\n\nEach thread creates an InstructionDecoder and a PcodeExecutor, providing the\nkernel of p-code emulation for that thread. That executor is bound to the thread\u0027s composed\nstate, and to the machine\u0027s arithmetic. Together, the state and the arithmetic \"define\" all the\np-code ops that the executor can invoke. Unsurprisingly, arithmetic operations are delegated to\nthe PcodeArithmetic, and state operations (including memory operations and temporary\nvariable access) are delegated to the PcodeExecutorState. The core execution loop easily\nfollows: 1) decode the current instruction, 2) generate that instruction\u0027s p-code, 3) feed the\ncode to the executor, 4) resolve the outcome and advance the program counter, then 5) repeat. So\nlong as the arithmetic and state objects agree in type, a p-code machine can be readily\nimplemented to manipulate values of that type.\n\n\nThis concrete emulator chooses a BytesPcodeArithmetic based on the endianness of the\ntarget language. Its threads are BytesPcodeThread. The shared and thread-local states are\nall BytesPcodeExecutorState. Callbacks may be provided to read through to some other\nbacking object. For example, the memory state could read through to an imported program image,\nwhich allows the emulator\u0027s memory to be loaded lazily.\n\n\nThe default userop library is empty. For many use cases, it will be necessary to override\n#createUseropLibrary() if only to implement the language-defined userops. If needed,\nsimulation of the host operating system is typically achieved by implementing the \nuserop. The fidelity of that simulation depends on the use case. See the SystemEmulation module\nto see what simulators are available \"out of the box.\"\n\n\nAlternatively, if the target program never invokes system calls directly, but rather via\nsystem-provided APIs, then it may suffice to stub out those imports. Typically, Ghidra will place\na \"thunk\" at each import address with the name of the import. Stubbing an import is accomplished\nby injecting p-code at the import address. See PcodeMachine#inject(Address, String). The\ninject will need to replicate the semantics of that call to the desired fidelity.\nIMPORTANT: The inject must also return control to the calling function, usually by\nreplicating the conventions of the target platform. See the Debugger course for more information.",
+  "javadoc": "A p-code machine which executes on concrete bytes and incorporates per-architecture state\nmodifiers\n\n\u003cp\u003e\nThis is a simple concrete bytes emulator suitable for unit testing and scripting. More complex\nuse cases likely benefit by extending this or one of its super types. Likewise, the factory\nmethods will likely instantiate classes which extend the default or one of its super types. When\ncreating such an extension, it helps to refer to this default implementation to understand the\noverall architecture of an emulator. The emulator was designed using hierarchies of abstract\nclasses each extension incorporating more complexity (and restrictions) finally culminating here.\nEvery class should be extensible and have overridable factory methods so that those extensions\ncan be incorporated into even more capable emulators. Furthermore, many components, e.g.,\n{@link PcodeExecutorState} were designed with composition in mind. Referring to examples, it is\nstraightforward to extend the emulator via composition. Consider using {@link AuxPcodeEmulator}\nor one of its derivatives to create a concrete-plus-auxiliary style emulator.\n\n\u003cp\u003e\nNote that extending the emulator and integrating with emulation use two different patterns.\nExtending the emulator generally means advancing its core behavior in some way, e.g., replacing\nits execution engine or adapting it to a new domain. For such cases, extend this class or\n{@link AbstractPcodeMachine} or similar. Integrating with an emulator means reacting to events,\ntweaking initialization, serializing state, etc. For such cases, implement\n{@link PcodeEmulationCallbacks} and pass it into the emulator\u0027s constructor. In general, favor\nthe callbacks mechanism, as this is more easily composed with other integrations. By their\nnature, and due to restrictions on inheritance in Java, different extensions cannot be easily\ncomposed. Though encouraged, it is possible an extended emulator does not accept/issue callbacks.\nRead its documentation to learn which, if any, of the callbacks are actually supported. The base\n{@link PcodeEmulator} supports all the callbacks in {@link PcodeEmulationCallbacks}.\n\n\u003cpre\u003e\nemulator      : {@link PcodeMachine}{@code \u003cT\u003e}\n - language     : {@link SleighLanguage}\n - arithmetic   : {@link PcodeArithmetic}{@code \u003cT\u003e}\n - sharedState  : {@link PcodeExecutorState}{@code \u003cT\u003e}\n - library      : {@link PcodeUseropLibrary}{@code \u003cT\u003e}\n - injects      : {@code Map\u003cAddress, }{@link PcodeProgram}{@code \u003e}\n - threads      : {@code List\u003c}{@link PcodeThread}{@code \u003cT\u003e\u003e}\n   - [0]          : {@link PcodeThread}{@code \u003cT\u003e}\n     - decoder      : {@link InstructionDecoder}\n     - executor     : {@link PcodeExecutor}{@code \u003cT\u003e}\n     - frame        : {@link PcodeFrame}\n     - localState   : {@link PcodeExecutorState}{@code \u003cT\u003e}\n     - library      : {@link PcodeUseropLibrary}{@code \u003cT\u003e}\n     - injects      : {@code Map\u003cAddress, }{@link PcodeProgram}{@code \u003e}\n   - [1] ...\n\u003c/pre\u003e\n\n\u003cp\u003e\nThe root object of an emulator is the {@link PcodeEmulator}, usually ascribed the type\n{@link PcodeMachine}. At the very least, it must know the language of the processor it emulates.\nIt then derives appropriate arithmetic definitions, a shared (memory) state, and a shared userop\nlibrary. Initially, the machine has no threads. For many use cases creating a single\n{@link PcodeThread} suffices; however, this default implementation models multi-threaded\nexecution \"out of the box.\" Upon creation, each thread is assigned a local (register) state, and\na userop library for controlling that particular thread. The thread\u0027s full state and userop\nlibrary are composed from the machine\u0027s shared components and that thread\u0027s particular\ncomponents. For state, the composition directs memory accesses to the machine\u0027s state and\nregister accesses to the thread\u0027s state. (Accesses to the \"unique\" space are also directed to the\nthread\u0027s state.) This properly emulates the thread semantics of most platforms. For the userop\nlibrary, composition is achieved via {@link PcodeUseropLibrary#compose(PcodeUseropLibrary)}.\nThus, each invocation is directed to the library that exports the invoked userop.\n\n\u003cp\u003e\nEach thread creates an {@link InstructionDecoder} and a {@link PcodeExecutor}, providing the\nkernel of p-code emulation for that thread. That executor is bound to the thread\u0027s composed\nstate, and to the machine\u0027s arithmetic. Together, the state and the arithmetic \"define\" all the\np-code ops that the executor can invoke. Unsurprisingly, arithmetic operations are delegated to\nthe {@link PcodeArithmetic}, and state operations (including memory operations and temporary\nvariable access) are delegated to the {@link PcodeExecutorState}. The core execution loop easily\nfollows: 1) decode the current instruction, 2) generate that instruction\u0027s p-code, 3) feed the\ncode to the executor, 4) resolve the outcome and advance the program counter, then 5) repeat. So\nlong as the arithmetic and state objects agree in type, a p-code machine can be readily\nimplemented to manipulate values of that type.\n\n\u003cp\u003e\nThis concrete emulator chooses a {@link BytesPcodeArithmetic} based on the endianness of the\ntarget language. Its threads are {@link BytesPcodeThread}. The shared and thread-local states are\nall {@link BytesPcodeExecutorState}. Callbacks may be provided to read through to some other\nbacking object. For example, the memory state could read through to an imported program image,\nwhich allows the emulator\u0027s memory to be loaded lazily.\n\n\u003cp\u003e\nThe default userop library is empty. For many use cases, it will be necessary to override\n{@link #createUseropLibrary()} if only to implement the language-defined userops. If needed,\nsimulation of the host operating system is typically achieved by implementing the {@code syscall}\nuserop. The fidelity of that simulation depends on the use case. See the SystemEmulation module\nto see what simulators are available \"out of the box.\"\n\n\u003cp\u003e\nAlternatively, if the target program never invokes system calls directly, but rather via\nsystem-provided APIs, then it may suffice to stub out those imports. Typically, Ghidra will place\na \"thunk\" at each import address with the name of the import. Stubbing an import is accomplished\nby injecting p-code at the import address. See {@link PcodeMachine#inject(Address, String)}. The\ninject will need to replicate the semantics of that call to the desired fidelity.\n\u003cb\u003eIMPORTANT:\u003c/b\u003e The inject must also return control to the calling function, usually by\nreplicating the conventions of the target platform. See the Debugger course for more information.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.pcode.emu.AbstractPcodeMachine",
+  "fields": [],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new concrete emulator\n\n\nYes, it is customary to invoke this constructor directly.",
+      "javadoc": "Construct a new concrete emulator\n\n\u003cp\u003e\nYes, it is customary to invoke this constructor directly.\n@param language the language of the target processor\n@param cb callbacks to receive emulation events",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "the language of the target processor"
+        },
+        {
+          "name": "cb",
+          "type_long": "ghidra.pcode.emu.PcodeEmulationCallbacks\u003cbyte[]\u003e",
+          "type_short": "PcodeEmulationCallbacks",
+          "comment": "callbacks to receive emulation events"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new concrete emulator\n\n\nYes, it is customary to invoke this constructor directly.",
+      "javadoc": "Construct a new concrete emulator\n\n\u003cp\u003e\nYes, it is customary to invoke this constructor directly.\n@param language the language of the target processor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": "the language of the target processor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createArithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cbyte[]\u003e",
+        "type_short": "PcodeArithmetic",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createThread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.BytesPcodeThread",
+        "type_short": "BytesPcodeThread",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSharedState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cbyte[]\u003e",
+        "type_short": "PcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createLocalState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.pcode.emu.PcodeThread\u003cbyte[]\u003e",
+          "type_short": "PcodeThread",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cbyte[]\u003e",
+        "type_short": "PcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

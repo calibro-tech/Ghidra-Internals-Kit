@@ -1,0 +1,730 @@
+{
+  "name": "ClassSearcher",
+  "comment": "This class is a collection of static methods used to discover classes that implement a\nparticular interface or extend a particular base class.\n\nWarning: Using the search feature of this class will trigger other classes to be loaded.\nThus, clients should not make calls to this class inside of static initializer blocks\n\nNote: if your application is not using a module structure for its release build, then\nyour application must create the following file, with the required entries,\nin order to find extension points:\n\n\tinstall dir/data/ExtensionPoint.manifest\n",
+  "javadoc": "This class is a collection of static methods used to discover classes that implement a\nparticular interface or extend a particular base class.\n\u003cp\u003e\n\u003cb\u003eWarning: Using the search feature of this class will trigger other classes to be loaded.\nThus, clients should not make calls to this class inside of static initializer blocks\u003c/b\u003e\n\n\u003cp\u003eNote: if your application is not using a module structure for its release build, then\nyour application must create the following file, with the required entries,\nin order to find extension points:\n\u003cpre\u003e\n\t\u0026lt;install dir\u0026gt;/data/ExtensionPoint.manifest\n\u003c/pre\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "log",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "org.apache.logging.log4j.Logger",
+      "type_short": "Logger",
+      "constant_value": null
+    },
+    {
+      "name": "SEARCH_ALL_JARS_PROPERTY",
+      "comment": "This provides a means for custom apps that do not use a module structure to search all jars",
+      "javadoc": "This provides a means for custom apps that do not use a module structure to search all jars",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"class.searcher.search.all.jars\""
+    },
+    {
+      "name": "SEARCH_ALL_JARS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "IS_USING_RESTRICTED_EXTENSIONS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "FILTER_CLASSES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.List\u003cjava.lang.Class\u003c?\u003e\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "extensionPointSuffixPattern",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.regex.Pattern",
+      "type_short": "Pattern",
+      "constant_value": null
+    },
+    {
+      "name": "extensionPointSuffixToInfoMap",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.String,java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "loadedCache",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.util.classfinder.ClassFileInfo,java.lang.Class\u003c?\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "falsePositiveCache",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "hasSearched",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "isSearching",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "listenerList",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.util.datastruct.WeakSet\u003cjavax.swing.event.ChangeListener\u003e",
+      "type_short": "WeakSet",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Prevent class instantiation",
+      "javadoc": "Prevent class instantiation",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "Searches the classpath and updates the list of available classes which satisfies the \ninternal class filter. When the search completes (and was not cancelled), any registered \nchange listeners are notified.",
+      "javadoc": "Searches the classpath and updates the list of available classes which satisfies the \ninternal class filter. When the search completes (and was not cancelled), any registered \nchange listeners are notified.\n@param monitor the progress monitor for the search\n@throws CancelledException if the operation was cancelled",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the progress monitor for the search"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the operation was cancelled"
+        }
+      ]
+    },
+    {
+      "name": "getClasses",
+      "comment": "Get ExtensionPointProperties#priority() classes that implement or\nderive from the given ancestor class",
+      "javadoc": "Get {@link ExtensionPointProperties#priority() priority-sorted} classes that implement or\nderive from the given ancestor class\n@param ancestorClass the ancestor class\n@return set of classes that implement or extend T",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "ancestorClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the ancestor class"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Class\u003c? extends T\u003e\u003e",
+        "type_short": "List",
+        "comment": "set of classes that implement or extend T"
+      },
+      "throws": []
+    },
+    {
+      "name": "getClasses",
+      "comment": "Get ExtensionPointProperties#priority() classes that\nimplement or derive from the given ancestor class",
+      "javadoc": "Get {@link ExtensionPointProperties#priority() priority-sorted} classes that\nimplement or derive from the given ancestor class\n@param ancestorClass the ancestor class\n@param classFilter A Predicate that tests class objects (that are already of type T)\n\t\t\tfor further filtering, {@code null} is equivalent to \"return true\"\n@return {@link ExtensionPointProperties#priority() priority-sorted} list of\n\t\t\tclasses that implement or extend T and pass the filtering test performed by the\n\t\t\tpredicate",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "ancestorClass",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the ancestor class"
+        },
+        {
+          "name": "classFilter",
+          "type_long": "java.util.function.Predicate\u003cjava.lang.Class\u003c? extends T\u003e\u003e",
+          "type_short": "Predicate",
+          "comment": "A Predicate that tests class objects (that are already of type T)\n\t\t\tfor further filtering,  is equivalent to \"return true\""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.Class\u003c? extends T\u003e\u003e",
+        "type_short": "List",
+        "comment": "ExtensionPointProperties#priority() list of\n\t\t\tclasses that implement or extend T and pass the filtering test performed by the\n\t\t\tpredicate"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstances",
+      "comment": "Gets all ExtensionPointProperties#priority() class instances that \nimplement or derive from the given filter class",
+      "javadoc": "Gets all {@link ExtensionPointProperties#priority() priority-sorted} class instances that \nimplement or derive from the given filter class\n@param c the filter class\n@return {@link ExtensionPointProperties#priority() priority-sorted} {@link List} of \n  class instances that implement or extend T",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the filter class"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cT\u003e",
+        "type_short": "List",
+        "comment": "ExtensionPointProperties#priority() List of \n  class instances that implement or extend T"
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstances",
+      "comment": "Get ExtensionPointProperties#priority() classes instances that \nimplement or derive from the given filter class and pass the given filter predicate",
+      "javadoc": "Get {@link ExtensionPointProperties#priority() priority-sorted} classes instances that \nimplement or derive from the given filter class and pass the given filter predicate\n@param c the filter class\n@param filter A filter predicate that tests class objects (that are already of type T).\n  {@code null} is equivalent to \"return true\".\n@return {@link ExtensionPointProperties#priority() priority-sorted} {@link List} of class \n  instances that implement or extend T and pass the filtering test performed by the predicate",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the filter class"
+        },
+        {
+          "name": "filter",
+          "type_long": "ghidra.util.classfinder.ClassFilter",
+          "type_short": "ClassFilter",
+          "comment": "A filter predicate that tests class objects (that are already of type T).\n   is equivalent to \"return true\"."
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cT\u003e",
+        "type_short": "List",
+        "comment": "ExtensionPointProperties#priority() List of class \n  instances that implement or extend T and pass the filtering test performed by the predicate"
+      },
+      "throws": []
+    },
+    {
+      "name": "forNameSafe",
+      "comment": "Get the named class in a safe(r) manner.\n\nThis addresses the concern that many tools and database entries can refer to custom types,\ne.g., options and properties, that may permit an attacker to construct instances of arbitrary\nclass, those constructors perhaps implementing gadgets that could be used in an exploit\nchain.\n\nThe pattern to \"mitigate\" this is to ensure the found class implements a given interface or\nextends from a given class, before invoking a constructor. Ideally, this check can\nbe applied before class initialization. While much narrower, static initializers may\nalso provide gadgets. This method implements the pattern which avoids class initialization\nuntil the type has been checked.\n\nWARNING: Do not pass Object, a standard JDK interface, or any interface from a\ndependency like apache-commons. The purpose of the super type is to narrow the set of\nacceptable classes to those we control or that a user has intentionally installed/loaded as a\nGhidra extension. Thus, the static initializers and constructors of all subclasses should be\nreviewed carefully.",
+      "javadoc": "Get the named class in a safe(r) manner.\n\u003cp\u003e\nThis addresses the concern that many tools and database entries can refer to custom types,\ne.g., options and properties, that may permit an attacker to construct instances of arbitrary\nclass, those constructors perhaps implementing gadgets that could be used in an exploit\nchain.\n\u003cp\u003e\nThe pattern to \"mitigate\" this is to ensure the found class implements a given interface or\nextends from a given class, \u003cem\u003ebefore\u003c/em\u003e invoking a constructor. Ideally, this check can\nbe applied before \u003cem\u003eclass initialization\u003c/em\u003e. While much narrower, static initializers may\nalso provide gadgets. This method implements the pattern which avoids class initialization\nuntil the type has been checked.\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e Do not pass {@link Object}, a standard JDK interface, or any interface from a\ndependency like apache-commons. The purpose of the super type is to narrow the set of\nacceptable classes to those we control or that a user has intentionally installed/loaded as a\nGhidra extension. Thus, the static initializers and constructors of all subclasses should be\nreviewed carefully.\n@param \u003cT\u003e the super type\n@param name the class binary name, as in {@link Class#forName(String, boolean, ClassLoader)}.\n@param sup the super type\n@param loader the class loader, or {@code null} to use the bootstrap loader.\n@return the found class as a subclass of the given type\n@throws ClassNotFoundException if the class cannot be found\n@throws ClassCastException if the found class is not a sub type of the given type",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the class binary name, as in Class#forName(String, boolean, ClassLoader)."
+        },
+        {
+          "name": "sup",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the super type"
+        },
+        {
+          "name": "loader",
+          "type_long": "java.lang.ClassLoader",
+          "type_short": "ClassLoader",
+          "comment": "the class loader, or  to use the bootstrap loader."
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c? extends T\u003e",
+        "type_short": "Class",
+        "comment": "the found class as a subclass of the given type"
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.ClassNotFoundException",
+          "type_short": "ClassNotFoundException",
+          "comment": "if the class cannot be found"
+        }
+      ]
+    },
+    {
+      "name": "addChangeListener",
+      "comment": "Add a change listener that will be notified when the classpath\nis searched for new classes.\nNote: The listener list is implemented\nusing WeakReferences. Therefore, the caller must maintain a handle to\nthe listener being added, or else it will be garbage collected and\nnever called.",
+      "javadoc": "Add a change listener that will be notified when the classpath\nis searched for new classes.\n\u003cp\u003e\u003cstrong\u003eNote:\u003c/strong\u003e The listener list is implemented\nusing WeakReferences. Therefore, the caller must maintain a handle to\nthe listener being added, or else it will be garbage collected and\nnever called.\u003c/p\u003e\n@param l the listener to add",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "javax.swing.event.ChangeListener",
+          "type_short": "ChangeListener",
+          "comment": "the listener to add"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeChangeListener",
+      "comment": "Remove the change listener",
+      "javadoc": "Remove the change listener\n@param l the listener to remove",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "l",
+          "type_long": "javax.swing.event.ChangeListener",
+          "type_short": "ChangeListener",
+          "comment": "the listener to remove"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExtensionPointInfo",
+      "comment": "Gets class information about each discovered potential extension point.\n\nNOTE: A discovered potential extension point may end up not getting loaded if it is not\n\"of interest\" (see #isClassOfInterest(Class). These are referred to as false\npositives.",
+      "javadoc": "Gets class information about each discovered potential extension point.\n\u003cp\u003e\nNOTE: A discovered potential extension point may end up not getting loaded if it is not\n\"of interest\" (see {@link #isClassOfInterest(Class)}. These are referred to as false\npositives.\n@return A {@link Set} of class information about each discovered potential extension point",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e",
+        "type_short": "Set",
+        "comment": "A Set of class information about each discovered potential extension point"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLoaded",
+      "comment": "Gets class information about each loaded extension point.\n\nNOTE: Ghidra may load more classes as it runs. Therefore, repeated calls to this method may\nreturn more results, as more extension points are loaded.",
+      "javadoc": "Gets class information about each loaded extension point.\n\u003cp\u003e\nNOTE: Ghidra may load more classes as it runs. Therefore, repeated calls to this method may\nreturn more results, as more extension points are loaded.\n@return A {@link Set} of class information about each loaded extension point",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e",
+        "type_short": "Set",
+        "comment": "A Set of class information about each loaded extension point"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFalsePositives",
+      "comment": "Gets class information about discovered potential extension points that end up not getting\nloaded.\n\nNOTE: Ghidra may load more classes as it runs. Therefore, repeated calls to this method may\nreturn more results, as more potential extension points are identified as false positives.",
+      "javadoc": "Gets class information about discovered potential extension points that end up not getting\nloaded.\n\u003cp\u003e\nNOTE: Ghidra may load more classes as it runs. Therefore, repeated calls to this method may\nreturn more results, as more potential extension points are identified as false positives.\n@return A {@link Set} of class information about each loaded extension point",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e",
+        "type_short": "Set",
+        "comment": "A Set of class information about each loaded extension point"
+      },
+      "throws": []
+    },
+    {
+      "name": "getExtensionPointSuffix",
+      "comment": "Gets the given class\u0027s extension point suffix.\n\nNote that if multiple suffixes match, the smallest will be chosen. For a detailed\nexplanation, see the comment inside #loadExtensionPointSuffixes().",
+      "javadoc": "Gets the given class\u0027s extension point suffix.\n\u003cp\u003e\nNote that if multiple suffixes match, the smallest will be chosen. For a detailed\nexplanation, see the comment inside {@link #loadExtensionPointSuffixes()}.\n@param className The name of the potential extension point class\n@return The given class\u0027s extension point suffix, or null if it is not an extension point or\n  {@link #search(TaskMonitor)} has not been called yet",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "className",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "The name of the potential extension point class"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "The given class\u0027s extension point suffix, or null if it is not an extension point or\n  #search(TaskMonitor) has not been called yet"
+      },
+      "throws": []
+    },
+    {
+      "name": "isClassOfInterest",
+      "comment": "Checks to see if the given class is an extension point of interest.",
+      "javadoc": "Checks to see if the given class is an extension point of interest.\n@param c The class to check.\n@return True if the given class is an extension point of interest; otherwise, false.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "c",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "The class to check."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "True if the given class is an extension point of interest; otherwise, false."
+      },
+      "throws": []
+    },
+    {
+      "name": "logStatistics",
+      "comment": "Writes the current class searcher statistics to the info log",
+      "javadoc": "Writes the current class searcher statistics to the info log",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findClasses",
+      "comment": "Scans the disk to find potential extension point class files. Matching is performed by file\nname only. The class files are not opened or loaded by this method.",
+      "javadoc": "Scans the disk to find potential extension point class files. Matching is performed by file\nname only. The class files are not opened or loaded by this method.\n@param monitor the progress monitor for the disk scan\n@return A {@link Map} of discovered {@link ClassFileInfo class information}, keyed by their\n  extension point suffix\n@throws CancelledException if the user cancelled the operation",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the progress monitor for the disk scan"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e\u003e",
+        "type_short": "Map",
+        "comment": "A Map of discovered ClassFileInfo, keyed by their\n  extension point suffix"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the user cancelled the operation"
+        }
+      ]
+    },
+    {
+      "name": "prioritizeClasses",
+      "comment": "Sorts the given List of Classes first by their defined priority, then by\ntheir name.",
+      "javadoc": "Sorts the given {@link List} of {@link Class}es first by their defined priority, then by\ntheir name.\n@param list The {@link List} of {@link Class}es to sort. This {@link List} will be modified.",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "list",
+          "type_long": "java.util.List\u003cjava.lang.Class\u003c? extends T\u003e\u003e",
+          "type_short": "List",
+          "comment": "The List of Classes to sort. This List will be modified."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "gatherSearchPaths",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canonicalizePaths",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "java.util.Collection\u003cjava.lang.String\u003e",
+          "type_short": "Collection",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.lang.String\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "normalize",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadExtensionClassesFromJar",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.util.Set\u003cghidra.util.classfinder.ClassFileInfo\u003e\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadExtensionPointSuffixes",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "java.util.regex.Pattern",
+        "type_short": "Pattern",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fireClassListChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadExtensionPoint",
+      "comment": "If the given class name matches the known extension name patterns, then this method will try\nto load that class using the provided path.  Extensions may be loaded using their own\nclass loader, depending on the system property\nGhidraClassLoader#ENABLE_RESTRICTED_EXTENSIONS_PROPERTY.\n\nExamples:\n\n/foo/bar/baz/file.jar fully.qualified.ClassName\n/foo/bar/baz/bin fully.qualified.ClassName\n",
+      "javadoc": "If the given class name matches the known extension name patterns, then this method will try\nto load that class using the provided path.  Extensions may be loaded using their own\nclass loader, depending on the system property\n{@link GhidraClassLoader#ENABLE_RESTRICTED_EXTENSIONS_PROPERTY}.\n\u003cp\u003e\nExamples:\n\u003cpre\u003e\n/foo/bar/baz/file.jar fully.qualified.ClassName\n/foo/bar/baz/bin fully.qualified.ClassName\n\u003c/pre\u003e\n@param path the jar or dir path\n@param className the fully qualified class name\n@return the class if it is an extension point",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the jar or dir path"
+        },
+        {
+          "name": "className",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the fully qualified class name"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Class\u003c?\u003e",
+        "type_short": "Class",
+        "comment": "the class if it is an extension point"
+      },
+      "throws": []
+    },
+    {
+      "name": "getClassLoader",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.ClassLoader",
+        "type_short": "ClassLoader",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processClassLoadError",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "t",
+          "type_long": "java.lang.Throwable",
+          "type_short": "Throwable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processClassNotFoundExcepetion",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "t",
+          "type_long": "java.lang.ClassNotFoundException",
+          "type_short": "ClassNotFoundException",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isModuleEntryMissingFromClasspath",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

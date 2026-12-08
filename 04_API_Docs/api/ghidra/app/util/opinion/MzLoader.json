@@ -1,0 +1,624 @@
+{
+  "name": "MzLoader",
+  "comment": "A Loader for processing old-style DOS MZ executables",
+  "javadoc": "A {@link Loader} for processing old-style DOS MZ executables\n@see \u003ca href\u003d\"https://wiki.osdev.org/MZ\"\u003eOSDev.org MZ\u003c/a\u003e\n@see \u003ca href\u003d\"https://www.tavi.co.uk/phobos/exeformat.html\"\u003eNotes on the format of DOS .EXE files\u003c/a\u003e\n@see \u003ca href\u003d\"https://thestarman.pcministry.com/asm/debug/Segments.html\"\u003eRemoving the Mystery from SEGMENT : OFFSET Addressing\u003c/a\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.app.util.opinion.AbstractLibrarySupportLoader",
+  "fields": [
+    {
+      "name": "MZ_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Old-style DOS Executable (MZ)\""
+    },
+    {
+      "name": "ENTRY_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"entry\""
+    },
+    {
+      "name": "INITIAL_SEGMENT_VAL",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4096"
+    },
+    {
+      "name": "FAR_RETURN_OPCODE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "203"
+    },
+    {
+      "name": "MOVW_DS_OPCODE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte",
+      "type_short": "byte",
+      "constant_value": "-70"
+    },
+    {
+      "name": "MIN_BYTE_LENGTH",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "4"
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findSupportedLoadSpecs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.app.util.opinion.LoadSpec\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "load",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "settings",
+          "type_long": "ghidra.app.util.opinion.Loader.ImporterSettings",
+          "type_short": "ImporterSettings",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTierPriority",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isPe",
+      "comment": "true if the given ByteProvider contains a PE binary",
+      "javadoc": "{@return true if the given {@link ByteProvider} contains a PE binary}\n@param provider The {@link ByteProvider} to check",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": "The ByteProvider to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isNe",
+      "comment": "true if the given ByteProvider contains an NE binary",
+      "javadoc": "{@return true if the given {@link ByteProvider} contains an NE binary}\n@param provider The {@link ByteProvider} to check",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.app.util.bin.ByteProvider",
+          "type_short": "ByteProvider",
+          "comment": "The ByteProvider to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "markupHeaders",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "fileBytes",
+          "type_long": "ghidra.program.database.mem.FileBytes",
+          "type_short": "FileBytes",
+          "comment": ""
+        },
+        {
+          "name": "mz",
+          "type_long": "ghidra.app.util.bin.format.mz.MzExecutable",
+          "type_short": "MzExecutable",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processMemoryBlocks",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "fileBytes",
+          "type_long": "ghidra.program.database.mem.FileBytes",
+          "type_short": "FileBytes",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.SegmentedAddressSpace",
+          "type_short": "SegmentedAddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "mz",
+          "type_long": "ghidra.app.util.bin.format.mz.MzExecutable",
+          "type_short": "MzExecutable",
+          "comment": ""
+        },
+        {
+          "name": "relocationFixups",
+          "type_long": "java.util.Set\u003cghidra.app.util.opinion.MzLoader.RelocationFixup\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "adjustSegmentStarts",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "processRelocations",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.SegmentedAddressSpace",
+          "type_short": "SegmentedAddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "mz",
+          "type_long": "ghidra.app.util.bin.format.mz.MzExecutable",
+          "type_short": "MzExecutable",
+          "comment": ""
+        },
+        {
+          "name": "relocationFixups",
+          "type_long": "java.util.Set\u003cghidra.app.util.opinion.MzLoader.RelocationFixup\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "processEntryPoint",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.SegmentedAddressSpace",
+          "type_short": "SegmentedAddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "mz",
+          "type_long": "ghidra.app.util.bin.format.mz.MzExecutable",
+          "type_short": "MzExecutable",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processRegisters",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "mz",
+          "type_long": "ghidra.app.util.bin.format.mz.MzExecutable",
+          "type_short": "MzExecutable",
+          "comment": ""
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRelocationFixups",
+      "comment": "Gets a Set of RelocationFixup, adjusted to where the image\nis loaded into memory",
+      "javadoc": "Gets a {@link Set} of {@link RelocationFixup relocation fixups}, adjusted to where the image\nis loaded into memory\n@param space The address space\n@param mz The {@link MzExecutable}\n@param monitor A monitor\n@return A {@link Set} of {@link RelocationFixup relocation fixups}, adjusted to where the \n  image is loaded into memory\n@throws CancelledException If the action was cancelled",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.SegmentedAddressSpace",
+          "type_short": "SegmentedAddressSpace",
+          "comment": "The address space"
+        },
+        {
+          "name": "mz",
+          "type_long": "ghidra.app.util.bin.format.mz.MzExecutable",
+          "type_short": "MzExecutable",
+          "comment": "The MzExecutable"
+        },
+        {
+          "name": "log",
+          "type_long": "ghidra.app.util.importer.MessageLog",
+          "type_short": "MessageLog",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "A monitor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.app.util.opinion.MzLoader.RelocationFixup\u003e",
+        "type_short": "Set",
+        "comment": "A Set of RelocationFixup, adjusted to where the \n  image is loaded into memory"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "If the action was cancelled"
+        }
+      ]
+    },
+    {
+      "name": "addressToFileOffset",
+      "comment": "Converts a segmented address to a file offset",
+      "javadoc": "Converts a segmented address to a file offset\n@param segment The segment\n@param offset The offset\n@param header The header\n@return The segmented addresses converted to a file offset",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "segment",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The segment"
+        },
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The offset"
+        },
+        {
+          "name": "header",
+          "type_long": "ghidra.app.util.bin.format.mz.OldDOSHeader",
+          "type_short": "OldDOSHeader",
+          "comment": "The header"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "The segmented addresses converted to a file offset"
+      },
+      "throws": []
+    },
+    {
+      "name": "paragraphsToBytes",
+      "comment": "Converts paragraphs to bytes.  There are 16 bytes in a paragraph.",
+      "javadoc": "Converts paragraphs to bytes.  There are 16 bytes in a paragraph.\n@param paragraphs The number of paragraphs\n@return The number of bytes in the given number of paragraphs",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "paragraphs",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The number of paragraphs"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "The number of bytes in the given number of paragraphs"
+      },
+      "throws": []
+    },
+    {
+      "name": "pagesToBytes",
+      "comment": "Converts pages to bytes.  There are 512 bytes in a page.",
+      "javadoc": "Converts pages to bytes.  There are 512 bytes in a page.\n@param pages The number of pages\n@return The number of bytes in the given number of pages",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "pages",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "The number of pages"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "The number of bytes in the given number of pages"
+      },
+      "throws": []
+    }
+  ]
+}

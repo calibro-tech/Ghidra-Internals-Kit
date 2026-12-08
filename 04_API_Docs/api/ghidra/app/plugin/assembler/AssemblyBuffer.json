@@ -1,0 +1,558 @@
+{
+  "name": "AssemblyBuffer",
+  "comment": "A convenience for accumulating bytes output by an Assembler\n\n\nThis is most useful when there is not a Program available for assembly. If a program is\navailable, consider using Assembler#assemble(Address, String...) and reading the bytes\nfrom the program. If not, or the program should not be modified, then the pattern of use is\ngenerally:\n\n\nAddress start \u003d space.getAdddress(0x00400000);\nAssembler asm \u003d Assemblers.getAssembler(...);\nAssemblyBuffer buffer \u003d new AssemblyBuffer(asm, start);\n\nbuffer.assemble(\"PUSH R15\");\nbuffer.assemble(\"PUSH R14\");\nbuffer.assemble(\"PUSH R13\");\n...\nbyte[] bytes \u003d buffer.getBytes();\nstate.setVar(start, bytes.length, true, bytes);\n",
+  "javadoc": "A convenience for accumulating bytes output by an {@link Assembler}\n\n\u003cp\u003e\nThis is most useful when there is not a {@link Program} available for assembly. If a program is\navailable, consider using {@link Assembler#assemble(Address, String...)} and reading the bytes\nfrom the program. If not, or the program should not be modified, then the pattern of use is\ngenerally:\n\n\u003cpre\u003e\nAddress start \u003d space.getAdddress(0x00400000);\nAssembler asm \u003d Assemblers.getAssembler(...);\nAssemblyBuffer buffer \u003d new AssemblyBuffer(asm, start);\n\nbuffer.assemble(\"PUSH R15\");\nbuffer.assemble(\"PUSH R14\");\nbuffer.assemble(\"PUSH R13\");\n...\nbyte[] bytes \u003d buffer.getBytes();\nstate.setVar(start, bytes.length, true, bytes);\n\u003c/pre\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "baos",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.ByteArrayOutputStream",
+      "type_short": "ByteArrayOutputStream",
+      "constant_value": null
+    },
+    {
+      "name": "asm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.assembler.Assembler",
+      "type_short": "Assembler",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Language",
+      "type_short": "Language",
+      "constant_value": null
+    },
+    {
+      "name": "ctxreg",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "entry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "progCtx",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.ProgramContext",
+      "type_short": "ProgramContext",
+      "constant_value": null
+    },
+    {
+      "name": "flowBits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.assembler.AssemblyBuffer.FlowBits",
+      "type_short": "FlowBits",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a buffer with the given assembler starting at the given entry",
+      "javadoc": "Create a buffer with the given assembler starting at the given entry\n@param asm the assembler\n@param entry the starting address where the resulting code will be located\n@param initialContext optional override of context at entry, null to take default",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "asm",
+          "type_long": "ghidra.app.plugin.assembler.Assembler",
+          "type_short": "Assembler",
+          "comment": "the assembler"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting address where the resulting code will be located"
+        },
+        {
+          "name": "initialContext",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "optional override of context at entry, null to take default"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create a buffer with the given assembler starting at the given entry",
+      "javadoc": "Create a buffer with the given assembler starting at the given entry\n@param asm the assembler\n@param entry the starting address where the resulting code will be located",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "asm",
+          "type_long": "ghidra.app.plugin.assembler.Assembler",
+          "type_short": "Assembler",
+          "comment": "the assembler"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting address where the resulting code will be located"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEntryContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "override",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "copyEntryContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "override",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNext",
+      "comment": "Get the address of the \"cursor\" where the next instruction will be assembled",
+      "javadoc": "Get the address of the \"cursor\" where the next instruction will be assembled\n@return the address",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address"
+      },
+      "throws": []
+    },
+    {
+      "name": "applyContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "insBytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNextCtx",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCtx",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "override",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doAssembleLine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySyntaxException",
+          "type_short": "AssemblySyntaxException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySemanticException",
+          "type_short": "AssemblySemanticException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "assemble",
+      "comment": "Assemble a line and append it to the buffer",
+      "javadoc": "Assemble a line and append it to the buffer\n@param line the line\n@param ctx the assembly context\n@return the resulting bytes for the assembled instruction\n@throws AssemblySyntaxException if the instruction cannot be parsed\n@throws AssemblySemanticException if the instruction cannot be encoded\n@throws IOException if the buffer cannot be written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the line"
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": "the assembly context"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the resulting bytes for the assembled instruction"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySyntaxException",
+          "type_short": "AssemblySyntaxException",
+          "comment": "if the instruction cannot be parsed"
+        },
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySemanticException",
+          "type_short": "AssemblySemanticException",
+          "comment": "if the instruction cannot be encoded"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the buffer cannot be written"
+        }
+      ]
+    },
+    {
+      "name": "assemble",
+      "comment": "Assemble a line and append it to the buffer",
+      "javadoc": "Assemble a line and append it to the buffer\n@param line the line\n@return the resulting bytes for the assembled instruction\n@throws AssemblySyntaxException if the instruction cannot be parsed\n@throws AssemblySemanticException if the instruction cannot be encoded\n@throws IOException if the buffer cannot be written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the line"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the resulting bytes for the assembled instruction"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySyntaxException",
+          "type_short": "AssemblySyntaxException",
+          "comment": "if the instruction cannot be parsed"
+        },
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySemanticException",
+          "type_short": "AssemblySemanticException",
+          "comment": "if the instruction cannot be encoded"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the buffer cannot be written"
+        }
+      ]
+    },
+    {
+      "name": "assemble",
+      "comment": "Assemble a line and patch into the buffer\n\n\nThis will not grow the buffer, so the instruction being patched must already exist in the\nbuffer. The typical use case is to fix up a reference:\n\n\nAssemblyBuffer buf \u003d new AssemblyBuffer(asm, entry);\n// ...\nAddress jumpCheck \u003d buf.getNext();\nbuf.assemble(\"JMP 0x\" + buf.getNext()); // Template must accommodate expected jump distance\n// ...\nAddress labelCheck \u003d buf.getNext();\nbuf.assemble(jumpCheck, \"JMP 0x\" + labelCheck);\nbuf.assemble(\"CMP ECX, 0\");\n// ...\n\n\n\nThis does not check that the patched instruction matches length with the new instruction. In\nfact, the buffer does not remember instruction boundaries at all. If verification is needed,\nthe caller should check the lengths of the returned byte arrays for the template and the\npatch.",
+      "javadoc": "Assemble a line and patch into the buffer\n\n\u003cp\u003e\nThis will not grow the buffer, so the instruction being patched must already exist in the\nbuffer. The typical use case is to fix up a reference:\n\n\u003cpre\u003e\nAssemblyBuffer buf \u003d new AssemblyBuffer(asm, entry);\n// ...\nAddress jumpCheck \u003d buf.getNext();\nbuf.assemble(\"JMP 0x\" + buf.getNext()); // Template must accommodate expected jump distance\n// ...\nAddress labelCheck \u003d buf.getNext();\nbuf.assemble(jumpCheck, \"JMP 0x\" + labelCheck);\nbuf.assemble(\"CMP ECX, 0\");\n// ...\n\u003c/pre\u003e\n\n\u003cp\u003e\nThis does not check that the patched instruction matches length with the new instruction. In\nfact, the buffer does not remember instruction boundaries at all. If verification is needed,\nthe caller should check the lengths of the returned byte arrays for the template and the\npatch.\n@param at the address of the instruction to patch\n@param line the line\n@param ctx the assembly context\n@return the resulting bytes for the assembled instruction\n@throws AssemblySyntaxException if the instruction cannot be parsed\n@throws AssemblySemanticException if the instruction cannot be encoded\n@throws IOException if the buffer cannot be written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the instruction to patch"
+        },
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the line"
+        },
+        {
+          "name": "ctx",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": "the assembly context"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the resulting bytes for the assembled instruction"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySyntaxException",
+          "type_short": "AssemblySyntaxException",
+          "comment": "if the instruction cannot be parsed"
+        },
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySemanticException",
+          "type_short": "AssemblySemanticException",
+          "comment": "if the instruction cannot be encoded"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the buffer cannot be written"
+        }
+      ]
+    },
+    {
+      "name": "assemble",
+      "comment": "Assemble a line and patch into the buffer",
+      "javadoc": "Assemble a line and patch into the buffer\n@see #assemble(Address, String, AssemblyPatternBlock)\n@param at the address of the instruction to patch\n@param line the line\n@return the resulting bytes for the assembled instruction\n@throws AssemblySyntaxException if the instruction cannot be parsed\n@throws AssemblySemanticException if the instruction cannot be encoded\n@throws IOException if the buffer cannot be written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "at",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the instruction to patch"
+        },
+        {
+          "name": "line",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the line"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the resulting bytes for the assembled instruction"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySyntaxException",
+          "type_short": "AssemblySyntaxException",
+          "comment": "if the instruction cannot be parsed"
+        },
+        {
+          "type_long": "ghidra.app.plugin.assembler.AssemblySemanticException",
+          "type_short": "AssemblySemanticException",
+          "comment": "if the instruction cannot be encoded"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the buffer cannot be written"
+        }
+      ]
+    },
+    {
+      "name": "emit",
+      "comment": "Append arbitrary bytes to the buffer",
+      "javadoc": "Append arbitrary bytes to the buffer\n@param bytes the bytes to append\n@return bytes\n@throws IOException if the buffer cannot be written",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "bytes",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the bytes to append"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "bytes"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if the buffer cannot be written"
+        }
+      ]
+    },
+    {
+      "name": "getBytes",
+      "comment": "Get the complete buffer of bytes\n\n\nHowever used, the bytes should be placed at the  given at construction, unless\nthe client is certain the code is position independent.",
+      "javadoc": "Get the complete buffer of bytes\n\n\u003cp\u003e\nHowever used, the bytes should be placed at the {@code entry} given at construction, unless\nthe client is certain the code is position independent.\n@return the bytes",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the bytes"
+      },
+      "throws": []
+    },
+    {
+      "name": "getEntry",
+      "comment": "Get the starting address",
+      "javadoc": "Get the starting address\n@return the address",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAssembler",
+      "comment": "Get the assembler for this buffer",
+      "javadoc": "Get the assembler for this buffer\n@return the assembler",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.Assembler",
+        "type_short": "Assembler",
+        "comment": "the assembler"
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,1672 @@
+{
+  "name": "DecompileCallback",
+  "comment": "Routines that the decompiler invokes to gather info during decompilation of a\nfunction.",
+  "javadoc": "Routines that the decompiler invokes to gather info during decompilation of a\nfunction.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAX_SYMBOL_COUNT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "16"
+    },
+    {
+      "name": "MAX_FUNCTION_OFFCUT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "8"
+    },
+    {
+      "name": "debug",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.decompiler.DecompileDebug",
+      "type_short": "DecompileDebug",
+      "constant_value": null
+    },
+    {
+      "name": "program",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Program",
+      "type_short": "Program",
+      "constant_value": null
+    },
+    {
+      "name": "listing",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Listing",
+      "type_short": "Listing",
+      "constant_value": null
+    },
+    {
+      "name": "cachedFunction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.listing.Function",
+      "type_short": "Function",
+      "constant_value": null
+    },
+    {
+      "name": "undefinedBody",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSet",
+      "type_short": "AddressSet",
+      "constant_value": null
+    },
+    {
+      "name": "funcEntry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "default_extrapop",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "pcodelanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Language",
+      "type_short": "Language",
+      "constant_value": null
+    },
+    {
+      "name": "pcodecompilerspec",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.CompilerSpec",
+      "type_short": "CompilerSpec",
+      "constant_value": null
+    },
+    {
+      "name": "addrfactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressFactory",
+      "type_short": "AddressFactory",
+      "constant_value": null
+    },
+    {
+      "name": "cpool",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.ConstantPool",
+      "type_short": "ConstantPool",
+      "constant_value": null
+    },
+    {
+      "name": "dtmanage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.pcode.PcodeDataTypeManager",
+      "type_short": "PcodeDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "errorMessage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "lastPseudoInstructionBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.InstructionBlock",
+      "type_short": "InstructionBlock",
+      "constant_value": null
+    },
+    {
+      "name": "pseudoDisassembler",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.disassemble.Disassembler",
+      "type_short": "Disassembler",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prog",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "language",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": ""
+        },
+        {
+          "name": "compilerSpec",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": ""
+        },
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.pcode.PcodeDataTypeManager",
+          "type_short": "PcodeDataTypeManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setFunction",
+      "comment": "Establish function and debug context for next decompilation",
+      "javadoc": "Establish function and debug context for next decompilation\n@param func is the function to be decompiled\n@param entry is the function\u0027s entry address\n@param dbg is the debugging context (or null)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "is the function to be decompiled"
+        },
+        {
+          "name": "entry",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the function\u0027s entry address"
+        },
+        {
+          "name": "dbg",
+          "type_long": "ghidra.app.decompiler.DecompileDebug",
+          "type_short": "DecompileDebug",
+          "comment": "is the debugging context (or null)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getErrorMessage",
+      "comment": "",
+      "javadoc": "@return the last error message from the decompiler, or an empty string",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the last error message from the decompiler, or an empty string"
+      },
+      "throws": []
+    },
+    {
+      "name": "setErrorMessage",
+      "comment": "Cache an error message returned by the decompiler process",
+      "javadoc": "Cache an error message returned by the decompiler process\n@param msg is the message",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "msg",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the message"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBytes",
+      "comment": "Get bytes from the program\u0027s memory image.\nAny exceptions are caught, resulting in null being returned. The decompiler treats a null\nas a DataUnavailError but will continue to process the function.",
+      "javadoc": "Get bytes from the program\u0027s memory image.\nAny exceptions are caught, resulting in null being returned. The decompiler treats a null\nas a DataUnavailError but will continue to process the function.\n@param addr is the starting address to fetch bytes from\n@param size is the number of bytes to fetch\n@return the bytes matching the query or null if the query can\u0027t be met",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the starting address to fetch bytes from"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the number of bytes to fetch"
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the bytes matching the query or null if the query can\u0027t be met"
+      },
+      "throws": []
+    },
+    {
+      "name": "getComments",
+      "comment": "Collect any/all comments for the function starting at the indicated\naddress.  Filter based on selected comment types.",
+      "javadoc": "Collect any/all comments for the function starting at the indicated\naddress.  Filter based on selected comment types.\n@param addr is the indicated address\n@param types is the set of flags\n@param resultEncoder will contain the collected comments\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the indicated address"
+        },
+        {
+          "name": "types",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the set of flags"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "will contain the collected comments"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "getPcode",
+      "comment": "Generate p-code ops for the instruction at the given address.\nAny exceptions are caught, resulting in an empty result. The decompiler interprets these\nas a BadDataError, but will continue to process the function.",
+      "javadoc": "Generate p-code ops for the instruction at the given address.\nAny exceptions are caught, resulting in an empty result. The decompiler interprets these\nas a BadDataError, but will continue to process the function.\n@param addr is the given address\n@param resultEncoder will contain the generated p-code ops",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given address"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.PatchEncoder",
+          "type_short": "PatchEncoder",
+          "comment": "will contain the generated p-code ops"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeInstruction",
+      "comment": "Encode a list of pcode, representing an entire Instruction, to the stream",
+      "javadoc": "Encode a list of pcode, representing an entire Instruction, to the stream\n@param encoder is the stream encoder\n@param addr is the Address to associate with the Instruction\n@param ops is the pcode ops\n@param fallthruoffset number of bytes after instruction start that pcode\n           flow falls into\n@param paramshift special instructions for injection use\n@param addrFactory is the address factory for recovering address space names\n@throws IOException for errors in the underlying stream",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the Address to associate with the Instruction"
+        },
+        {
+          "name": "ops",
+          "type_long": "ghidra.program.model.pcode.PcodeOp[]",
+          "type_short": "ghidra.program.model.pcode.PcodeOp[]",
+          "comment": "is the pcode ops"
+        },
+        {
+          "name": "fallthruoffset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "number of bytes after instruction start that pcode\n           flow falls into"
+        },
+        {
+          "name": "paramshift",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "special instructions for injection use"
+        },
+        {
+          "name": "addrFactory",
+          "type_long": "ghidra.program.model.address.AddressFactory",
+          "type_short": "AddressFactory",
+          "comment": "is the address factory for recovering address space names"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "getPcodeInject",
+      "comment": "Generate p-code ops for a named injection payload",
+      "javadoc": "Generate p-code ops for a named injection payload\n@param nm is the name of the payload\n@param paramDecoder contains the context\n@param type is the type of payload\n@param resultEncoder will contain the generated p-code ops\n@throws DecoderException for problems decoding the injection context\n@throws UnknownInstructionException if there is no instruction at the injection site\n@throws IOException for errors encoding the injection result\n@throws NotFoundException if an expected aspect of the injection is not present in context\n@throws MemoryAccessException for problems establishing the injection context",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "nm",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of the payload"
+        },
+        {
+          "name": "paramDecoder",
+          "type_long": "ghidra.program.model.pcode.Decoder",
+          "type_short": "Decoder",
+          "comment": "contains the context"
+        },
+        {
+          "name": "type",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the type of payload"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "will contain the generated p-code ops"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for problems decoding the injection context"
+        },
+        {
+          "type_long": "ghidra.program.model.lang.UnknownInstructionException",
+          "type_short": "UnknownInstructionException",
+          "comment": "if there is no instruction at the injection site"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors encoding the injection result"
+        },
+        {
+          "type_long": "ghidra.program.model.mem.MemoryAccessException",
+          "type_short": "MemoryAccessException",
+          "comment": "for problems establishing the injection context"
+        },
+        {
+          "type_long": "ghidra.util.exception.NotFoundException",
+          "type_short": "NotFoundException",
+          "comment": "if an expected aspect of the injection is not present in context"
+        }
+      ]
+    },
+    {
+      "name": "getCPoolRef",
+      "comment": "Look up details of a specific constant pool reference",
+      "javadoc": "Look up details of a specific constant pool reference\n@param refs is the constant id (which may consist of multiple integers)\n@param resultEncoder will contain the reference details\n@throws IOException for errors in the underlying stream while encoding results",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "refs",
+          "type_long": "long[]",
+          "type_short": "long[]",
+          "comment": "is the constant id (which may consist of multiple integers)"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "will contain the reference details"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream while encoding results"
+        }
+      ]
+    },
+    {
+      "name": "getInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Instruction",
+        "type_short": "Instruction",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.lang.UnknownInstructionException",
+          "type_short": "UnknownInstructionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "pseudoDisassemble",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Instruction",
+        "type_short": "Instruction",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.lang.UnknownInstructionException",
+          "type_short": "UnknownInstructionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getCodeLabel",
+      "comment": "Return the first symbol name at the given address",
+      "javadoc": "Return the first symbol name at the given address\n@param addr is the given address\n@return the symbol or null if no symbol is found\n@throws IOException for errors trying to encode the symbol",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given address"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the symbol or null if no symbol is found"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors trying to encode the symbol"
+        }
+      ]
+    },
+    {
+      "name": "getSymbolName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "sym",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNameSpaceByID",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.Namespace",
+        "type_short": "Namespace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getNamespacePrefix",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "ns",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isNameUsed",
+      "comment": "Decide if a given name is used by any namespace between a starting namespace\nand a stopping namespace.  I.e. check for a name collision along a specific namespace path.\nCurrently, Ghidra is inefficient at calculating this perfectly, so this routine calculates\nan approximation that can occasionally indicate a collision when there isn\u0027t.",
+      "javadoc": "Decide if a given name is used by any namespace between a starting namespace\nand a stopping namespace.  I.e. check for a name collision along a specific namespace path.\nCurrently, Ghidra is inefficient at calculating this perfectly, so this routine calculates\nan approximation that can occasionally indicate a collision when there isn\u0027t.\n@param name is the given name to check for collisions\n@param startId is the id specifying the starting namespace\n@param stopId is the id specifying the stopping namespace\n@return true if the name (likely) occurs in one of the namespaces on the path",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the given name to check for collisions"
+        },
+        {
+          "name": "startId",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the id specifying the starting namespace"
+        },
+        {
+          "name": "stopId",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the id specifying the stopping namespace"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the name (likely) occurs in one of the namespaces on the path"
+      },
+      "throws": []
+    },
+    {
+      "name": "getNamespacePath",
+      "comment": "Write a description of the formal namespace path to the given namespace",
+      "javadoc": "Write a description of the formal namespace path to the given namespace\n@param id is the ID of the given namespace\n@param resultEncoder is where to write the encoded result\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the ID of the given namespace"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is where to write the encoded result"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeHeaderComment",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeCommentsType",
+      "comment": "Encode comments of a specific type to stream for a given address set.  Comments are\ncollected from the listing.  The encoding associates the comment both with the address where\nit was placed, but also with the (entry point) address of the function containing it.\nPlate comments whose address matches the function entry point are not encoded.",
+      "javadoc": "Encode comments of a specific type to stream for a given address set.  Comments are\ncollected from the listing.  The encoding associates the comment both with the address where\nit was placed, but also with the (entry point) address of the function containing it.\nPlate comments whose address matches the function entry point are not encoded.\n@param encoder is the stream encoder\n@param addrset is the address set over which to search\n@param addr is the entry point of the function\n@param commenttype is the type of comment\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addrset",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "is the address set over which to search"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the entry point of the function"
+        },
+        {
+          "name": "commenttype",
+          "type_long": "ghidra.program.model.listing.CommentType",
+          "type_short": "CommentType",
+          "comment": "is the type of comment"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeComments",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "flags",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getMappedSymbols",
+      "comment": "Describe data or functions at the given address; either function, reference, data, or hole.\nCalled by the native decompiler to query the GHIDRA database about any\nsymbols at the given address.",
+      "javadoc": "Describe data or functions at the given address; either function, reference, data, or hole.\nCalled by the native decompiler to query the GHIDRA database about any\nsymbols at the given address.\n@param addr is the given address\n@param resultEncoder is where to write encoded description\n@throws IOException for errors encoding the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given address"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is where to write encoded description"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors encoding the result"
+        }
+      ]
+    },
+    {
+      "name": "getExternalRef",
+      "comment": "Get a description of an external reference at the given address",
+      "javadoc": "Get a description of an external reference at the given address\n@param addr is the given address\n@param resultEncoder will contain the resulting description\n@throws IOException for errors encoding the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given address"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "will contain the resulting description"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors encoding the result"
+        }
+      ]
+    },
+    {
+      "name": "getDataType",
+      "comment": "Get a description of a data-type given its name and type id",
+      "javadoc": "Get a description of a data-type given its name and type id\n@param name is the name of the data-type\n@param id is the type id\n@param resultEncoder will contain the resulting description\n@throws IOException for errors in the underlying stream while encoding",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of the data-type"
+        },
+        {
+          "name": "id",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the type id"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "will contain the resulting description"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream while encoding"
+        }
+      ]
+    },
+    {
+      "name": "getRegister",
+      "comment": "Return a description of the register with the given name",
+      "javadoc": "Return a description of the register with the given name\n@param name is the given name\n@param resultEncoder is where to write the description\n@throws IOException for errors writing to the underlying stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the given name"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is where to write the description"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors writing to the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "getRegisterName",
+      "comment": "Given a storage location, return the register name for that location, or null if there\nis no register there.",
+      "javadoc": "Given a storage location, return the register name for that location, or null if there\nis no register there.\n@param addr is the starting address of the storage location\n@param size is the size of storage in bytes\n@return the register name or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the starting address of the storage location"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the size of storage in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the register name or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrackedRegisters",
+      "comment": "Get \"tracked\" register values, constant values associated with a specific register at\na specific point in the code.",
+      "javadoc": "Get \"tracked\" register values, constant values associated with a specific register at\na specific point in the code.\n@param addr is the \"point\" in the code to look for tracked values\n@param resultEncoder will hold the resulting description of registers and values\n@throws IOException for errors in the underlying stream writing the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the \"point\" in the code to look for tracked values"
+        },
+        {
+          "name": "resultEncoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "will hold the resulting description of registers and values"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream writing the result"
+        }
+      ]
+    },
+    {
+      "name": "getUserOpName",
+      "comment": "Get the name of a user op given its index",
+      "javadoc": "Get the name of a user op given its index\n@param index is the given index\n@return the userop name or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "index",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the given index"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the userop name or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeResult",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "highSymbol",
+          "type_long": "ghidra.program.model.pcode.HighSymbol",
+          "type_short": "HighSymbol",
+          "comment": ""
+        },
+        {
+          "name": "namespc",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeData",
+      "comment": "Encode a global variable to the stream",
+      "javadoc": "Encode a global variable to the stream\n@param encoder is the stream encoder\n@param data describes the global variable\n@return true if the variable is successfully encoded\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "data",
+          "type_long": "ghidra.program.model.listing.Data",
+          "type_short": "Data",
+          "comment": "describes the global variable"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the variable is successfully encoded"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeRegister",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "reg",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeLabel",
+      "comment": "Encode a description of a non-data symbol, probably a code label, to the stream",
+      "javadoc": "Encode a description of a non-data symbol, probably a code label, to the stream\n@param encoder is the stream encoder\n@param sym is the symbol\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "sym",
+          "type_long": "ghidra.program.model.symbol.Symbol",
+          "type_short": "Symbol",
+          "comment": "is the symbol"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeFunction",
+      "comment": "This function deals with the vagaries of the getMappedSymbols\ninterface when the queried address is in the body of a function.\nBasically, if the address is the entry point of the function, all the\nfunction data is sent. Otherwise a hole is sent back of the biggest\ncontiguous block in the body of the function containing the queried\naddress",
+      "javadoc": "This function deals with the vagaries of the getMappedSymbols\ninterface when the queried address is in the body of a function.\nBasically, if the address is the entry point of the function, all the\nfunction data is sent. Otherwise a hole is sent back of the biggest\ncontiguous block in the body of the function containing the queried\naddress\n@param encoder is the stream encoder\n@param func Function whose body contains the address\n@param addr The queried address\n@param includeDefaultNames true if default parameter names should be\n           included\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": "Function whose body contains the address"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "The queried address"
+        },
+        {
+          "name": "includeDefaultNames",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if default parameter names should be\n           included"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "getExtraPopOverride",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "func",
+          "type_long": "ghidra.program.model.listing.Function",
+          "type_short": "Function",
+          "comment": ""
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeHole",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "spc",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "first",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "last",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "mutability",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeHole",
+      "comment": "Calculate the beginning and ending address of the biggest region around\naddr that does not contain any symbol.\n\nThis was not working correctly and it is too difficult to find the\nbiggest region for which there is no codeunit, and where the volatile and\nreadonly properties don\u0027t vary\n\nSo now we assume that biggest hole we can find is just 1 byte",
+      "javadoc": "Calculate the beginning and ending address of the biggest region around\naddr that does not contain any symbol.\n\nThis was not working correctly and it is too difficult to find the\nbiggest region for which there is no codeunit, and where the volatile and\nreadonly properties don\u0027t vary\n\nSo now we assume that biggest hole we can find is just 1 byte\n@param encoder is the stream encoder\n@param addr is the Address around which to find region\n@throws IOException for errors in the underlying stream",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": "is the stream encoder"
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the Address around which to find region"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "for errors in the underlying stream"
+        }
+      ]
+    },
+    {
+      "name": "encodeExternalRef",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "ref",
+          "type_long": "ghidra.program.model.symbol.ExternalReference",
+          "type_short": "ExternalReference",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeTrackSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "reg",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": ""
+        },
+        {
+          "name": "val",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "encodeTrackedPointSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "encoder",
+          "type_long": "ghidra.program.model.pcode.Encoder",
+          "type_short": "Encoder",
+          "comment": ""
+        },
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.listing.ProgramContext",
+          "type_short": "ProgramContext",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getExternalReference",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.ExternalReference",
+        "type_short": "ExternalReference",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lookupSymbol",
+      "comment": "Return the global object being referred to by addr",
+      "javadoc": "Return the global object being referred to by addr\n@param addr \u003d Address being queried\n@return the global object",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "\u003d Address being queried"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Object",
+        "type_short": "Object",
+        "comment": "the global object"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionContaining",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Function",
+        "type_short": "Function",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFunctionAt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Function",
+        "type_short": "Function",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValidChars",
+      "comment": "Return true if there are no \"replacement\" characters in the string",
+      "javadoc": "Return true if there are no \"replacement\" characters in the string\n@param string is the string to test\n@return true if no replacements",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "string",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the string to test"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if no replacements"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStringData",
+      "comment": "Check for a string at the given address and return a UTF8 encoded byte array.\nIf there is already data present at the address, use this to determine the\nstring encoding. Otherwise use the data-type info passed in to determine the encoding.\nCheck that the bytes at the address represent a valid string encoding that doesn\u0027t\nexceed the maximum character limit passed in.  Return null if the string is invalid.\nReturn the string translated into a UTF8 byte array otherwise.  A (valid) empty\nstring is returned as a zero length array.",
+      "javadoc": "Check for a string at the given address and return a UTF8 encoded byte array.\nIf there is already data present at the address, use this to determine the\nstring encoding. Otherwise use the data-type info passed in to determine the encoding.\nCheck that the bytes at the address represent a valid string encoding that doesn\u0027t\nexceed the maximum character limit passed in.  Return null if the string is invalid.\nReturn the string translated into a UTF8 byte array otherwise.  A (valid) empty\nstring is returned as a zero length array.\n@param addr is the given address\n@param maxChars is the maximum character limit\n@param dtName is the name of a character data-type\n@param dtId is the id associated with the character data-type\n@return the UTF8 encoded byte array or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "is the given address"
+        },
+        {
+          "name": "maxChars",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the maximum character limit"
+        },
+        {
+          "name": "dtName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the name of a character data-type"
+        },
+        {
+          "name": "dtId",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the id associated with the character data-type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.decompiler.DecompileCallback.StringData",
+        "type_short": "StringData",
+        "comment": "the UTF8 encoded byte array or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "coerceToStringDataType",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "dt",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.AbstractStringDataType",
+        "type_short": "AbstractStringDataType",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

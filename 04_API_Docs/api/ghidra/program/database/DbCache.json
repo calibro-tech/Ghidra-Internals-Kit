@@ -1,0 +1,509 @@
+{
+  "name": "DbCache",
+  "comment": "A DbObject cache that efficiently manages the use of the database lock and uses a \nfactory to create objects in the cache when they are not present. \n\nThis version of the cache is designed to be used without first acquiring a database lock. It will\nfirst attempt to retrieve the object without acquiring the lock. If that fails, it will acquire\nthe lock, attempt to refresh the object if necessary or possibly create a new instance using \nthe factory and add it to the cache.",
+  "javadoc": "A DbObject cache that efficiently manages the use of the database lock and uses a \nfactory to create objects in the cache when they are not present. \n\u003cP\u003e\nThis version of the cache is designed to be used without first acquiring a database lock. It will\nfirst attempt to retrieve the object without acquiring the lock. If that fails, it will acquire\nthe lock, attempt to refresh the object if necessary or possibly create a new instance using \nthe factory and add it to the cache.\n@param \u003cT\u003e the type of the database object",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DUMMY",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "ghidra.program.database.DbCache\u003c?\u003e",
+      "type_short": "DbCache",
+      "constant_value": null
+    },
+    {
+      "name": "INVALID_COUNT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "-1"
+    },
+    {
+      "name": "lock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.Lock",
+      "type_short": "Lock",
+      "constant_value": null
+    },
+    {
+      "name": "factory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.database.DbFactory\u003cT\u003e",
+      "type_short": "DbFactory",
+      "constant_value": null
+    },
+    {
+      "name": "refCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "generic.cache.WeakReferenceCache\u003cjava.lang.Long,T\u003e",
+      "type_short": "WeakReferenceCache",
+      "constant_value": null
+    },
+    {
+      "name": "modificationCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param factory the factory for creating new instances of database objects\n@param lock the database lock.\n@param hardCacheSize the size of the hard reference cache",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.program.database.DbFactory\u003cT\u003e",
+          "type_short": "DbFactory",
+          "comment": "the factory for creating new instances of database objects"
+        },
+        {
+          "name": "lock",
+          "type_long": "ghidra.util.Lock",
+          "type_short": "Lock",
+          "comment": "the database lock."
+        },
+        {
+          "name": "hardCacheSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the hard reference cache"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "size",
+      "comment": "Returns the number of objects currently in the cache. A database lock is not required.",
+      "javadoc": "Returns the number of objects currently in the cache. A database lock is not required.\n@return the number of objects currently in the cache.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of objects currently in the cache."
+      },
+      "throws": []
+    },
+    {
+      "name": "add",
+      "comment": "Adds the given database object to the cache.",
+      "javadoc": "Adds the given database object to the cache.\n@param dbObject the object to add to the cache.\n@return the object that was cached",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbObject",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the object to add to the cache."
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the object that was cached"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCachedInstance",
+      "comment": "Retrieves the database object with the given key from the cache. This differs from the\nsuper\u0027s get() method in that it does not require that the database lock be acquired prior\nto calling this method and in fact performs better if the lock is not acquired. This version\nwill first look in the cache and if it finds one that is definitely valid (there is\na quick check that doesn\u0027t require the lock), it returns it immediately. Otherwise, the\ncache doesn\u0027t have the object or the object needs refreshing. In this case, this method\nwill acquire the lock, attempt refresh the object if it exists, and if necessary call a \nfactory method to create a new instance and add it to the cache.",
+      "javadoc": "Retrieves the database object with the given key from the cache. This differs from the\nsuper\u0027s get() method in that it does not require that the database lock be acquired prior\nto calling this method and in fact performs better if the lock is not acquired. This version\nwill first look in the cache and if it finds one that is definitely valid (there is\na quick check that doesn\u0027t require the lock), it returns it immediately. Otherwise, the\ncache doesn\u0027t have the object or the object needs refreshing. In this case, this method\nwill acquire the lock, attempt refresh the object if it exists, and if necessary call a \nfactory method to create a new instance and add it to the cache.\n@param key the key of the object to retrieve.\n@return the cached object or null if the object with that key is not currently cached.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.Long",
+          "type_short": "Long",
+          "comment": "the key of the object to retrieve."
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the cached object or null if the object with that key is not currently cached."
+      },
+      "throws": []
+    },
+    {
+      "name": "getIfValid",
+      "comment": "Retrieves the object from the cache, but only if it already exists and is valid in the cache.\nIt will not attempt to refresh the object or call the factory method to create new instances.",
+      "javadoc": "Retrieves the object from the cache, but only if it already exists and is valid in the cache.\nIt will not attempt to refresh the object or call the factory method to create new instances.\n@param key the key of the object to retrieve.\n@return the cached object or null if the object with that key is not currently cached and\nvalid.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.Long",
+          "type_short": "Long",
+          "comment": "the key of the object to retrieve."
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the cached object or null if the object with that key is not currently cached and\nvalid."
+      },
+      "throws": []
+    },
+    {
+      "name": "getRaw",
+      "comment": "Retrieves the object with the given key from the cache with checking if it is valid or needs\nto be refreshed. It will not use the factory to create new instances if they don\u0027t exist.\nThis method is used in very specialized situations where the caller has already done\nchecking and they know the status of the object and how to refresh it cheaply if needed.",
+      "javadoc": "Retrieves the object with the given key from the cache with checking if it is valid or needs\nto be refreshed. It will not use the factory to create new instances if they don\u0027t exist.\nThis method is used in very specialized situations where the caller has already done\nchecking and they know the status of the object and how to refresh it cheaply if needed.\n@param key the key of the object to retrieve\n@return the object directly from the cache if one exists in the cache.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.Long",
+          "type_short": "Long",
+          "comment": "the key of the object to retrieve"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the object directly from the cache if one exists in the cache."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCachedInstance",
+      "comment": "Retrieves the database object with the given record and associated key from the cache.\nThis form should be used in conjunction with record iterators to avoid unnecessary\nrecord query during a possible object refresh.  To benefit from the record the cached\nobject must implement the DbObject#refresh(DBRecord) method which by default\nignores the record and simply calls DbObject#refresh(DBRecord).\n\nThis method is similar to the get() method in that it can be called without the database \nlock. It will first check if the object is in the cache and definitely valid before \nacquiring the lock and refreshing or creating the database object.",
+      "javadoc": "Retrieves the database object with the given record and associated key from the cache.\nThis form should be used in conjunction with record iterators to avoid unnecessary\nrecord query during a possible object refresh.  To benefit from the record the cached\nobject must implement the {@link DbObject#refresh(DBRecord)} method which by default\nignores the record and simply calls {@link DbObject#refresh(DBRecord)}.\n\u003cP\u003e\nThis method is similar to the get() method in that it can be called without the database \nlock. It will first check if the object is in the cache and definitely valid before \nacquiring the lock and refreshing or creating the database object.\n@param dbRecord the valid record corresponding to the object to be retrieved and possibly\nused to refresh the associated object if found in cache\n@return the cached object or null if the object with that key is not currently cached.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbRecord",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": "the valid record corresponding to the object to be retrieved and possibly\nused to refresh the associated object if found in cache"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the cached object or null if the object with that key is not currently cached."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCachedObjects",
+      "comment": "Returns an List of all the cached objects. These objects have not been checked to see if they\nare valid or not.",
+      "javadoc": "Returns an List of all the cached objects. These objects have not been checked to see if they\nare valid or not.\n@return an List of all the cached objects.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cT\u003e",
+        "type_short": "List",
+        "comment": "an List of all the cached objects."
+      },
+      "throws": []
+    },
+    {
+      "name": "delete",
+      "comment": "Delete all objects from HashMap whose key is contained\nwithin the specified keyRanges.",
+      "javadoc": "Delete all objects from HashMap whose key is contained\nwithin the specified keyRanges.\n@param keyRanges key ranges to delete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "keyRanges",
+          "type_long": "java.util.List\u003cghidra.program.model.address.KeyRange\u003e",
+          "type_short": "List",
+          "comment": "key ranges to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidate",
+      "comment": "Marks all the cached objects as invalid.  Invalid objects will have to refresh themselves\nbefore they are allowed to be used. If an invalidated object cannot refresh itself, then\nthe object is removed from the cache and discarded and the application can no longer use\nthat instance of the object.",
+      "javadoc": "Marks all the cached objects as invalid.  Invalid objects will have to refresh themselves\nbefore they are allowed to be used. If an invalidated object cannot refresh itself, then\nthe object is removed from the cache and discarded and the application can no longer use\nthat instance of the object.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delete",
+      "comment": "Removes the object with the given key from the cache. A database lock is not required.",
+      "javadoc": "Removes the object with the given key from the cache. A database lock is not required.\n@param key the key of the object to remove.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the key of the object to remove."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "keyChanged",
+      "comment": "Updates the cache for an object whose key has changed.",
+      "javadoc": "Updates the cache for an object whose key has changed.\n@param oldKey the old key\n@param newKey the new key",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "oldKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the old key"
+        },
+        {
+          "name": "newKey",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the new key"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getModificationCount",
+      "comment": "Get the current cache modification counter value which corresponds to the number of times\nthe entire cache has been invalidated.",
+      "javadoc": "Get the current cache modification counter value which corresponds to the number of times\nthe entire cache has been invalidated.\n@return the current modification counter value",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the current modification counter value"
+      },
+      "throws": []
+    },
+    {
+      "name": "instantiateAndCacheSafely",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "java.lang.Long",
+          "type_short": "Long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "instantiateAndCacheSafely",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteSmallKeyRanges",
+      "comment": "Delete all objects from cache whose key is contained\nwithin the specified keyRanges.  Iteration over all\nkeys contained within keyRanges will be performed.",
+      "javadoc": "Delete all objects from cache whose key is contained\nwithin the specified keyRanges.  Iteration over all\nkeys contained within keyRanges will be performed.\n@param keyRanges key ranges to delete",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "keyRanges",
+          "type_long": "java.util.List\u003cghidra.program.model.address.KeyRange\u003e",
+          "type_short": "List",
+          "comment": "key ranges to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteLargeKeyRanges",
+      "comment": "Delete all objects from cache whose key is contained\nwithin the specified keyRanges.  Iteration over all\nkeys contained within map will be performed.",
+      "javadoc": "Delete all objects from cache whose key is contained\nwithin the specified keyRanges.  Iteration over all\nkeys contained within map will be performed.\n@param keyRanges key ranges to delete",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "keyRanges",
+          "type_long": "java.util.List\u003cghidra.program.model.address.KeyRange\u003e",
+          "type_short": "List",
+          "comment": "key ranges to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkInRange",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": ""
+        },
+        {
+          "name": "keyRanges",
+          "type_long": "java.util.List\u003cghidra.program.model.address.KeyRange\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getKeyRangesSize",
+      "comment": "Return total number of keys covered by list of keyRanges.",
+      "javadoc": "Return total number of keys covered by list of keyRanges.\n@param keyRanges key ranges to get the number of keys\n@return number of keys, or -1 if more than Long.MAX_VALUE keys",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "keyRanges",
+          "type_long": "java.util.List\u003cghidra.program.model.address.KeyRange\u003e",
+          "type_short": "List",
+          "comment": "key ranges to get the number of keys"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "number of keys, or -1 if more than Long.MAX_VALUE keys"
+      },
+      "throws": []
+    },
+    {
+      "name": "keyRangesContain",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "keyRanges",
+          "type_long": "java.util.List\u003cghidra.program.model.address.KeyRange\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "key",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "name": "FileSystemBrowserPlugin",
+  "comment": "A Plugin that supplies a GFileSystem browser component\nthat allows the user to view the contents of filesystems and perform actions on the\nfiles inside those filesystems.",
+  "javadoc": "A {@link Plugin} that supplies a {@link GFileSystem filesystem} browser component\nthat allows the user to view the contents of filesystems and perform actions on the\nfiles inside those filesystems.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.framework.main.ApplicationLevelPlugin",
+    "ghidra.framework.model.ProjectListener",
+    "ghidra.app.services.FileSystemBrowserService"
+  ],
+  "extends": "ghidra.framework.plugintool.Plugin",
+  "fields": [
+    {
+      "name": "LAST_FS_DIR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"LastFileSystemDirectory\""
+    },
+    {
+      "name": "openFilesystemAction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "docking.action.DockingAction",
+      "type_short": "DockingAction",
+      "constant_value": null
+    },
+    {
+      "name": "showFileSystemImplsAction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "docking.action.DockingAction",
+      "type_short": "DockingAction",
+      "constant_value": null
+    },
+    {
+      "name": "chooserOpen",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.filechooser.GhidraFileChooser",
+      "type_short": "GhidraFileChooser",
+      "constant_value": null
+    },
+    {
+      "name": "frontEndService",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.framework.main.FrontEndService",
+      "type_short": "FrontEndService",
+      "constant_value": null
+    },
+    {
+      "name": "currentBrowsers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.formats.gfilesystem.FSRL,ghidra.plugins.fsbrowser.FSBComponentProvider\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "fsService",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.formats.gfilesystem.FileSystemService",
+      "type_short": "FileSystemService",
+      "constant_value": null
+    },
+    {
+      "name": "lastExportDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.io.File",
+      "type_short": "File",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "tool",
+          "type_long": "ghidra.framework.plugintool.PluginTool",
+          "type_short": "PluginTool",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "init",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setupActions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "openFileSystem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createNewFileSystemBrowser",
+      "comment": "Creates a new browser UI component for an already open GFileSystem (pinned\nwith the specified FileSystemRef that will be taken ownership of by this\nmethod).",
+      "javadoc": "Creates a new browser UI component for an already open {@link GFileSystem} (pinned\nwith the specified {@link FileSystemRef} that will be taken ownership of by this\nmethod).\n@param fsRef {@link FileSystemRef} of open {@link GFileSystem}\n@param rootDir directory to use as the root of the filesystem\u0027s tree, or {@code null} to\nspecify the filesystem\u0027s actual rootdir\n@param show boolean true if the new browser component should be shown",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsRef",
+          "type_long": "ghidra.formats.gfilesystem.FileSystemRef",
+          "type_short": "FileSystemRef",
+          "comment": "FileSystemRef of open GFileSystem"
+        },
+        {
+          "name": "rootDir",
+          "type_long": "ghidra.formats.gfilesystem.GFile",
+          "type_short": "GFile",
+          "comment": "directory to use as the root of the filesystem\u0027s tree, or  to\nspecify the filesystem\u0027s actual rootdir"
+        },
+        {
+          "name": "show",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean true if the new browser component should be shown"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doCreateNewFileSystemBrowser",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "rootFile",
+          "type_long": "ghidra.formats.gfilesystem.RefdFile",
+          "type_short": "RefdFile",
+          "comment": ""
+        },
+        {
+          "name": "show",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showProvider",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "provider",
+          "type_long": "ghidra.plugins.fsbrowser.FSBComponentProvider",
+          "type_short": "FSBComponentProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeFileSystemBrowserComponent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "componentProvider",
+          "type_long": "ghidra.plugins.fsbrowser.FSBComponentProvider",
+          "type_short": "FSBComponentProvider",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "removeAllFileSystemBrowsers",
+      "comment": "Close all file system browser windows.",
+      "javadoc": "Close all file system browser windows.",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "openChooser",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "title",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "buttonText",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "multiSelect",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "openFileSystem",
+      "comment": "Prompts the user to pick a file system container file to open using a local\nfilesystem browser and then displays that filesystem in a new fsb browser.",
+      "javadoc": "Prompts the user to pick a file system container file to open using a local\nfilesystem browser and then displays that filesystem in a new fsb browser.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doOpenFileSystem",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doOpenFilesystem",
+      "comment": "Worker function for doOpenFilesystem, meant to be called in a task thread.",
+      "javadoc": "Worker function for doOpenFilesystem, meant to be called in a task thread.\n@param containerFSRL {@link FSRL} of the container to open\n@param parent parent {@link Component} for error dialogs, null ok\n@param monitor {@link TaskMonitor} to watch and update.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "containerFSRL",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL of the container to open"
+        },
+        {
+          "name": "parent",
+          "type_long": "java.awt.Component",
+          "type_short": "Component",
+          "comment": "parent Component for error dialogs, null ok"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor to watch and update."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fsService",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.formats.gfilesystem.FileSystemService",
+        "type_short": "FileSystemService",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProviderFor",
+      "comment": "Returns an already opened provider for the specified FSRL.",
+      "javadoc": "Returns an already opened provider for the specified FSRL.\n@param fsrl {@link FSRL} of root dir of browser component to fetch.\n@return provider or null if not found.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fsrl",
+          "type_long": "ghidra.formats.gfilesystem.FSRL",
+          "type_short": "FSRL",
+          "comment": "FSRL of root dir of browser component to fetch."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.plugins.fsbrowser.FSBComponentProvider",
+        "type_short": "FSBComponentProvider",
+        "comment": "provider or null if not found."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCurrentlyOpenBrowsers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.formats.gfilesystem.FSRL\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "processEvent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "event",
+          "type_long": "ghidra.framework.plugintool.PluginEvent",
+          "type_short": "PluginEvent",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "projectClosed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "project",
+          "type_long": "ghidra.framework.model.Project",
+          "type_short": "Project",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "projectOpened",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "project",
+          "type_long": "ghidra.framework.model.Project",
+          "type_short": "Project",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastExportDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setLastExportDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "lastExportDirectory",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

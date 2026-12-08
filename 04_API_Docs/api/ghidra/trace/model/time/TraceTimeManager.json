@@ -1,0 +1,291 @@
+{
+  "name": "TraceTimeManager",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [
+    {
+      "name": "KEY_TIME_RADIX",
+      "comment": "The attribute key for controlling the time radix",
+      "javadoc": "The attribute key for controlling the time radix",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"_time_radix\""
+    }
+  ],
+  "methods": [
+    {
+      "name": "createSnapshot",
+      "comment": "Create a new snapshot after the latest",
+      "javadoc": "Create a new snapshot after the latest\n@param description a description of the new snapshot, i.e., the reason for advancing\n@return the created snapshot",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a description of the new snapshot, i.e., the reason for advancing"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": "the created snapshot"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshot",
+      "comment": "Get the snapshot with the given key, optionally creating it",
+      "javadoc": "Get the snapshot with the given key, optionally creating it\n@param snap the snapshot key\n@param createIfAbsent create the snapshot if it\u0027s missing\n@return the snapshot or {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snapshot key"
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "create the snapshot if it\u0027s missing"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": "the snapshot or "
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostRecentSnapshot",
+      "comment": "Get the most recent snapshot since a given key",
+      "javadoc": "Get the most recent snapshot since a given key\n@param snap the snapshot key\n@return the snapshot or {@code null}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snapshot key"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": "the snapshot or "
+      },
+      "throws": []
+    },
+    {
+      "name": "getMostRecentFork",
+      "comment": "Get the most recent fork snapshot key since a given key\n\n\nThis searches the snapshots for one where TraceSnapshot#isFork() is true. Note that\nconventionally, negative snaps are scratch space. If a non-negative snap is given,\nthen the return fork snap must also be non-negative, i.e., if no non-negative fork snapshot\nis found, this will return 0, the initial snapshot. If a negative snap is given, then the\nreturn fork snap must also be negative, i.e., if no negative fork snapshot is found, this\nwill return , even if that snapshot does not actually exist.",
+      "javadoc": "Get the most recent fork snapshot key since a given key\n\n\u003cp\u003e\nThis searches the snapshots for one where {@link TraceSnapshot#isFork()} is true. Note that\nconventionally, negative snaps are \u003cem\u003escratch\u003c/em\u003e space. If a non-negative snap is given,\nthen the return fork snap must also be non-negative, i.e., if no non-negative fork snapshot\nis found, this will return 0, the initial snapshot. If a negative snap is given, then the\nreturn fork snap must also be negative, i.e., if no negative fork snapshot is found, this\nwill return {@value Long#MIN_VALUE}, even if that snapshot does not actually exist.\n@param snap the snapshot key\n@return the fork snapshot key",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snapshot key"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the fork snapshot key"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshotsWithSchedule",
+      "comment": "Get all snapshots with the given schedule\n\n\nIdeally, the snapshot schedules should be managed such that the returned collection contains\nat most one snapshot.",
+      "javadoc": "Get all snapshots with the given schedule\n\n\u003cp\u003e\nIdeally, the snapshot schedules should be managed such that the returned collection contains\nat most one snapshot.\n@param schedule the schedule to find\n@return the snapshots",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the schedule to find"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.time.TraceSnapshot\u003e",
+        "type_short": "Collection",
+        "comment": "the snapshots"
+      },
+      "throws": []
+    },
+    {
+      "name": "findScratchSnapshot",
+      "comment": "Find or create a the snapshot with the given schedule\n\n\nIf a snapshot with the given schedule already exists, this returns the first such snapshot\nfound. Ideally, there is exactly one. If this method is consistently used for creating\nscratch snapshots, then that should always be the case. If no such snapshot exists, this\ncreates a snapshot with the minimum available negative snapshot key, that is starting at\nLong#MIN_VALUE and increasing from there.",
+      "javadoc": "Find or create a the snapshot with the given schedule\n\n\u003cp\u003e\nIf a snapshot with the given schedule already exists, this returns the first such snapshot\nfound. Ideally, there is exactly one. If this method is consistently used for creating\nscratch snapshots, then that should always be the case. If no such snapshot exists, this\ncreates a snapshot with the minimum available negative snapshot key, that is starting at\n{@link Long#MIN_VALUE} and increasing from there.\n@param schedule the schedule to find\n@return the snapshot",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the schedule to find"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": "the snapshot"
+      },
+      "throws": []
+    },
+    {
+      "name": "findSnapshotWithNearestPrefix",
+      "comment": "Find the nearest related snapshot whose schedule is a prefix of the given schedule\n\n\nThis finds a snapshot that can be used as the initial state of an emulator to materialize the\nstate at the given schedule. The one it returns is the one that would require the fewest\ninstruction steps. Note that since an emulator cannot be initialized into the middle of an\ninstruction, snapshots whose schedules contain p-code op steps are ignored. Additionally,\nthis will ignore any snapshots whose version is less than the emulator cache version.",
+      "javadoc": "Find the nearest related snapshot whose schedule is a prefix of the given schedule\n\n\u003cp\u003e\nThis finds a snapshot that can be used as the initial state of an emulator to materialize the\nstate at the given schedule. The one it returns is the one that would require the fewest\ninstruction steps. Note that since an emulator cannot be initialized into the middle of an\ninstruction, snapshots whose schedules contain p-code op steps are ignored. Additionally,\nthis will ignore any snapshots whose version is less than the emulator cache version.\n@param schedule the desired schedule\n@return the found snapshot, or null\n@see Trace#getEmulatorCacheVersion()",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "schedule",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+          "type_short": "TraceSchedule",
+          "comment": "the desired schedule"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.TraceSnapshot",
+        "type_short": "TraceSnapshot",
+        "comment": "the found snapshot, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getAllSnapshots",
+      "comment": "List all snapshots in the trace",
+      "javadoc": "List all snapshots in the trace\n@return the set of snapshots",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.time.TraceSnapshot\u003e",
+        "type_short": "Collection",
+        "comment": "the set of snapshots"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshots",
+      "comment": "List all snapshots between two given snaps in the trace",
+      "javadoc": "List all snapshots between two given snaps in the trace\n@param fromSnap the starting snap\n@param fromInclusive whether to include the from snap\n@param toSnap the ending snap\n@param toInclusive when to include the to snap\n@return the set of snapshots",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "fromSnap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the starting snap"
+        },
+        {
+          "name": "fromInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "whether to include the from snap"
+        },
+        {
+          "name": "toSnap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the ending snap"
+        },
+        {
+          "name": "toInclusive",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "when to include the to snap"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.model.time.TraceSnapshot\u003e",
+        "type_short": "Collection",
+        "comment": "the set of snapshots"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaxSnap",
+      "comment": "Get maximum snapshot key that has ever existed, usually that of the latest snapshot\n\nNote, the corresponding snapshot need not exist, as it may have been deleted.",
+      "javadoc": "Get maximum snapshot key that has ever existed, usually that of the latest snapshot\n\nNote, the corresponding snapshot need not exist, as it may have been deleted.\n@return the key, or {@code null} if no snapshots have existed",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Long",
+        "type_short": "Long",
+        "comment": "the key, or  if no snapshots have existed"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnapshotCount",
+      "comment": "Get the number of snapshots",
+      "javadoc": "Get the number of snapshots\n@return the count",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the count"
+      },
+      "throws": []
+    },
+    {
+      "name": "setTimeRadix",
+      "comment": "Set the radix for displaying and parsing time (snapshots and step counts)\n\n\nThis only affects the GUI, but storing it in the trace gives the back end a means of\ncontrolling it.",
+      "javadoc": "Set the radix for displaying and parsing time (snapshots and step counts)\n\n\u003cp\u003e\nThis only affects the GUI, but storing it in the trace gives the back end a means of\ncontrolling it.\n@param radix the radix",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "radix",
+          "type_long": "ghidra.trace.model.time.schedule.TraceSchedule.TimeRadix",
+          "type_short": "TimeRadix",
+          "comment": "the radix"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTimeRadix",
+      "comment": "Get the radix for displaying and parsing time (snapshots and step counts)",
+      "javadoc": "Get the radix for displaying and parsing time (snapshots and step counts)\n@see #setTimeRadix(TimeRadix)\n@return radix the radix",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.time.schedule.TraceSchedule.TimeRadix",
+        "type_short": "TimeRadix",
+        "comment": "radix the radix"
+      },
+      "throws": []
+    }
+  ]
+}

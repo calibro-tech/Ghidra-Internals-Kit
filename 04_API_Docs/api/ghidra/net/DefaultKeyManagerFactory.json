@@ -1,0 +1,457 @@
+{
+  "name": "DefaultKeyManagerFactory",
+  "comment": "DefaultKeyManagerFactory provides access to the default application key manager\nassociated with the preferred keystore file specified by the #KEYSTORE_PATH_PROPERTY\nsystem property or set with #setDefaultKeyStore(String, boolean).\n\nKeystore selection depends on the role established via #initialize(boolean)\n(client mode is the default for all lazy initialization paths):\n\nExplicit keystore (client or server) - a keystore file specified via the\n#KEYSTORE_PATH_PROPERTY system property, user preference, or\n#setDefaultKeyStore(String, boolean) is always used when set.  The\n#KEYSTORE_PASSWORD_PROPERTY applies to such file-based keystores only.  This is \ntreated as a default password to access the default keystore file if specified.  In the \nabsence of a configured password provider (e.g., server) it must be specified.\n\nServer - without an explicit keystore, a self-signed certificate is generated\nusing the identity established with #setDefaultIdentity(X500Principal), otherwise\na default name is used.  The server may impose use restrictions when an automatic self-signed\ncertificate is used and will cause client-side server-authentication issues if accessed\nremotely.  The OS-managed keystore is never used by the Ghidra Server.\nClient - without an explicit keystore, the OS-managed user keystore is used\nwhen available (Windows-MY on Windows, Apple KeychainStore on\nmacOS).\n\n\nNOTE: Since SslRMIClientSocketFactory and SSLServerSocketFactory employ a\nstatic cache of a default SSLSocketFactory, with its default SSLContext, we\nmust utilize a wrapped implementation of the associated X509ExtendedKeyManager so that\nan updated keystore is used by the existing default SSLSocketFactory.",
+  "javadoc": "{@link DefaultKeyManagerFactory} provides access to the default application key manager\nassociated with the preferred keystore file specified by the {@link #KEYSTORE_PATH_PROPERTY}\nsystem property or set with {@link #setDefaultKeyStore(String, boolean)}.\n\u003cp\u003e\nKeystore selection depends on the role established via {@link #initialize(boolean)}\n(client mode is the default for all lazy initialization paths):\n\u003cul\u003e\n\u003cli\u003e\u003cb\u003eExplicit keystore\u003c/b\u003e (client or server) - a keystore file specified via the\n{@link #KEYSTORE_PATH_PROPERTY} system property, user preference, or\n{@link #setDefaultKeyStore(String, boolean)} is always used when set.  The\n{@link #KEYSTORE_PASSWORD_PROPERTY} applies to such file-based keystores only.  This is \ntreated as a default password to access the default keystore file if specified.  In the \nabsence of a configured password provider (e.g., server) it must be specified.\n\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eServer\u003c/b\u003e - without an explicit keystore, a self-signed certificate is generated\nusing the identity established with {@link #setDefaultIdentity(X500Principal)}, otherwise\na default name is used.  The server may impose use restrictions when an automatic self-signed\ncertificate is used and will cause client-side server-authentication issues if accessed\nremotely.  The OS-managed keystore is never used by the Ghidra Server.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eClient\u003c/b\u003e - without an explicit keystore, the OS-managed user keystore is used\nwhen available (\u003ccode\u003eWindows-MY\u003c/code\u003e on Windows, Apple \u003ccode\u003eKeychainStore\u003c/code\u003e on\nmacOS).\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\nNOTE: Since {@link SslRMIClientSocketFactory} and {@link SSLServerSocketFactory} employ a\nstatic cache of a default {@link SSLSocketFactory}, with its default {@link SSLContext}, we\nmust utilize a wrapped implementation of the associated {@link X509ExtendedKeyManager} so that\nan updated keystore is used by the existing default {@link SSLSocketFactory}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "KEYSTORE_PATH_PROPERTY",
+      "comment": "Keystore path system property or user preference.  Setting the system\nproperty will take precedence over the user preference.",
+      "javadoc": "Keystore path system property or user preference.  Setting the system\nproperty will take precedence over the user preference.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra.keystore\""
+    },
+    {
+      "name": "KEYSTORE_PASSWORD_PROPERTY",
+      "comment": "Password system property may be set.  If set, this password will be used\nwhen accessing the keystore before attempting to use customPasswordProvider\nif it has been set.",
+      "javadoc": "Password system property may be set.  If set, this password will be used\nwhen accessing the keystore before attempting to use \u003ccode\u003ecustomPasswordProvider\u003c/code\u003e\nif it has been set.",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"ghidra.password\""
+    },
+    {
+      "name": "DEFAULT_PASSWORD",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"changeme\""
+    },
+    {
+      "name": "SELF_SIGNED_DURATION_DAYS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "730"
+    },
+    {
+      "name": "defaultIdentity",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "javax.security.auth.x500.X500Principal",
+      "type_short": "X500Principal",
+      "constant_value": null
+    },
+    {
+      "name": "defaultSubjectAlternativeNames",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.List\u003cjava.lang.String\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "serverMode",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "keyManagerWrapper",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.net.DefaultKeyManagerFactory.DefaultX509KeyManager",
+      "type_short": "DefaultX509KeyManager",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "prunePath",
+      "comment": "Prune path to trim leading and trailing white space. A null will be\nreturned if the pruned path is null or the empty string.",
+      "javadoc": "Prune path to trim leading and trailing white space. A null will be\nreturned if the pruned path is null or the empty string.\n@param path file path to be pruned (may be null)\n@return pruned path or null if path was null or pruned path was the empty\n        string",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "file path to be pruned (may be null)"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "pruned path or null if path was null or pruned path was the empty\n        string"
+      },
+      "throws": []
+    },
+    {
+      "name": "setDefaultKeyStore",
+      "comment": "Set default user keystore file path (e.g., certificate file with private key).\nThis method will have no effect if the keystore had been set via the system\nproperty and an error will be displayed.  Otherwise, the keystore will\nbe updated and the key manager re-initialized.  The user preference will be\nupdated unless a failure occurred while attempting to open the keystore.\nThis change will take immediate effect for the current executing application,\nhowever, it may still be superseded by a system property setting when running\nthe application in the future. See #getKeyStore().",
+      "javadoc": "Set default user keystore file path (e.g., certificate file with private key).\nThis method will have no effect if the keystore had been set via the system\nproperty and an error will be displayed.  Otherwise, the keystore will\nbe updated and the key manager re-initialized.  The user preference will be\nupdated unless a failure occurred while attempting to open the keystore.\nThis change will take immediate effect for the current executing application,\nhowever, it may still be superseded by a system property setting when running\nthe application in the future. See {@link #getKeyStore()}.\n@param path keystore file path or null to clear current key store and preference.\n@param savePreference if true will be saved as user preference\n@return true if successful else false if error occurred (see log).",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "keystore file path or null to clear current key store and preference."
+        },
+        {
+          "name": "savePreference",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true will be saved as user preference"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if successful else false if error occurred (see log)."
+      },
+      "throws": []
+    },
+    {
+      "name": "usingGeneratedSelfSignedCertificate",
+      "comment": "Determine if active key manager is utilizing a generated self-signed certificate (server only)\nclient certificate.",
+      "javadoc": "Determine if active key manager is utilizing a generated self-signed certificate (server only)\nclient certificate.\n@return true if using self-signed certificate.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if using self-signed certificate."
+      },
+      "throws": []
+    },
+    {
+      "name": "usingOSManagedKeyStore",
+      "comment": "Determine if active key manager is utilizing the OS-managed user keystore\n(Windows-MY on Windows, Apple KeychainStore on macOS).",
+      "javadoc": "Determine if active key manager is utilizing the OS-managed user keystore\n(\u003ccode\u003eWindows-MY\u003c/code\u003e on Windows, Apple \u003ccode\u003eKeychainStore\u003c/code\u003e on macOS).\n@return true if using the OS-managed keystore.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if using the OS-managed keystore."
+      },
+      "throws": []
+    },
+    {
+      "name": "usingFileKeyStore",
+      "comment": "Determine if active key manager is utilizing the file-based user keystore.",
+      "javadoc": "Determine if active key manager is utilizing the file-based user keystore.\n@return true if using the file-based user keystore.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if using the file-based user keystore."
+      },
+      "throws": []
+    },
+    {
+      "name": "setDefaultIdentity",
+      "comment": "Set the default self-signed principal identity to be used during initialization\nif no keystore defined.  Current application key manager will be invalidated.\n(NOTE: this is intended for server use only when client will not be performing\nCA validation).",
+      "javadoc": "Set the default self-signed principal identity to be used during initialization\nif no keystore defined.  Current application key manager will be invalidated.\n(NOTE: this is intended for server use only when client will not be performing\nCA validation).\n@param identity if not null and a KeyStore path has not be set, this\nidentity will be used to generate a self-signed certificate and private key",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "identity",
+          "type_long": "javax.security.auth.x500.X500Principal",
+          "type_short": "X500Principal",
+          "comment": "if not null and a KeyStore path has not be set, this\nidentity will be used to generate a self-signed certificate and private key"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addSubjectAlternativeName",
+      "comment": "Add the optional self-signed subject alternative name to be used during initialization\nif no keystore defined.  Current application key manager will be invalidated.\n(NOTE: this is intended for server use only when client will not be performing\nCA validation).",
+      "javadoc": "Add the optional self-signed subject alternative name to be used during initialization\nif no keystore defined.  Current application key manager will be invalidated.\n(NOTE: this is intended for server use only when client will not be performing\nCA validation).\n@param subjectAltName name to be added to the current list of alternative subject names.\nA null value will clear all names currently set.  \nname will be used to generate a self-signed certificate and private key",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "subjectAltName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "name to be added to the current list of alternative subject names.\nA null value will clear all names currently set.  \nname will be used to generate a self-signed certificate and private key"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initialize",
+      "comment": "Initialize key manager if needed.  Doing this explicitly independent of an SSL connection\nallows application to bail before initiating connection.  This will get handshake failure\nif user forgets keystore password or other keystore problem.\n\nThe current role is retained (client mode unless #initialize(boolean) was\npreviously invoked with true).  In client mode, when no keystore has been\nspecified, the OS-managed keystore will be used if available.  Otherwise no keystore\nis used.",
+      "javadoc": "Initialize key manager if needed.  Doing this explicitly independent of an SSL connection\nallows application to bail before initiating connection.  This will get handshake failure\nif user forgets keystore password or other keystore problem.\n\u003cp\u003e\nThe current role is retained (client mode unless {@link #initialize(boolean)} was\npreviously invoked with \u003ccode\u003etrue\u003c/code\u003e).  In client mode, when no keystore has been\nspecified, the OS-managed keystore will be used if available.  Otherwise no keystore\nis used.\n@return true if key manager initialized, otherwise false",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if key manager initialized, otherwise false"
+      },
+      "throws": []
+    },
+    {
+      "name": "initialize",
+      "comment": "Initialize key manager if needed, indicating whether this JVM is acting as a server\nor client.  In server mode the OS-managed keystore is never used.  If server mode and\nwithout an explicit keystore path, a self-signed certificate keystore will be generated \nusing the specified #setDefaultIdentity(X500Principal) or a default identity.\nIf the role differs from the current mode any existing key manager will be invalidated and \nre-initialized.",
+      "javadoc": "Initialize key manager if needed, indicating whether this JVM is acting as a server\nor client.  In server mode the OS-managed keystore is never used.  If server mode and\nwithout an explicit keystore path, a self-signed certificate keystore will be generated \nusing the specified {@link #setDefaultIdentity(X500Principal) identity} or a default identity.\nIf the role differs from the current mode any existing key manager will be invalidated and \nre-initialized.\n@param isServer true if initializing for the Ghidra Server, false for client use.\n@return true if key manager initialized, otherwise false",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "isServer",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if initializing for the Ghidra Server, false for client use."
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if key manager initialized, otherwise false"
+      },
+      "throws": []
+    },
+    {
+      "name": "isServerMode",
+      "comment": "true if key manager factory has been initialized for dedicated server use",
+      "javadoc": "{@return true if key manager factory has been initialized for dedicated server use}",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateKeyManager",
+      "comment": "Invalidate the existing default key manager.",
+      "javadoc": "Invalidate the existing default key manager.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPreferredKeyStore",
+      "comment": "If the system property ghidra.keystore takes precedence in establishing \nthe keystore.  If using a GUI and the system property has not been set, the \nuser preference with the same name will be used.",
+      "javadoc": "If the system property \u003ci\u003eghidra.keystore\u003c/i\u003e takes precedence in establishing \nthe keystore.  If using a GUI and the system property has not been set, the \nuser preference with the same name will be used.\n@return active keystore path or null if currently not running with a keystore or\none has not been set.",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "active keystore path or null if currently not running with a keystore or\none has not been set."
+      },
+      "throws": []
+    },
+    {
+      "name": "getKeyStore",
+      "comment": "Get the default/preferred key store file path.",
+      "javadoc": "Get the default/preferred key store file path.\n@return default key store file path or null if not set",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "default key store file path or null if not set"
+      },
+      "throws": []
+    },
+    {
+      "name": "getKeyManager",
+      "comment": "Get the lazy default key manager associated with the preferred key store.",
+      "javadoc": "Get the lazy default key manager associated with the preferred key store.\n@return default key manager or null if not initialized",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.net.ssl.X509ExtendedKeyManager",
+        "type_short": "X509ExtendedKeyManager",
+        "comment": "default key manager or null if not initialized"
+      },
+      "throws": []
+    },
+    {
+      "name": "logInitError",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "e",
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSignedToken",
+      "comment": "Sign the supplied token byte array using an installed certificate from\none of the specified authorities",
+      "javadoc": "Sign the supplied token byte array using an installed certificate from\none of the specified authorities\n@param authorities trusted certificate authorities used to constrain client certificate\n  (may be null or empty array if CA constraint does not matter).\n@param token token byte array\n@return signed token object\n@throws NoSuchAlgorithmException algorithm associated within signing certificate not found\n@throws SignatureException failed to generate SignedToken\n@throws CertificateException error associated with signing certificate",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "authorities",
+          "type_long": "java.security.Principal[]",
+          "type_short": "java.security.Principal[]",
+          "comment": "trusted certificate authorities used to constrain client certificate\n  (may be null or empty array if CA constraint does not matter)."
+        },
+        {
+          "name": "token",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "token byte array"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.net.SignedToken",
+        "type_short": "SignedToken",
+        "comment": "signed token object"
+      },
+      "throws": [
+        {
+          "type_long": "java.security.NoSuchAlgorithmException",
+          "type_short": "NoSuchAlgorithmException",
+          "comment": "algorithm associated within signing certificate not found"
+        },
+        {
+          "type_long": "java.security.SignatureException",
+          "type_short": "SignatureException",
+          "comment": "failed to generate SignedToken"
+        },
+        {
+          "type_long": "java.security.cert.CertificateException",
+          "type_short": "CertificateException",
+          "comment": "error associated with signing certificate"
+        }
+      ]
+    },
+    {
+      "name": "isMySignature",
+      "comment": "Verify that the specified sigBytes reflect my signature of the specified token.",
+      "javadoc": "Verify that the specified sigBytes reflect my signature of the specified token.\n@param authorities trusted certificate authorities used to constrain client certificate\n  (may be null or empty array if CA constraint does not matter).\n@param token byte array token\n@param signature token signature\n@return true if signature is my signature\n@throws NoSuchAlgorithmException algorithym associated within signing certificate not found\n@throws SignatureException failed to generate SignedToken\n@throws CertificateException error associated with signing certificate",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "authorities",
+          "type_long": "java.security.Principal[]",
+          "type_short": "java.security.Principal[]",
+          "comment": "trusted certificate authorities used to constrain client certificate\n  (may be null or empty array if CA constraint does not matter)."
+        },
+        {
+          "name": "token",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "byte array token"
+        },
+        {
+          "name": "signature",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "token signature"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if signature is my signature"
+      },
+      "throws": [
+        {
+          "type_long": "java.security.NoSuchAlgorithmException",
+          "type_short": "NoSuchAlgorithmException",
+          "comment": "algorithym associated within signing certificate not found"
+        },
+        {
+          "type_long": "java.security.SignatureException",
+          "type_short": "SignatureException",
+          "comment": "failed to generate SignedToken"
+        },
+        {
+          "type_long": "java.security.cert.CertificateException",
+          "type_short": "CertificateException",
+          "comment": "error associated with signing certificate"
+        }
+      ]
+    }
+  ]
+}

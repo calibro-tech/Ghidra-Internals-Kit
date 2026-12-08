@@ -1,0 +1,438 @@
+{
+  "name": "StringRenderBuilder",
+  "comment": "Helper class used to build up a formatted (for human consumption) string representation returned\nby Unicode and String data types.\n\nCall #build() to retrieve the formatted string.\n\nExample (quotes are part of result): ",
+  "javadoc": "Helper class used to build up a formatted (for human consumption) string representation returned\nby Unicode and String data types.\n\u003cp\u003e\nCall {@link #build()} to retrieve the formatted string.\n\u003cp\u003e\nExample (quotes are part of result): {@code \"Test\\tstring\",01h,02h,\"Second\\npart\"}",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DOUBLE_QUOTE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "char",
+      "type_short": "char",
+      "constant_value": "\""
+    },
+    {
+      "name": "SINGLE_QUOTE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "char",
+      "type_short": "char",
+      "constant_value": "\u0027"
+    },
+    {
+      "name": "MAX_ASCII",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "128"
+    },
+    {
+      "name": "sb",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.StringBuilder",
+      "type_short": "StringBuilder",
+      "constant_value": null
+    },
+    {
+      "name": "cs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.nio.charset.Charset",
+      "type_short": "Charset",
+      "constant_value": null
+    },
+    {
+      "name": "charSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "utfCharset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "quoteChar",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "char",
+      "type_short": "char",
+      "constant_value": null
+    },
+    {
+      "name": "byteMode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cs",
+          "type_long": "java.nio.charset.Charset",
+          "type_short": "Charset",
+          "comment": ""
+        },
+        {
+          "name": "charSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cs",
+          "type_long": "java.nio.charset.Charset",
+          "type_short": "Charset",
+          "comment": ""
+        },
+        {
+          "name": "charSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "quoteChar",
+          "type_long": "char",
+          "type_short": "char",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addEscapedCodePoint",
+      "comment": "Add a unicode codepoint as its escaped hex value, with a escape character\nprefix of \u0027x\u0027, \u0027u\u0027 or \u0027U\u0027 depending on the magnitude of the codePoint value.\n\n\n\n",
+      "javadoc": "Add a unicode codepoint as its escaped hex value, with a escape character\nprefix of \u0027x\u0027, \u0027u\u0027 or \u0027U\u0027 depending on the magnitude of the codePoint value.\n\u003cp\u003e\n{@literal codePoint 15 -\u003e \u0027\\\u0027 \u0027x\u0027 \"0F\"}\u003cbr\u003e\n{@literal codePoint 65535 -\u003e \u0027\\\u0027 \u0027u\u0027 \"FFFF\"}\u003cbr\u003e\n{@literal codePoint 65536 -\u003e \u0027\\\u0027 \u0027U\u0027 \"00010000\"}\u003cbr\u003e\n@param codePoint int value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "codePoint",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "int value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "decodeBytesUsingCharset",
+      "comment": "Adds the characters found in the supplied ByteBuffer to the result.\n\nAny portions of the byte buffer that cause problems for the charset codec will be added\nas a #addByteSeq(ByteBuffer, int).\n\nCharacters that are outside the traditional ASCII range will be rendered as-is or as\nescape sequences, depending on the RENDER_ENUM setting.",
+      "javadoc": "Adds the characters found in the supplied {@link ByteBuffer} to the result.\n\u003cp\u003e\nAny portions of the byte buffer that cause problems for the charset codec will be added\nas a {@link #addByteSeq(ByteBuffer, int) byte sequence}.\n\u003cp\u003e\nCharacters that are outside the traditional ASCII range will be rendered as-is or as\nescape sequences, depending on the RENDER_ENUM setting.\n@param bb {@link ByteBuffer} containing bytes of a string\n@param renderSetting {@link RENDER_ENUM}\n@param trimTrailingNulls boolean flag, if true trailing null bytes will not be included\nin the rendered output",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "bb",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": "ByteBuffer containing bytes of a string"
+        },
+        {
+          "name": "renderSetting",
+          "type_long": "ghidra.program.model.data.RenderUnicodeSettingsDefinition.RENDER_ENUM",
+          "type_short": "RENDER_ENUM",
+          "comment": "RENDER_ENUM"
+        },
+        {
+          "name": "trimTrailingNulls",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "boolean flag, if true trailing null bytes will not be included\nin the rendered output"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "str",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addCodePointChar",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "codePoint",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addByteSeq",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "bytes",
+          "type_long": "java.nio.ByteBuffer",
+          "type_short": "ByteBuffer",
+          "comment": ""
+        },
+        {
+          "name": "count",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addByteSeq",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "codePoint",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trimTrailingNulls",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cb",
+          "type_long": "java.nio.CharBuffer",
+          "type_short": "CharBuffer",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "flushStringModeCharBuf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cb",
+          "type_long": "java.nio.CharBuffer",
+          "type_short": "CharBuffer",
+          "comment": ""
+        },
+        {
+          "name": "renderSetting",
+          "type_long": "ghidra.program.model.data.RenderUnicodeSettingsDefinition.RENDER_ENUM",
+          "type_short": "RENDER_ENUM",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "renderChars",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "stringValue",
+          "type_long": "java.lang.CharSequence",
+          "type_short": "CharSequence",
+          "comment": ""
+        },
+        {
+          "name": "renderSetting",
+          "type_long": "ghidra.program.model.data.RenderUnicodeSettingsDefinition.RENDER_ENUM",
+          "type_short": "RENDER_ENUM",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ensureTextMode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "ensureByteMode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "build",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "Example (quotes are part of result): ",
+      "javadoc": "Example (quotes are part of result): {@code \"Test\\tstring\",01,02,\"Second\\npart\",00}\n@return Formatted string",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "Formatted string"
+      },
+      "throws": []
+    }
+  ]
+}

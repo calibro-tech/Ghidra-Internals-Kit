@@ -1,0 +1,322 @@
+{
+  "name": "RecursiveDescentSolver",
+  "comment": "This singleton class seeks solutions to PatternExpressions\n\n\nIt is rather naive. It does not perform algebraic transformations. Instead, it attempts to fold\nconstants, assuming there is a single variable in the expression, modifying the goal as it\ndescends toward that variable. If it finds a variable, i.e., token or context field, it encodes\nthe solution, positioned in the field. If the expression is constant, it checks that the goal\nagrees. If not, an error is returned. There are some common cases where it is forced to solve\nexpressions involving multiple variables. Those cases are addressed in the derivatives of\nAbstractBinaryExpressionSolver where the situation can be detected. One common example is\nfield concatenation using the  pattern.\n\n\nTODO: Perhaps this whole mechanism ought to just be factored directly into\nPatternExpression.",
+  "javadoc": "This singleton class seeks solutions to {@link PatternExpression}s\n\n\u003cp\u003e\nIt is rather naive. It does not perform algebraic transformations. Instead, it attempts to fold\nconstants, assuming there is a single variable in the expression, modifying the goal as it\ndescends toward that variable. If it finds a variable, i.e., token or context field, it encodes\nthe solution, positioned in the field. If the expression is constant, it checks that the goal\nagrees. If not, an error is returned. There are some common cases where it is forced to solve\nexpressions involving multiple variables. Those cases are addressed in the derivatives of\n{@link AbstractBinaryExpressionSolver} where the situation can be detected. One common example is\nfield concatenation using the {@code (A \u003c\u003c 4) | B} pattern.\n\n\u003cp\u003e\nTODO: Perhaps this whole mechanism ought to just be factored directly into\n{@link PatternExpression}.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "INSTANCE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.assembler.sleigh.expr.RecursiveDescentSolver",
+      "type_short": "RecursiveDescentSolver",
+      "constant_value": null
+    },
+    {
+      "name": "registry",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cjava.lang.Class\u003c?\u003e,ghidra.app.plugin.assembler.sleigh.expr.AbstractExpressionSolver\u003c?\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSolver",
+      "comment": "Obtain an instance of the naive solver",
+      "javadoc": "Obtain an instance of the naive solver\n@return the singleton instance",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.expr.RecursiveDescentSolver",
+        "type_short": "RecursiveDescentSolver",
+        "comment": "the singleton instance"
+      },
+      "throws": []
+    },
+    {
+      "name": "register",
+      "comment": "Register a solver for a particular subclass of PatternExpression",
+      "javadoc": "Register a solver for a particular subclass of {@link PatternExpression}\n@param tcls the subclass the solver can handle\n@param s the solver for the subclass",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "tcls",
+          "type_long": "java.lang.Class\u003cT\u003e",
+          "type_short": "Class",
+          "comment": "the subclass the solver can handle"
+        },
+        {
+          "name": "s",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.AbstractExpressionSolver\u003cT\u003e",
+          "type_short": "AbstractExpressionSolver",
+          "comment": "the solver for the subclass"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRegistered",
+      "comment": "Retrieve the registered solver for a given subclass of PatternExpression",
+      "javadoc": "Retrieve the registered solver for a given subclass of {@link PatternExpression}\n@param tcls the subclass to solve\n@return the registered solver",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "tcls",
+          "type_long": "java.lang.Class\u003c?\u003e",
+          "type_short": "Class",
+          "comment": "the subclass to solve"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.expr.AbstractExpressionSolver\u003cT\u003e",
+        "type_short": "AbstractExpressionSolver",
+        "comment": "the registered solver"
+      },
+      "throws": []
+    },
+    {
+      "name": "solve",
+      "comment": "Solve a given expression, passing hints",
+      "javadoc": "Solve a given expression, passing hints\n@param exp the expression to solve\n@param goal the desired output (modulo a mask) of the expression\n@param vals any defined symbols (usually {@code inst_start}, and {@code inst_next})\n@param hints describes techniques applied by calling solvers\n@param description a description to attached to the encoded solution\n@return the encoded solution\n@throws NeedsBackfillException a solution may exist, but a required symbol is missing",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyResolutionFactory\u003c?,?\u003e",
+          "type_short": "AbstractAssemblyResolutionFactory",
+          "comment": ""
+        },
+        {
+          "name": "exp",
+          "type_long": "ghidra.app.plugin.processors.sleigh.expression.PatternExpression",
+          "type_short": "PatternExpression",
+          "comment": "the expression to solve"
+        },
+        {
+          "name": "goal",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+          "type_short": "MaskedLong",
+          "comment": "the desired output (modulo a mask) of the expression"
+        },
+        {
+          "name": "vals",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+          "type_short": "Map",
+          "comment": "any defined symbols (usually , and )"
+        },
+        {
+          "name": "cur",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns",
+          "type_short": "AssemblyResolvedPatterns",
+          "comment": ""
+        },
+        {
+          "name": "hints",
+          "type_long": "java.util.Set\u003cghidra.app.plugin.assembler.sleigh.expr.SolverHint\u003e",
+          "type_short": "Set",
+          "comment": "describes techniques applied by calling solvers"
+        },
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a description to attached to the encoded solution"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolution",
+        "type_short": "AssemblyResolution",
+        "comment": "the encoded solution"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.NeedsBackfillException",
+          "type_short": "NeedsBackfillException",
+          "comment": "a solution may exist, but a required symbol is missing"
+        }
+      ]
+    },
+    {
+      "name": "solve",
+      "comment": "Solve a given expression, given a masked-value goal\n\n\nFrom a simplified perspective, we need only the expression and the desired value to solve it.\nGenerally speaking, the expression may only contain a single field, and the encoded result\nspecifies the bits of the solved field. It must be absorbed into the overall assembly\npattern.\n\n\nMore realistically, these expressions may depend on quite a bit of extra information. For\nexample, PC-relative encodings (i.e., those involving  or\n, need to know the starting address of the resulting instruction.  must be provided to the solver by the assembler.  cannot be\nknown until the instruction length is known. Thus, expressions using it always result in a\nNeedsBackfillException. The symbols, when known, are provided to the solver via the\n parameter.",
+      "javadoc": "Solve a given expression, given a masked-value goal\n\n\u003cp\u003e\nFrom a simplified perspective, we need only the expression and the desired value to solve it.\nGenerally speaking, the expression may only contain a single field, and the encoded result\nspecifies the bits of the solved field. It must be absorbed into the overall assembly\npattern.\n\n\u003cp\u003e\nMore realistically, these expressions may depend on quite a bit of extra information. For\nexample, PC-relative encodings (i.e., those involving {@code inst_start} or\n{@code inst_next}, need to know the starting address of the resulting instruction. {@code\ninst_start} must be provided to the solver by the assembler. {@code inst_next} cannot be\nknown until the instruction length is known. Thus, expressions using it always result in a\n{@link NeedsBackfillException}. The symbols, when known, are provided to the solver via the\n{@code vals} parameter.\n@param exp the expression to solve\n@param goal the desired output (modulo a mask) of the expression\n@param vals any defined symbols (usually {@code inst_start}, and {@code inst_next})\n@param description a description to attached to the encoded solution\n@return the encoded solution\n@throws NeedsBackfillException a solution may exist, but a required symbol is missing",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "factory",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AbstractAssemblyResolutionFactory\u003c?,?\u003e",
+          "type_short": "AbstractAssemblyResolutionFactory",
+          "comment": ""
+        },
+        {
+          "name": "exp",
+          "type_long": "ghidra.app.plugin.processors.sleigh.expression.PatternExpression",
+          "type_short": "PatternExpression",
+          "comment": "the expression to solve"
+        },
+        {
+          "name": "goal",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+          "type_short": "MaskedLong",
+          "comment": "the desired output (modulo a mask) of the expression"
+        },
+        {
+          "name": "vals",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+          "type_short": "Map",
+          "comment": "any defined symbols (usually , and )"
+        },
+        {
+          "name": "cur",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns",
+          "type_short": "AssemblyResolvedPatterns",
+          "comment": ""
+        },
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a description to attached to the encoded solution"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolution",
+        "type_short": "AssemblyResolution",
+        "comment": "the encoded solution"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.NeedsBackfillException",
+          "type_short": "NeedsBackfillException",
+          "comment": "a solution may exist, but a required symbol is missing"
+        }
+      ]
+    },
+    {
+      "name": "getValue",
+      "comment": "Attempt to fold a given expression (or sub-expression) into a single constant.",
+      "javadoc": "Attempt to fold a given expression (or sub-expression) into a single constant.\n@param exp the (sub-)expression to fold\n@param vals any defined symbols (usually {@code inst_start}, and {@code inst_next})\n@return the masked solution\n@throws NeedsBackfillException it may be folded, but a required symbol is missing",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "exp",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the (sub-)expression to fold"
+        },
+        {
+          "name": "vals",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+          "type_short": "Map",
+          "comment": "any defined symbols (usually , and )"
+        },
+        {
+          "name": "cur",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns",
+          "type_short": "AssemblyResolvedPatterns",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+        "type_short": "MaskedLong",
+        "comment": "the masked solution"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.NeedsBackfillException",
+          "type_short": "NeedsBackfillException",
+          "comment": "it may be folded, but a required symbol is missing"
+        }
+      ]
+    },
+    {
+      "name": "getInstructionLength",
+      "comment": "Determine the length of the instruction part of the encoded solution to the given expression\n\n\nThis is used to keep operands in their appropriate position when backfilling becomes\napplicable. Normally, the instruction length is taken from the encoding of a solution, but if\nthe solution cannot be determined yet, the instruction length must still be obtained.\n\n\nThe length can be determined by finding token fields in the expression.",
+      "javadoc": "Determine the length of the instruction part of the encoded solution to the given expression\n\n\u003cp\u003e\nThis is used to keep operands in their appropriate position when backfilling becomes\napplicable. Normally, the instruction length is taken from the encoding of a solution, but if\nthe solution cannot be determined yet, the instruction length must still be obtained.\n\n\u003cp\u003e\nThe length can be determined by finding token fields in the expression.\n@param exp the expression, presumably containing a token field\n@return the anticipated length, in bytes, of the instruction encoding",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "exp",
+          "type_long": "ghidra.app.plugin.processors.sleigh.expression.PatternExpression",
+          "type_short": "PatternExpression",
+          "comment": "the expression, presumably containing a token field"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the anticipated length, in bytes, of the instruction encoding"
+      },
+      "throws": []
+    },
+    {
+      "name": "valueForResolution",
+      "comment": "Compute the value of an expression given a (possibly-intermediate) resolution",
+      "javadoc": "Compute the value of an expression given a (possibly-intermediate) resolution\n@param exp the expression to evaluate\n@param vals values of defined symbols\n@param rc the resolution on which to evaluate it\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "exp",
+          "type_long": "ghidra.app.plugin.processors.sleigh.expression.PatternExpression",
+          "type_short": "PatternExpression",
+          "comment": "the expression to evaluate"
+        },
+        {
+          "name": "vals",
+          "type_long": "java.util.Map\u003cjava.lang.String,java.lang.Long\u003e",
+          "type_short": "Map",
+          "comment": "values of defined symbols"
+        },
+        {
+          "name": "rc",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns",
+          "type_short": "AssemblyResolvedPatterns",
+          "comment": "the resolution on which to evaluate it"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+        "type_short": "MaskedLong",
+        "comment": "the result"
+      },
+      "throws": []
+    }
+  ]
+}

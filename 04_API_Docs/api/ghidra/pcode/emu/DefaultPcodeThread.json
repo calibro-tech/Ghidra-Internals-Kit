@@ -1,0 +1,1118 @@
+{
+  "name": "DefaultPcodeThread",
+  "comment": "The default implementation of PcodeThread suitable for most applications\n\nWhen emulating on concrete state, consider using ModifiedPcodeThread, so that state\nmodifiers from the older Emulator are incorporated. In either case, it may be worthwhile\nto examine existing state modifiers to ensure they are appropriately represented in any abstract\nstate. It may be necessary to port them.\n\nThis class implements the control-flow logic of the target machine, cooperating with the p-code\nprogram flow implemented by the PcodeExecutor. This implementation exists primarily in\n#beginInstructionOrInject() and #advanceAfterFinished().",
+  "javadoc": "The default implementation of {@link PcodeThread} suitable for most applications\n\u003cp\u003e\nWhen emulating on concrete state, consider using {@link ModifiedPcodeThread}, so that state\nmodifiers from the older {@link Emulator} are incorporated. In either case, it may be worthwhile\nto examine existing state modifiers to ensure they are appropriately represented in any abstract\nstate. It may be necessary to port them.\n\u003cp\u003e\nThis class implements the control-flow logic of the target machine, cooperating with the p-code\nprogram flow implemented by the {@link PcodeExecutor}. This implementation exists primarily in\n{@link #beginInstructionOrInject()} and {@link #advanceAfterFinished()}.\n@param \u003cT\u003e the type of variables in the emulator",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.emu.PcodeThread"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "machine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.AbstractPcodeMachine\u003cT\u003e",
+      "type_short": "AbstractPcodeMachine",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "arithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+      "type_short": "PcodeArithmetic",
+      "constant_value": null
+    },
+    {
+      "name": "state",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.ThreadPcodeExecutorState\u003cT\u003e",
+      "type_short": "ThreadPcodeExecutorState",
+      "constant_value": null
+    },
+    {
+      "name": "decoder",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.InstructionDecoder",
+      "type_short": "InstructionDecoder",
+      "constant_value": null
+    },
+    {
+      "name": "library",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+      "type_short": "PcodeUseropLibrary",
+      "constant_value": null
+    },
+    {
+      "name": "executor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.emu.DefaultPcodeThread.PcodeThreadExecutor\u003cT\u003e",
+      "type_short": "PcodeThreadExecutor",
+      "constant_value": null
+    },
+    {
+      "name": "pc",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "contextreg",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "counter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.Address",
+      "type_short": "Address",
+      "constant_value": null
+    },
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.RegisterValue",
+      "type_short": "RegisterValue",
+      "constant_value": null
+    },
+    {
+      "name": "instruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.model.listing.Instruction",
+      "type_short": "Instruction",
+      "constant_value": null
+    },
+    {
+      "name": "frame",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.exec.PcodeFrame",
+      "type_short": "PcodeFrame",
+      "constant_value": null
+    },
+    {
+      "name": "defaultContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.program.util.ProgramContextImpl",
+      "type_short": "ProgramContextImpl",
+      "constant_value": null
+    },
+    {
+      "name": "injects",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.program.model.address.Address,ghidra.pcode.exec.PcodeProgram\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new thread",
+      "javadoc": "Construct a new thread\n@see AbstractPcodeMachine#createThread(String)\n@param name the name of the thread\n@param machine the machine containing the thread",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the thread"
+        },
+        {
+          "name": "machine",
+          "type_long": "ghidra.pcode.emu.AbstractPcodeMachine\u003cT\u003e",
+          "type_short": "AbstractPcodeMachine",
+          "comment": "the machine containing the thread"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createThreadState",
+      "comment": "A factory method for the thread\u0027s (multiplexed) state",
+      "javadoc": "A factory method for the thread\u0027s (multiplexed) state\n@param sharedState the shared part of the state\n@param localState the thread-local part of the state\n@return the complete state",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sharedState",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": "the shared part of the state"
+        },
+        {
+          "name": "localState",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": "the thread-local part of the state"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.ThreadPcodeExecutorState\u003cT\u003e",
+        "type_short": "ThreadPcodeExecutorState",
+        "comment": "the complete state"
+      },
+      "throws": []
+    },
+    {
+      "name": "createInstructionDecoder",
+      "comment": "A factory method for the instruction decoder",
+      "javadoc": "A factory method for the instruction decoder\n@param sharedState the machine\u0027s shared (memory state)\n@return ",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sharedState",
+          "type_long": "ghidra.pcode.exec.PcodeExecutorState\u003cT\u003e",
+          "type_short": "PcodeExecutorState",
+          "comment": "the machine\u0027s shared (memory state)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.SleighInstructionDecoder",
+        "type_short": "SleighInstructionDecoder",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createUseropLibrary",
+      "comment": "A factory method to create the complete userop library for this thread\n\nThe returned library must compose the containing machine\u0027s shared userop library. See\nPcodeUseropLibrary#compose(PcodeUseropLibrary).",
+      "javadoc": "A factory method to create the complete userop library for this thread\n\u003cp\u003e\nThe returned library must compose the containing machine\u0027s shared userop library. See\n{@link PcodeUseropLibrary#compose(PcodeUseropLibrary)}.\n@return the thread\u0027s complete userop library",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": "the thread\u0027s complete userop library"
+      },
+      "throws": []
+    },
+    {
+      "name": "createExecutor",
+      "comment": "A factory method to create the executor for this thread",
+      "javadoc": "A factory method to create the executor for this thread\n@return the executor",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.DefaultPcodeThread.PcodeThreadExecutor\u003cT\u003e",
+        "type_short": "PcodeThreadExecutor",
+        "comment": "the executor"
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMachine",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.AbstractPcodeMachine\u003cT\u003e",
+        "type_short": "AbstractPcodeMachine",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setCounter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCounter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "branchToAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "target",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeCounter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "overrideCounter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "counter",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assignContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "overrideContext",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "overrideContextWithDefault",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doPluggableInitialization",
+      "comment": "Execute the initializer upon this thread, if applicable",
+      "javadoc": "Execute the initializer upon this thread, if applicable\n@see AbstractPcodeMachine#getPluggableInitializer(Language)",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reInitialize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stepInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stepPcodeOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "skipPcodeOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stepPatch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "sleigh",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "beginInstructionOrInject",
+      "comment": "Start execution of the instruction or inject at the program counter",
+      "javadoc": "Start execution of the instruction or inject at the program counter",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContextAfterCommits",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": ""
+        },
+        {
+          "name": "counter",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContextAfterCommits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "advanceAfterFinished",
+      "comment": "Resolve a finished instruction, advancing the program counter if necessary",
+      "javadoc": "Resolve a finished instruction, advancing the program counter if necessary",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFrame",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeFrame",
+        "type_short": "PcodeFrame",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.listing.Instruction",
+        "type_short": "Instruction",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assertCompletedInstruction",
+      "comment": "A sanity-checking measure: Cannot start a new instruction while one is still being executed",
+      "javadoc": "A sanity-checking measure: Cannot start a new instruction while one is still being executed",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assertMidInstruction",
+      "comment": "A sanity-checking measure: Cannot finish an instruction unless one is currently being\nexecuted",
+      "javadoc": "A sanity-checking measure: Cannot finish an instruction unless one is currently being\nexecuted",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "preExecuteInstruction",
+      "comment": "Extension point: Extra behavior before executing an instruction\n\nThis is currently used for incorporating state modifiers from the older Emulator\nframework. There is likely utility here when porting those to this framework.",
+      "javadoc": "Extension point: Extra behavior before executing an instruction\n\u003cp\u003e\nThis is currently used for incorporating state modifiers from the older {@link Emulator}\nframework. There is likely utility here when porting those to this framework.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "postExecuteInstruction",
+      "comment": "Extension point: Extra behavior after executing an instruction\n\nThis is currently used for incorporating state modifiers from the older Emulator\nframework. There is likely utility here when porting those to this framework.",
+      "javadoc": "Extension point: Extra behavior after executing an instruction\n\u003cp\u003e\nThis is currently used for incorporating state modifiers from the older {@link Emulator}\nframework. There is likely utility here when porting those to this framework.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "onMissingUseropDef",
+      "comment": "Extension point: Behavior when a p-code userop definition is not found",
+      "javadoc": "Extension point: Behavior when a p-code userop definition is not found\n@param op the op\n@param opName the name of the p-code userop\n@return true if handle, false if still undefined",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        },
+        {
+          "name": "opName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the p-code userop"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if handle, false if still undefined"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "finishInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "skipInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dropInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "run",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setSuspended",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "suspended",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isSuspended",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLanguage",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+        "type_short": "SleighLanguage",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getArithmetic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeArithmetic\u003cT\u003e",
+        "type_short": "PcodeArithmetic",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecutor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeExecutor\u003cT\u003e",
+        "type_short": "PcodeExecutor",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getUseropLibrary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeUseropLibrary\u003cT\u003e",
+        "type_short": "PcodeUseropLibrary",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emu.ThreadPcodeExecutorState\u003cT\u003e",
+        "type_short": "ThreadPcodeExecutorState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getInject",
+      "comment": "Check for a p-code injection (override) at the given address\n\nThis checks this thread\u0027s particular injects and then defers to the machine\u0027s injects.",
+      "javadoc": "Check for a p-code injection (override) at the given address\n\u003cp\u003e\nThis checks this thread\u0027s particular injects and then defers to the machine\u0027s injects.\n@param address the address, usually the program counter\n@return the injected program, most likely {@code null}",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address, usually the program counter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.PcodeProgram",
+        "type_short": "PcodeProgram",
+        "comment": "the injected program, most likely "
+      },
+      "throws": []
+    },
+    {
+      "name": "inject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "source",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearInject",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearAllInjects",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkLoad",
+      "comment": "Perform checks on a requested LOAD\n\nThrow an exception if the LOAD should cause an interrupt.",
+      "javadoc": "Perform checks on a requested LOAD\n\u003cp\u003e\nThrow an exception if the LOAD should cause an interrupt.\n@param space the address space being accessed\n@param offset the offset being accessed\n@param size the size of the variable being accessed",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space being accessed"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset being accessed"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable being accessed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkStore",
+      "comment": "Perform checks on a requested STORE\n\nThrow an exception if the STORE should cause an interrupt.",
+      "javadoc": "Perform checks on a requested STORE\n\u003cp\u003e\nThrow an exception if the STORE should cause an interrupt.\n@param space the address space being accessed\n@param offset the offset being accessed\n@param size the size of the variable being accessed",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space being accessed"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset being accessed"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable being accessed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "swi",
+      "comment": "Throw a software interrupt exception if those interrupts are active",
+      "javadoc": "Throw a software interrupt exception if those interrupts are active",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "stepped",
+      "comment": "Notify the machine a thread has been stepped a p-code op, so that it may re-enable software\ninterrupts, if applicable",
+      "javadoc": "Notify the machine a thread has been stepped a p-code op, so that it may re-enable software\ninterrupts, if applicable",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

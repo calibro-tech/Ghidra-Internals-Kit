@@ -1,0 +1,267 @@
+{
+  "name": "JitOpUseModel",
+  "comment": "The operator output use analysis for JIT-accelerated emulation.\n\nThis implements the Operation Elimination phase of the JitCompiler using a simple graph\ntraversal. The result is the set of JitOp whose outputs are (or could be) used by a\ndownstream op. This includes all \"sink\" ops and all ops on which they depend. We also collect the\nset of JitVal used.\n\nSome of the sink ops are easy to identify. These are ops that have direct effects on memory,\ncontrol flow, or other aspects of the emulated machine:\n\nMemory outputs - any p-code op whose output operand is a memory varnode.\nStore ops - a JitStoreOp op.\nBranch ops - one of JitBranchOp, JitCBranchOp, or\nJitBranchIndOp.\nUser ops with side effects - a JitCallOtherOpIf to a method where\nPcodeUserop#hasSideEffects().\nErrors - e.g., JitUnimplementedOp, JitCallOtherMissingOp.\n\n\nWe identify these ops by invoking JitOp#canBeRemoved(). Ops that return  are\n\"sink\" ops.\n\nThere is another class of ops to consider as \"sinks,\" though: The definitions of SSA variables\nthat could be retired. This could be from exiting the passage, flowing to a block with fewer live\nvariables, or invoking a userop with the Standard strategy (see\nJitDataFlowUseropLibrary). Luckily, we have already performed JitVarScopeModel analysis, so we already know what varnodes are retired. However, to determine what SSA\nvariables are retired, we have to consider where the retirement happens. For block transitions,\nit is always at the end of the block. Thus, we can use\nJitDataFlowBlockAnalyzer#getVar(Varnode). For userops, we capture the intra-block\nanalysis state into JitCallOtherOpIf#dfState() at the time of invocation. We can\nthen use MiniDFState#getVar(Varnode). The defining op for each retired SSA variable is\nconsidered used.\n\nRetirement due to block flow requires a little more attention. Consider an op that defines a\nvariable, where that op exists in a block that ends with a conditional branch. The analyzer does\nnot know which flow the code will take, so we have to consider that it could take either. If for\neither branch, the variable goes out of scope and is retired, we have to consider the defining op\nas used.\n\nThe remainder of the algorithm is simply an upward traversal of the use-def graph to collect all\nof the sink ops\u0027 dependencies. All the dependencies are considered used.",
+  "javadoc": "The operator output use analysis for JIT-accelerated emulation.\n\u003cp\u003e\nThis implements the Operation Elimination phase of the {@link JitCompiler} using a simple graph\ntraversal. The result is the set of {@link JitOp ops} whose outputs are (or could be) used by a\ndownstream op. This includes all \"sink\" ops and all ops on which they depend. We also collect the\nset of {@link JitVal values} used.\n\u003cp\u003e\nSome of the sink ops are easy to identify. These are ops that have direct effects on memory,\ncontrol flow, or other aspects of the emulated machine:\n\u003cul\u003e\n\u003cli\u003e\u003cb\u003eMemory outputs\u003c/b\u003e - any p-code op whose output operand is a memory varnode.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eStore ops\u003c/b\u003e - a {@link JitStoreOp store} op.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eBranch ops\u003c/b\u003e - one of {@link JitBranchOp branch}, {@link JitCBranchOp cbranch}, or\n{@link JitBranchIndOp branchind}.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eUser ops with side effects\u003c/b\u003e - a {@link JitCallOtherOpIf callother} to a method where\n{@link PcodeUserop#hasSideEffects() hasSideEffects}{@code \u003dtrue}.\u003c/li\u003e\n\u003cli\u003e\u003cb\u003eErrors\u003c/b\u003e - e.g., {@link JitUnimplementedOp unimplemented}, {@link JitCallOtherMissingOp missing userop}.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\nWe identify these ops by invoking {@link JitOp#canBeRemoved()}. Ops that return {@code false} are\n\"sink\" ops.\n\u003cp\u003e\nThere is another class of ops to consider as \"sinks,\" though: The definitions of SSA variables\nthat could be retired. This could be from exiting the passage, flowing to a block with fewer live\nvariables, or invoking a userop with the Standard strategy (see\n{@link JitDataFlowUseropLibrary}). Luckily, we have already performed {@link JitVarScopeModel scope} analysis, so we already know what varnodes are retired. However, to determine what SSA\nvariables are retired, we have to consider where the retirement happens. For block transitions,\nit is always at the end of the block. Thus, we can use\n{@link JitDataFlowBlockAnalyzer#getVar(Varnode)}. For userops, we capture the intra-block\nanalysis state into {@link JitCallOtherOpIf#dfState()} \u003cem\u003eat the time of invocation\u003c/em\u003e. We can\nthen use {@link MiniDFState#getVar(Varnode)}. The defining op for each retired SSA variable is\nconsidered used.\n\u003cp\u003e\nRetirement due to block flow requires a little more attention. Consider an op that defines a\nvariable, where that op exists in a block that ends with a conditional branch. The analyzer does\nnot know which flow the code will take, so we have to consider that it could take either. If for\neither branch, the variable goes out of scope and is retired, we have to consider the defining op\nas used.\n\u003cp\u003e\nThe remainder of the algorithm is simply an upward traversal of the use-def graph to collect all\nof the sink ops\u0027 dependencies. All the dependencies are considered used.\n@implNote The {@link JitOpUpwardVisitor} permits seeding of values (constants and variables) and\n          ops. Thus, we seed using the non-{@link JitOp#canBeRemoved() removable} ops, and the\n          retireable SSA variables. We do not have to get the variables\u0027 defining ops, since the\n          visitor will do that for us.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+      "type_short": "JitAnalysisContext",
+      "constant_value": null
+    },
+    {
+      "name": "cfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+      "type_short": "JitControlFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "rm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitReachabilityModel",
+      "type_short": "JitReachabilityModel",
+      "constant_value": null
+    },
+    {
+      "name": "vsm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+      "type_short": "JitVarScopeModel",
+      "constant_value": null
+    },
+    {
+      "name": "usedOps",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.pcode.emu.jit.op.JitOp\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "usedVals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.pcode.emu.jit.var.JitVal\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the operator use model",
+      "javadoc": "Construct the operator use model\n@param context the analysis context\n@param cfm the control flow model\n@param dfm the data flow model\n@param rm the reachability model\n@param vsm the variable scope model",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        },
+        {
+          "name": "cfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+          "type_short": "JitControlFlowModel",
+          "comment": "the control flow model"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data flow model"
+        },
+        {
+          "name": "rm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitReachabilityModel",
+          "type_short": "JitReachabilityModel",
+          "comment": "the reachability model"
+        },
+        {
+          "name": "vsm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+          "type_short": "JitVarScopeModel",
+          "comment": "the variable scope model"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCallOtherRetireVarnodes",
+      "comment": "Get the varnodes that will be retired before the given callother",
+      "javadoc": "Get the varnodes that will be retired before the given callother\n@param block the block containing the callother\n@param op the callother op\n@return the block\u0027s live varnodes, or empty, depending on the callother invocation strategy.\n@implNote in general, we must retire all varnodes before invoking a callother, so that its\n          implementation can confidently retrieve up-to-date values from the machine state,\n          including registers and uniques. If a userop attests to being functional, i.e., it\n          neither reads to writes state outside what\u0027s given by its operands, then we can\n          neglect to retire the state. However, we must also consider that a functional\n          userop could interrupt execution, in which case, we must ensure the values get\n          retired. In the op-use model, this method just served to indicate the varnodes are\n          \"used.\" At generation, this should ensure that the varnode retirement that happens\n          in the exception handler includes the actual values, because none of the writes\n          into the allocated locals should be elided.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block containing the callother"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.emu.jit.op.JitCallOtherOpIf",
+          "type_short": "JitCallOtherOpIf",
+          "comment": "the callother op"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.model.pcode.Varnode\u003e",
+        "type_short": "Set",
+        "comment": "the block\u0027s live varnodes, or empty, depending on the callother invocation strategy."
+      },
+      "throws": []
+    },
+    {
+      "name": "getCouldRetireVarnodes",
+      "comment": "Get the varnodes that could be retired upon leaving this block\n\nIf the block has an JitBlock#branchesOut() branch, then all live varnodes could\nbe retired. The result is the union of retired varnodes among each flow\nJitBlock#flowsFrom() the block. Note that every block must have a means of\nleaving, i.e., JitBlock#branchesOut() and JitBlock#flowsFrom() cannot both be\nempty.",
+      "javadoc": "Get the varnodes that could be retired upon leaving this block\n\u003cp\u003e\nIf the block has an {@link JitBlock#branchesOut() exit} branch, then all live varnodes could\nbe retired. The result is the union of retired varnodes among each flow\n{@link JitBlock#flowsFrom() from} the block. Note that every block must have a means of\nleaving, i.e., {@link JitBlock#branchesOut()} and {@link JitBlock#flowsFrom()} cannot both be\nempty.\n@implNote Because retired varnodes are the difference in live varnodes, we can optimize the\n          set computation by taking the intersection of live varnodes among all flow\n          destinations and subtracting it from the live varnodes of this block.\n@param block the block to examine\n@return the set of varnodes that could be retired",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block to examine"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.program.model.pcode.Varnode\u003e",
+        "type_short": "Set",
+        "comment": "the set of varnodes that could be retired"
+      },
+      "throws": []
+    },
+    {
+      "name": "analyze",
+      "comment": "Perform the analysis\n\nThis first backfills any missing phi nodes that might not have been considered during data\nflow analysis. Then, it collects all the sinks and invokes the traversal on them. Note that\nwe can end traversal any time we encounter an op that we have already marked as used, because\nwe will already have marked its dependencies, too. The visit order does not matter, so we\njust iterate over the blocks and ops, marking things as we encounter them.",
+      "javadoc": "Perform the analysis\n\u003cp\u003e\nThis first backfills any missing phi nodes that might not have been considered during data\nflow analysis. Then, it collects all the sinks and invokes the traversal on them. Note that\nwe can end traversal any time we encounter an op that we have already marked as used, because\nwe will already have marked its dependencies, too. The visit order does not matter, so we\njust iterate over the blocks and ops, marking things as we encounter them.",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsed",
+      "comment": "Check whether the given op node is used.",
+      "javadoc": "Check whether the given op node is used.\n@param op the op to check\n@return true if used, i.e., non-removable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.emu.jit.op.JitOp",
+          "type_short": "JitOp",
+          "comment": "the op to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if used, i.e., non-removable"
+      },
+      "throws": []
+    },
+    {
+      "name": "isUsed",
+      "comment": "Check whether the given value node is used.",
+      "javadoc": "Check whether the given value node is used.\n@param val the value to check\n@return true if used, i.e., non-removable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the value to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if used, i.e., non-removable"
+      },
+      "throws": []
+    },
+    {
+      "name": "prefixFor",
+      "comment": "For diagnostics: A visual hint as to whether the op or its output are removable.",
+      "javadoc": "For diagnostics: A visual hint as to whether the op or its output are removable.\n@param op the op to check\n@return DEL, OUT, or blank to indicate op deletion, output removal, or keep.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.pcode.emu.jit.op.JitOp",
+          "type_short": "JitOp",
+          "comment": "the op to check"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "DEL, OUT, or blank to indicate op deletion, output removal, or keep."
+      },
+      "throws": []
+    },
+    {
+      "name": "dumpResult",
+      "comment": "For diagnostics: Dump the analysis result to stderr",
+      "javadoc": "For diagnostics: Dump the analysis result to stderr\n@see Diag#PRINT_OUM",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

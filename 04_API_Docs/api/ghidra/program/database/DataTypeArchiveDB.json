@@ -1,0 +1,1062 @@
+{
+  "name": "DataTypeArchiveDB",
+  "comment": "Database implementation for Data Type Archive.",
+  "javadoc": "Database implementation for Data Type Archive.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.listing.DataTypeArchive"
+  ],
+  "extends": "ghidra.framework.data.DomainObjectAdapterDB",
+  "fields": [
+    {
+      "name": "DB_VERSION",
+      "comment": "DB_VERSION should be incremented any time a change is made to the overall\ndatabase schema associated with any of the managers.\n18-Sep-2008 - version 1 - Added fields for synchronizing program data types with project archives.\n03-Dec-2009 - version 2 - Added source archive updating (consolidating windows.gdt, clib.gdt, ntddk.gdt)\n14-Nov-2019 - version 3 - Corrected fixed length indexing implementation causing change\n                          in index table low-level storage for newly created tables. \n20-Apr-2023 - version 4 - Added architecture support and string-based function calling\n                          convention specification.\n                          \nNOTE: The true versioning is based on the underlying StandAloneDataTypeManager\nimplementation and its ability to detect and manage versioning concerns.  Due to the need to\nalways support opening in a read-only fashion we are unable to impose a forced upgrade\nrequirement.",
+      "javadoc": "DB_VERSION should be incremented any time a change is made to the overall\ndatabase schema associated with any of the managers.\n18-Sep-2008 - version 1 - Added fields for synchronizing program data types with project archives.\n03-Dec-2009 - version 2 - Added source archive updating (consolidating windows.gdt, clib.gdt, ntddk.gdt)\n14-Nov-2019 - version 3 - Corrected fixed length indexing implementation causing change\n                          in index table low-level storage for newly created tables. \n20-Apr-2023 - version 4 - Added architecture support and string-based function calling\n                          convention specification.\n                          \nNOTE: The true versioning is based on the underlying {@link StandAloneDataTypeManager}\nimplementation and its ability to detect and manage versioning concerns.  Due to the need to\nalways support opening in a read-only fashion we are unable to impose a forced upgrade\nrequirement.",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "4"
+    },
+    {
+      "name": "UPGRADE_REQUIRED_BEFORE_VERSION",
+      "comment": "UPGRADE_REQUIRED_BEFORE_VERSION should be changed to DB_VERSION any time the\nlatest version requires a forced upgrade (i.e., Read-only mode not supported\nuntil upgrade is performed).  It is assumed that read-only mode is supported \nif the data\u0027s version is \u003d UPGRADE_REQUIRED_BEFORE_VERSION and \u003d DB_VERSION.",
+      "javadoc": "UPGRADE_REQUIRED_BEFORE_VERSION should be changed to DB_VERSION any time the\nlatest version requires a forced upgrade (i.e., Read-only mode not supported\nuntil upgrade is performed).  It is assumed that read-only mode is supported \nif the data\u0027s version is \u0026gt;\u003d UPGRADE_REQUIRED_BEFORE_VERSION and \u0026lt;\u003d DB_VERSION.",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "1"
+    },
+    {
+      "name": "ARCHIVE_INFO",
+      "comment": "Name of data type archive information property list",
+      "javadoc": "Name of data type archive information property list",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Data Type Archive Information\""
+    },
+    {
+      "name": "ARCHIVE_SETTINGS",
+      "comment": "Name of data type archive settings property list",
+      "javadoc": "Name of data type archive settings property list",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Data Type Archive Settings\""
+    },
+    {
+      "name": "DATE_CREATED",
+      "comment": "Name of date created property",
+      "javadoc": "Name of date created property",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Date Created\""
+    },
+    {
+      "name": "CREATED_WITH_GHIDRA_VERSION",
+      "comment": "Name of Ghidra version property",
+      "javadoc": "Name of Ghidra version property",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Created With Ghidra Version\""
+    },
+    {
+      "name": "JANUARY_1_1970",
+      "comment": "A date from January 1, 1970",
+      "javadoc": "A date from January 1, 1970",
+      "static": true,
+      "access": "public",
+      "type_long": "java.util.Date",
+      "type_short": "Date",
+      "constant_value": null
+    },
+    {
+      "name": "ARCHIVE_DB_VERSION",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"DB Version\""
+    },
+    {
+      "name": "TABLE_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Data Type Archive\""
+    },
+    {
+      "name": "DEFAULT_POINTER_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Default Pointer Size\""
+    },
+    {
+      "name": "COL_FIELDS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "db.Field[]",
+      "type_short": "db.Field[]",
+      "constant_value": null
+    },
+    {
+      "name": "COL_TYPES",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.lang.String[]",
+      "type_short": "java.lang.String[]",
+      "constant_value": null
+    },
+    {
+      "name": "SCHEMA",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "db.Schema",
+      "type_short": "Schema",
+      "constant_value": null
+    },
+    {
+      "name": "dataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.database.ProjectDataTypeManager",
+      "type_short": "ProjectDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "recordChanges",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "changeable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "table",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "db.Table",
+      "type_short": "Table",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new DataTypeArchiveDB within a project folder.",
+      "javadoc": "Constructs a new DataTypeArchiveDB within a project folder.\n@param folder folder within which the project archive will be created\n@param name the name of the data type archive\n@param consumer the object that is using this data type archive.\n@throws IOException if there is an error accessing the database.\n@throws InvalidNameException\n@throws DuplicateNameException",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "folder",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": "folder within which the project archive will be created"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the data type archive"
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the object that is using this data type archive."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there is an error accessing the database."
+        },
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.InvalidNameException",
+          "type_short": "InvalidNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new DataTypeArchiveDB",
+      "javadoc": "Constructs a new DataTypeArchiveDB\n@param dbh a handle to an open data type archive database.\n@param openMode one of:\n\t\tREAD_ONLY: the original database will not be modified\n\t\tUPDATE: the database can be written to.\n\t\tUPGRADE: the database is upgraded to the latest schema as it is opened.\n@param monitor TaskMonitor that allows the open to be canceled.\n@param consumer the object that keeping the program open.\n@throws IOException if an error accessing the database occurs.\n@throws VersionException if database version does not match implementation, UPGRADE may be possible.\n@throws CancelledException if instantiation is canceled by monitor",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": "a handle to an open data type archive database."
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "one of:\n\t\tREAD_ONLY: the original database will not be modified\n\t\tUPDATE: the database can be written to.\n\t\tUPGRADE: the database is upgraded to the latest schema as it is opened."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "TaskMonitor that allows the open to be canceled."
+        },
+        {
+          "name": "consumer",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the object that keeping the program open."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if an error accessing the database occurs."
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if database version does not match implementation, UPGRADE may be possible."
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if instantiation is canceled by monitor"
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setDomainFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "df",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "propertiesRestore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "propertiesCreate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "propertyChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "propertyName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isValidDefaultpointerSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "pointerSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.database.ProjectDataTypeManager",
+        "type_short": "ProjectDataTypeManager",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCreationDate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Date",
+        "type_short": "Date",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDefaultPointerSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getChanges",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.database.DataTypeArchiveDBChangeSet",
+        "type_short": "DataTypeArchiveDBChangeSet",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataTypeChanged",
+      "comment": "notification the a data type has changed",
+      "javadoc": "notification the a data type has changed\n@param dataTypeID the id of the data type that changed.\n@param eventType the type of the change (moved, renamed, etc.)\n@param isAutoResponseChange true if change is an auto-response change caused by \nanother datatype\u0027s change (e.g., size, alignment), else false in which case this\nchange will be added to archive change-set to aid merge conflict detection.\n@param oldValue the old data type.\n@param newValue the new data type.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeID",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the id of the data type that changed."
+        },
+        {
+          "name": "eventType",
+          "type_long": "ghidra.program.util.ProgramEvent",
+          "type_short": "ProgramEvent",
+          "comment": "the type of the change (moved, renamed, etc.)"
+        },
+        {
+          "name": "isAutoResponseChange",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if change is an auto-response change caused by \nanother datatype\u0027s change (e.g., size, alignment), else false in which case this\nchange will be added to archive change-set to aid merge conflict detection."
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the old data type."
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the new data type."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dataTypeAdded",
+      "comment": "Notification that a data type was added.",
+      "javadoc": "Notification that a data type was added.\n@param dataTypeID the id if the data type that was added.\n@param eventType should always be DATATYPE_ADDED\n@param oldValue always null\n@param newValue the data type added.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeID",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the id if the data type that was added."
+        },
+        {
+          "name": "eventType",
+          "type_long": "ghidra.program.util.ProgramEvent",
+          "type_short": "ProgramEvent",
+          "comment": "should always be DATATYPE_ADDED"
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "always null"
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "the data type added."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "categoryChanged",
+      "comment": "Notification that a category was changed.",
+      "javadoc": "Notification that a category was changed.\n@param categoryID the id of the data type that was added.\n@param eventType the type of change\n@param oldValue old value depends on the type.\n@param newValue new value depends on the type.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "categoryID",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the id of the data type that was added."
+        },
+        {
+          "name": "eventType",
+          "type_long": "ghidra.program.util.ProgramEvent",
+          "type_short": "ProgramEvent",
+          "comment": "the type of change"
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "old value depends on the type."
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "new value depends on the type."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "categoryAdded",
+      "comment": "Notification that a category was added.",
+      "javadoc": "Notification that a category was added.\n@param categoryID the id of the data type that was added.\n@param eventType the type of change (should always be CATEGORY_ADDED)\n@param oldValue always null\n@param newValue new value depends on the type.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "categoryID",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the id of the data type that was added."
+        },
+        {
+          "name": "eventType",
+          "type_long": "ghidra.program.util.ProgramEvent",
+          "type_short": "ProgramEvent",
+          "comment": "the type of change (should always be CATEGORY_ADDED)"
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "always null"
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "new value depends on the type."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setChanged",
+      "comment": "Mark the state this Data Type Archive as having changed and generate\nthe event.  Any or all parameters may be null.",
+      "javadoc": "Mark the state this Data Type Archive as having changed and generate\nthe event.  Any or all parameters may be null.\n@param eventType event type\n@param oldValue original value\n@param newValue new value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "eventType",
+          "type_long": "ghidra.program.util.ProgramEvent",
+          "type_short": "ProgramEvent",
+          "comment": "event type"
+        },
+        {
+          "name": "oldValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "original value"
+        },
+        {
+          "name": "newValue",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": "new value"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getDescription",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "initializeDatabase",
+      "comment": "Initialize the following fields from the database and check the database version for an existing database:\n\nname\nlanguageName\nlanguageVersion\nLanguageMinorVersion\n",
+      "javadoc": "Initialize the following fields from the database and check the database version for an existing database:\n\u003cul\u003e\n\u003cli\u003ename\u003c/li\u003e\n\u003cli\u003elanguageName\u003c/li\u003e\n\u003cli\u003elanguageVersion\u003c/li\u003e\n\u003cli\u003eLanguageMinorVersion\u003c/li\u003e\n\u003c/ul\u003e\n@param openMode program open mode\n@return version exception if the current version is out of date and can be upgraded.\n@throws IOException\n@throws VersionException if the data is newer than this version of Ghidra and can not be\nupgraded or opened.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": "program open mode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.exception.VersionException",
+        "type_short": "VersionException",
+        "comment": "version exception if the current version is out of date and can be upgraded."
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": "if the data is newer than this version of Ghidra and can not be\nupgraded or opened."
+        }
+      ]
+    },
+    {
+      "name": "upgradeDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getStoredVersion",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "checkOldProperties",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createManagers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.util.exception.VersionException",
+        "type_short": "VersionException",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "initManagers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "clearCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "all",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isChangeable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setChanged",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setChangeSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "changeSet",
+          "type_long": "ghidra.program.database.DataTypeArchiveDBChangeSet",
+          "type_short": "DataTypeArchiveDBChangeSet",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "save",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "comment",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "saveToPackedFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "outputFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getMetadata",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,java.lang.String\u003e",
+        "type_short": "Map",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "domainObjectRestored",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

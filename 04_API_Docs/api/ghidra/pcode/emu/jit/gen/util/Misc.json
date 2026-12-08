@@ -1,0 +1,119 @@
+{
+  "name": "Misc",
+  "comment": "Miscellaneous utilities",
+  "javadoc": "Miscellaneous utilities",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "cast1",
+      "comment": "Fix the top of the stack, so it doesn\u0027t \"extend\" Ent, but just is Ent.\n\nThis may be necessary when a code generating method is typed to pop then push something of\nthe same type, but in some conditions actually just leaves the stack as is.",
+      "javadoc": "Fix the top of the stack, so it doesn\u0027t \"extend\" {@link Ent}, but just is {@link Ent}.\n\u003cp\u003e\nThis may be necessary when a code generating method is typed to pop then push something of\nthe same type, but in some conditions actually just leaves the stack as is.\n@param \u003cT1\u003e the type at the top of the stack\n@param \u003cN1\u003e the tail of the stack\n@param \u003cN0\u003e the full stack\n@param em the emitter\n@return the same emitter",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN0\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN1,T1\u003e\u003e",
+        "type_short": "Emitter",
+        "comment": "the same emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "tryCatch",
+      "comment": "Start a try-catch block\n\nThis places a label to mark the start of the  block. The user must provide labels\nfor the end and the handler. Note that the stack contents at the handler must be the same as\nat the bounds, but with the exception type pushed. While this can check that the labels are\ncorrectly placed, it cannot check if placement is altogether forgotten. Ideally, the handler\nlabel is placed where code is otherwise unreachable, i.e., using\n.",
+      "javadoc": "Start a try-catch block\n\u003cp\u003e\nThis places a label to mark the start of the {@code try} block. The user must provide labels\nfor the end and the handler. Note that the stack contents at the handler must be the same as\nat the bounds, but with the exception type pushed. While this can check that the labels are\ncorrectly placed, it cannot check if placement is altogether forgotten. Ideally, the handler\nlabel is placed where code is otherwise unreachable, i.e., using\n{@code Lbl#placeDead(Emitter, Lbl)}.\n@param \u003cT\u003e the type caught by the block\n@param \u003cN\u003e the stack contents at the bounds of the {@code try} block\n@param em the emitter\n@param end the end label, often just {@link Lbl#create()}.\n@param handler the handler label, often just {@link Lbl#create()}\n@param type the exception type. If multiple types are caught, this must be the join of those\n           types, and the user must emit code to distinguish each, possibly re-throwing if\n           the join is larger than the union.\n@return a handle to the block.",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "end",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Lbl\u003cN\u003e",
+          "type_short": "Lbl",
+          "comment": "the end label, often just Lbl#create()."
+        },
+        {
+          "name": "handler",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Lbl\u003cghidra.pcode.emu.jit.gen.util.Emitter.Ent\u003cN,ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cT\u003e\u003e\u003e",
+          "type_short": "Lbl",
+          "comment": "the handler label, often just Lbl#create()"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Types.TRef\u003cT\u003e",
+          "type_short": "TRef",
+          "comment": "the exception type. If multiple types are caught, this must be the join of those\n           types, and the user must emit code to distinguish each, possibly re-throwing if\n           the join is larger than the union."
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Misc.TryCatchBlock\u003cT,N\u003e",
+        "type_short": "TryCatchBlock",
+        "comment": "a handle to the block."
+      },
+      "throws": []
+    },
+    {
+      "name": "lineNumber",
+      "comment": "Place a line number",
+      "javadoc": "Place a line number\n@param \u003cN\u003e any live stack\n@param em the emitter\n@param number the (non zero) line number\n@return the emitter",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+          "type_short": "Emitter",
+          "comment": "the emitter"
+        },
+        {
+          "name": "number",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the (non zero) line number"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cN\u003e",
+        "type_short": "Emitter",
+        "comment": "the emitter"
+      },
+      "throws": []
+    },
+    {
+      "name": "finish",
+      "comment": "Finish emitting bytecode\n\nThis is where we invoke MethodVisitor#visitMaxs(int, int). Frameworks that require\nbytecode generation can try to enforce this by requiring bytecode generation methods to\nreturn Void. Sure, a user can just return null, but this will at least remind them\nthat they should call this method, as convention is to use a pattern like:\n\n\nreturn em\n\t\t.emit(Op::ldc__i, 0)\n\t\t.emit(Op::ireturn, retReq)\n\t\t.emit(Misc::finish);\n\n\nA user of this pattern would be reminded were  missing. Provided the generation\nmethod returns Void, this pattern should compile.",
+      "javadoc": "Finish emitting bytecode\n\u003cp\u003e\nThis is where we invoke {@link MethodVisitor#visitMaxs(int, int)}. Frameworks that require\nbytecode generation can try to enforce this by requiring bytecode generation methods to\nreturn {@link Void}. Sure, a user can just return null, but this will at least remind them\nthat they should call this method, as convention is to use a pattern like:\n\n\u003cpre\u003e\nreturn em\n\t\t.emit(Op::ldc__i, 0)\n\t\t.emit(Op::ireturn, retReq)\n\t\t.emit(Misc::finish);\n\u003c/pre\u003e\n\u003cp\u003e\nA user of this pattern would be reminded were {@code finish} missing. Provided the generation\nmethod returns {@link Void}, this pattern should compile.\n@param em the emittter\n@return null",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "em",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Emitter\u003cghidra.pcode.emu.jit.gen.util.Emitter.Dead\u003e",
+          "type_short": "Emitter",
+          "comment": "the emittter"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.Void",
+        "type_short": "Void",
+        "comment": "null"
+      },
+      "throws": []
+    }
+  ]
+}

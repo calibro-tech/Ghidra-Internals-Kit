@@ -1,0 +1,412 @@
+{
+  "name": "ProjectDataDeleteTask",
+  "comment": "Task that handles deleting DomainFile and DomainFolder\nfrom the project.\n\nThis task will iterate all the files and folders specified by the user to weed out\ncommon problem issues (read-only files, checked-out files), ask the user to confirm,\nand then perform the actual delete operations.\n\nThis task will show a summary dialog if there were multiple files involved or any errors\nencountered.",
+  "javadoc": "{@link Task} that handles deleting {@link DomainFile files} and {@link DomainFolder folders}\nfrom the project.\n\u003cp\u003e\nThis task will iterate all the files and folders specified by the user to weed out\ncommon problem issues (read-only files, checked-out files), ask the user to confirm,\nand then perform the actual delete operations.\n\u003cp\u003e\nThis task will show a summary dialog if there were multiple files involved or any errors\nencountered.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "ghidra.util.task.Task",
+  "fields": [
+    {
+      "name": "parentComponent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.awt.Component",
+      "type_short": "Component",
+      "constant_value": null
+    },
+    {
+      "name": "startFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.framework.model.DomainFile\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "startFolders",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.framework.model.DomainFolder\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "failPreprocessCheckedOut",
+      "comment": "Files that failed during the preprocess phase because they were checked out",
+      "javadoc": "Files that failed during the preprocess phase because they were checked out",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.framework.model.DomainFile\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "failPreprocessReadOnly",
+      "comment": "Files that failed during the preprocess phase because they were marked read-only.",
+      "javadoc": "Files that failed during the preprocess phase because they were marked read-only.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.framework.model.DomainFile\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "readOnlyOverride",
+      "comment": "A lookup Set of the #failPreprocessReadOnly files\nfound during the preprocess phase, if the user has chosen to override the read-only\nstatus.",
+      "javadoc": "A lookup {@link Set set} of the {@link #failPreprocessReadOnly read-only} files\nfound during the preprocess phase, if the user has chosen to override the read-only\nstatus.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.framework.model.DomainFile\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "filesToDelete",
+      "comment": "The files that are queued up to be deleted, pointing to the string error message\nthat was encountered during the actual delete operation, or null if no error.",
+      "javadoc": "The files that are queued up to be deleted, pointing to the string error message\nthat was encountered during the actual delete operation, or null if no error.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.framework.model.DomainFile,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "foldersToDelete",
+      "comment": "The folders that are queued up to be deleted  , pointing to the string error message\nthat was encountered during the actual delete operation, or null if no error.",
+      "javadoc": "The folders that are queued up to be deleted  , pointing to the string error message\nthat was encountered during the actual delete operation, or null if no error.",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.framework.model.DomainFolder,java.lang.String\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "erroredFileCount",
+      "comment": "The number of files that encountered an error during the delete operation.",
+      "javadoc": "The number of files that encountered an error during the delete operation.",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "erroredFolderCount",
+      "comment": "The number of folders that encountered an error during the delete operation.",
+      "javadoc": "The number of folders that encountered an error during the delete operation.",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "elapsedTime",
+      "comment": "The number of milliseconds used during preprocessing and delete operations.",
+      "javadoc": "The number of milliseconds used during preprocessing and delete operations.",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "fileBytesDeleted",
+      "comment": "Count of the number of bytes occupied by files that were successfully deleted.",
+      "javadoc": "Count of the number of bytes occupied by files that were successfully deleted.",
+      "static": false,
+      "access": "private",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Creates a new task to delete the specified files and folders.",
+      "javadoc": "Creates a new task to delete the specified files and folders.\n@param files - the {@link DomainFile files} the user requested to be deleted, or null.\n@param folders - the {@link DomainFolder folders} the user requested to be deleted, or null.\n@param parentComponent - parent java awt component that will be parent of the message dialogs and such.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "files",
+          "type_long": "java.util.List\u003cghidra.framework.model.DomainFile\u003e",
+          "type_short": "List",
+          "comment": "- the DomainFile the user requested to be deleted, or null."
+        },
+        {
+          "name": "folders",
+          "type_long": "java.util.List\u003cghidra.framework.model.DomainFolder\u003e",
+          "type_short": "List",
+          "comment": "- the DomainFolder the user requested to be deleted, or null."
+        },
+        {
+          "name": "parentComponent",
+          "type_long": "java.awt.Component",
+          "type_short": "Component",
+          "comment": "- parent java awt component that will be parent of the message dialogs and such."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "run",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasErrors",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "confirmUserSkipFailedPreprocessedFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "confirmDeleteFiles",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showErrorSummary",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "wasCancelled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "showResults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "hasErrors",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "msg",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteFolders",
+      "comment": "Attempts to delete the folders listed in #foldersToDelete (in reverse\nlexical order to delete child folders first before attempting to delete the\ncontaining parent folders).\n\nErrors are saved into #foldersToDelete as the value that the folder maps to.",
+      "javadoc": "Attempts to delete the folders listed in {@link #foldersToDelete} (in reverse\nlexical order to delete child folders first before attempting to delete the\ncontaining parent folders).\n\u003cp\u003e\nErrors are saved into {@link #foldersToDelete} as the value that the folder maps to.\n@param monitor\n@throws CancelledException",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "deleteFiles",
+      "comment": "Attempts to delete the files listed in #filesToDelete.\n\nErrors are saved into #filesToDelete as the value that the file maps to.",
+      "javadoc": "Attempts to delete the files listed in {@link #filesToDelete}.\n\u003cp\u003e\nErrors are saved into {@link #filesToDelete} as the value that the file maps to.\n@param monitor\n@throws CancelledException",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "preprocessStartFilesAndFolders",
+      "comment": "Iterates over the user-supplied files and folders, saving the discovered files and\nsubfolders and their files into #filesToDelete and #foldersToDelete.",
+      "javadoc": "Iterates over the user-supplied files and folders, saving the discovered files and\nsubfolders and their files into {@link #filesToDelete} and {@link #foldersToDelete}.\n@param monitor\n@return ",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "preprocessFolder",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "folder",
+          "type_long": "ghidra.framework.model.DomainFolder",
+          "type_short": "DomainFolder",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "preprocessFile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "ghidra.framework.model.DomainFile",
+          "type_short": "DomainFile",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

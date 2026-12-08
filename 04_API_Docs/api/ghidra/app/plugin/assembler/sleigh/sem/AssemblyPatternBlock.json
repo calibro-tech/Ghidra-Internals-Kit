@@ -1,0 +1,995 @@
+{
+  "name": "AssemblyPatternBlock",
+  "comment": "The analog of PatternBlock, designed for use by the assembler\n\n\nIt is suitable for the assembler because it is represented byte-by-byte, and it offers a number\nof useful conversions and operations.\n\n\nTODO: A lot of this could probably be factored into the PatternBlock class, but it was\nbest to experiment in another class altogether to avoid breaking things.",
+  "javadoc": "The analog of {@link PatternBlock}, designed for use by the assembler\n\n\u003cp\u003e\nIt is suitable for the assembler because it is represented byte-by-byte, and it offers a number\nof useful conversions and operations.\n\n\u003cp\u003e\nTODO: A lot of this could probably be factored into the {@link PatternBlock} class, but it was\nbest to experiment in another class altogether to avoid breaking things.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.lang.Comparable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "SHIFT_STR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SS:\""
+    },
+    {
+      "name": "SHIFT_STR_END",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"SS\""
+    },
+    {
+      "name": "offset",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "mask",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "byte[]",
+      "type_short": "byte[]",
+      "constant_value": null
+    },
+    {
+      "name": "vals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "byte[]",
+      "type_short": "byte[]",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new pattern block with the given mask, values, and offset",
+      "javadoc": "Construct a new pattern block with the given mask, values, and offset\n@param offset an offset (0-up, left-to-right) where the pattern actually starts\n@param mask a mask: only 1 bits are included in the pattern\n@param vals the value, excluding corresponding 0 bits in the mask",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "an offset (0-up, left-to-right) where the pattern actually starts"
+        },
+        {
+          "name": "mask",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "a mask: only 1 bits are included in the pattern"
+        },
+        {
+          "name": "vals",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the value, excluding corresponding 0 bits in the mask"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a new empty pattern block at the given offset, prepared with the given capacity",
+      "javadoc": "Construct a new empty pattern block at the given offset, prepared with the given capacity\n@param offset an offset (0-up, left-to-right) where the pattern will start\n@param capacity the space to allocate for the mask and values",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "an offset (0-up, left-to-right) where the pattern will start"
+        },
+        {
+          "name": "capacity",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the space to allocate for the mask and values"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "nop",
+      "comment": "Get an empty pattern block",
+      "javadoc": "Get an empty pattern block\n@return the pattern block",
+      "static": true,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the pattern block"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromBytes",
+      "comment": "Get a pattern block with the given (fully-included) values at the given offset",
+      "javadoc": "Get a pattern block with the given (fully-included) values at the given offset\n@param offset the offset (0-up, left-to-right)\n@param vals the values\n@return a pattern block (having a full mask)",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the offset (0-up, left-to-right)"
+        },
+        {
+          "name": "vals",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the values"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "a pattern block (having a full mask)"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromString",
+      "comment": "Convert a string representation to a pattern block",
+      "javadoc": "Convert a string representation to a pattern block\n@see NumericUtilities#convertHexStringToMaskedValue(AtomicLong, AtomicLong, String, int, int,\n     String)\n@param str the string to convert\n@return the resulting pattern block",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "str",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the string to convert"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the resulting pattern block"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromPattern",
+      "comment": "Convert a block from a disjoint pattern into an assembly pattern block",
+      "javadoc": "Convert a block from a disjoint pattern into an assembly pattern block\n@param pat the pattern to convert\n@param minLen the minimum byte length of the block\n@param context true to select the context block, false to select the instruction block\n@return the converted pattern block",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "pat",
+          "type_long": "ghidra.app.plugin.processors.sleigh.pattern.DisjointPattern",
+          "type_short": "DisjointPattern",
+          "comment": "the pattern to convert"
+        },
+        {
+          "name": "minLen",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the minimum byte length of the block"
+        },
+        {
+          "name": "context",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to select the context block, false to select the instruction block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the converted pattern block"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromTokenField",
+      "comment": "Encode the given masked long into a pattern block as specified by a given token field",
+      "javadoc": "Encode the given masked long into a pattern block as specified by a given token field\n@param tf the token field specifying the location of the value to encode\n@param val the value to encode\n@return the pattern block with the encoded value",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "tf",
+          "type_long": "ghidra.app.plugin.processors.sleigh.expression.TokenField",
+          "type_short": "TokenField",
+          "comment": "the token field specifying the location of the value to encode"
+        },
+        {
+          "name": "val",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+          "type_short": "MaskedLong",
+          "comment": "the value to encode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the pattern block with the encoded value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromContextField",
+      "comment": "Encode the given masked long into a pattern block as specified by a given context field",
+      "javadoc": "Encode the given masked long into a pattern block as specified by a given context field\n@param cf the context field specifying the location of the value to encode\n@param val the value to encode\n@return the pattern block with the encoded value",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "cf",
+          "type_long": "ghidra.app.plugin.processors.sleigh.expression.ContextField",
+          "type_short": "ContextField",
+          "comment": "the context field specifying the location of the value to encode"
+        },
+        {
+          "name": "val",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+          "type_short": "MaskedLong",
+          "comment": "the value to encode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the pattern block with the encoded value"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromRegisterValue",
+      "comment": "Convert a register value into a pattern block\n\n\nThis is used primarily to compute default context register values, and pass them into an\nassembler.",
+      "javadoc": "Convert a register value into a pattern block\n\n\u003cp\u003e\nThis is used primarily to compute default context register values, and pass them into an\nassembler.\n@param rv the register value\n@return the pattern block",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "rv",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the register value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the pattern block"
+      },
+      "throws": []
+    },
+    {
+      "name": "fromLength",
+      "comment": "Allocate a fully-undefined pattern block of the given length",
+      "javadoc": "Allocate a fully-undefined pattern block of the given length\n@param length the length in bytes\n@return the block of all unknown bits",
+      "static": true,
+      "access": "public",
+      "params": [
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the length in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the block of all unknown bits"
+      },
+      "throws": []
+    },
+    {
+      "name": "copy",
+      "comment": "Duplicate this pattern block",
+      "javadoc": "Duplicate this pattern block\n@return the duplicate",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the duplicate"
+      },
+      "throws": []
+    },
+    {
+      "name": "length",
+      "comment": "Get the length (plus the offset) of this pattern block",
+      "javadoc": "Get the length (plus the offset) of this pattern block\n@return the total length",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the total length"
+      },
+      "throws": []
+    },
+    {
+      "name": "shift",
+      "comment": "Shift, i.e., increase the offset of, this pattern block",
+      "javadoc": "Shift, i.e., increase the offset of, this pattern block\n@param amt the amount to shift right\n@return the shifted pattern block",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the amount to shift right"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the shifted pattern block"
+      },
+      "throws": []
+    },
+    {
+      "name": "truncate",
+      "comment": "Truncate (unshift) this pattern block by removing bytes from the left",
+      "javadoc": "Truncate (unshift) this pattern block by removing bytes from the left\n@param amt the amount to truncate or shift left\n@return the truncated pattern block",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "amt",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the amount to truncate or shift left"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the truncated pattern block"
+      },
+      "throws": []
+    },
+    {
+      "name": "combine",
+      "comment": "Combine this pattern block with another given block\n\n\nTwo blocks can be combined in their corresponding defined bits agree. When blocks are\ncombined, their bytes are aligned according to their shifts, and the defined bits are taken\nfrom either block. If neither block defines a bit (i.e., the mask bit at that position is 0\nfor both input blocks, then the output has an undefined bit in the corresponding position. If\nboth blocks define the bit, but they have opposite values, then the result is an error.",
+      "javadoc": "Combine this pattern block with another given block\n\n\u003cp\u003e\nTwo blocks can be combined in their corresponding defined bits agree. When blocks are\ncombined, their bytes are aligned according to their shifts, and the defined bits are taken\nfrom either block. If neither block defines a bit (i.e., the mask bit at that position is 0\nfor both input blocks, then the output has an undefined bit in the corresponding position. If\nboth blocks define the bit, but they have opposite values, then the result is an error.\n@param that the other block\n@return the new combined block, or null if the blocks disagree for any bit",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "that",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": "the other block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the new combined block, or null if the blocks disagree for any bit"
+      },
+      "throws": []
+    },
+    {
+      "name": "assign",
+      "comment": "Combine this pattern block with another given block\n\n\nThe two blocks are combined regardless if their corresponding defined bits agree. When blocks\nare combined, their bytes are aligned according to their shifts, and the defined bits are\ntaken from either block. If neither block defines a bit (i.e., the mask bit at that position\nis 0 for both input blocks), then the output has an undefined bit in the corresponding\nposition. If both blocks define the bit, but they have opposite values, then the value from\nthat takes precedence.",
+      "javadoc": "Combine this pattern block with another given block\n\n\u003cp\u003e\nThe two blocks are combined regardless if their corresponding defined bits agree. When blocks\nare combined, their bytes are aligned according to their shifts, and the defined bits are\ntaken from either block. If neither block defines a bit (i.e., the mask bit at that position\nis 0 for both input blocks), then the output has an undefined bit in the corresponding\nposition. If both blocks define the bit, but they have opposite values, then the value from\n\u003ccode\u003ethat\u003c/code\u003e takes precedence.\n@see RegisterValue#combineValues(RegisterValue)\n@param that the other block\n@return the new combined block",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "that",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": "the other block"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the new combined block"
+      },
+      "throws": []
+    },
+    {
+      "name": "invertMask",
+      "comment": "Invert the mask bits of this pattern block",
+      "javadoc": "Invert the mask bits of this pattern block\n@return a copy of this pattern block with mask bits inverted",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "a copy of this pattern block with mask bits inverted"
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "compareTo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "that",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkRead",
+      "comment": "Read an array, returning a default if the index is out of bounds",
+      "javadoc": "Read an array, returning a default if the index is out of bounds\n@param arr the array to read\n@param idx the index\n@param def the default value\n@return the read value",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "arr",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the array to read"
+        },
+        {
+          "name": "idx",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the index"
+        },
+        {
+          "name": "def",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the default value"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the read value"
+      },
+      "throws": []
+    },
+    {
+      "name": "writeContextOp",
+      "comment": "Encode the given value into a copy of this pattern block as specified by a context operation\n\n\nNOTE: this method is given as a special operation, instead of a conversion factory\nmethod, because this is a write operation, not a combine operation. As such, the bits\n(including undefined bits) replace the bits in the existing pattern block. Were this a\nconversion method, we would lose the distinction between unknown bits being written, and bits\nwhose values are simply not included in the write.",
+      "javadoc": "Encode the given value into a copy of this pattern block as specified by a context operation\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e this method is given as a special operation, instead of a conversion factory\nmethod, because this is a write operation, not a combine operation. As such, the bits\n(including undefined bits) replace the bits in the existing pattern block. Were this a\nconversion method, we would lose the distinction between unknown bits being written, and bits\nwhose values are simply not included in the write.\n@param cop the context operation specifying the location of the value to encode\n@param val the value to encode\n@return the new copy with the encoded value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cop",
+          "type_long": "ghidra.app.plugin.processors.sleigh.ContextOp",
+          "type_short": "ContextOp",
+          "comment": "the context operation specifying the location of the value to encode"
+        },
+        {
+          "name": "val",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+          "type_short": "MaskedLong",
+          "comment": "the value to encode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the new copy with the encoded value"
+      },
+      "throws": []
+    },
+    {
+      "name": "readContextOp",
+      "comment": "Read the input of a context operation from this pattern block",
+      "javadoc": "Read the input of a context operation from this pattern block\n@param cop the context operation\n@return the decoded input, as a masked value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cop",
+          "type_long": "ghidra.app.plugin.processors.sleigh.ContextOp",
+          "type_short": "ContextOp",
+          "comment": "the context operation"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+        "type_short": "MaskedLong",
+        "comment": "the decoded input, as a masked value"
+      },
+      "throws": []
+    },
+    {
+      "name": "writeContextCommitMask",
+      "comment": "Write mask bits from context commit to mask array of block",
+      "javadoc": "Write mask bits from context commit to mask array of block\n@implNote This is used when scraping for valid input contexts to determine which context\n          variables are passed to the \u003ccode\u003eglobalset\u003c/code\u003e directive.\n@param cc the context commit\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cc",
+          "type_long": "ghidra.app.plugin.processors.sleigh.ContextCommit",
+          "type_short": "ContextCommit",
+          "comment": "the context commit"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "maskOut",
+      "comment": "Set all bits read by a given context operation to unknown\n\n\nThis is used during resolution to remove a context requirement passed upward by a child. When\na parent constructor writes the required value to the context register, that requirement need\nnot be passed further upward, since the write satisfies the requirement.",
+      "javadoc": "Set all bits read by a given context operation to unknown\n\n\u003cp\u003e\nThis is used during resolution to remove a context requirement passed upward by a child. When\na parent constructor writes the required value to the context register, that requirement need\nnot be passed further upward, since the write satisfies the requirement.\n@param cop the context operation\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "cop",
+          "type_long": "ghidra.app.plugin.processors.sleigh.ContextOp",
+          "type_short": "ContextOp",
+          "comment": "the context operation"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "maskOut",
+      "comment": "Set all bits that are known (1 in mask) in  to unknown.\n\n\nOther must have the same or shorter length than this.",
+      "javadoc": "Set all bits that are known (1 in mask) in {@code other} to unknown.\n\n\u003cp\u003e\nOther must have the same or shorter length than this.\n@param other the other pattern block whose mask bits are examined\n@return a copy of this pattern with mask bits set to unknown",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "other",
+          "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+          "type_short": "AssemblyPatternBlock",
+          "comment": "the other pattern block whose mask bits are examined"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "a copy of this pattern with mask bits set to unknown"
+      },
+      "throws": []
+    },
+    {
+      "name": "bitShiftRightByteArray",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "params": [
+        {
+          "name": "input",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        },
+        {
+          "name": "amount",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "trim",
+      "comment": "Remove all unknown bits from both left and right",
+      "javadoc": "Remove all unknown bits from both left and right\n@return new value without any left or right unknown bits (but may have unknown bits in the\n        middle)",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "new value without any left or right unknown bits (but may have unknown bits in the\n        middle)"
+      },
+      "throws": []
+    },
+    {
+      "name": "getValsAll",
+      "comment": "Get an array representing the full value of the pattern\n\n\nThis is a copy of the #getVals() array, but with 0s prepended to apply the offset.\nSee #getOffset().",
+      "javadoc": "Get an array representing the full value of the pattern\n\n\u003cp\u003e\nThis is a copy of the {@link #getVals()} array, but with 0s prepended to apply the offset.\nSee {@link #getOffset()}.\n@return the array",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaskAll",
+      "comment": "Get an array representing the full mask of the pattern\n\n\nThis is a copy of the #getMask() array, but with 0s prepended to apply the offset.\nSee #getOffset().",
+      "javadoc": "Get an array representing the full mask of the pattern\n\n\u003cp\u003e\nThis is a copy of the {@link #getMask()} array, but with 0s prepended to apply the offset.\nSee {@link #getOffset()}.\n@return the array",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "getVals",
+      "comment": "Get the values array\n\n\nModifications to the returned array will affect the pattern block. It is not a copy.\nFurthermore, the offset is not incorporated. See #getOffset(). For a copy of the\narray with offset applied, use #getValsAll().",
+      "javadoc": "Get the values array\n\n\u003cp\u003e\nModifications to the returned array will affect the pattern block. It is \u003cem\u003enot\u003c/em\u003e a copy.\nFurthermore, the offset is not incorporated. See {@link #getOffset()}. For a copy of the\narray with offset applied, use {@link #getValsAll()}.\n@return the array",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMask",
+      "comment": "Get the mask array\n\n\nModifications to the returned array will affect the pattern block. It is not a copy.\nFurthermore, the offset is not incorporated. See #getOffset(). For a copy of the\narray with offset applied, use #getMaskAll().",
+      "javadoc": "Get the mask array\n\n\u003cp\u003e\nModifications to the returned array will affect the pattern block. It is \u003cem\u003enot\u003c/em\u003e a copy.\nFurthermore, the offset is not incorporated. See {@link #getOffset()}. For a copy of the\narray with offset applied, use {@link #getMaskAll()}.\n@return the array",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": "the array"
+      },
+      "throws": []
+    },
+    {
+      "name": "getMaskedValue",
+      "comment": "Mask the given  value with the mask contained in this pattern block.\n\n\nThe returned AssemblyPatternBlock has an identical mask as  but with a\nvalue taken from the given .",
+      "javadoc": "Mask the given {@code unmasked} value with the mask contained in this pattern block.\n\n\u003cp\u003e\nThe returned {@link AssemblyPatternBlock} has an identical mask as {@code this} but with a\nvalue taken from the given {@code unmasked}.\n@param unmasked the value to be masked into the result\n@return a combination of the given unmasked value and this mask",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "unmasked",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the value to be masked into the result"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "a combination of the given unmasked value and this mask"
+      },
+      "throws": []
+    },
+    {
+      "name": "getOffset",
+      "comment": "Get the number of undefined bytes preceding the mask and values arrays",
+      "javadoc": "Get the number of undefined bytes preceding the mask and values arrays\n@return the offset",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the offset"
+      },
+      "throws": []
+    },
+    {
+      "name": "readValBytes",
+      "comment": "Decode  value bytes in big-endian format, beginning at ",
+      "javadoc": "Decode {@code len} value bytes in big-endian format, beginning at {@code start}\n@param start the first byte to decode\n@param len the number of bytes to decode\n@return the decoded long",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the first byte to decode"
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to decode"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the decoded long"
+      },
+      "throws": []
+    },
+    {
+      "name": "readMaskBytes",
+      "comment": "Decode  mask bytes in big-endian format, beginning at ",
+      "javadoc": "Decode {@code len} mask bytes in big-endian format, beginning at {@code start}\n@param start the first byte to decode\n@param len the number of bytes to decode\n@return the decoded long",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the first byte to decode"
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to decode"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the decoded long"
+      },
+      "throws": []
+    },
+    {
+      "name": "readBytes",
+      "comment": "Decode  bytes (values and mask) in big-endian format, beginning at ",
+      "javadoc": "Decode {@code len} bytes (values and mask) in big-endian format, beginning at {@code start}\n@param start the first byte to decode\n@param len the number of bytes to decode\n@return the decoded masked long",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the first byte to decode"
+        },
+        {
+          "name": "len",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes to decode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.expr.MaskedLong",
+        "type_short": "MaskedLong",
+        "comment": "the decoded masked long"
+      },
+      "throws": []
+    },
+    {
+      "name": "fillMask",
+      "comment": "Fill all unknown bits with 0 bits",
+      "javadoc": "Fill all unknown bits with 0 bits\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock",
+        "type_short": "AssemblyPatternBlock",
+        "comment": "the result"
+      },
+      "throws": []
+    },
+    {
+      "name": "isFullMask",
+      "comment": "Check if there are any unknown bits",
+      "javadoc": "Check if there are any unknown bits\n@return true if no unknown bits are present, false otherwise",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if no unknown bits are present, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "isZero",
+      "comment": "Check if all bits are 0 bits",
+      "javadoc": "Check if all bits are 0 bits\n@return true if all are 0, false otherwise",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if all are 0, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "toBigInteger",
+      "comment": "Decode the values array into a BigInteger of length  bytes\n\n\nThe array is either truncated or zero-extended on the right to match the requested\nnumber of bytes, then decoded in big-endian format as an unsigned value.",
+      "javadoc": "Decode the values array into a {@link BigInteger} of length {@code n} bytes\n\n\u003cp\u003e\nThe array is either truncated or zero-extended \u003cem\u003eon the right\u003c/em\u003e to match the requested\nnumber of bytes, then decoded in big-endian format as an unsigned value.\n@param n the number of bytes (left-to-right) to decode\n@return the decoded big integer",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "n",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the number of bytes (left-to-right) to decode"
+        }
+      ],
+      "return": {
+        "type_long": "java.math.BigInteger",
+        "type_short": "BigInteger",
+        "comment": "the decoded big integer"
+      },
+      "throws": []
+    },
+    {
+      "name": "toRegisterValue",
+      "comment": "Convert this pattern block into a register value",
+      "javadoc": "Convert this pattern block into a register value\n@param reg the register, typically the contextreg\n@return the register value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "reg",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": "the register, typically the contextreg"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": "the register value"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSpecificity",
+      "comment": "Counts the total number of known bits in the pattern\n\n\nAt a slightly lower level, counts the number of 1-bits in the mask.",
+      "javadoc": "Counts the total number of known bits in the pattern\n\n\u003cp\u003e\nAt a slightly lower level, counts the number of 1-bits in the mask.\n@return the count",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the count"
+      },
+      "throws": []
+    },
+    {
+      "name": "countPossibleVals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "possibleVals",
+      "comment": "Get an iterable over all the possible fillings of the value, given a partial mask\n\n\nThis is meant to be used idiomatically, as in an enhanced for loop:\n\n\nfor (byte[] val : pattern.possibleVals()) {\n\tSystem.out.println(format(val));\n}\n\n\n\nNOTE: A single byte array is instantiated with the call to\nIterable#iterator(). Each call to Iterator#next() modifies the one byte array\nand returns it. As such, if you intend to preserve the value in the array for later use, you\nmust make a copy.",
+      "javadoc": "Get an iterable over all the possible fillings of the value, given a partial mask\n\n\u003cp\u003e\nThis is meant to be used idiomatically, as in an enhanced for loop:\n\n\u003cpre\u003e\nfor (byte[] val : pattern.possibleVals()) {\n\tSystem.out.println(format(val));\n}\n\u003c/pre\u003e\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e A single byte array is instantiated with the call to\n{@link Iterable#iterator()}. Each call to {@link Iterator#next()} modifies the one byte array\nand returns it. As such, if you intend to preserve the value in the array for later use, you\n\u003cem\u003emust\u003c/em\u003e make a copy.\n@return the iterable.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Iterable\u003cbyte[]\u003e",
+        "type_short": "Iterable",
+        "comment": "the iterable."
+      },
+      "throws": []
+    }
+  ]
+}

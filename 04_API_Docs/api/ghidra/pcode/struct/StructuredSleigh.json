@@ -1,0 +1,1265 @@
+{
+  "name": "StructuredSleigh",
+  "comment": "The primary class for using the \"structured sleigh\" DSL\n\nThis provides some conveniences for generating Sleigh source code, which is otherwise completely\ntypeless and lacks basic control structure. In general, the types are not used so much for type\nchecking as they are for easing access to fields of C structures, array indexing, etc.\nFurthermore, it becomes possible to re-use code when data types differ among platforms, so long\nas those variations are limited to field offsets and type sizes.\n\nStart by declaring an extension of StructuredSleigh. Then put any necessary \"forward\ndeclarations\" as fields of the class. Then declare methods annotated with\nStructuredUserop. Inside those methods, all the protected methods of this class are\naccessible, providing a DSL (as far as Java can provide :/ ) for writing Sleigh code. For\nexample:\n\n\nclass MyStructuredPart extends StructuredSleigh {\n\tVar r0 \u003d lang(\"r0\", \"/long\");\n\n\tprotected MyStructuredPart() {\n\t\tsuper(program);\n\t}\n\n\tStructuredUserop\n\tpublic void my_userop() {\n\t\tr0.set(0xdeadbeef);\n\t}\n}\n\n\nThis will simply generate the source \"\", but it also provides all the\nscaffolding to compile and invoke the userop as in a PcodeUseropLibrary. Internal methods\n-- which essentially behave like macros -- may be used, so only annotate methods to export as\nuserops. For a more complete and practical example of using structured sleigh in a userop\nlibrary, see AbstractEmuUnixSyscallUseropLibrary.\n\nStructured sleigh is also usable in a more standalone manner:\n\n\nStructuredSleigh ss \u003d new StructuredSleigh(compilerSpec) {\n\tStructuredUserop\n\tpublic void my_userop() {\n\t\t// Something interesting, I\u0027m sure\n\t}\n};\n\nSleighPcodeUseropDefinitionObject myUserop \u003d ss.generate().get(\"my_userop\");\n// To print source\nmyUserop.getLines().forEach(System.out::print);\n\n// To compile for given parameters (none in this case) and print the p-code\nRegister r0 \u003d lang.getRegister(\"r0\");\nSystem.out.println(myUserop.programFor(new Varnode(r0.getAddress(), r0.getNumBytes()), List.of(),\n\tPcodeUseropLibrary.NIL));\n\n\nKnown limitations:\n\nRecursion is not really possible. Currently, local variables of a userop do not actually get\ntheir own unique storage per invocation record. Furthermore, it\u0027s possible that local variable in\ndifferent userop definition will be assigned the same storage location, meaning they could be\nunintentionally aliased if one invokes the other. Care should be taken when invoking one\nsleigh-based userop from another, or it should be avoided altogether until this limitation is\naddressed. It\u0027s generally safe to allow such invocations at the tail.\nParameters are passed by reference. Essentially, the formal argument becomes an alias to its\nparameter. This is more a feature, but can be surprising if C semantics are expected.\nCalling one Structured Sleigh userop from another still requires a \"external declaration\" of\nthe callee, despite being defined in the same \"compilation unit.\"\n",
+  "javadoc": "The primary class for using the \"structured sleigh\" DSL\n\u003cp\u003e\nThis provides some conveniences for generating Sleigh source code, which is otherwise completely\ntypeless and lacks basic control structure. In general, the types are not used so much for type\nchecking as they are for easing access to fields of C structures, array indexing, etc.\nFurthermore, it becomes possible to re-use code when data types differ among platforms, so long\nas those variations are limited to field offsets and type sizes.\n\u003cp\u003e\nStart by declaring an extension of {@link StructuredSleigh}. Then put any necessary \"forward\ndeclarations\" as fields of the class. Then declare methods annotated with\n{@link StructuredUserop}. Inside those methods, all the protected methods of this class are\naccessible, providing a DSL (as far as Java can provide :/ ) for writing Sleigh code. For\nexample:\n\n\u003cpre\u003e\nclass MyStructuredPart extends StructuredSleigh {\n\tVar r0 \u003d lang(\"r0\", \"/long\");\n\n\tprotected MyStructuredPart() {\n\t\tsuper(program);\n\t}\n\n\t\u0026#64;StructuredUserop\n\tpublic void my_userop() {\n\t\tr0.set(0xdeadbeef);\n\t}\n}\n\u003c/pre\u003e\n\u003cp\u003e\nThis will simply generate the source \"{@code r0 \u003d 0xdeadbeef:4}\", but it also provides all the\nscaffolding to compile and invoke the userop as in a {@link PcodeUseropLibrary}. Internal methods\n-- which essentially behave like macros -- may be used, so only annotate methods to export as\nuserops. For a more complete and practical example of using structured sleigh in a userop\nlibrary, see {@link AbstractEmuUnixSyscallUseropLibrary}.\n\u003cp\u003e\nStructured sleigh is also usable in a more standalone manner:\n\n\u003cpre\u003e\nStructuredSleigh ss \u003d new StructuredSleigh(compilerSpec) {\n\t\u0026#64;StructuredUserop\n\tpublic void my_userop() {\n\t\t// Something interesting, I\u0027m sure\n\t}\n};\n\nSleighPcodeUseropDefinition\u0026lt;Object\u0026gt; myUserop \u003d ss.generate().get(\"my_userop\");\n// To print source\nmyUserop.getLines().forEach(System.out::print);\n\n// To compile for given parameters (none in this case) and print the p-code\nRegister r0 \u003d lang.getRegister(\"r0\");\nSystem.out.println(myUserop.programFor(new Varnode(r0.getAddress(), r0.getNumBytes()), List.of(),\n\tPcodeUseropLibrary.NIL));\n\u003c/pre\u003e\n\u003cp\u003e\nKnown limitations:\n\u003cul\u003e\n\u003cli\u003eRecursion is not really possible. Currently, local variables of a userop do not actually get\ntheir own unique storage per invocation record. Furthermore, it\u0027s possible that local variable in\ndifferent userop definition will be assigned the same storage location, meaning they could be\nunintentionally aliased if one invokes the other. Care should be taken when invoking one\nsleigh-based userop from another, or it should be avoided altogether until this limitation is\naddressed. It\u0027s generally safe to allow such invocations at the tail.\u003c/li\u003e\n\u003cli\u003eParameters are passed by reference. Essentially, the formal argument becomes an alias to its\nparameter. This is more a feature, but can be surprising if C semantics are expected.\u003c/li\u003e\n\u003cli\u003eCalling one Structured Sleigh userop from another still requires a \"external declaration\" of\nthe callee, despite being defined in the same \"compilation unit.\"\u003c/li\u003e\n\u003c/ul\u003e",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "CACHE_BY_CLASS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "java.util.Map\u003cjava.lang.Class\u003c?\u003e,java.util.Set\u003cjava.lang.reflect.Method\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "FALL",
+      "comment": "The singleton instance of the fall-through \"label.\"",
+      "javadoc": "The singleton instance of the fall-through \"label.\"",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.pcode.struct.StructuredSleigh.Label",
+      "type_short": "Label",
+      "constant_value": null
+    },
+    {
+      "name": "parser",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.program.model.lang.PcodeParser",
+      "type_short": "PcodeParser",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "root",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.struct.BlockStmt",
+      "type_short": "BlockStmt",
+      "constant_value": null
+    },
+    {
+      "name": "stack",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.util.Deque\u003cghidra.pcode.struct.BlockStmt\u003e",
+      "type_short": "Deque",
+      "constant_value": null
+    },
+    {
+      "name": "dtm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.program.model.data.StandAloneDataTypeManager",
+      "type_short": "StandAloneDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "dtSources",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.List\u003cghidra.util.data.DataTypeParser\u003e",
+      "type_short": "List",
+      "constant_value": null
+    },
+    {
+      "name": "nextLabel",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "nextTemp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "nil",
+      "comment": "A variable to use for unwanted results",
+      "javadoc": "A variable to use for unwanted results",
+      "static": false,
+      "access": "",
+      "type_long": "ghidra.pcode.struct.DefaultVar",
+      "type_short": "DefaultVar",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "collectDefinitions",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "cls",
+          "type_long": "java.lang.Class\u003c? extends ghidra.pcode.struct.StructuredSleigh\u003e",
+          "type_short": "Class",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Set\u003cjava.lang.reflect.Method\u003e",
+        "type_short": "Set",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findComponentByName",
+      "comment": "Utility: Get the named component (field) from the given composite data type",
+      "javadoc": "Utility: Get the named component (field) from the given composite data type\n@param composite the type\n@param name the name of the component\n@return the found component, or null",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "composite",
+          "type_long": "ghidra.program.model.data.Composite",
+          "type_short": "Composite",
+          "comment": "the type"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the component"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataTypeComponent",
+        "type_short": "DataTypeComponent",
+        "comment": "the found component, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Bind this Structured Sleigh context to the given program\u0027s language, compiler spec, and data\ntype manager.",
+      "javadoc": "Bind this Structured Sleigh context to the given program\u0027s language, compiler spec, and data\ntype manager.\n@param program the program",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Bind this Structured Sleigh context to the given compiler spec using only built-in types",
+      "javadoc": "Bind this Structured Sleigh context to the given compiler spec using only built-in types\n@param cs the compiler spec",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "cs",
+          "type_long": "ghidra.program.model.lang.CompilerSpec",
+          "type_short": "CompilerSpec",
+          "comment": "the compiler spec"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addDataTypeSource",
+      "comment": "Add another data type manager as a possible source of data types",
+      "javadoc": "Add another data type manager as a possible source of data types\n@see #type(String)\n@param source the additional data type manager",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.data.DataTypeManager",
+          "type_short": "DataTypeManager",
+          "comment": "the additional data type manager"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addDataTypeSources",
+      "comment": "Add several data type managers as source of data types",
+      "javadoc": "Add several data type managers as source of data types\n@see #type(String)\n@param sources the additional managers",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sources",
+          "type_long": "java.util.Collection\u003cghidra.program.model.data.DataTypeManager\u003e",
+          "type_short": "Collection",
+          "comment": "the additional managers"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "lang",
+      "comment": "Import a variable defined by the processor language",
+      "javadoc": "Import a variable defined by the processor language\n@param name the name of the variable. The name must already be defined by the processor\n@param type the type of the variable\n@return a handle to the variable",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the variable. The name must already be defined by the processor"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type of the variable"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Var",
+        "type_short": "Var",
+        "comment": "a handle to the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "reg",
+      "comment": "Import a register variable",
+      "javadoc": "Import a register variable\n@param register the register\n@param type the type of the variable\n@return a handle to the variable",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "register",
+          "type_long": "ghidra.program.model.lang.Register",
+          "type_short": "Register",
+          "comment": "the register"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type of the variable"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Var",
+        "type_short": "Var",
+        "comment": "a handle to the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "param",
+      "comment": "Internal use only: Create a handle to a parameter",
+      "javadoc": "Internal use only: Create a handle to a parameter\n@param name the name of the parameter\n@param type the type of the parameter\n@return a handle to the variable",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the parameter"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type of the parameter"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Var",
+        "type_short": "Var",
+        "comment": "a handle to the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "local",
+      "comment": "Declare a local variable with the given name and type\n\nIf the variable has no definitive type, but has a known size, use e.g.,\nUndefined8DataType or #type(String) with \"\". If the\nvariable\u0027s size depends on the ABI, use the most appropriate integer or pointer type, e.g.,\n\"\".",
+      "javadoc": "Declare a local variable with the given name and type\n\u003cp\u003e\nIf the variable has no definitive type, but has a known size, use e.g.,\n{@link Undefined8DataType} or {@link #type(String)} with \"{@code /undefined8}\". If the\nvariable\u0027s size depends on the ABI, use the most appropriate integer or pointer type, e.g.,\n\"{@code /void*}\".\n@param name the name of the variable. The name cannot already be defined by the processor\n@param type the type of the variable\n@return a handle to the variable",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the variable. The name cannot already be defined by the processor"
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type of the variable"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Var",
+        "type_short": "Var",
+        "comment": "a handle to the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "local",
+      "comment": "Declare a local variable with the given name and initial value\n\nThe type is taken from that of the initial value.",
+      "javadoc": "Declare a local variable with the given name and initial value\n\u003cp\u003e\nThe type is taken from that of the initial value.\n@param name the name of the variable. The name cannot already be defined by the processor\n@param init the initial value (and type)\n@return a handle to the variable",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the variable. The name cannot already be defined by the processor"
+        },
+        {
+          "name": "init",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the initial value (and type)"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Var",
+        "type_short": "Var",
+        "comment": "a handle to the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "temp",
+      "comment": "Allocate a temporary local variable of the given type",
+      "javadoc": "Allocate a temporary local variable of the given type\n@param type the type\n@return a handle to the variable",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Var",
+        "type_short": "Var",
+        "comment": "a handle to the variable"
+      },
+      "throws": []
+    },
+    {
+      "name": "type",
+      "comment": "Get a type from a bound data type manager by path",
+      "javadoc": "Get a type from a bound data type manager by path\n@param path the full path to the data type, including leading \"/\"\n@return the data type\n@throws StructuredSleighError if the type cannot be found",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the full path to the data type, including leading \"/\""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "the data type"
+      },
+      "throws": []
+    },
+    {
+      "name": "types",
+      "comment": "Get several types",
+      "javadoc": "Get several types\n@see #type(String)\n@param paths the data types paths\n@return the data types in the same order\n@throws StructuredSleighError if any type cannot be found",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "paths",
+          "type_long": "java.lang.String[]",
+          "type_short": "java.lang.String[]",
+          "comment": "the data types paths"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.program.model.data.DataType\u003e",
+        "type_short": "List",
+        "comment": "the data types in the same order"
+      },
+      "throws": []
+    },
+    {
+      "name": "userop",
+      "comment": "Declare an external userop",
+      "javadoc": "Declare an external userop\n@param returnType the userop\u0027s \"return type\"\n@param name the name of the userop as it would appear in Sleigh code\n@param parameterTypes the types of its parameters, in order\n@return the declaration, suitable for generating invocations",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "returnType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the userop\u0027s \"return type\""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the userop as it would appear in Sleigh code"
+        },
+        {
+          "name": "parameterTypes",
+          "type_long": "java.util.List\u003cghidra.program.model.data.DataType\u003e",
+          "type_short": "List",
+          "comment": "the types of its parameters, in order"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.UseropDecl",
+        "type_short": "UseropDecl",
+        "comment": "the declaration, suitable for generating invocations"
+      },
+      "throws": []
+    },
+    {
+      "name": "lit",
+      "comment": "Generate a literal (or immediate or constant) value\n\nWARNING: Passing a literal int that turns out to be negative (easy to do in hex\nnotation) can be perilous. For example, 0xdeadbeef will actually result in 0xffffffffdeadbeef\nbecause Java will cast it to a long before it\u0027s passed into this method. Use 0xdeadbeefL\ninstead.",
+      "javadoc": "Generate a literal (or immediate or constant) value\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e Passing a literal int that turns out to be negative (easy to do in hex\nnotation) can be perilous. For example, 0xdeadbeef will actually result in 0xffffffffdeadbeef\nbecause Java will cast it to a long before it\u0027s passed into this method. Use 0xdeadbeefL\ninstead.\n@param val the value\n@param size the size of the value in bytes\n@return a handle to the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the value in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+        "type_short": "RVal",
+        "comment": "a handle to the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "litf",
+      "comment": "Generate a literal (or immediate or constant) single-precision floating-point value",
+      "javadoc": "Generate a literal (or immediate or constant) single-precision floating-point value\n@param val the value\n@return a handle to the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "float",
+          "type_short": "float",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+        "type_short": "RVal",
+        "comment": "a handle to the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "litd",
+      "comment": "Generate a literal (or immediate or constant) double-precision floating-point value",
+      "javadoc": "Generate a literal (or immediate or constant) double-precision floating-point value\n@param val\n@return a handle to the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+        "type_short": "RVal",
+        "comment": "a handle to the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "litf",
+      "comment": "Generate a literal (or immediate or constant) floating-point value",
+      "javadoc": "Generate a literal (or immediate or constant) floating-point value\n@param val\n@param type the type of the value\n@return a handle to the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": ""
+        },
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type of the value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+        "type_short": "RVal",
+        "comment": "a handle to the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "s",
+      "comment": "Generate Sleigh code\n\nThis is similar in concept to inline assembly. It allows the embedding of Sleigh code into\nStructured Sleigh that is otherwise impossible or inconvenient to state. No effort is made to\nensure the correctness of the given Sleigh code nor its impact in context.",
+      "javadoc": "Generate Sleigh code\n\u003cp\u003e\nThis is similar in concept to inline assembly. It allows the embedding of Sleigh code into\nStructured Sleigh that is otherwise impossible or inconvenient to state. No effort is made to\nensure the correctness of the given Sleigh code nor its impact in context.\n@param rawStmt the Sleigh code\n@return a handle to the statement",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rawStmt",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the Sleigh code"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.Stmt",
+        "type_short": "Stmt",
+        "comment": "a handle to the statement"
+      },
+      "throws": []
+    },
+    {
+      "name": "e",
+      "comment": "Generate a Sleigh expression\n\nThis is similar in concept to inline assembly, except it also has a value. It allows the\nembedding of Sleigh code into Structured Sleigh that is otherwise impossible or inconvenient\nto express. No effort is made to ensure the correctness of the given Sleigh expression nor\nits impact in context. The result is assigned a type of \"void\".",
+      "javadoc": "Generate a Sleigh expression\n\u003cp\u003e\nThis is similar in concept to inline assembly, except it also has a value. It allows the\nembedding of Sleigh code into Structured Sleigh that is otherwise impossible or inconvenient\nto express. No effort is made to ensure the correctness of the given Sleigh expression nor\nits impact in context. The result is assigned a type of \"void\".\n@param rawExpr the Sleigh expression\n@return a handle to the value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "rawExpr",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the Sleigh expression"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.Expr",
+        "type_short": "Expr",
+        "comment": "a handle to the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "doIf",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "cond",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": ""
+        },
+        {
+          "name": "body",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.IfStmt",
+        "type_short": "IfStmt",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_if",
+      "comment": "Generate an \"if\" statement\n\nThe body is usually a lambda containing additional statements, predicated on this statement\u0027s\ncondition, so that it resembles Java / C syntax:\n\n\n_if(r0.eq(4), () -\u003e {\n\tr1.set(1);\n});\n\n\nThe returned \"wrapper\" provides for additional follow-on syntax, e.g.:\n\n\n_if(r0.eq(4), () -\u003e {\n\tr1.set(1);\n})._elif(r0.eq(5), () -\u003e {\n\tr1.set(3);\n})._else(() -\u003e {\n\tr1.set(r0.muli(2));\n});\n",
+      "javadoc": "Generate an \"if\" statement\n\u003cp\u003e\nThe body is usually a lambda containing additional statements, predicated on this statement\u0027s\ncondition, so that it resembles Java / C syntax:\n\n\u003cpre\u003e\n_if(r0.eq(4), () -\u003e {\n\tr1.set(1);\n});\n\u003c/pre\u003e\n\u003cp\u003e\nThe returned \"wrapper\" provides for additional follow-on syntax, e.g.:\n\n\u003cpre\u003e\n_if(r0.eq(4), () -\u003e {\n\tr1.set(1);\n})._elif(r0.eq(5), () -\u003e {\n\tr1.set(3);\n})._else(() -\u003e {\n\tr1.set(r0.muli(2));\n});\n\u003c/pre\u003e\n@param cond the condition\n@param body the body of the statement\n@return a wrapper to the generated \"if\" statement",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "cond",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the condition"
+        },
+        {
+          "name": "body",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": "the body of the statement"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.struct.StructuredSleigh.WrapIf",
+        "type_short": "WrapIf",
+        "comment": "a wrapper to the generated \"if\" statement"
+      },
+      "throws": []
+    },
+    {
+      "name": "_while",
+      "comment": "Generate a \"while\" statement\n\nThe body is usually a lambda containing the controlled statements, so that it resembles Java\n/ C syntax:\n\n\nVar temp \u003d local(\"temp\", \"/int\");\n_while(temp.ltiu(10), () -\u003e {\n\ttemp.inc();\n});\n",
+      "javadoc": "Generate a \"while\" statement\n\u003cp\u003e\nThe body is usually a lambda containing the controlled statements, so that it resembles Java\n/ C syntax:\n\n\u003cpre\u003e\nVar temp \u003d local(\"temp\", \"/int\");\n_while(temp.ltiu(10), () -\u003e {\n\ttemp.inc();\n});\n\u003c/pre\u003e\n@param cond the condition\n@param body the body of the loop",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "cond",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the condition"
+        },
+        {
+          "name": "body",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": "the body of the loop"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_for",
+      "comment": "Generate a \"for\" statement\n\nThe body is usually a lambda containing the controlled statements, so that it resembles Java\n/ C syntax:\n\n\nVar temp \u003d local(\"temp\", \"/int\");\nVar total \u003d local(\"total\", \"/int\");\ntotal.set(0);\n_for(temp.set(0), temp.ltiu(10), temp.inc(1), () -\u003e {\n\ttotal.addiTo(temp);\n});\n\n\nTIP: If the number of repetitions is known at generation time, consider using a standard Java\nfor loop, as a sort of Structured Sleigh macro. For example, to broadcast element 0 to an\nin-memory 16-long vector pointed to by r0:\n\n\nVar arr \u003d lang(\"r0\", \"/int *\");\nfor (int i \u003d 1; i  16; i++) {\n\tarr.index(i).deref().set(arr.index(0).deref());\n}\n\n\nInstead of generating a loop, this will generate 15 Sleigh statements.",
+      "javadoc": "Generate a \"for\" statement\n\u003cp\u003e\nThe body is usually a lambda containing the controlled statements, so that it resembles Java\n/ C syntax:\n\n\u003cpre\u003e\nVar temp \u003d local(\"temp\", \"/int\");\nVar total \u003d local(\"total\", \"/int\");\ntotal.set(0);\n_for(temp.set(0), temp.ltiu(10), temp.inc(1), () -\u003e {\n\ttotal.addiTo(temp);\n});\n\u003c/pre\u003e\n\u003cp\u003e\nTIP: If the number of repetitions is known at generation time, consider using a standard Java\nfor loop, as a sort of Structured Sleigh macro. For example, to broadcast element 0 to an\nin-memory 16-long vector pointed to by r0:\n\n\u003cpre\u003e\nVar arr \u003d lang(\"r0\", \"/int *\");\nfor (int i \u003d 1; i \u0026lt; 16; i++) {\n\tarr.index(i).deref().set(arr.index(0).deref());\n}\n\u003c/pre\u003e\n\u003cp\u003e\nInstead of generating a loop, this will generate 15 Sleigh statements.\n@param init the loop initializer\n@param cond the loop condition\n@param step the loop stepper\n@param body the body of the loop",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "init",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.Stmt",
+          "type_short": "Stmt",
+          "comment": "the loop initializer"
+        },
+        {
+          "name": "cond",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the loop condition"
+        },
+        {
+          "name": "step",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.Stmt",
+          "type_short": "Stmt",
+          "comment": "the loop stepper"
+        },
+        {
+          "name": "body",
+          "type_long": "java.lang.Runnable",
+          "type_short": "Runnable",
+          "comment": "the body of the loop"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_break",
+      "comment": "Generate a \"break\" statement\n\nThis must appear in the body of a loop statement. It binds to the innermost loop statement in\nwhich it appears, generating code to leave that loop.",
+      "javadoc": "Generate a \"break\" statement\n\u003cp\u003e\nThis must appear in the body of a loop statement. It binds to the innermost loop statement in\nwhich it appears, generating code to leave that loop.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_continue",
+      "comment": "Generate a \"continue\" statement\n\nThis must appear in the body of a loop statement. It binds to the innermost loop statement in\nwhich it appears, generating code to immediately repeat the loop, skipping the remainder of\nits body.",
+      "javadoc": "Generate a \"continue\" statement\n\u003cp\u003e\nThis must appear in the body of a loop statement. It binds to the innermost loop statement in\nwhich it appears, generating code to immediately repeat the loop, skipping the remainder of\nits body.",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_result",
+      "comment": "Generate a \"result\" statement\n\nThis is semantically similar to a C \"return\" statement, but is named differently to avoid\nconfusion with Sleigh\u0027s return statement. When this is code implementing a p-code userop,\nthis immediately exits the userop, returning control to the caller where the invocation takes\nthe value given in this statement.\n\n\nContrast with #_return(RVal)",
+      "javadoc": "Generate a \"result\" statement\n\u003cp\u003e\nThis is semantically similar to a C \"return\" statement, but is named differently to avoid\nconfusion with Sleigh\u0027s return statement. When this is code implementing a p-code userop,\nthis immediately exits the userop, returning control to the caller where the invocation takes\nthe value given in this statement.\n\n\u003cp\u003e\nContrast with {@link #_return(RVal)}\n@param result the resulting value of the userop",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "result",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the resulting value of the userop"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_return",
+      "comment": "Generate a \"return\" statement\n\nThis models (in part) a C-style return from the current target function to its caller. It\nsimply generates the \"return\" Sleigh statement, which is an indirect branch to the given\ntarget. Target is typically popped from the stack or read from a link register.\n\nContrast with #_result(RVal)",
+      "javadoc": "Generate a \"return\" statement\n\u003cp\u003e\nThis models (in part) a C-style return from the current target function to its caller. It\nsimply generates the \"return\" Sleigh statement, which is an indirect branch to the given\ntarget. Target is typically popped from the stack or read from a link register.\n\u003cp\u003e\nContrast with {@link #_result(RVal)}\n@param target the offset of the target",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "target",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the offset of the target"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "_goto",
+      "comment": "Generate a \"goto\" statement to another address in the processor\u0027s code space",
+      "javadoc": "Generate a \"goto\" statement to another address in the processor\u0027s code space\n@param target the offset of the target address",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "target",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the offset of the target address"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMethodLookup",
+      "comment": "Get the method lookup for this context\n\nIf the annotated methods cannot be accessed by StructuredSleigh, this method must be\noverridden. It should simply return MethodHandles#lookup(). This is necessary when\nthe author chooses access modifiers other than , which is good practice, or\nwhen the class is an anonymous inner class, as is often the case with stand-alone use.",
+      "javadoc": "Get the method lookup for this context\n\u003cp\u003e\nIf the annotated methods cannot be accessed by {@link StructuredSleigh}, this method must be\noverridden. It should simply return {@link MethodHandles#lookup()}. This is necessary when\nthe author chooses access modifiers other than {@code public}, which is good practice, or\nwhen the class is an anonymous inner class, as is often the case with stand-alone use.\n@return the lookup",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.invoke.MethodHandles.Lookup",
+        "type_short": "Lookup",
+        "comment": "the lookup"
+      },
+      "throws": []
+    },
+    {
+      "name": "compile",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "annot",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.StructuredUserop",
+          "type_short": "StructuredUserop",
+          "comment": ""
+        },
+        {
+          "name": "lookup",
+          "type_long": "java.lang.invoke.MethodHandles.Lookup",
+          "type_short": "Lookup",
+          "comment": ""
+        },
+        {
+          "name": "method",
+          "type_long": "java.lang.reflect.Method",
+          "type_short": "Method",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.SleighPcodeUseropDefinition",
+        "type_short": "SleighPcodeUseropDefinition",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generate",
+      "comment": "Generate all the exported userops and place them into the given map",
+      "javadoc": "Generate all the exported userops and place them into the given map\n@param \u003cT\u003e the type of values used by the userops. For sleigh, this can be anything.\n@param into the destination map, usually belonging to a {@link PcodeUseropLibrary}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "into",
+          "type_long": "java.util.Map\u003cjava.lang.String,ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropDefinition\u003cT\u003e\u003e",
+          "type_short": "Map",
+          "comment": "the destination map, usually belonging to a PcodeUseropLibrary."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generate",
+      "comment": "Generate the userop for a given Java method",
+      "javadoc": "Generate the userop for a given Java method\n@param m the method exported as a userop\n@return the userop",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "m",
+          "type_long": "java.lang.reflect.Method",
+          "type_short": "Method",
+          "comment": "the method exported as a userop"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.SleighPcodeUseropDefinition",
+        "type_short": "SleighPcodeUseropDefinition",
+        "comment": "the userop"
+      },
+      "throws": []
+    },
+    {
+      "name": "generate",
+      "comment": "Generate the userop for the Java method with the given name\n\nIf more than one annotated method with the given name exists, one is chosen arbitrarily.",
+      "javadoc": "Generate the userop for the Java method with the given name\n\u003cp\u003e\nIf more than one annotated method with the given name exists, one is chosen arbitrarily.\n@param name the method name exported as a userop\n@return the userop",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the method name exported as a userop"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.SleighPcodeUseropDefinition",
+        "type_short": "SleighPcodeUseropDefinition",
+        "comment": "the userop"
+      },
+      "throws": []
+    },
+    {
+      "name": "doGenerate",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lookup",
+          "type_long": "java.lang.invoke.MethodHandles.Lookup",
+          "type_short": "Lookup",
+          "comment": ""
+        },
+        {
+          "name": "m",
+          "type_long": "java.lang.reflect.Method",
+          "type_short": "Method",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.exec.SleighPcodeUseropDefinition",
+        "type_short": "SleighPcodeUseropDefinition",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generate",
+      "comment": "Generate all the exported userops and return them in a map\n\nThis is typically only used when not part of a larger PcodeUseropLibrary, for example\nto aid in developing a Sleigh module or for generating injects.",
+      "javadoc": "Generate all the exported userops and return them in a map\n\u003cp\u003e\nThis is typically only used when not part of a larger {@link PcodeUseropLibrary}, for example\nto aid in developing a Sleigh module or for generating injects.\n@return the userop",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,ghidra.pcode.exec.PcodeUseropLibrary.PcodeUseropDefinition\u003cT\u003e\u003e",
+        "type_short": "Map",
+        "comment": "the userop"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeFloatSize",
+      "comment": "Validate and compute the size (in bytes) of a floating-point data type",
+      "javadoc": "Validate and compute the size (in bytes) of a floating-point data type\n@param type the type\n@return the size of the type",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "type",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the type"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the size of the type"
+      },
+      "throws": []
+    },
+    {
+      "name": "encodeFloat",
+      "comment": "Encode a floating-point value",
+      "javadoc": "Encode a floating-point value\n@param val the value\n@param size the size (in bytes)\n@return the encoded bits",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "double",
+          "type_short": "double",
+          "comment": "the value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size (in bytes)"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the encoded bits"
+      },
+      "throws": []
+    },
+    {
+      "name": "isAssignable",
+      "comment": "Extension point: Specify whether values of a given type can be assigned to variables of\nanother type\n\n\nThe default is to check if the types are equivalent: DataType#isEquivalent(DataType).",
+      "javadoc": "Extension point: Specify whether values of a given type can be assigned to variables of\nanother type\n\n\u003cp\u003e\nThe default is to check if the types are equivalent: {@link DataType#isEquivalent(DataType)}.\n@param varType the variable\u0027s data type (assign to)\n@param valType the value\u0027s data type (assign from)\n@return true if allowed, false otherwise",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "varType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the variable\u0027s data type (assign to)"
+        },
+        {
+          "name": "valType",
+          "type_long": "ghidra.program.model.data.DataType",
+          "type_short": "DataType",
+          "comment": "the value\u0027s data type (assign from)"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if allowed, false otherwise"
+      },
+      "throws": []
+    },
+    {
+      "name": "emitAssignmentTypeMismatch",
+      "comment": "Extension point: Specify how to handle a type mismatch in an assignment\n\n\nThe default is to log a warning and continue.",
+      "javadoc": "Extension point: Specify how to handle a type mismatch in an assignment\n\n\u003cp\u003e\nThe default is to log a warning and continue.\n@param lhs the variable being assigned\n@param rhs the value being assigned to the variable",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "lhs",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.LVal",
+          "type_short": "LVal",
+          "comment": "the variable being assigned"
+        },
+        {
+          "name": "rhs",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the value being assigned to the variable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "emitParameterCountMismatch",
+      "comment": "Extension point: Specify how to handle a parameter to argument count mismatch\n\n\nThe default is to throw an unrecoverable error. If allowed to continue, the matched\nparameters are type checked and the invocation generated as specified. Most likely, the\nemulator will crash while executing the invoked userop.",
+      "javadoc": "Extension point: Specify how to handle a parameter to argument count mismatch\n\n\u003cp\u003e\nThe default is to throw an unrecoverable error. If allowed to continue, the matched\nparameters are type checked and the invocation generated as specified. Most likely, the\nemulator will crash while executing the invoked userop.\n@param userop the userop being called\n@param arguments the arguments being passed",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "userop",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.UseropDecl",
+          "type_short": "UseropDecl",
+          "comment": "the userop being called"
+        },
+        {
+          "name": "arguments",
+          "type_long": "java.util.List\u003cghidra.pcode.struct.StructuredSleigh.RVal\u003e",
+          "type_short": "List",
+          "comment": "the arguments being passed"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "emitParameterTypeMismatch",
+      "comment": "Extension point: Specify how to handle a parameter type mismatch\n\n\nThe default is to log a warning and continue.",
+      "javadoc": "Extension point: Specify how to handle a parameter type mismatch\n\n\u003cp\u003e\nThe default is to log a warning and continue.\n@param userop the userop being called\n@param position the position of the parameter\n@param value the value being assigned",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "userop",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.UseropDecl",
+          "type_short": "UseropDecl",
+          "comment": "the userop being called"
+        },
+        {
+          "name": "position",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the position of the parameter"
+        },
+        {
+          "name": "value",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the value being assigned"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "emitResultTypeMismatch",
+      "comment": "Extension point: Specify how to handle a result type mismatch\n\n\nThe default is to log a warning and continue.",
+      "javadoc": "Extension point: Specify how to handle a result type mismatch\n\n\u003cp\u003e\nThe default is to log a warning and continue.\n@param routine the routine (userop) containing the result statement\n@param result the result value specified in the statement",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "routine",
+          "type_long": "ghidra.pcode.struct.RoutineStmt",
+          "type_short": "RoutineStmt",
+          "comment": "the routine (userop) containing the result statement"
+        },
+        {
+          "name": "result",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the result value specified in the statement"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeDerefType",
+      "comment": "Compute the type of a dereferenced address",
+      "javadoc": "Compute the type of a dereferenced address\n@param addr the value of the pointer\n@return the resulting type",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the value of the pointer"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataType",
+        "type_short": "DataType",
+        "comment": "the resulting type"
+      },
+      "throws": []
+    },
+    {
+      "name": "emitDerefNonPointer",
+      "comment": "Extension point: Specify how to handle dereference of a non-pointer value\n\n\nThe default is to log a warning and continue. If permitted to continue, the resulting type\nwill be , likely resulting in more issues. See #computeDerefType(RVal).",
+      "javadoc": "Extension point: Specify how to handle dereference of a non-pointer value\n\n\u003cp\u003e\nThe default is to log a warning and continue. If permitted to continue, the resulting type\nwill be {@code void}, likely resulting in more issues. See {@link #computeDerefType(RVal)}.\n@param addr the value being dereferenced",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the value being dereferenced"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "computeElementLength",
+      "comment": "Compute the length (in bytes) of an element of a pointer to an array",
+      "javadoc": "Compute the length (in bytes) of an element of a pointer to an array\n@param addr the value of the pointer\n@return the length of one element",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the value of the pointer"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the length of one element"
+      },
+      "throws": []
+    },
+    {
+      "name": "findComponent",
+      "comment": "Find the type component (field) of a pointer to a composite type\n\n\nIn terms of type manipulation, this is equivalent the C expression .\nLVal#field(String) uses the component to derive the offset and the resulting pointer\ntype.",
+      "javadoc": "Find the type component (field) of a pointer to a composite type\n\n\u003cp\u003e\nIn terms of type manipulation, this is equivalent the C expression {@code addr-\u003efield}.\n{@link LVal#field(String)} uses the component to derive the offset and the resulting pointer\ntype.\n@param addr the value of the pointer\n@param name the field being accessed\n@return the found component\n@throws StructuredSleighError if the field cannot be found",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "addr",
+          "type_long": "ghidra.pcode.struct.StructuredSleigh.RVal",
+          "type_short": "RVal",
+          "comment": "the value of the pointer"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the field being accessed"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.data.DataTypeComponent",
+        "type_short": "DataTypeComponent",
+        "comment": "the found component"
+      },
+      "throws": []
+    }
+  ]
+}

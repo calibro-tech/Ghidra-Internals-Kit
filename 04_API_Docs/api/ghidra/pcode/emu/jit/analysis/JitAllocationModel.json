@@ -1,0 +1,444 @@
+{
+  "name": "JitAllocationModel",
+  "comment": "Type variable allocation phase for JIT-accelerated emulation.\n\nThe implements the Variable Allocation phase of the JitCompiler using a very simple\nplacement and another \"voting\" algorithm to decide the allocated JVM variable types. We place/map\nvariables by their storage varnodes, coalescing them as needed. Coalescing is performed for\noverlapping, but not abutting varnodes. This allocation is anticipated by the\nJitVarScopeModel, which performs the actual coalescing. Because multiple SSA variables\nwill almost certainly occupy the same varnode, we employ another voting system. For example, the\nregister  may be re-used many times within a passage. In some cases, it might be used\nto return a floating-point value. In others (and probably more commonly) it will be used\nto return an integral value. The more common case in the passage determines the JVM type of the\nlocal variable allocated for . Note that variables which occupy only part of a\ncoalesced varnode always vote for a JVM , because of the shifting and masking required\nto extract that part.\n\nThe allocation process is very simple, presuming successful type assignment:\n\nVote Tabulation\nIndex Reservation\nHandler Creation\n\n\nVote Tabulation\n\nEvery SSA variable (excluding constants and memory variables) contributes a vote for the type of\nits allocated local. If the varnode matches exactly, the vote is for the JVM type of the\nvariable\u0027s assigned p-code type. The type mapping is simple: For integral types, we allocate\nusing the smaller JVM type that fits the p-code type. For floating-point types, we allocate using\nthe JVM type that exactly matches the p-code type. If the varnode is larger, i.e., because it\u0027s\nthe result of coalescing, then the vote is for the smaller JVM integer type that fits the full\nvarnode. Consider the following p-code:\n\n\n1. RAX \u003d FLOAT_ADD RCX, RDX\n2. EAX \u003d FLOAT_ADD EBX, 0x3f800000:4 # 1.0f\n\n\nSeveral values and variables are at play here. We tabulate the type assignments and resulting\nvotes:\n\n\nSSA Var\nType\nVarnode\nVote\n\n\nin\nDoubleJitType#F8\n\n\n\n\nin\nDoubleJitType#F8\n\n\n\n\n1\nDoubleJitType#F8\n\n\n\n\nin\nFloatJitType#F4\n\n\n\n\n\nFloatJitType#F4\n\n\n2\nFloatJitType#F4\n\n\n\n\n\nThe registers , , and  are trivially allocated as locals of JVM\ntypes , , and , respectively. It is also worth noting\nthat  is allocated as a  constant in the classfile\u0027s constant\npool. Now, we consider . The varnodes for 1 and\n2 are coalesced to . 1 casts its vote for\n; whereas, 2 casts its vote for . This is because\nplacing 2\u0027s value into the larger varnode requires bitwise operators, which\non the JVM, require integer operands. Thus the votes result in a tie, and favoring integral\ntypes, we allocate  in a JVM .\n\nIndex Reservation\n\nAfter all the votes have been tabulated, we go through the results in address order, reserving\nJVM local indices and assigning types. Note that we must reserve two indices for every variable\nof type  or , as specific by the JVM. Each of these reservations is\ntracked in a JvmLocal. Note that index 0 is already reserved by the JVM for the\n ref, so we start our counting at 1. Also, some portions of the code generator may\nneed to allocate additional temporary locals, so we must allow access to the next free index\nafter all reservations are complete.\n\nHandler Creation\n\nThis actually extends a little beyond allocation, but this is a suitable place for it: All SSA\nvalues are assigned a handler, including constants and memory variables. Variables which access\nthe same varnode get the same handler. For varnodes that are allocated in a JVM local, we create\na handler that generates loads and stores to that local, e.g., Opcodes#ILOAD. For\nconstant varnodes, we create a handler that generates Opcodes#LDC instructions. For\nmemory varnodes, we create a handler that generates a sequence of method invocations on the\nJitBytesPcodeExecutorState. The code generator will delegate to these handlers in\norder to generate reads and writes of the corresponding variables, as well as to prepare any\nresources to facilitate access, e.g., pre-fetching items from the\nJitBytesPcodeExecutorState in the generated constructor.",
+  "javadoc": "Type variable allocation phase for JIT-accelerated emulation.\n\u003cp\u003e\nThe implements the Variable Allocation phase of the {@link JitCompiler} using a very simple\nplacement and another \"voting\" algorithm to decide the allocated JVM variable types. We place/map\nvariables by their storage varnodes, coalescing them as needed. Coalescing is performed for\noverlapping, but not abutting varnodes. This allocation is anticipated by the\n{@link JitVarScopeModel}, which performs the actual coalescing. Because multiple SSA variables\nwill almost certainly occupy the same varnode, we employ another voting system. For example, the\nregister {@code RAX} may be re-used many times within a passage. In some cases, it might be used\nto return a floating-point value. In others (and \u003cem\u003eprobably\u003c/em\u003e more commonly) it will be used\nto return an integral value. The more common case in the passage determines the JVM type of the\nlocal variable allocated for {@code RAX}. Note that variables which occupy only part of a\ncoalesced varnode always vote for a JVM {@code int}, because of the shifting and masking required\nto extract that part.\n\u003cp\u003e\nThe allocation process is very simple, presuming successful type assignment:\n\u003col\u003e\n\u003cli\u003eVote Tabulation\u003c/li\u003e\n\u003cli\u003eIndex Reservation\u003c/li\u003e\n\u003cli\u003eHandler Creation\u003c/li\u003e\n\u003c/ol\u003e\n\n\u003ch2\u003eVote Tabulation\u003c/h2\u003e\n\u003cp\u003e\nEvery SSA variable (excluding constants and memory variables) contributes a vote for the type of\nits allocated local. If the varnode matches exactly, the vote is for the JVM type of the\nvariable\u0027s assigned p-code type. The type mapping is simple: For integral types, we allocate\nusing the smaller JVM type that fits the p-code type. For floating-point types, we allocate using\nthe JVM type that exactly matches the p-code type. If the varnode is larger, i.e., because it\u0027s\nthe result of coalescing, then the vote is for the smaller JVM integer type that fits the full\nvarnode. Consider the following p-code:\n\n\u003cpre\u003e\n1. RAX \u003d FLOAT_ADD RCX, RDX\n2. EAX \u003d FLOAT_ADD EBX, 0x3f800000:4 # 1.0f\n\u003c/pre\u003e\n\u003cp\u003e\nSeveral values and variables are at play here. We tabulate the type assignments and resulting\nvotes:\n\u003ctable border\u003d\"1\"\u003e\n\u003ctr\u003e\n\u003cth\u003eSSA Var\u003c/th\u003e\n\u003cth\u003eType\u003c/th\u003e\n\u003cth\u003eVarnode\u003c/th\u003e\n\u003cth\u003eVote\u003c/th\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@code RCX}\u003csub\u003ein\u003c/sub\u003e\u003c/td\u003e\n\u003ctd\u003e{@link DoubleJitType#F8 float8}\u003c/td\u003e\n\u003ctd\u003e{@code RCX}\u003c/td\u003e\n\u003ctd\u003e{@code double}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@code RDX}\u003csub\u003ein\u003c/sub\u003e\u003c/td\u003e\n\u003ctd\u003e{@link DoubleJitType#F8 float8}\u003c/td\u003e\n\u003ctd\u003e{@code RDX}\u003c/td\u003e\n\u003ctd\u003e{@code double}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@code RAX}\u003csub\u003e1\u003c/sub\u003e\u003c/td\u003e\n\u003ctd\u003e{@link DoubleJitType#F8 float8}\u003c/td\u003e\n\u003ctd\u003e{@code RAX}\u003c/td\u003e\n\u003ctd\u003e{@code double}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@code EBX}\u003csub\u003ein\u003c/sub\u003e\u003c/td\u003e\n\u003ctd\u003e{@link FloatJitType#F4 float4}\u003c/td\u003e\n\u003ctd\u003e{@code EBX}\u003c/td\u003e\n\u003ctd\u003e{@code float}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@code 0x3f800000:4}\u003c/td\u003e\n\u003ctd\u003e{@link FloatJitType#F4 float4}\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e{@code EAX}\u003csub\u003e2\u003c/sub\u003e\u003c/td\u003e\n\u003ctd\u003e{@link FloatJitType#F4 float4}\u003c/td\u003e\n\u003ctd\u003e{@code RAX}\u003c/td\u003e\n\u003ctd\u003e{@code long}\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/table\u003e\n\u003cp\u003e\nThe registers {@code RCX}, {@code RDX}, and {@code EBX} are trivially allocated as locals of JVM\ntypes {@code double}, {@code double}, and {@code float}, respectively. It is also worth noting\nthat {@code 0x3f800000} is allocated as a {@code float} constant in the classfile\u0027s constant\npool. Now, we consider {@code RAX}. The varnodes for {@code RAX}\u003csub\u003e1\u003c/sub\u003e and\n{@code EAX}\u003csub\u003e2\u003c/sub\u003e are coalesced to {@code RAX}. {@code RAX}\u003csub\u003e1\u003c/sub\u003e casts its vote for\n{@code double}; whereas, {@code EAX}\u003csub\u003e2\u003c/sub\u003e casts its vote for {@code long}. This is because\nplacing {@code EAX}\u003csub\u003e2\u003c/sub\u003e\u0027s value into the larger varnode requires bitwise operators, which\non the JVM, require integer operands. Thus the votes result in a tie, and favoring integral\ntypes, we allocate {@code RAX} in a JVM {@code long}.\n\n\u003ch2\u003eIndex Reservation\u003c/h2\u003e\n\u003cp\u003e\nAfter all the votes have been tabulated, we go through the results in address order, reserving\nJVM local indices and assigning types. Note that we must reserve two indices for every variable\nof type {@code long} or {@code double}, as specific by the JVM. Each of these reservations is\ntracked in a {@link JvmLocal}. Note that index 0 is already reserved by the JVM for the\n{@code this} ref, so we start our counting at 1. Also, some portions of the code generator may\nneed to allocate additional temporary locals, so we must allow access to the next free index\nafter all reservations are complete.\n\n\u003ch2\u003eHandler Creation\u003c/h2\u003e\n\u003cp\u003e\nThis actually extends a little beyond allocation, but this is a suitable place for it: All SSA\nvalues are assigned a handler, including constants and memory variables. Variables which access\nthe same varnode get the same handler. For varnodes that are allocated in a JVM local, we create\na handler that generates loads and stores to that local, e.g., {@link Opcodes#ILOAD iload}. For\nconstant varnodes, we create a handler that generates {@link Opcodes#LDC ldc} instructions. For\nmemory varnodes, we create a handler that generates a sequence of method invocations on the\n{@link JitBytesPcodeExecutorState state}. The code generator will delegate to these handlers in\norder to generate reads and writes of the corresponding variables, as well as to prepare any\nresources to facilitate access, e.g., pre-fetching items from the\n{@link JitBytesPcodeExecutorState state} in the generated constructor.\n@implNote There are many artifacts below that anticipate supporting p-code types greater than 8\n          bytes in size. One method to support that is to allocate multiple JVM locals per p-code\n          varnode. Consider a 16-byte (128-bit) integer. We could allocate 4 JVM {@code int}\n          locals and then emit bytecode that performs the gradeschool-style arithmetic. I suspect\n          this would perform better than just using refs to {@link BigInteger}, because it avoids\n          heap pollution, and also may avoid some unnecessary arithmetic, esp., for the more\n          significant portions that get dropped.\n@implNote \u003cb\u003eTODO\u003c/b\u003e: It would be nice to detect varnode re-use under a different type and\n          generate the appropriate declarations and handlers. This doesn\u0027t seem terribly complex,\n          and it stands to spare us some casts. What\u0027s not clear is whether this offers any real\n          run-time benefit.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "vsm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+      "type_short": "JitVarScopeModel",
+      "constant_value": null
+    },
+    {
+      "name": "oum",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitOpUseModel",
+      "type_short": "JitOpUseModel",
+      "constant_value": null
+    },
+    {
+      "name": "tm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitTypeModel",
+      "type_short": "JitTypeModel",
+      "constant_value": null
+    },
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.plugin.processors.sleigh.SleighLanguage",
+      "type_short": "SleighLanguage",
+      "constant_value": null
+    },
+    {
+      "name": "endian",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Endian",
+      "type_short": "Endian",
+      "constant_value": null
+    },
+    {
+      "name": "handlers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.pcode.emu.jit.var.JitVal,ghidra.pcode.emu.jit.alloc.VarHandler\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "handlersPerVarnode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,ghidra.pcode.emu.jit.alloc.VarHandler\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "locals",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.NavigableMap\u003cghidra.program.model.address.Address,ghidra.pcode.emu.jit.alloc.JvmLocal\u003c?,?\u003e\u003e",
+      "type_short": "NavigableMap",
+      "constant_value": null
+    },
+    {
+      "name": "typeContests",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,ghidra.pcode.emu.jit.analysis.JitAllocationModel.TypeContest\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct the allocation model.",
+      "javadoc": "Construct the allocation model.\n@param context the analysis context\n@param dfm the data flow model\n@param vsm the variable scope model\n@param oum the p-code op use model\n@param tm the type model",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data flow model"
+        },
+        {
+          "name": "vsm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitVarScopeModel",
+          "type_short": "JitVarScopeModel",
+          "comment": "the variable scope model"
+        },
+        {
+          "name": "oum",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitOpUseModel",
+          "type_short": "JitOpUseModel",
+          "comment": "the p-code op use model"
+        },
+        {
+          "name": "tm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitTypeModel",
+          "type_short": "JitTypeModel",
+          "comment": "the type model"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "declareLocal",
+      "comment": "Reserve (allocate) one local for the given p-code variable",
+      "javadoc": "Reserve (allocate) one local for the given p-code variable\n@param name the name of the JVM local\n@param type the p-code type represented by the local\n@param desc the variable\u0027s descriptor\n@return the allocated JVM local",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": ""
+        },
+        {
+          "name": "type",
+          "type_long": "JT",
+          "type_short": "JT",
+          "comment": "the p-code type represented by the local"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the JVM local"
+        },
+        {
+          "name": "desc",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAllocationModel.VarDesc",
+          "type_short": "VarDesc",
+          "comment": "the variable\u0027s descriptor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.JvmLocal\u003cT,JT\u003e",
+        "type_short": "JvmLocal",
+        "comment": "the allocated JVM local"
+      },
+      "throws": []
+    },
+    {
+      "name": "declareLocals",
+      "comment": "Reserve (allocate) several locals for the given p-code variable",
+      "javadoc": "Reserve (allocate) several locals for the given p-code variable\n@param name a prefix to name each JVM local\n@param types a p-code type that describes what each local stores\n@param desc the (whole) variable\u0027s descriptor\n@return the allocated JVM locals from most to least significant",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": ""
+        },
+        {
+          "name": "types",
+          "type_long": "java.util.List\u003cJT\u003e",
+          "type_short": "List",
+          "comment": "a p-code type that describes what each local stores"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "a prefix to name each JVM local"
+        },
+        {
+          "name": "desc",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAllocationModel.VarDesc",
+          "type_short": "VarDesc",
+          "comment": "the (whole) variable\u0027s descriptor"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.pcode.emu.jit.alloc.JvmLocal\u003cT,JT\u003e\u003e",
+        "type_short": "List",
+        "comment": "the allocated JVM locals from most to least significant"
+      },
+      "throws": []
+    },
+    {
+      "name": "createSimpleHandler",
+      "comment": "Create a handler for the variable stored by the one given local",
+      "javadoc": "Create a handler for the variable stored by the one given local\n@param local the local\n@return the handler",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "local",
+          "type_long": "ghidra.pcode.emu.jit.alloc.JvmLocal\u003cT,JT\u003e",
+          "type_short": "JvmLocal",
+          "comment": "the local"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.SimpleVarHandler\u003cT,JT\u003e",
+        "type_short": "SimpleVarHandler",
+        "comment": "the handler"
+      },
+      "throws": []
+    },
+    {
+      "name": "computeByteShift",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "part",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": ""
+        },
+        {
+          "name": "first",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": ""
+        },
+        {
+          "name": "last",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createComplicatedHandler",
+      "comment": "Create a handler for a multi-part or subpiece varnode",
+      "javadoc": "Create a handler for a multi-part or subpiece varnode\n@param vn the varnode\n@return a handler to access the value of the given varnode, as allocated in one or more\n        locals.",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.VarHandler",
+        "type_short": "VarHandler",
+        "comment": "a handler to access the value of the given varnode, as allocated in one or more\n        locals."
+      },
+      "throws": []
+    },
+    {
+      "name": "getOrCreateHandlerForVarnodeVar",
+      "comment": "Get (creating if necessary) the handler for the given variable\u0027s varnode.",
+      "javadoc": "Get (creating if necessary) the handler for the given variable\u0027s varnode.\n@param vv the variable\n@return the handler",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "vv",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVarnodeVar",
+          "type_short": "JitVarnodeVar",
+          "comment": "the variable"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.VarHandler",
+        "type_short": "VarHandler",
+        "comment": "the handler"
+      },
+      "throws": []
+    },
+    {
+      "name": "createHandler",
+      "comment": "Get (creating if necessary) the handler for the given value",
+      "javadoc": "Get (creating if necessary) the handler for the given value\n@param v the value\n@return a handler for the value\u0027s varnode, if it is a register or unique; otherwise, the\n        dummy handler",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.VarHandler",
+        "type_short": "VarHandler",
+        "comment": "a handler for the value\u0027s varnode, if it is a register or unique; otherwise, the\n        dummy handler"
+      },
+      "throws": []
+    },
+    {
+      "name": "analyze",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "allocate",
+      "comment": "Perform the actual allocations",
+      "javadoc": "Perform the actual allocations\n@param scope the (probably root) scope for declaring the locals",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "scope",
+          "type_long": "ghidra.pcode.emu.jit.gen.util.Scope",
+          "type_short": "Scope",
+          "comment": "the (probably root) scope for declaring the locals"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getHandler",
+      "comment": "Get the handler for the given value (constant or variable in the use-def graph)",
+      "javadoc": "Get the handler for the given value (constant or variable in the use-def graph)\n@param v the value\n@return the handler",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "v",
+          "type_long": "ghidra.pcode.emu.jit.var.JitVal",
+          "type_short": "JitVal",
+          "comment": "the value"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.pcode.emu.jit.alloc.VarHandler",
+        "type_short": "VarHandler",
+        "comment": "the handler"
+      },
+      "throws": []
+    },
+    {
+      "name": "allLocals",
+      "comment": "Get all of the locals allocated",
+      "javadoc": "Get all of the locals allocated\n@return the locals",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.pcode.emu.jit.alloc.JvmLocal\u003c?,?\u003e\u003e",
+        "type_short": "Collection",
+        "comment": "the locals"
+      },
+      "throws": []
+    },
+    {
+      "name": "localsForVn",
+      "comment": "Get all of the locals allocated for the given varnode",
+      "javadoc": "Get all of the locals allocated for the given varnode\n@implNote This is used by the code generator to birth and retire the local variables, given\n          that scope is analyzed in terms of varnodes.\n@param vn the varnode\n@return the locals",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Collection\u003cghidra.pcode.emu.jit.alloc.JvmLocal\u003c?,?\u003e\u003e",
+        "type_short": "Collection",
+        "comment": "the locals"
+      },
+      "throws": []
+    }
+  ]
+}

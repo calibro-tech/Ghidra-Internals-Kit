@@ -1,0 +1,1450 @@
+{
+  "name": "BulkSignatures",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "java.lang.AutoCloseable"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "bsimServerInfo",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+      "type_short": "BSimServerInfo",
+      "constant_value": null
+    },
+    {
+      "name": "querydb",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.bsim.query.FunctionDatabase",
+      "type_short": "FunctionDatabase",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param bsimServerInfo the BSim database server info.  May be {@code null} if use limited to\nsignature and update generation only (based upon configuration template).\n@param connectingUserName user name to use for BSim server authentication.  May be null if\nnot required or default should be used (see {@link ClientUtil#getUserName()}).  If specified\na new {@link BSimServerInfo} instance will be created with the user information set.  This\nargument is ignored if DB user specified by {@code bsimServerInfo}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "bsimServerInfo",
+          "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+          "type_short": "BSimServerInfo",
+          "comment": "the BSim database server info.  May be  if use limited to\nsignature and update generation only (based upon configuration template)."
+        },
+        {
+          "name": "connectingUserName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "user name to use for BSim server authentication.  May be null if\nnot required or default should be used (see ClientUtil#getUserName()).  If specified\na new BSimServerInfo instance will be created with the user information set.  This\nargument is ignored if DB user specified by ."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param bsimServerInfo the BSim database server info.  May be {@code null} if use limited to\nsignature and update generation only (based upon configuration template).  If specified, \nthis object will convey the connecting user name.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "bsimServerInfo",
+          "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+          "type_short": "BSimServerInfo",
+          "comment": "the BSim database server info.  May be  if use limited to\nsignature and update generation only (based upon configuration template).  If specified, \nthis object will convey the connecting user name."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkBSimServerOperation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "establishQueryServerConnection",
+      "comment": "",
+      "javadoc": "@param async true if database commits should be synchronous\n@return the {@link DatabaseInformation} object returned from a successful connect\n@throws IOException if there\u0027s a problem creating the connection",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "async",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if database commits should be synchronous"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+        "type_short": "DatabaseInformation",
+        "comment": "the DatabaseInformation object returned from a successful connect"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s a problem creating the connection"
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "comment": "This will be automatically invoked when BulkSignatures is out of scope, if using\ntry-with-resources to create it. When this happens we need to clean up the \nconnection.",
+      "javadoc": "This will be automatically invoked when BulkSignatures is out of scope, if using\ntry-with-resources to create it. When this happens we need to clean up the \nconnection.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "closeConnection",
+      "comment": "Closes the current database connection.",
+      "javadoc": "Closes the current database connection.",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "gatherXml",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "prefix",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cjava.io.File\u003e",
+        "type_short": "List",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "loadSignatureXml",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "file",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "manage",
+          "type_long": "ghidra.features.bsim.query.description.DescriptionManager",
+          "type_short": "DescriptionManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "sendXmlToQueryServer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        },
+        {
+          "name": "ghidraOverrideURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": ""
+        },
+        {
+          "name": "filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "sendUpdateToServer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "dir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createQueryDatabase",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "template",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "owner",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "track",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+        "type_short": "DatabaseInformation",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "formatCategories",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "execats",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "formatFunctionTags",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "tags",
+          "type_long": "java.util.List\u003cjava.lang.String\u003e",
+          "type_short": "List",
+          "comment": ""
+        },
+        {
+          "name": "buf",
+          "type_long": "java.lang.StringBuilder",
+          "type_short": "StringBuilder",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "formatDatabaseDetails",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "info",
+          "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+          "type_short": "DatabaseInformation",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "generateSignaturesFromServer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "ghidraURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": ""
+        },
+        {
+          "name": "xmlDirectory",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "overwrite",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "configtemplate",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "generateUpdatesFromServer",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "ghidraURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": ""
+        },
+        {
+          "name": "xmlDirectory",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "overwrite",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "configtemplate",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "createDatabase",
+      "comment": "Creates a new BSim database with a given set of properties.",
+      "javadoc": "Creates a new BSim database with a given set of properties.\n@param configTemplate the type of database to create\n@param name the name of the database\n@param owner the owner of the database\n@param description the database description\n@param trackCall if true, the database should track callgraph information\n@throws IOException if there\u0027s an error building the {@link BSimClientFactory}",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "configTemplate",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the type of database to create"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the database"
+        },
+        {
+          "name": "owner",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the owner of the database"
+        },
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the database description"
+        },
+        {
+          "name": "trackCall",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the database should track callgraph information"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error building the BSimClientFactory"
+        }
+      ]
+    },
+    {
+      "name": "dropDatabase",
+      "comment": "Drops the current BSim database.",
+      "javadoc": "Drops the current BSim database.\n@throws IOException if there\u0027s an error establishing the database connection",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        }
+      ]
+    },
+    {
+      "name": "signatureRepo",
+      "comment": "Adds function signatures from the specified project to the BSim database",
+      "javadoc": "Adds function signatures from the specified project to the BSim database\n@param ghidraURL ghidra repository from which to pull files for signature generation\n@param sigsLocation the location where signature files will be stored\n@param overwrite if true, overwrites any existing signatures\n@param monitor the task monitor\n@throws Exception if there\u0027s an error during the operation\n@throws CancelledException if processing is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "ghidra repository from which to pull files for signature generation"
+        },
+        {
+          "name": "sigsLocation",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the location where signature files will be stored"
+        },
+        {
+          "name": "overwrite",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, overwrites any existing signatures"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": "if there\u0027s an error during the operation"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if processing is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "updateRepoSignatures",
+      "comment": "Updates function signatures from the specified project to the BSim database",
+      "javadoc": "Updates function signatures from the specified project to the BSim database\n@param ghidraURL ghidra repository from which to pull files for signature generation\n@param sigsLocation the location where update XML files are\n@param overwrite if true, overwrites any existing signatures\n@param monitor the task monitor\n@throws Exception if there\u0027s an error during the operation\n@throws CancelledException if processing is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ghidraURL",
+          "type_long": "java.net.URL",
+          "type_short": "URL",
+          "comment": "ghidra repository from which to pull files for signature generation"
+        },
+        {
+          "name": "sigsLocation",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the location where update XML files are"
+        },
+        {
+          "name": "overwrite",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, overwrites any existing signatures"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.lang.Exception",
+          "type_short": "Exception",
+          "comment": "if there\u0027s an error during the operation"
+        },
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if processing is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "deleteExecutable",
+      "comment": "Deletes a specified executable from the database.",
+      "javadoc": "Deletes a specified executable from the database.\n@param md5 the MD5 of the executable to delete\n@param name the name of the executable to delete\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the MD5 of the executable to delete"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the executable to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "deleteExecutables",
+      "comment": "Deletes a specified executable from the database.",
+      "javadoc": "Deletes a specified executable from the database.\n@param spec the spec that indicates what executable to delete\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "spec",
+          "type_long": "ghidra.features.bsim.query.protocol.ExeSpecifier",
+          "type_short": "ExeSpecifier",
+          "comment": "the spec that indicates what executable to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "dropIndex",
+      "comment": "Drops the current BSim database index which can allow for faster signature ingest after\nwhich a #rebuildIndex() may be performed.  Dropping the index may also be done to\nobtain more accurate results albeit at the cost of performance.",
+      "javadoc": "Drops the current BSim database index which can allow for faster signature ingest after\nwhich a {@link #rebuildIndex()} may be performed.  Dropping the index may also be done to\nobtain more accurate results albeit at the cost of performance.\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "rebuildIndex",
+      "comment": "Rebuilds the current BSim database index.",
+      "javadoc": "Rebuilds the current BSim database index.\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "prewarm",
+      "comment": "Performs a prewarm command on the BSim database.",
+      "javadoc": "Performs a prewarm command on the BSim database.\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "getExes",
+      "comment": "Returns a list of all executable records meeting a set of search criteria.",
+      "javadoc": "Returns a list of all executable records meeting a set of search criteria.\n@param limit the maximum number of results to return\n@param md5Filter MD5 filter\n@param exeNameFilter executable name filter\n@param archFilter architecture filter\n@param compilerFilter compiler name filter\n@param sortCol the main sort column (either name or md5)\n@param incFakes if true, include executables with an MD5 that we generate\n@return the list of executables matching the filters\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "limit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum number of results to return"
+        },
+        {
+          "name": "md5Filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "MD5 filter"
+        },
+        {
+          "name": "exeNameFilter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "executable name filter"
+        },
+        {
+          "name": "archFilter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "architecture filter"
+        },
+        {
+          "name": "compilerFilter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "compiler name filter"
+        },
+        {
+          "name": "sortCol",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the main sort column (either name or md5)"
+        },
+        {
+          "name": "incFakes",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, include executables with an MD5 that we generate"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.List\u003cghidra.features.bsim.query.description.ExecutableRecord\u003e",
+        "type_short": "List",
+        "comment": "the list of executables matching the filters"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "getCount",
+      "comment": "Retrieves the number of records in the database that match the filter criteria.",
+      "javadoc": "Retrieves the number of records in the database that match the filter criteria.\n@param md5Filter the MD5 value must contain this\n@param exeNameFilter the executable name must contain this\n@param archFilter the architecture type must match this\n@param compilerFilter the compiler type must match this\n@param incFakes if true, include executables with an MD5 that we created\n@return the number of executables matching the filter criteria\n@throws IOException if there\u0027s a problem establishing the database connection",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "md5Filter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the MD5 value must contain this"
+        },
+        {
+          "name": "exeNameFilter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the executable name must contain this"
+        },
+        {
+          "name": "archFilter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the architecture type must match this"
+        },
+        {
+          "name": "compilerFilter",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the compiler type must match this"
+        },
+        {
+          "name": "incFakes",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, include executables with an MD5 that we created"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the number of executables matching the filter criteria"
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s a problem establishing the database connection"
+        }
+      ]
+    },
+    {
+      "name": "dequoteString",
+      "comment": "Remove one layer of quoting",
+      "javadoc": "Remove one layer of quoting\n@param val is the string which might be quoted\n@return the string with any outer quote characters stripped",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "val",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the string which might be quoted"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the string with any outer quote characters stripped"
+      },
+      "throws": []
+    },
+    {
+      "name": "installMetadata",
+      "comment": "Performs the work of updating the metadata. This will build the query\nobject, establish the database connection, and perform the query.",
+      "javadoc": "Performs the work of updating the metadata. This will build the query\nobject, establish the database connection, and perform the query.\n@param name the database name\n@param owner the database owner\n@param description the database description\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the database name"
+        },
+        {
+          "name": "owner",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the database owner"
+        },
+        {
+          "name": "description",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the database description"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "printMetadata",
+      "comment": "Prints the metadata.",
+      "javadoc": "Prints the metadata.\n@throws IOException if there\u0027s an error establishing the database connection",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        }
+      ]
+    },
+    {
+      "name": "printDatabaseInfo",
+      "comment": "Connect to the BSim database identified by this instance\u0027s server info and print the\ndatabase information which was originally specified at creation time (see\n).  This is intended for use by command-line clients listing\nBSim databases.",
+      "javadoc": "Connect to the BSim database identified by this instance\u0027s server info and print the\ndatabase information which was originally specified at creation time (see\n{@code bsim createdatabase}).  This is intended for use by command-line clients listing\nBSim databases.\n@throws IOException if there\u0027s an error establishing the database connection or the\nreferenced database does not appear to be a BSim database",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection or the\nreferenced database does not appear to be a BSim database"
+        }
+      ]
+    },
+    {
+      "name": "formatDatabaseInfo",
+      "comment": "Format the creation-time details of a BSim database for display.",
+      "javadoc": "Format the creation-time details of a BSim database for display.\n@param serverInfo the BSim server info identifying the database\n@param info the database information\n@return a formatted multi-line description",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "serverInfo",
+          "type_long": "ghidra.features.bsim.query.BSimServerInfo",
+          "type_short": "BSimServerInfo",
+          "comment": "the BSim server info identifying the database"
+        },
+        {
+          "name": "info",
+          "type_long": "ghidra.features.bsim.query.description.DatabaseInformation",
+          "type_short": "DatabaseInformation",
+          "comment": "the database information"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "a formatted multi-line description"
+      },
+      "throws": []
+    },
+    {
+      "name": "installCategory",
+      "comment": "Performs the work of installing a new category name. This will build the query\nobject, establish the database connection, and perform the query.",
+      "javadoc": "Performs the work of installing a new category name. This will build the query\nobject, establish the database connection, and perform the query.\n@param categoryName the category name to insert\n@param isDate true if this is a date category\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "categoryName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the category name to insert"
+        },
+        {
+          "name": "isDate",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true if this is a date category"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        }
+      ]
+    },
+    {
+      "name": "installTags",
+      "comment": "Performs the work of inserting a new function tag name into the database. This \nwill build the query object, establish the database connection, and perform the query.",
+      "javadoc": "Performs the work of inserting a new function tag name into the database. This \nwill build the query object, establish the database connection, and perform the query.\n@param tagName the tag name to insert\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "tagName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the tag name to insert"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "readQueryPairs",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "parser",
+          "type_long": "ghidra.xml.XmlPullParser",
+          "type_short": "XmlPullParser",
+          "comment": ""
+        },
+        {
+          "name": "count",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "pairs",
+          "type_long": "java.util.List\u003cghidra.features.bsim.query.protocol.PairInput\u003e",
+          "type_short": "List",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "queryPair",
+      "comment": "Compares pairs of functions specified in an input (XML) file, and writes\nthe results to an output file.",
+      "javadoc": "Compares pairs of functions specified in an input (XML) file, and writes\nthe results to an output file.\n@param inputFile input XML file\n@param outputFile output XML file\n@throws IOException if there is a problem establishing the server connection\n@throws SAXException if an XML parse error occurs\n@throws LSHException if there is a problem querying the database",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "inputFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "input XML file"
+        },
+        {
+          "name": "outputFile",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "output XML file"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there is a problem establishing the server connection"
+        },
+        {
+          "type_long": "org.xml.sax.SAXException",
+          "type_short": "SAXException",
+          "comment": "if an XML parse error occurs"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there is a problem querying the database"
+        }
+      ]
+    },
+    {
+      "name": "printFunctions",
+      "comment": "Execute the specified QueryName query and print the formatted results to the \nspecified .",
+      "javadoc": "Execute the specified {@link QueryName} query and print the formatted results to the \nspecified {@code outStream}.\n@param query function name query\n@param outStream stream to receive formatted output\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryName",
+          "type_short": "QueryName",
+          "comment": "function name query"
+        },
+        {
+          "name": "outStream",
+          "type_long": "java.io.PrintStream",
+          "type_short": "PrintStream",
+          "comment": "stream to receive formatted output"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "dumpSigs",
+      "comment": "Exports information about a binary to a local folder in XML format.",
+      "javadoc": "Exports information about a binary to a local folder in XML format.\n@param resultFolder the folder where the results will be stored\n@param md5 the MD5 of the executables to export\n@param name the name of the executables to export\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "resultFolder",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the folder where the results will be stored"
+        },
+        {
+          "name": "md5",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the MD5 of the executables to export"
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of the executables to export"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "doDumpSigs",
+      "comment": "Exports information about a binary to a local folder in XML format.",
+      "javadoc": "Exports information about a binary to a local folder in XML format.\n@param resultFolder the folder where the results will be stored\n@param query the query object containing the params of the query\n@throws IOException if there\u0027s an error establishing the database connection\n@throws LSHException if there\u0027s an error issuing the query",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "resultFolder",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": "the folder where the results will be stored"
+        },
+        {
+          "name": "query",
+          "type_long": "ghidra.features.bsim.query.protocol.QueryName",
+          "type_short": "QueryName",
+          "comment": "the query object containing the params of the query"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": "if there\u0027s an error establishing the database connection"
+        },
+        {
+          "type_long": "ghidra.features.bsim.query.LSHException",
+          "type_short": "LSHException",
+          "comment": "if there\u0027s an error issuing the query"
+        }
+      ]
+    },
+    {
+      "name": "establishTemporaryDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "xmldir",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.io.File",
+        "type_short": "File",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "deleteTemporaryDirectory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "tempDir",
+          "type_long": "java.io.File",
+          "type_short": "File",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    }
+  ]
+}

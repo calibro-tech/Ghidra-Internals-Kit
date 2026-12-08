@@ -1,0 +1,781 @@
+{
+  "name": "AbstractVarnodeEvaluator",
+  "comment": "An abstract implementation of VarnodeEvaluator\n\n\nUnlike PcodeExecutor this abstract class is not explicitly bound to a p-code state nor\narithmetic. Instead it defines abstract methods for accessing \"leaf\" varnodes and evaluating ops.\nTo evaluate a varnode, it first checks if the varnode is a leaf, which is defined by an extension\nclass. If it is, it converts the static address to a dynamic one and invokes the appropriate\nvalue getter. An extension class would likely implement those getters using a\nPcodeExecutorState. If the varnode is not a leaf, the evaluator will ascend by examining\nits defining p-code op, evaluate its input varnodes recursively and then compute the output using\nthe provided p-code arithmetic. This implementation maintains a map of evaluated varnodes and\ntheir values so that any intermediate varnode is evaluated just once. Note that the evaluation\nalgorithm assumes their are no cycles in the AST, which should be the case by definition.",
+  "javadoc": "An abstract implementation of {@link VarnodeEvaluator}\n\n\u003cp\u003e\nUnlike {@link PcodeExecutor} this abstract class is not explicitly bound to a p-code state nor\narithmetic. Instead it defines abstract methods for accessing \"leaf\" varnodes and evaluating ops.\nTo evaluate a varnode, it first checks if the varnode is a leaf, which is defined by an extension\nclass. If it is, it converts the static address to a dynamic one and invokes the appropriate\nvalue getter. An extension class would likely implement those getters using a\n{@link PcodeExecutorState}. If the varnode is not a leaf, the evaluator will ascend by examining\nits defining p-code op, evaluate its input varnodes recursively and then compute the output using\nthe provided p-code arithmetic. This implementation maintains a map of evaluated varnodes and\ntheir values so that any intermediate varnode is evaluated just once. Note that the evaluation\nalgorithm assumes their are no cycles in the AST, which should be the case by definition.\n@param \u003cT\u003e the type of values resulting from evaluation",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.pcode.eval.VarnodeEvaluator"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "catenate",
+      "comment": "Concatenate the given values",
+      "javadoc": "Concatenate the given values\n@param sizeTotal the expected output size in bytes\n@param upper the value of the left (more significant) piece\n@param lower the value of the right (less significant) piece\n@param sizeLower the size of the lower piece\n@return the result of concatenation",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "sizeTotal",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the expected output size in bytes"
+        },
+        {
+          "name": "upper",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value of the left (more significant) piece"
+        },
+        {
+          "name": "lower",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value of the right (less significant) piece"
+        },
+        {
+          "name": "sizeLower",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the lower piece"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the result of concatenation"
+      },
+      "throws": []
+    },
+    {
+      "name": "isLeaf",
+      "comment": "Check if the given varnode is a leaf in the evaluation\n\n\nThis allows the extension class to determine the base case when recursively ascending the\nAST.",
+      "javadoc": "Check if the given varnode is a leaf in the evaluation\n\n\u003cp\u003e\nThis allows the extension class to determine the base case when recursively ascending the\nAST.\n@param vn the varnode\n@return true to treat the varnode as a base case, or false to ascend to its defining p-code\n        op",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true to treat the varnode as a base case, or false to ascend to its defining p-code\n        op"
+      },
+      "throws": []
+    },
+    {
+      "name": "applyBase",
+      "comment": "Resolve a (static) stack offset to its physical (dynamic) address in the frame\n\n\nWhen a leaf varnode is a stack address, this is used to map it to a physical address before\ninvoking #evaluateMemory(Address, int).",
+      "javadoc": "Resolve a (static) stack offset to its physical (dynamic) address in the frame\n\n\u003cp\u003e\nWhen a leaf varnode is a stack address, this is used to map it to a physical address before\ninvoking {@link #evaluateMemory(Address, int)}.\n@param offset the offset\n@return the address in target memory",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address in target memory"
+      },
+      "throws": []
+    },
+    {
+      "name": "translateMemory",
+      "comment": "Map the given static address to dynamic\n\n\nWhen a leaf varnode is a memory address, this is used to map it to a dynamic address before\ninvoking #evaluateMemory(Address, int). This is needed in case the module has been\nrelocated in the dynamic context. Note this is not used to translate register or stack\naddresses, since those are abstract concepts. Stack addresses are translated using\n#applyBase(long), the result of which should already be a dynamic address.",
+      "javadoc": "Map the given static address to dynamic\n\n\u003cp\u003e\nWhen a leaf varnode is a memory address, this is used to map it to a dynamic address before\ninvoking {@link #evaluateMemory(Address, int)}. This is needed in case the module has been\nrelocated in the dynamic context. Note this is not used to translate register or stack\naddresses, since those are abstract concepts. Stack addresses are translated using\n{@link #applyBase(long)}, the result of which should already be a dynamic address.\n@param program the program specifying the static context\n@param address the address in the static context\n@return the address in the dynamic context",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program specifying the static context"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address in the static context"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": "the address in the dynamic context"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateLeaf",
+      "comment": "Evaluate a leaf varnode\n\n\nThis method translates the varnode accordingly and delegates the evaluation, indirectly, to\n#evaluateMemory(Address, int). Notable exceptions are constants, which are just\nevaluated to their immediate value, and unique variables, which cannot ordinarily be leaves.",
+      "javadoc": "Evaluate a leaf varnode\n\n\u003cp\u003e\nThis method translates the varnode accordingly and delegates the evaluation, indirectly, to\n{@link #evaluateMemory(Address, int)}. Notable exceptions are constants, which are just\nevaluated to their immediate value, and unique variables, which cannot ordinarily be leaves.\n@param program the program defining the static context\n@param vn the varnode\n@return the value obtained from the dynamic context",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value obtained from the dynamic context"
+      },
+      "throws": []
+    },
+    {
+      "name": "doEvaluateVarnode",
+      "comment": "Evaluate a varnode, which could be either a leaf or a branch\n\n\nThis method is invoked by #evaluateVarnode(Program, Varnode, Map) when the value has\nnot already been computed. Only that method should invoke this one directly.",
+      "javadoc": "Evaluate a varnode, which could be either a leaf or a branch\n\n\u003cp\u003e\nThis method is invoked by {@link #evaluateVarnode(Program, Varnode, Map)} when the value has\nnot already been computed. Only that method should invoke this one directly.\n@param program the program defining the static context\n@param vn the varnode\n@param already a cache of already-evaluated varnodes and their values\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateVarnode",
+      "comment": "Evaluate a varnode, which could be either a leaf or a branch, taking its cached value if\navailable",
+      "javadoc": "Evaluate a varnode, which could be either a leaf or a branch, taking its cached value if\navailable\n@param program the program defining the static context\n@param vn the varnode\n@param already a cache of already-evaluated varnodes and their values\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateVarnode",
+      "comment": "Evaluate a varnode",
+      "javadoc": "Evaluate a varnode\n@param program the program containing the varnode\n@param vn the varnode to evaluate\n@return the value of the varnode",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program containing the varnode"
+        },
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode to evaluate"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value of the varnode"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateStorage",
+      "comment": "Evaluate variable storage, providing an \"identity\" value",
+      "javadoc": "Evaluate variable storage, providing an \"identity\" value\n@param program the program containing the variable storage\n@param storage the storage to evaluate\n@param identity the value if storage had no varnodes\n@return the value of the storage",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program containing the variable storage"
+        },
+        {
+          "name": "storage",
+          "type_long": "ghidra.program.model.listing.VariableStorage",
+          "type_short": "VariableStorage",
+          "comment": "the storage to evaluate"
+        },
+        {
+          "name": "identity",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the value if storage had no varnodes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value of the storage"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateBranch",
+      "comment": "Evaluate the given varnode\u0027s defining p-code op",
+      "javadoc": "Evaluate the given varnode\u0027s defining p-code op\n@param program the program defining the static context\n@param vn the varnode\n@param already a cache of already-evaluated varnodes and their values\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateConstant",
+      "comment": "Evaluate a constant",
+      "javadoc": "Evaluate a constant\n@param value the constant value\n@param size the size of the value in bytes\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "value",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the constant value"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the value in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateRegister",
+      "comment": "Evaluate the given register variable",
+      "javadoc": "Evaluate the given register variable\n@param address the address of the register\n@param size the size of the variable in bytes\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the register"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateStack",
+      "comment": "Evaluate the given stack variable",
+      "javadoc": "Evaluate the given stack variable\n@param offset the stack offset of the variable\n@param size the size of the variable in bytes\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the stack offset of the variable"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateMemory",
+      "comment": "Evaluate a variable in memory\n\n\nBy default all register, stack, and memory addresses are directed here. Register addresses\nare passed through without modification. Stack addresses will have the frame base applied via\n#applyBase(long), and memory addresses will be mapped through\n#translateMemory(Program, Address).",
+      "javadoc": "Evaluate a variable in memory\n\n\u003cp\u003e\nBy default all register, stack, and memory addresses are directed here. Register addresses\nare passed through without modification. Stack addresses will have the frame base applied via\n{@link #applyBase(long)}, and memory addresses will be mapped through\n{@link #translateMemory(Program, Address)}.\n@param address the address of the variable\n@param size the size of the variable in bytes\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the variable"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateUnique",
+      "comment": "Evaluate a unique variable\n\n\nThis is only invoked when trying to evaluate a leaf, which should never occur for a unique\nvariable. Thus, by default, this throws a PcodeExecutionException.",
+      "javadoc": "Evaluate a unique variable\n\n\u003cp\u003e\nThis is only invoked when trying to evaluate a leaf, which should never occur for a unique\nvariable. Thus, by default, this throws a {@link PcodeExecutionException}.\n@param offset the offset of the variable\n@param size the size of the variable in bytes\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "offset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the offset of the variable"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable in bytes"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateAbstract",
+      "comment": "Evaluate a variable with an abstract offset\n\n\nThe three parameters , , and  imitate the varnode\ntriple, except that the offset is abstract. This is typically invoked for a\nPcodeOp#LOAD, i.e., a dereference.",
+      "javadoc": "Evaluate a variable with an abstract offset\n\n\u003cp\u003e\nThe three parameters {@code space}, {@code offset}, and {@code size} imitate the varnode\ntriple, except that the offset is abstract. This is typically invoked for a\n{@link PcodeOp#LOAD}, i.e., a dereference.\n@param program the program defining the static context\n@param space the address space of the variable\n@param offset the offset of the variable\n@param size the size of the variable in bytes\n@param already a cache of already-evaluated varnodes and their values\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": "the address space of the variable"
+        },
+        {
+          "name": "offset",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the offset of the variable"
+        },
+        {
+          "name": "size",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable in bytes"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateUnaryOp",
+      "comment": "Evaluate a unary op\n\n\nThis evaluates the input varnode then computes the output value.",
+      "javadoc": "Evaluate a unary op\n\n\u003cp\u003e\nThis evaluates the input varnode then computes the output value.\n@param program the program defining the static context\n@param op the op whose output to evaluate\n@param unOp the concrete behavior of the op\n@param already a cache of already-evaluated varnodes and their values\n@return the output value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op whose output to evaluate"
+        },
+        {
+          "name": "unOp",
+          "type_long": "ghidra.pcode.opbehavior.UnaryOpBehavior",
+          "type_short": "UnaryOpBehavior",
+          "comment": "the concrete behavior of the op"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateBinaryOp",
+      "comment": "Evaluate a binary op\n\n\nThis evaluates the input varnodes then computes the output value.",
+      "javadoc": "Evaluate a binary op\n\n\u003cp\u003e\nThis evaluates the input varnodes then computes the output value.\n@param program the program defining the static context\n@param op the op whose output to evaluate\n@param binOp the concrete behavior of the op\n@param already a cache of already-evaluated varnodes and their values\n@return the output value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op whose output to evaluate"
+        },
+        {
+          "name": "binOp",
+          "type_long": "ghidra.pcode.opbehavior.BinaryOpBehavior",
+          "type_short": "BinaryOpBehavior",
+          "comment": "the concrete behavior of the op"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluatePtrAdd",
+      "comment": "Evaluate a PcodeOp#PTRADD op",
+      "javadoc": "Evaluate a {@link PcodeOp#PTRADD} op\n@param program the program defining the static context\n@param op the op whose output to evaluate\n@param already a cache of already-evaluated varnodes and their values\n@return the output value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op whose output to evaluate"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluatePtrSub",
+      "comment": "Evaluate a PcodeOp#PTRSUB op",
+      "javadoc": "Evaluate a {@link PcodeOp#PTRSUB} op\n@param program the program defining the static context\n@param op the op whose output to evaluate\n@param already a cache of already-evaluated varnodes and their values\n@return the output value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op whose output to evaluate"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "getIntConst",
+      "comment": "Assert that a varnode is constant and get its value as an integer.\n\n\nHere \"constant\" means a literal or immediate value. It does not read from the state.",
+      "javadoc": "Assert that a varnode is constant and get its value as an integer.\n\n\u003cp\u003e\nHere \"constant\" means a literal or immediate value. It does not read from the state.\n@param vn the varnode\n@return the value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "vn",
+          "type_long": "ghidra.program.model.pcode.Varnode",
+          "type_short": "Varnode",
+          "comment": "the varnode"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateLoad",
+      "comment": "Evaluate a PcodeOp#LOAD op",
+      "javadoc": "Evaluate a {@link PcodeOp#LOAD} op\n@param program the program defining the static context\n@param op the op whose output to evaluate\n@param already a cache of already-evaluated varnodes and their values\n@return the output value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op whose output to evaluate"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateOp",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": ""
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "evaluateOp",
+      "comment": "Like #evaluateOp(Program, PcodeOp), but uses a cache",
+      "javadoc": "Like {@link #evaluateOp(Program, PcodeOp)}, but uses a cache\n@param program the program defining the static context\n@param op the op whose output to evaluate\n@param already a cache of already-evaluated varnodes and their values\n@return the output value",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "program",
+          "type_long": "ghidra.program.model.listing.Program",
+          "type_short": "Program",
+          "comment": "the program defining the static context"
+        },
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op whose output to evaluate"
+        },
+        {
+          "name": "already",
+          "type_long": "java.util.Map\u003cghidra.program.model.pcode.Varnode,T\u003e",
+          "type_short": "Map",
+          "comment": "a cache of already-evaluated varnodes and their values"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the output value"
+      },
+      "throws": []
+    },
+    {
+      "name": "badOp",
+      "comment": "The method invoked when an unrecognized or unsupported operator is encountered",
+      "javadoc": "The method invoked when an unrecognized or unsupported operator is encountered\n@param op the op\n@return the value, but this usually throws an exception",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "op",
+          "type_long": "ghidra.program.model.pcode.PcodeOp",
+          "type_short": "PcodeOp",
+          "comment": "the op"
+        }
+      ],
+      "return": {
+        "type_long": "T",
+        "type_short": "T",
+        "comment": "the value, but this usually throws an exception"
+      },
+      "throws": []
+    }
+  ]
+}

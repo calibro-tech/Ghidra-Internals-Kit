@@ -1,0 +1,979 @@
+{
+  "name": "DBTraceCodeManager",
+  "comment": "The implementation of TraceCodeManager for DBTrace\n\n\nThe \"fluent\" interfaces actually create quite a burden to implement here; however, we have some\nopportunity to extract common code among the various views. There are a few concepts and nuances\nto consider in order to handle all the fluent cases. The manager implements\nTraceCodeOperations directly, which means it must provide a version of each\nTraceCodeUnitsView that composes all memory address spaces. These are named with the\nsuffix  and extend AbstractBaseDBTraceCodeUnitsMemoryView.\n\n\nIn addition, in order to support #getCodeSpace(AddressSpace, boolean), it must provide a\nversion of each that can be bound to a single memory address space. Same for\n#getCodeRegisterSpace(TraceThread, int, boolean). These are named with the suffix\n and extend AbstractBaseDBTraceCodeUnitsView.\n\n\nFurthermore, there are three types of views:\n\n\nThose defined by a table, i.e., defined data and instructions. These extend\nAbstractBaseDBTraceDefinedUnitsView.\nThose defined implicitly, but may have a support table, i.e., undefined units. This is\nimplemented by DBTraceUndefinedDataView.\nThose defined as the composition of others, i.e., data and defined units. These extend\nAbstractComposedDBTraceCodeUnitsView.\n\n\n\nThe first two types represent a view of a single code unit type, so they both extend\nAbstractSingleDBTraceCodeUnitsView.\n\n\nThe abstract classes do not nominally implement the trace manager\u0027s\nTraceBaseCodeUnitsView nor TraceBaseDefinedUnitsView interfaces, because Java\nprevents the (nominal) implementation of the same interface with different type parameters by the\nsame class. E.g., DBTraceDataView would inherit\n via AbstractBaseDBTraceCodeUnitsView, but\nalso  via TraceDataView. Instead, the\nabstract classes structurally implement those interfaces, meaning they implement the\nmethods required by the interface, but without naming the interface in their `implements` clause.\nThe realizations, e.g., DBTraceDataView, nominally implement their corresponding\ninterfaces, meaning they do name the interface. Each realization will inherit the structural\nimplementation from the abstract classes, satisfying the requirements imposed by nominally\nimplementing the interface.\n\n\nNote, as a result, navigating from declarations in the interfaces to implementations in abstract\nclasses using your IDE may not work as expected :/ . The best way is probably to display the type\nhierarchy of the interface declaring the desired method. Open one of the classes implementing it,\nthen display all its methods, including those inherited, and search for desired method.\n\n\nHere is the type hierarchy presented with notes regarding structural interface implementations:\n\nAbstractBaseDBTraceCodeUnitsView structurally implements\nTraceBaseCodeUnitsView\n\nAbstractComposedDBTraceCodeUnitsView\n\nDBTraceCodeUnitsView nominally implements TraceCodeUnitsView\nDBTraceDataView nominally implements TraceDataView\nDBTraceDefinedUnitsView nominally implements TraceDefinedUnitsView\n\n\nAbstractSingleDBTraceCodeUnitsView\n\nAbstractBaseDBTraceDefinedUnitsView structurally implements\nTraceBaseDefinedUnitsView\n\nDBTraceDefinedDataView nominally implements TraceDefinedDataView\nDBTraceInstructionsView nominally implements TraceInstructionsView\n\n\nDBTraceUndefinedDataView nominally implements TraceUndefinedDataView\n\n\n\n\n\n\n\nThe view composition is not hierarchical, as each may represent a different combination, and one\ntype may appear in several compositions. The single-type views are named first, then the composed\nviews:\n\n\nInstructions - single-type view\nDefined Data - single-type view\nUndefined Data - single-type view\n\n\n\nNote that while the API presents separate views for defined data and undefined units, both are\nrepresented by the type TraceData. Meaning, a client with a data unit in hand cannot\ndetermine whether it is defined or undefined from its type alone. It must invoke\nData#isDefined() instead. While the implementation provides a separate type, which we see\nmirrors the hierarchy of the views\u0027 implementation, the client interfaces do not.\n\n\nCode Units - Instructions, Defined Data, Undefined Data\nData - Defined Data, Undefined Data\nDefined Units - Instructions, Defined Data\n\n\n\nThe  classes compose the memory address spaces into a single view. These need\nnot mirror the same implementation hierarchy as the views they compose. Other than special\nhandling for compositions including undefined units, each memory view need not know anything\nabout the views it composes. There are two abstract classes:\nAbstractBaseDBTraceCodeUnitsMemoryView, which is suitable for composing views without\nundefined units, and AbstractWithUndefinedDBTraceCodeUnitsMemoryView, which extends the\nbase making it suitable for composing views with undefined units. The realizations each extend\nfrom the appropriate abstract class. Again, the abstract classes do not nominally implement\nTraceBaseCodeUnitsView. They structurally implement it, partly satisfying the\nrequirements on the realizations, which nominally implement their appropriate interfaces.",
+  "javadoc": "The implementation of {@link TraceCodeManager} for {@link DBTrace}\n\n\u003cp\u003e\nThe \"fluent\" interfaces actually create quite a burden to implement here; however, we have some\nopportunity to extract common code among the various views. There are a few concepts and nuances\nto consider in order to handle all the fluent cases. The manager implements\n{@link TraceCodeOperations} directly, which means it must provide a version of each\n{@link TraceCodeUnitsView} that composes all memory address spaces. These are named with the\nsuffix {@code MemoryView} and extend {@link AbstractBaseDBTraceCodeUnitsMemoryView}.\n\n\u003cp\u003e\nIn addition, in order to support {@link #getCodeSpace(AddressSpace, boolean)}, it must provide a\nversion of each that can be bound to a single memory address space. Same for\n{@link #getCodeRegisterSpace(TraceThread, int, boolean)}. These are named with the suffix\n{@code View} and extend {@link AbstractBaseDBTraceCodeUnitsView}.\n\n\u003cp\u003e\nFurthermore, there are three types of views:\n\n\u003col\u003e\n\u003cli\u003eThose defined by a table, i.e., defined data and instructions. These extend\n{@link AbstractBaseDBTraceDefinedUnitsView}.\u003c/li\u003e\n\u003cli\u003eThose defined implicitly, but may have a support table, i.e., undefined units. This is\nimplemented by {@link DBTraceUndefinedDataView}.\u003c/li\u003e\n\u003cli\u003eThose defined as the composition of others, i.e., data and defined units. These extend\n{@link AbstractComposedDBTraceCodeUnitsView}.\u003c/li\u003e\n\u003c/ol\u003e\n\n\u003cp\u003e\nThe first two types represent a view of a single code unit type, so they both extend\n{@link AbstractSingleDBTraceCodeUnitsView}.\n\n\u003cp\u003e\nThe abstract classes do not nominally implement the trace manager\u0027s\n{@link TraceBaseCodeUnitsView} nor {@link TraceBaseDefinedUnitsView} interfaces, because Java\nprevents the (nominal) implementation of the same interface with different type parameters by the\nsame class. E.g., {@link DBTraceDataView} would inherit\n{@code TraceBaseCodeUnitsView\u003cDBTraceData\u003e} via {@link AbstractBaseDBTraceCodeUnitsView}, but\nalso {@code TraceBaseCodeUnitsView\u003cTraceDataUnit\u003e} via {@link TraceDataView}. Instead, the\nabstract classes \u003cem\u003estructurally\u003c/em\u003e implement those interfaces, meaning they implement the\nmethods required by the interface, but without naming the interface in their `implements` clause.\nThe realizations, e.g., {@link DBTraceDataView}, \u003cem\u003enominally\u003c/em\u003e implement their corresponding\ninterfaces, meaning they do name the interface. Each realization will inherit the structural\nimplementation from the abstract classes, satisfying the requirements imposed by nominally\nimplementing the interface.\n\n\u003cp\u003e\nNote, as a result, navigating from declarations in the interfaces to implementations in abstract\nclasses using your IDE may not work as expected :/ . The best way is probably to display the type\nhierarchy of the interface declaring the desired method. Open one of the classes implementing it,\nthen display all its methods, including those inherited, and search for desired method.\n\n\u003cp\u003e\nHere is the type hierarchy presented with notes regarding structural interface implementations:\n\u003cul\u003e\n\u003cli\u003e{@link AbstractBaseDBTraceCodeUnitsView} structurally implements\n{@link TraceBaseCodeUnitsView}\n\u003cul\u003e\n\u003cli\u003e{@link AbstractComposedDBTraceCodeUnitsView}\n\u003cul\u003e\n\u003cli\u003e{@link DBTraceCodeUnitsView} nominally implements {@link TraceCodeUnitsView}\u003c/li\u003e\n\u003cli\u003e{@link DBTraceDataView} nominally implements {@link TraceDataView}\u003c/li\u003e\n\u003cli\u003e{@link DBTraceDefinedUnitsView} nominally implements {@link TraceDefinedUnitsView}\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e{@link AbstractSingleDBTraceCodeUnitsView}\n\u003cul\u003e\n\u003cli\u003e{@link AbstractBaseDBTraceDefinedUnitsView} structurally implements\n{@link TraceBaseDefinedUnitsView}\n\u003cul\u003e\n\u003cli\u003e{@link DBTraceDefinedDataView} nominally implements {@link TraceDefinedDataView}\u003c/li\u003e\n\u003cli\u003e{@link DBTraceInstructionsView} nominally implements {@link TraceInstructionsView}\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e{@link DBTraceUndefinedDataView} nominally implements {@link TraceUndefinedDataView}\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003e\nThe view composition is not hierarchical, as each may represent a different combination, and one\ntype may appear in several compositions. The single-type views are named first, then the composed\nviews:\n\n\u003cul\u003e\n\u003cli\u003eInstructions - single-type view\u003c/li\u003e\n\u003cli\u003eDefined Data - single-type view\u003c/li\u003e\n\u003cli\u003eUndefined Data - single-type view\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003e\nNote that while the API presents separate views for defined data and undefined units, both are\nrepresented by the type {@link TraceData}. Meaning, a client with a data unit in hand cannot\ndetermine whether it is defined or undefined from its type alone. It must invoke\n{@link Data#isDefined()} instead. While the implementation provides a separate type, which we see\nmirrors the hierarchy of the views\u0027 implementation, the client interfaces do not.\n\n\u003cul\u003e\n\u003cli\u003eCode Units - Instructions, Defined Data, Undefined Data\u003c/li\u003e\n\u003cli\u003eData - Defined Data, Undefined Data\u003c/li\u003e\n\u003cli\u003eDefined Units - Instructions, Defined Data\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003e\nThe {@code MemoryView} classes compose the memory address spaces into a single view. These need\nnot mirror the same implementation hierarchy as the views they compose. Other than special\nhandling for compositions including undefined units, each memory view need not know anything\nabout the views it composes. There are two abstract classes:\n{@link AbstractBaseDBTraceCodeUnitsMemoryView}, which is suitable for composing views without\nundefined units, and {@link AbstractWithUndefinedDBTraceCodeUnitsMemoryView}, which extends the\nbase making it suitable for composing views with undefined units. The realizations each extend\nfrom the appropriate abstract class. Again, the abstract classes do not nominally implement\n{@link TraceBaseCodeUnitsView}. They structurally implement it, partly satisfying the\nrequirements on the realizations, which nominally implement their appropriate interfaces.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.listing.TraceCodeManager",
+    "ghidra.trace.database.space.DBTraceDelegatingManager"
+  ],
+  "extends": "ghidra.trace.database.space.AbstractDBTraceSpaceBasedManager",
+  "fields": [
+    {
+      "name": "NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Code\""
+    },
+    {
+      "name": "platformManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.guest.DBTracePlatformManager",
+      "type_short": "DBTracePlatformManager",
+      "constant_value": null
+    },
+    {
+      "name": "dataTypeManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.data.DBTraceDataTypeManager",
+      "type_short": "DBTraceDataTypeManager",
+      "constant_value": null
+    },
+    {
+      "name": "overlayAdapter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.address.DBTraceOverlaySpaceAdapter",
+      "type_short": "DBTraceOverlaySpaceAdapter",
+      "constant_value": null
+    },
+    {
+      "name": "referenceManager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.symbol.DBTraceReferenceManager",
+      "type_short": "DBTraceReferenceManager",
+      "constant_value": null
+    },
+    {
+      "name": "protoStore",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.util.database.DBCachedObjectStore\u003cghidra.trace.database.listing.DBTraceCodeManager.DBTraceCodePrototypeEntry\u003e",
+      "type_short": "DBCachedObjectStore",
+      "constant_value": null
+    },
+    {
+      "name": "entriesByProto",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.program.model.lang.InstructionPrototype,ghidra.trace.database.listing.DBTraceCodeManager.DBTraceCodePrototypeEntry\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "codeUnits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.DBTraceCodeUnitsMemoryView",
+      "type_short": "DBTraceCodeUnitsMemoryView",
+      "constant_value": null
+    },
+    {
+      "name": "instructions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.DBTraceInstructionsMemoryView",
+      "type_short": "DBTraceInstructionsMemoryView",
+      "constant_value": null
+    },
+    {
+      "name": "data",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.DBTraceDataMemoryView",
+      "type_short": "DBTraceDataMemoryView",
+      "constant_value": null
+    },
+    {
+      "name": "definedData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.DBTraceDefinedDataMemoryView",
+      "type_short": "DBTraceDefinedDataMemoryView",
+      "constant_value": null
+    },
+    {
+      "name": "undefinedData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.DBTraceUndefinedDataMemoryView",
+      "type_short": "DBTraceUndefinedDataMemoryView",
+      "constant_value": null
+    },
+    {
+      "name": "definedUnits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.listing.DBTraceDefinedUnitsMemoryView",
+      "type_short": "DBTraceDefinedUnitsMemoryView",
+      "constant_value": null
+    },
+    {
+      "name": "undefinedCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cghidra.trace.model.AddressSnap,ghidra.trace.database.listing.UndefinedDBTraceData\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "instructionMax",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "protected",
+      "params": [
+        {
+          "name": "instruction",
+          "type_long": "ghidra.program.model.listing.Instruction",
+          "type_short": "Instruction",
+          "comment": ""
+        },
+        {
+          "name": "includeDelays",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.address.AddressOverflowException",
+          "type_short": "AddressOverflowException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dbh",
+          "type_long": "db.DBHandle",
+          "type_short": "DBHandle",
+          "comment": ""
+        },
+        {
+          "name": "openMode",
+          "type_long": "ghidra.framework.data.OpenMode",
+          "type_short": "OpenMode",
+          "comment": ""
+        },
+        {
+          "name": "lock",
+          "type_long": "java.util.concurrent.locks.ReadWriteLock",
+          "type_short": "ReadWriteLock",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        },
+        {
+          "name": "baseLanguage",
+          "type_long": "ghidra.program.model.lang.Language",
+          "type_short": "Language",
+          "comment": ""
+        },
+        {
+          "name": "trace",
+          "type_long": "ghidra.trace.database.DBTrace",
+          "type_short": "DBTrace",
+          "comment": ""
+        },
+        {
+          "name": "threadManager",
+          "type_long": "ghidra.trace.database.thread.DBTraceThreadManager",
+          "type_short": "DBTraceThreadManager",
+          "comment": ""
+        },
+        {
+          "name": "platformManager",
+          "type_long": "ghidra.trace.database.guest.DBTracePlatformManager",
+          "type_short": "DBTracePlatformManager",
+          "comment": ""
+        },
+        {
+          "name": "dataTypeManager",
+          "type_long": "ghidra.trace.database.data.DBTraceDataTypeManager",
+          "type_short": "DBTraceDataTypeManager",
+          "comment": ""
+        },
+        {
+          "name": "overlayAdapter",
+          "type_long": "ghidra.trace.database.address.DBTraceOverlaySpaceAdapter",
+          "type_short": "DBTraceOverlaySpaceAdapter",
+          "comment": ""
+        },
+        {
+          "name": "referenceManager",
+          "type_long": "ghidra.trace.database.symbol.DBTraceReferenceManager",
+          "type_short": "DBTraceReferenceManager",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doCreateUndefinedUnit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frameLevel",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.UndefinedDBTraceData",
+        "type_short": "UndefinedDBTraceData",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "loadPrototypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "valueBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "rv",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "byte[]",
+        "type_short": "byte[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doRecordPrototype",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "prototype",
+          "type_long": "ghidra.program.model.lang.InstructionPrototype",
+          "type_short": "InstructionPrototype",
+          "comment": ""
+        },
+        {
+          "name": "guest",
+          "type_long": "ghidra.trace.database.guest.DBTraceGuestPlatform.DBTraceGuestLanguage",
+          "type_short": "DBTraceGuestLanguage",
+          "comment": ""
+        },
+        {
+          "name": "memBuffer",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": ""
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.ProcessorContextView",
+          "type_short": "ProcessorContextView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeManager.DBTraceCodePrototypeEntry",
+        "type_short": "DBTraceCodePrototypeEntry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findOrRecordPrototype",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "prototype",
+          "type_long": "ghidra.program.model.lang.InstructionPrototype",
+          "type_short": "InstructionPrototype",
+          "comment": ""
+        },
+        {
+          "name": "guest",
+          "type_long": "ghidra.trace.database.guest.DBTraceGuestPlatform.DBTraceGuestLanguage",
+          "type_short": "DBTraceGuestLanguage",
+          "comment": ""
+        },
+        {
+          "name": "memBuffer",
+          "type_long": "ghidra.program.model.mem.MemBuffer",
+          "type_short": "MemBuffer",
+          "comment": ""
+        },
+        {
+          "name": "context",
+          "type_long": "ghidra.program.model.lang.ProcessorContextView",
+          "type_short": "ProcessorContextView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeManager.DBTraceCodePrototypeEntry",
+        "type_short": "DBTraceCodePrototypeEntry",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPrototypeByKey",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.InstructionPrototype",
+        "type_short": "InstructionPrototype",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "ent",
+          "type_long": "ghidra.trace.database.space.AbstractDBTraceSpaceBasedManager.DBTraceSpaceEntry",
+          "type_short": "DBTraceSpaceEntry",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.VersionException",
+          "type_short": "VersionException",
+          "comment": ""
+        },
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getForSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readLock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.locks.Lock",
+        "type_short": "Lock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeLock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.locks.Lock",
+        "type_short": "Lock",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "space",
+          "type_long": "ghidra.program.model.address.AddressSpace",
+          "type_short": "AddressSpace",
+          "comment": ""
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeRegisterSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeRegisterSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frameLevel",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeRegisterSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "frame",
+          "type_long": "ghidra.trace.model.stack.TraceStackFrame",
+          "type_short": "TraceStackFrame",
+          "comment": ""
+        },
+        {
+          "name": "createIfAbsent",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeSpace",
+        "type_short": "DBTraceCodeSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "replaceDataTypes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "dataTypeReplacementMap",
+          "type_long": "java.util.Map\u003cjava.lang.Long,java.lang.Long\u003e",
+          "type_short": "Map",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "deletedDataTypeIds",
+          "type_long": "java.util.Set\u003cjava.lang.Long\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearPlatform",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "span",
+          "type_long": "ghidra.trace.model.Lifespan",
+          "type_short": "Lifespan",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "guest",
+          "type_long": "ghidra.trace.database.guest.DBTraceGuestPlatform",
+          "type_short": "DBTraceGuestPlatform",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "deletePlatform",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "guest",
+          "type_long": "ghidra.trace.database.guest.DBTraceGuestPlatform",
+          "type_short": "DBTraceGuestPlatform",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "deleteLangauge",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "guest",
+          "type_long": "ghidra.trace.database.guest.DBTraceGuestPlatform.DBTraceGuestLanguage",
+          "type_short": "DBTraceGuestLanguage",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "invalidateCache",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "all",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "codeUnits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceCodeUnitsMemoryView",
+        "type_short": "DBTraceCodeUnitsMemoryView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "instructions",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceInstructionsMemoryView",
+        "type_short": "DBTraceInstructionsMemoryView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "data",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceDataMemoryView",
+        "type_short": "DBTraceDataMemoryView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "definedData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceDefinedDataMemoryView",
+        "type_short": "DBTraceDefinedDataMemoryView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "undefinedData",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceUndefinedDataMemoryView",
+        "type_short": "DBTraceUndefinedDataMemoryView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "definedUnits",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.listing.DBTraceDefinedUnitsMemoryView",
+        "type_short": "DBTraceDefinedUnitsMemoryView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeAdded",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "to",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCodeRemoved",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "from",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        },
+        {
+          "name": "to",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSetView",
+        "type_short": "AddressSetView",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

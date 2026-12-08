@@ -1,0 +1,487 @@
+{
+  "name": "AdaptedEmulator",
+  "comment": "An implementation of Emulator that wraps the newer PcodeEmulator\n\n\nThis is a transitional utility only. It is currently used only by the pcode tests until that is\nported to use the new PcodeEmulator directly. New use cases based on p-code emulation\nshould use the PcodeEmulator directly. Older use cases still being actively maintained\nshould begin work porting to PcodeEmulator. Old use cases without active maintenance may\ntry this wrapper, but they will no longer compile once this adaptor is removed. At a minimum, to\nupdate such old use cases,  must be replaced by\n.",
+  "javadoc": "An implementation of {@link Emulator} that wraps the newer {@link PcodeEmulator}\n\n\u003cp\u003e\nThis is a transitional utility only. It is currently used only by the pcode tests until that is\nported to use the new {@link PcodeEmulator} directly. New use cases based on p-code emulation\nshould use the {@link PcodeEmulator} directly. Older use cases still being actively maintained\nshould begin work porting to {@link PcodeEmulator}. Old use cases without active maintenance may\ntry this wrapper, but they will no longer compile once this adaptor is removed. At a minimum, to\nupdate such old use cases, {@code new Emulator(...)} must be replaced by\n{@code new DefaultEmulator(...)}.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.app.emulator.Emulator"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "language",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Language",
+      "type_short": "Language",
+      "constant_value": null
+    },
+    {
+      "name": "pcReg",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.lang.Register",
+      "type_short": "Register",
+      "constant_value": null
+    },
+    {
+      "name": "emu",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.emulator.AdaptedEmulator.AdaptedPcodeEmulator",
+      "type_short": "AdaptedPcodeEmulator",
+      "constant_value": null
+    },
+    {
+      "name": "thread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.emulator.AdaptedEmulator.AdaptedPcodeThread",
+      "type_short": "AdaptedPcodeThread",
+      "constant_value": null
+    },
+    {
+      "name": "adaptedMemState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.memstate.MemoryState",
+      "type_short": "MemoryState",
+      "constant_value": null
+    },
+    {
+      "name": "adaptedBreakTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.emulator.AdaptedEmulator.AdaptedBreakTableCallback",
+      "type_short": "AdaptedBreakTableCallback",
+      "constant_value": null
+    },
+    {
+      "name": "adaptedFilteredMemState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.app.emulator.AdaptedEmulator.AdaptedFilteredMemoryState",
+      "type_short": "AdaptedFilteredMemoryState",
+      "constant_value": null
+    },
+    {
+      "name": "isDecoding",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "isExecuting",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "lastError",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.lang.RuntimeException",
+      "type_short": "RuntimeException",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.app.emulator.EmulatorConfiguration",
+          "type_short": "EmulatorConfiguration",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "newPcodeEmulator",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.app.emulator.EmulatorConfiguration",
+          "type_short": "EmulatorConfiguration",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.app.emulator.AdaptedEmulator.AdaptedPcodeEmulator",
+        "type_short": "AdaptedPcodeEmulator",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "initializeRegisters",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "config",
+          "type_long": "ghidra.app.emulator.EmulatorConfiguration",
+          "type_short": "EmulatorConfiguration",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPCRegisterName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setExecuteAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addressableWordOffset",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getExecuteAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLastExecuteAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPC",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "executeInstruction",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "stopAtBreakpoint",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.pcode.error.LowlevelError",
+          "type_short": "LowlevelError",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.pcode.emulate.InstructionDecodeException",
+          "type_short": "InstructionDecodeException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "isExecuting",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEmulateExecutionState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emulate.EmulateExecutionState",
+        "type_short": "EmulateExecutionState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getMemState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.memstate.MemoryState",
+        "type_short": "MemoryState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "addMemoryAccessFilter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filter",
+          "type_long": "ghidra.app.emulator.MemoryAccessFilter",
+          "type_short": "MemoryAccessFilter",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getFilteredMemState",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.app.emulator.FilteredMemoryState",
+        "type_short": "FilteredMemoryState",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setContextRegisterValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "regValue",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getContextRegisterValue",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.lang.RegisterValue",
+        "type_short": "RegisterValue",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getBreakTable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.pcode.emulate.BreakTableCallBack",
+        "type_short": "BreakTableCallBack",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isAtBreakpoint",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setHalt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "halt",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getHalt",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

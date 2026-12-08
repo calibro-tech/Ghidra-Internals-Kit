@@ -1,0 +1,1204 @@
+{
+  "name": "AbstractDBTraceSymbol",
+  "comment": "",
+  "javadoc": "",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.trace.model.symbol.TraceSymbol",
+    "ghidra.trace.database.address.DBTraceOverlaySpaceAdapter.DecodesAddresses"
+  ],
+  "extends": "ghidra.util.database.DBAnnotatedObject",
+  "fields": [
+    {
+      "name": "SOURCE_MASK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte",
+      "type_short": "byte",
+      "constant_value": "15"
+    },
+    {
+      "name": "SOURCE_SHIFT",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "0"
+    },
+    {
+      "name": "SOURCE_CLEAR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte",
+      "type_short": "byte",
+      "constant_value": "-16"
+    },
+    {
+      "name": "PRIMARY_MASK",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "byte",
+      "type_short": "byte",
+      "constant_value": "16"
+    },
+    {
+      "name": "PRIMARY_CLEAR",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "-17"
+    },
+    {
+      "name": "NAME_COLUMN_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Name\""
+    },
+    {
+      "name": "PARENT_COLUMN_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Parent\""
+    },
+    {
+      "name": "FLAGS_COLUMN_NAME",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": "\"Flags\""
+    },
+    {
+      "name": "NAME_COLUMN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "ghidra.util.database.DBObjectColumn",
+      "type_short": "DBObjectColumn",
+      "constant_value": null
+    },
+    {
+      "name": "PARENT_COLUMN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "ghidra.util.database.DBObjectColumn",
+      "type_short": "DBObjectColumn",
+      "constant_value": null
+    },
+    {
+      "name": "FLAGS_COLUMN",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "ghidra.util.database.DBObjectColumn",
+      "type_short": "DBObjectColumn",
+      "constant_value": null
+    },
+    {
+      "name": "name",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "java.lang.String",
+      "type_short": "String",
+      "constant_value": null
+    },
+    {
+      "name": "parentID",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": null
+    },
+    {
+      "name": "flags",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "type_long": "byte",
+      "type_short": "byte",
+      "constant_value": null
+    },
+    {
+      "name": "parent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+      "type_short": "DBTraceNamespaceSymbol",
+      "constant_value": null
+    },
+    {
+      "name": "manager",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "ghidra.trace.database.symbol.DBTraceSymbolManager",
+      "type_short": "DBTraceSymbolManager",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "manager",
+          "type_long": "ghidra.trace.database.symbol.DBTraceSymbolManager",
+          "type_short": "DBTraceSymbolManager",
+          "comment": ""
+        },
+        {
+          "name": "store",
+          "type_long": "ghidra.util.database.DBCachedObjectStore\u003c?\u003e",
+          "type_short": "DBCachedObjectStore",
+          "comment": ""
+        },
+        {
+          "name": "record",
+          "type_long": "db.DBRecord",
+          "type_short": "DBRecord",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "equals",
+      "comment": "\n\n\nNOTE: If the IDs match, then the symbols are considered equal, regardless of their other\nattributes. This mechanic seems required to support the whole \"placeholder\" idea. TODO: The\n\"placeholder\" thing may no longer be applicable.",
+      "javadoc": "{@inheritDoc}\n\n\u003cp\u003e\nNOTE: If the IDs match, then the symbols are considered equal, regardless of their other\nattributes. This mechanic seems required to support the whole \"placeholder\" idea. TODO: The\n\"placeholder\" thing may no longer be applicable.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "java.lang.Object",
+          "type_short": "Object",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hashCode",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toString",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assertNotGlobal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "assertIsNamespace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "symbol",
+          "type_long": "ghidra.trace.database.symbol.AbstractDBTraceSymbol",
+          "type_short": "AbstractDBTraceSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+        "type_short": "DBTraceNamespaceSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "fresh",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "created",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "java.io.IOException",
+          "type_short": "IOException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "getOverlaySpaceAdapter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.address.DBTraceOverlaySpaceAdapter",
+        "type_short": "DBTraceOverlaySpaceAdapter",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.DBTrace",
+        "type_short": "DBTrace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getThread",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.thread.TraceThread",
+        "type_short": "TraceThread",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSpace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getID",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddress",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.Address",
+        "type_short": "Address",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getRanges",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.Iterable\u003c? extends ghidra.trace.model.TraceAddressSnapRange\u003e",
+        "type_short": "Iterable",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getLifespan",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.Lifespan",
+        "type_short": "Lifespan",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doCollectAddressSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSet",
+          "type_short": "AddressSet",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getAddressSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSet",
+        "type_short": "AddressSet",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getPath",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String[]",
+        "type_short": "java.lang.String[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "includeNamespace",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getParentNamespace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+        "type_short": "DBTraceNamespaceSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getParentSymbol",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+        "type_short": "DBTraceNamespaceSymbol",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDescendant",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "namespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getReferenceCollection",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Collection\u003c? extends ghidra.trace.database.symbol.DBTraceReference\u003e",
+        "type_short": "Collection",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getReferenceCount",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasReferences",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getReferences",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.symbol.DBTraceReference[]",
+        "type_short": "ghidra.trace.database.symbol.DBTraceReference[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getReferences",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.symbol.DBTraceReference[]",
+        "type_short": "ghidra.trace.database.symbol.DBTraceReference[]",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "rawSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "parentID",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "set",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "parent",
+          "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+          "type_short": "DBTraceNamespaceSymbol",
+          "comment": ""
+        },
+        {
+          "name": "source",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetNameWithEvent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.util.TraceChangeRecord\u003c?,?\u003e",
+        "type_short": "TraceChangeRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doSetParent",
+      "comment": "Checks and sets the parent\n\nThe caller must still call #update(DBObjectColumn...) for #PARENT_COLUMN.",
+      "javadoc": "Checks and sets the parent\n\nThe caller must still call {@link #update(DBObjectColumn...)} for {@link #PARENT_COLUMN}.\n@param newParent the parent namespace\n@throws CircularDependencyException",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+          "type_short": "DBTraceNamespaceSymbol",
+          "comment": "the parent namespace"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.util.TraceChangeRecord\u003c?,?\u003e",
+        "type_short": "TraceChangeRecord",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.listing.CircularDependencyException",
+          "type_short": "CircularDependencyException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "doSetSource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSetSourceWithEvent",
+      "comment": "Sets the flags for the given source.\n\nThe caller must still call #update(DBObjectColumn...) for #FLAGS_COLUMN. The\nupdate should be called before the returned event, if applicable, is fired.",
+      "javadoc": "Sets the flags for the given source.\n\nThe caller must still call {@link #update(DBObjectColumn...)} for {@link #FLAGS_COLUMN}. The\nupdate should be called before the returned event, if applicable, is fired.\n@param newSource the source type\n@return the appropriate change event, if a change was actually made",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": "the source type"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.util.TraceChangeRecord\u003c?,?\u003e",
+        "type_short": "TraceChangeRecord",
+        "comment": "the appropriate change event, if a change was actually made"
+      },
+      "throws": []
+    },
+    {
+      "name": "isValidParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "ns",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "checkCircular",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newParent",
+          "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+          "type_short": "DBTraceNamespaceSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+        "type_short": "DBTraceNamespaceSymbol",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.listing.CircularDependencyException",
+          "type_short": "CircularDependencyException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "validateNameAndSource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "newSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "org.apache.commons.lang3.tuple.Pair\u003cjava.lang.String,ghidra.program.model.symbol.SourceType\u003e",
+        "type_short": "Pair",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setName",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "newSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "validateNameAndParent",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "newParent",
+          "type_long": "ghidra.trace.database.symbol.DBTraceNamespaceSymbol",
+          "type_short": "DBTraceNamespaceSymbol",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setNamespace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newNamespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.program.model.listing.CircularDependencyException",
+          "type_short": "CircularDependencyException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setNameAndNamespace",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newName",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "newNamespace",
+          "type_long": "ghidra.program.model.symbol.Namespace",
+          "type_short": "Namespace",
+          "comment": ""
+        },
+        {
+          "name": "newSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.DuplicateNameException",
+          "type_short": "DuplicateNameException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.util.exception.InvalidInputException",
+          "type_short": "InvalidInputException",
+          "comment": ""
+        },
+        {
+          "type_long": "ghidra.program.model.listing.CircularDependencyException",
+          "type_short": "CircularDependencyException",
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "name": "setSource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newSource",
+          "type_long": "ghidra.program.model.symbol.SourceType",
+          "type_short": "SourceType",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSource",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.symbol.SourceType",
+        "type_short": "SourceType",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "delete",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doDelete",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDynamic",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isGlobal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgram",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.database.program.DBTraceProgramView",
+        "type_short": "DBTraceProgramView",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getProgramLocation",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.util.ProgramLocation",
+        "type_short": "ProgramLocation",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isPinned",
+      "comment": "\n\nSince blocks cannot be relocated as they can in a Program, it\u0027s tempting to say all\nsymbols are pinned; however, this presents in the UI and is a bit confusing and/or\ndistracting.",
+      "javadoc": "{@inheritDoc}\n\nSince blocks cannot be relocated as they can in a {@link Program}, it\u0027s tempting to say all\nsymbols are pinned; however, this presents in the UI and is a bit confusing and/or\ndistracting.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setPinned",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "pinned",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isExternal",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

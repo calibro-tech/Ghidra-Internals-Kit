@@ -1,0 +1,1245 @@
+{
+  "name": "Target",
+  "comment": "The interface between the front-end UI and the back-end connector.\n\n\nAnything the UI might command a target to do must be defined as a method here. Each\nimplementation can then sort out, using context from the UI as appropriate, how best to effect\nthe command using the protocol and resources available on the back-end.",
+  "javadoc": "The interface between the front-end UI and the back-end connector.\n\n\u003cp\u003e\nAnything the UI might command a target to do must be defined as a method here. Each\nimplementation can then sort out, using context from the UI as appropriate, how best to effect\nthe command using the protocol and resources available on the back-end.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [
+    {
+      "name": "TIMEOUT_MILLIS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "public",
+      "type_long": "long",
+      "type_short": "long",
+      "constant_value": "10000"
+    }
+  ],
+  "methods": [
+    {
+      "name": "describe",
+      "comment": "Describe the target for display in the UI",
+      "javadoc": "Describe the target for display in the UI\n@return the description",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the description"
+      },
+      "throws": []
+    },
+    {
+      "name": "isValid",
+      "comment": "Check if the target is still valid",
+      "javadoc": "Check if the target is still valid\n@return true if valid",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if valid"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTrace",
+      "comment": "Get the trace into which this target is recorded",
+      "javadoc": "Get the trace into which this target is recorded\n@return the trace",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.Trace",
+        "type_short": "Trace",
+        "comment": "the trace"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSnap",
+      "comment": "Get the current snapshot key for the target\n\n\nFor most targets, this is the most recently created snapshot. For time-traveling targets, if\nmay not be. If this returns a negative number, then it refers to a scratch snapshot and\nalmost certainly indicates time travel with instruction steps. Use #getTime() in that\ncase to get a more precise schedule.",
+      "javadoc": "Get the current snapshot key for the target\n\n\u003cp\u003e\nFor most targets, this is the most recently created snapshot. For time-traveling targets, if\nmay not be. If this returns a negative number, then it refers to a scratch snapshot and\nalmost certainly indicates time travel with instruction steps. Use {@link #getTime()} in that\ncase to get a more precise schedule.\n@return the snapshot",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the snapshot"
+      },
+      "throws": []
+    },
+    {
+      "name": "getTime",
+      "comment": "Get the current time",
+      "javadoc": "Get the current time\n@return the current time",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.time.schedule.TraceSchedule",
+        "type_short": "TraceSchedule",
+        "comment": "the current time"
+      },
+      "throws": []
+    },
+    {
+      "name": "getSupportedTimeForm",
+      "comment": "Get the form of schedules supported by \"activate\" on the back end\n\n\nA non-null return value indicates the back end supports time travel. If it does, the return\nvalue indicates the form of schedules that can be activated, (i.e., via some \"go to time\"\ncommand). NOTE: Switching threads is considered an event by every time-traveling back end\nthat we know of. Events are usually mapped to a Ghidra trace\u0027s snapshots, and so most back\nends are constrained to schedules of the form ScheduleForm#SNAP_EVT_STEPS. A back-end\nbased on emulation may support thread switching. To support p-code op stepping, the back-end\nwill certainly have to be based on p-code emulation, and it must be using the same Sleigh\nlanguage as Ghidra.",
+      "javadoc": "Get the form of schedules supported by \"activate\" on the back end\n\n\u003cp\u003e\nA non-null return value indicates the back end supports time travel. If it does, the return\nvalue indicates the form of schedules that can be activated, (i.e., via some \"go to time\"\ncommand). NOTE: Switching threads is considered an event by every time-traveling back end\nthat we know of. Events are usually mapped to a Ghidra trace\u0027s snapshots, and so most back\nends are constrained to schedules of the form {@link ScheduleForm#SNAP_EVT_STEPS}. A back-end\nbased on emulation may support thread switching. To support p-code op stepping, the back-end\nwill certainly have to be based on p-code emulation, and it must be using the same Sleigh\nlanguage as Ghidra.\n@param obj the object (or an ancestor) that may support time travel\n@param snap the \u003cem\u003edestination\u003c/em\u003e snapshot\n@return the form",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "obj",
+          "type_long": "ghidra.trace.model.target.TraceObject",
+          "type_short": "TraceObject",
+          "comment": "the object (or an ancestor) that may support time travel"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the destination snapshot"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.time.schedule.TraceSchedule.ScheduleForm",
+        "type_short": "ScheduleForm",
+        "comment": "the form"
+      },
+      "throws": []
+    },
+    {
+      "name": "collectActions",
+      "comment": "Collect all actions that implement the given common debugger command\n\n\nNote that if the context provides a program location (i.e., address), the object policy is\nignored. It will use current and related objects.",
+      "javadoc": "Collect all actions that implement the given common debugger command\n\n\u003cp\u003e\nNote that if the context provides a program location (i.e., address), the object policy is\nignored. It will use current and related objects.\n@param name the action name\n@param context applicable context from the UI\n@param policy determines how objects may be found\n@return the collected actions",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "name",
+          "type_long": "ghidra.debug.api.target.ActionName",
+          "type_short": "ActionName",
+          "comment": "the action name"
+        },
+        {
+          "name": "context",
+          "type_long": "docking.ActionContext",
+          "type_short": "ActionContext",
+          "comment": "applicable context from the UI"
+        },
+        {
+          "name": "policy",
+          "type_long": "ghidra.debug.api.target.Target.ObjectArgumentPolicy",
+          "type_short": "ObjectArgumentPolicy",
+          "comment": "determines how objects may be found"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.Map\u003cjava.lang.String,ghidra.debug.api.target.Target.ActionEntry\u003e",
+        "type_short": "Map",
+        "comment": "the collected actions"
+      },
+      "throws": []
+    },
+    {
+      "name": "executeAsync",
+      "comment": "",
+      "javadoc": "@see #execute(String, boolean)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "command",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "toString",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.String\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "execute",
+      "comment": "Execute a command as if in the CLI",
+      "javadoc": "Execute a command as if in the CLI\n@param command the command\n@param toString true to capture the output and return it, false to print to the terminal\n@return the captured output, or null if {@code toString} is false",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "command",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the command"
+        },
+        {
+          "name": "toString",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to capture the output and return it, false to print to the terminal"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the captured output, or null if  is false"
+      },
+      "throws": []
+    },
+    {
+      "name": "getThreadForSuccessor",
+      "comment": "Get the trace thread that contains the given object",
+      "javadoc": "Get the trace thread that contains the given object\n@param path the path of the object\n@return the thread, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "ghidra.trace.model.target.path.KeyPath",
+          "type_short": "KeyPath",
+          "comment": "the path of the object"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.thread.TraceThread",
+        "type_short": "TraceThread",
+        "comment": "the thread, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "getThreadExecutionState",
+      "comment": "Get the execution state of the given thread",
+      "javadoc": "Get the execution state of the given thread\n@param thread the thread\n@return the state",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the thread"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.TraceExecutionState",
+        "type_short": "TraceExecutionState",
+        "comment": "the state"
+      },
+      "throws": []
+    },
+    {
+      "name": "getStackFrameForSuccessor",
+      "comment": "Get the trace stack frame that contains the given object",
+      "javadoc": "Get the trace stack frame that contains the given object\n@param path the path of the object\n@return the stack frame, or null",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "path",
+          "type_long": "ghidra.trace.model.target.path.KeyPath",
+          "type_short": "KeyPath",
+          "comment": "the path of the object"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.stack.TraceStackFrame",
+        "type_short": "TraceStackFrame",
+        "comment": "the stack frame, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "isSupportsFocus",
+      "comment": "Check if the target supports synchronizing focus",
+      "javadoc": "Check if the target supports synchronizing focus\n@return true if supported",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if supported"
+      },
+      "throws": []
+    },
+    {
+      "name": "getFocus",
+      "comment": "Get the object that currently has focus on the back end\u0027s UI",
+      "javadoc": "Get the object that currently has focus on the back end\u0027s UI\n@return the focused object\u0027s path, or null",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.trace.model.target.path.KeyPath",
+        "type_short": "KeyPath",
+        "comment": "the focused object\u0027s path, or null"
+      },
+      "throws": []
+    },
+    {
+      "name": "activateAsync",
+      "comment": "",
+      "javadoc": "@see #activate(DebuggerCoordinates, DebuggerCoordinates)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prev",
+          "type_long": "ghidra.debug.api.tracemgr.DebuggerCoordinates",
+          "type_short": "DebuggerCoordinates",
+          "comment": ""
+        },
+        {
+          "name": "coords",
+          "type_long": "ghidra.debug.api.tracemgr.DebuggerCoordinates",
+          "type_short": "DebuggerCoordinates",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "activate",
+      "comment": "Request that the back end\u0027s focus be set to the same as the front end\u0027s (Ghidra\u0027s) GUI.",
+      "javadoc": "Request that the back end\u0027s focus be set to the same as the front end\u0027s (Ghidra\u0027s) GUI.\n@param prev the GUI\u0027s immediately previous coordinates\n@param coords the GUI\u0027s current coordinates",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "prev",
+          "type_long": "ghidra.debug.api.tracemgr.DebuggerCoordinates",
+          "type_short": "DebuggerCoordinates",
+          "comment": "the GUI\u0027s immediately previous coordinates"
+        },
+        {
+          "name": "coords",
+          "type_long": "ghidra.debug.api.tracemgr.DebuggerCoordinates",
+          "type_short": "DebuggerCoordinates",
+          "comment": "the GUI\u0027s current coordinates"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateMemoryCachesAsync",
+      "comment": "",
+      "javadoc": "@see #invalidateMemoryCaches()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "invalidateMemoryCaches",
+      "comment": "Invalidate any caches on the target\u0027s back end or on the client side of the connection.\n\n\nIn general, back ends should avoid doing any caching. Instead, the front-end will assume\nanything marked TraceMemoryState#KNOWN is up to date. I.e., the trace database acts\nas the client-side cache for a live target.\n\n\nNOTE: This method exists for invalidating model-based target caches. It may be\ndeprecated and removed, unless it turns out we need this for Trace RMI, too.",
+      "javadoc": "Invalidate any caches on the target\u0027s back end or on the client side of the connection.\n\n\u003cp\u003e\nIn general, back ends should avoid doing any caching. Instead, the front-end will assume\nanything marked {@link TraceMemoryState#KNOWN} is up to date. I.e., the trace database acts\nas the client-side cache for a live target.\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e This method exists for invalidating model-based target caches. It may be\ndeprecated and removed, unless it turns out we need this for Trace RMI, too.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readMemoryAsync",
+      "comment": "",
+      "javadoc": "@see #readMemory(AddressSetView, TaskMonitor)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readMemory",
+      "comment": "Read and capture several ranges of target memory\n\n\nThe target may read more than the requested memory, usually because it will read all pages\ncontaining any portion of the requested set. The target should attempt to read at least the\ngiven memory. To the extent it is successful, it must cause the values to be recorded into\nthe trace before this method returns. Only if the request is entirely\nunsuccessful should this method throw an exception. Otherwise, the failed portions, if any,\nshould be logged without throwing an exception.",
+      "javadoc": "Read and capture several ranges of target memory\n\n\u003cp\u003e\nThe target may read more than the requested memory, usually because it will read all pages\ncontaining any portion of the requested set. The target should attempt to read at least the\ngiven memory. To the extent it is successful, it must cause the values to be recorded into\nthe trace \u003cem\u003ebefore\u003c/em\u003e this method returns. Only if the request is \u003cem\u003eentirely\u003c/em\u003e\nunsuccessful should this method throw an exception. Otherwise, the failed portions, if any,\nshould be logged without throwing an exception.\n@param set the addresses to capture\n@param monitor a monitor for displaying task steps\n@throws CancelledException if the operation is cancelled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "set",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the addresses to capture"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "a monitor for displaying task steps"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.util.exception.CancelledException",
+          "type_short": "CancelledException",
+          "comment": "if the operation is cancelled"
+        }
+      ]
+    },
+    {
+      "name": "writeMemoryAsync",
+      "comment": "",
+      "javadoc": "@see #readMemory(AddressSetView, TaskMonitor)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeMemory",
+      "comment": "Write data to the target\u0027s memory\n\n\nThe target should attempt to write the memory. To the extent it is successful, it must cause\nthe effects to be recorded into the trace before this method returns. Only if the\nrequest is entirely unsuccessful should this method throw an exception. Otherwise,\nthe failed portions, if any, should be logged without throwing an exception.",
+      "javadoc": "Write data to the target\u0027s memory\n\n\u003cp\u003e\nThe target should attempt to write the memory. To the extent it is successful, it must cause\nthe effects to be recorded into the trace \u003cem\u003ebefore\u003c/em\u003e this method returns. Only if the\nrequest is \u003cem\u003eentirely\u003c/em\u003e unsuccessful should this method throw an exception. Otherwise,\nthe failed portions, if any, should be logged without throwing an exception.\n@param address the starting address\n@param data the bytes to write",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting address"
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the bytes to write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readRegistersAsync",
+      "comment": "",
+      "javadoc": "@see #readRegisters(TracePlatform, TraceThread, int, Set)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "registers",
+          "type_long": "java.util.Set\u003cghidra.program.model.lang.Register\u003e",
+          "type_short": "Set",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readRegisters",
+      "comment": "Read and capture the named target registers for the given platform, thread, and frame.\n\n\nTarget target should read the registers and, to the extent it is successful, cause the values\nto be recorded into the trace before this method returns. Only if the request is\nentirely unsuccessful should this method throw an exception. Otherwise, the failed\nregisters, if any, should be logged without throwing an exception.",
+      "javadoc": "Read and capture the named target registers for the given platform, thread, and frame.\n\n\u003cp\u003e\nTarget target should read the registers and, to the extent it is successful, cause the values\nto be recorded into the trace \u003cem\u003ebefore\u003c/em\u003e this method returns. Only if the request is\n\u003cem\u003eentirely\u003c/em\u003e unsuccessful should this method throw an exception. Otherwise, the failed\nregisters, if any, should be logged without throwing an exception.\n@param platform the platform defining the registers\n@param thread the thread whose context contains the register values\n@param frame the frame, if applicable, for saved register values. 0 for current values.\n@param registers the registers to read",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the platform defining the registers"
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the thread whose context contains the register values"
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the frame, if applicable, for saved register values. 0 for current values."
+        },
+        {
+          "name": "registers",
+          "type_long": "java.util.Set\u003cghidra.program.model.lang.Register\u003e",
+          "type_short": "Set",
+          "comment": "the registers to read"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readRegistersAsync",
+      "comment": "",
+      "javadoc": "@see #readRegistersAsync(TracePlatform, TraceThread, int, AddressSetView)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "guestSet",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readRegisters",
+      "comment": "Read and capture the target registers in the given address set.\n\n\nAside from how registers are named, this works equivalently to\n#readRegisters(TracePlatform, TraceThread, int, Set).",
+      "javadoc": "Read and capture the target registers in the given address set.\n\n\u003cp\u003e\nAside from how registers are named, this works equivalently to\n{@link #readRegisters(TracePlatform, TraceThread, int, Set)}.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "guestSet",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeRegisterAsync",
+      "comment": "",
+      "javadoc": "@see #writeRegister(TracePlatform, TraceThread, int, RegisterValue)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "value",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeRegister",
+      "comment": "Write a value to a target register for the given platform, thread, and frame\n\n\nThe target should attempt to write the register. If successful, it must cause the effects to\nbe recorded into the trace before this method returns. If the request is\nunsuccessful, this method throw an exception.",
+      "javadoc": "Write a value to a target register for the given platform, thread, and frame\n\n\u003cp\u003e\nThe target should attempt to write the register. If successful, it must cause the effects to\nbe recorded into the trace \u003cem\u003ebefore\u003c/em\u003e this method returns. If the request is\nunsuccessful, this method throw an exception.\n@param platform the platform whose language defines the registers\n@param thread the thread whose register to write\n@param frame the frame level, usually 0.\n@param value the register and value to write",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the platform whose language defines the registers"
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the thread whose register to write"
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the frame level, usually 0."
+        },
+        {
+          "name": "value",
+          "type_long": "ghidra.program.model.lang.RegisterValue",
+          "type_short": "RegisterValue",
+          "comment": "the register and value to write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeRegisterAsync",
+      "comment": "",
+      "javadoc": "@see #writeRegister(TracePlatform, TraceThread, int, Address, byte[])",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeRegister",
+      "comment": "Write a value to a target register by its address\n\n\nAside from how the register is named, this works equivalently to\n#writeRegister(TracePlatform, TraceThread, int, RegisterValue). The address is the\none defined by Ghidra.",
+      "javadoc": "Write a value to a target register by its address\n\n\u003cp\u003e\nAside from how the register is named, this works equivalently to\n{@link #writeRegister(TracePlatform, TraceThread, int, RegisterValue)}. The address is the\none defined by Ghidra.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isVariableExists",
+      "comment": "Check if a given variable (register or memory) exists on target",
+      "javadoc": "Check if a given variable (register or memory) exists on target\n@param platform the platform whose language defines the registers\n@param thread if a register, the thread whose registers to examine\n@param frame the frame level, usually 0.\n@param address the address of the variable\n@param length the size of the variable. Ignored for memory\n@return true if the variable can be mapped to the target",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": "the platform whose language defines the registers"
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "if a register, the thread whose registers to examine"
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the frame level, usually 0."
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address of the variable"
+        },
+        {
+          "name": "length",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the size of the variable. Ignored for memory"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the variable can be mapped to the target"
+      },
+      "throws": []
+    },
+    {
+      "name": "writeVariableAsync",
+      "comment": "",
+      "javadoc": "@see #writeVariable(TracePlatform, TraceThread, int, Address, byte[])",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": ""
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "writeVariable",
+      "comment": "Write a variable (memory or register) of the given thread or the process\n\n\nThis is a convenience for writing target memory or registers, based on address. If the given\naddress represents a register, this will attempt to map it to a register and write it in the\ngiven thread and frame. If the address is in memory, it will simply delegate to\n#writeMemory(Address, byte[]).",
+      "javadoc": "Write a variable (memory or register) of the given thread or the process\n\n\u003cp\u003e\nThis is a convenience for writing target memory or registers, based on address. If the given\naddress represents a register, this will attempt to map it to a register and write it in the\ngiven thread and frame. If the address is in memory, it will simply delegate to\n{@link #writeMemory(Address, byte[])}.\n@param thread the thread. Ignored (may be null) if address is in memory\n@param frame the frame, usually 0. Ignored if address is in memory\n@param address the starting address\n@param data the value to write",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "platform",
+          "type_long": "ghidra.trace.model.guest.TracePlatform",
+          "type_short": "TracePlatform",
+          "comment": ""
+        },
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the thread. Ignored (may be null) if address is in memory"
+        },
+        {
+          "name": "frame",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the frame, usually 0. Ignored if address is in memory"
+        },
+        {
+          "name": "address",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting address"
+        },
+        {
+          "name": "data",
+          "type_long": "byte[]",
+          "type_short": "byte[]",
+          "comment": "the value to write"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSupportedBreakpointKinds",
+      "comment": "Get the kinds of breakpoints supported by the target.",
+      "javadoc": "Get the kinds of breakpoints supported by the target.\n@return the set of kinds",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cghidra.trace.model.breakpoint.TraceBreakpointKind\u003e",
+        "type_short": "Set",
+        "comment": "the set of kinds"
+      },
+      "throws": []
+    },
+    {
+      "name": "placeBreakpointAsync",
+      "comment": "",
+      "javadoc": "@see #placeBreakpoint(AddressRange, Set, String, String)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "kinds",
+          "type_long": "java.util.Set\u003cghidra.trace.model.breakpoint.TraceBreakpointKind\u003e",
+          "type_short": "Set",
+          "comment": ""
+        },
+        {
+          "name": "condition",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "commands",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "placeBreakpoint",
+      "comment": "Place a new breakpoint of the given kind(s) over the given range\n\n\nIf successful, this method must cause the breakpoint to be recorded into the trace.\nOtherwise, it should throw an exception.",
+      "javadoc": "Place a new breakpoint of the given kind(s) over the given range\n\n\u003cp\u003e\nIf successful, this method must cause the breakpoint to be recorded into the trace.\nOtherwise, it should throw an exception.\n@param range the range. NOTE: The target is only required to support length-1 execution\n           breakpoints.\n@param kinds the kind(s) of the breakpoint.\n@param condition optionally, a condition for the breakpoint, expressed in the back-end\u0027s\n           language. NOTE: May be silently ignored by the implementation, if not supported.\n@param commands optionally, a command to execute upon hitting the breakpoint, expressed in\n           the back-end\u0027s language. NOTE: May be silently ignored by the implementation, if\n           not supported.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": "the range. NOTE: The target is only required to support length-1 execution\n           breakpoints."
+        },
+        {
+          "name": "kinds",
+          "type_long": "java.util.Set\u003cghidra.trace.model.breakpoint.TraceBreakpointKind\u003e",
+          "type_short": "Set",
+          "comment": "the kind(s) of the breakpoint."
+        },
+        {
+          "name": "condition",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "optionally, a condition for the breakpoint, expressed in the back-end\u0027s\n           language. NOTE: May be silently ignored by the implementation, if not supported."
+        },
+        {
+          "name": "commands",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "optionally, a command to execute upon hitting the breakpoint, expressed in\n           the back-end\u0027s language. NOTE: May be silently ignored by the implementation, if\n           not supported."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBreakpointValid",
+      "comment": "Check if the given breakpoint (location) is still valid on target",
+      "javadoc": "Check if the given breakpoint (location) is still valid on target\n@param breakpoint the breakpoint\n@return true if valid",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "breakpoint",
+          "type_long": "ghidra.trace.model.breakpoint.TraceBreakpointLocation",
+          "type_short": "TraceBreakpointLocation",
+          "comment": "the breakpoint"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if valid"
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteBreakpointAsync",
+      "comment": "",
+      "javadoc": "@see #deleteBreakpoint(TraceBreakpointCommon)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "breakpoint",
+          "type_long": "ghidra.trace.model.breakpoint.TraceBreakpointCommon",
+          "type_short": "TraceBreakpointCommon",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "deleteBreakpoint",
+      "comment": "Delete the given breakpoint from the target\n\n\nIf successful, this method must cause the breakpoint removal to be recorded in the trace.\nOtherwise, it should throw an exception.",
+      "javadoc": "Delete the given breakpoint from the target\n\n\u003cp\u003e\nIf successful, this method must cause the breakpoint removal to be recorded in the trace.\nOtherwise, it should throw an exception.\n@param breakpoint the breakpoint to delete",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "breakpoint",
+          "type_long": "ghidra.trace.model.breakpoint.TraceBreakpointCommon",
+          "type_short": "TraceBreakpointCommon",
+          "comment": "the breakpoint to delete"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toggleBreakpointAsync",
+      "comment": "",
+      "javadoc": "@see #toggleBreakpoint(TraceBreakpointLocation, boolean)",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "breakpoint",
+          "type_long": "ghidra.trace.model.breakpoint.TraceBreakpointCommon",
+          "type_short": "TraceBreakpointCommon",
+          "comment": ""
+        },
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "toggleBreakpoint",
+      "comment": "Toggle the given breakpoint on the target\n\n\nIf successful, this method must cause the breakpoint toggle to be recorded in the trace. If\nthe state is already as desired, this method may have no effect. If unsuccessful, this method\nshould throw an exception.",
+      "javadoc": "Toggle the given breakpoint on the target\n\n\u003cp\u003e\nIf successful, this method must cause the breakpoint toggle to be recorded in the trace. If\nthe state is already as desired, this method may have no effect. If unsuccessful, this method\nshould throw an exception.\n@param breakpoint the breakpoint to toggle\n@param enabled true to enable, false to disable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "breakpoint",
+          "type_long": "ghidra.trace.model.breakpoint.TraceBreakpointCommon",
+          "type_short": "TraceBreakpointCommon",
+          "comment": "the breakpoint to toggle"
+        },
+        {
+          "name": "enabled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true to enable, false to disable"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "forceTerminateAsync",
+      "comment": "",
+      "javadoc": "@see #forceTerminate()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "forceTerminate",
+      "comment": "Forcefully terminate the target\n\n\nThis will first attempt to kill the target gracefully. In addition, and whether or not the\ntarget is successfully terminated, the target will be dissociated from its trace, and the\ntarget will be invalidated. To attempt only a graceful termination, check\n#collectActions(ActionName, ActionContext, ObjectArgumentPolicy) with\nActionName#KILL.",
+      "javadoc": "Forcefully terminate the target\n\n\u003cp\u003e\nThis will first attempt to kill the target gracefully. In addition, and whether or not the\ntarget is successfully terminated, the target will be dissociated from its trace, and the\ntarget will be invalidated. To attempt only a graceful termination, check\n{@link #collectActions(ActionName, ActionContext, ObjectArgumentPolicy)} with\n{@link ActionName#KILL}.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disconnectAsync",
+      "comment": "",
+      "javadoc": "@see #disconnect()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cjava.lang.Void\u003e",
+        "type_short": "CompletableFuture",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "disconnect",
+      "comment": "Terminate the target and its connection\n\n\nWARNING: This terminates the connection, even if there are other live targets still\nusing it. One example where this might happen is if the target process launches a child, and\nthe debugger is configured to remain attached to both. Whether this is expected or acceptable\nbehavior has not been decided.\n\n\nNOTE: This method cannot be invoked on the Swing thread, because it may block on I/O.",
+      "javadoc": "Terminate the target and its connection\n\n\u003cp\u003e\n\u003cb\u003eWARNING:\u003c/b\u003e This terminates the connection, even if there are other live targets still\nusing it. One example where this might happen is if the target process launches a child, and\nthe debugger is configured to remain attached to both. Whether this is expected or acceptable\nbehavior has not been decided.\n\n\u003cp\u003e\n\u003cb\u003eNOTE:\u003c/b\u003e This method cannot be invoked on the Swing thread, because it may block on I/O.\n@see #disconnectAsync()",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBusy",
+      "comment": "Check if the target is busy updating the trace\n\n\nThis generally means the connection has an open transaction. If does not indicate\nthe execution state of the target/debuggee.",
+      "javadoc": "Check if the target is busy updating the trace\n\n\u003cp\u003e\nThis generally means the connection has an open transaction. If \u003cem\u003edoes not\u003c/em\u003e indicate\nthe execution state of the target/debuggee.\n@return true if busy",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if busy"
+      },
+      "throws": []
+    },
+    {
+      "name": "forciblyCloseTransactions",
+      "comment": "Forcibly commit all of the back-ends transactions on this target\u0027s trace.\n\n\nThis is generally not a recommended course of action, except that sometimes the back-end\ncrashes and fails to close a transaction. It should only be invoked by a relatively hidden\nmenu option, and mediated by a warning of some sort. Closing a transaction prematurely, when\nthe back-end actually does still need it may cause a host of other problems.",
+      "javadoc": "Forcibly commit all of the back-ends transactions on this target\u0027s trace.\n\n\u003cp\u003e\nThis is generally not a recommended course of action, except that sometimes the back-end\ncrashes and fails to close a transaction. It should only be invoked by a relatively hidden\nmenu option, and mediated by a warning of some sort. Closing a transaction prematurely, when\nthe back-end actually \u003cem\u003edoes\u003c/em\u003e still need it may cause a host of other problems.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

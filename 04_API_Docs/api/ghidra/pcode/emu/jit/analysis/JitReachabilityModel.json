@@ -1,0 +1,208 @@
+{
+  "name": "JitReachabilityModel",
+  "comment": "The p-code block reachability analysis for JIT-accelerated emulation.\n\nThe implements the Reachability phase of the JitCompiler using a simple graph traversal.\nThe result is the set of  and  that\nare actually reachable from a passage\u0027s entries.\n\nThe traversal is seeded with each of the passage\u0027s entry points, and then each outbound flow is\nconsidered. Consider a conditional branch. The control-flow graph will have two outbound flows,\none for the branch case, and one for the fall-through case. It\u0027s possible the data-flow phase\ndetected its condition was constant, and so it would be re-written as an unconditional branch or\nnop, so we must examine the actual JitOp presented, not just the original p-code op, when\ndetermining which flows can be taken. We perform this traversal in the downstream direction only.",
+  "javadoc": "The p-code block reachability analysis for JIT-accelerated emulation.\n\u003cp\u003e\nThe implements the Reachability phase of the {@link JitCompiler} using a simple graph traversal.\nThe result is the set of {@linkplain JitBlock basic blocks} and {@linkplain BlockFlow edges} that\nare actually reachable from a passage\u0027s entries.\n\u003cp\u003e\nThe traversal is seeded with each of the passage\u0027s entry points, and then each outbound flow is\nconsidered. Consider a conditional branch. The control-flow graph will have two outbound flows,\none for the branch case, and one for the fall-through case. It\u0027s possible the data-flow phase\ndetected its condition was constant, and so it would be re-written as an unconditional branch or\nnop, so we must examine the actual {@link JitOp} presented, not just the original p-code op, when\ndetermining which flows can be taken. We perform this traversal in the downstream direction only.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "context",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+      "type_short": "JitAnalysisContext",
+      "constant_value": null
+    },
+    {
+      "name": "cfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+      "type_short": "JitControlFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "dfm",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+      "type_short": "JitDataFlowModel",
+      "constant_value": null
+    },
+    {
+      "name": "reachable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    },
+    {
+      "name": "takeable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.Set\u003cghidra.pcode.emu.jit.analysis.JitControlFlowModel.BlockFlow\u003e",
+      "type_short": "Set",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Create the reachability model",
+      "javadoc": "Create the reachability model\n@param context the analysis context\n@param cfm the control-flow model\n@param dfm the data-flow model.\n@implNote We\u0027re being a bit lazy here requiring the DFM, because we use the re-written JitOps\n          so that reachability heeds folded indirect and conditional branches. If we don\u0027t\n          want this dependency, we could inspect the folded constants for the ops ourselves.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "context",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitAnalysisContext",
+          "type_short": "JitAnalysisContext",
+          "comment": "the analysis context"
+        },
+        {
+          "name": "cfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel",
+          "type_short": "JitControlFlowModel",
+          "comment": "the control-flow model"
+        },
+        {
+          "name": "dfm",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitDataFlowModel",
+          "type_short": "JitDataFlowModel",
+          "comment": "the data-flow model."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visitBlock",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "visitFlow",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "flow",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.BlockFlow",
+          "type_short": "BlockFlow",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "analyze",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isReachable",
+      "comment": "Check whether the given block can be reached",
+      "javadoc": "Check whether the given block can be reached\n@param block the block to check\n@return true if reachable, i.e., non-removable",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "block",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.JitBlock",
+          "type_short": "JitBlock",
+          "comment": "the block to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if reachable, i.e., non-removable"
+      },
+      "throws": []
+    },
+    {
+      "name": "isTakeable",
+      "comment": "Check whether the given flow can be taken",
+      "javadoc": "Check whether the given flow can be taken\n@param flow the flow to check\n@return true if it can be taken, i.e., analysis must consider this edge.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "flow",
+          "type_long": "ghidra.pcode.emu.jit.analysis.JitControlFlowModel.BlockFlow",
+          "type_short": "BlockFlow",
+          "comment": "the flow to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if it can be taken, i.e., analysis must consider this edge."
+      },
+      "throws": []
+    },
+    {
+      "name": "dumpResult",
+      "comment": "For diagnostics: Dump the analysis result to stder",
+      "javadoc": "For diagnostics: Dump the analysis result to stder\n@see Diag#PRINT_RM",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

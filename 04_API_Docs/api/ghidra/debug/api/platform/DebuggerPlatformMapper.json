@@ -1,0 +1,170 @@
+{
+  "name": "DebuggerPlatformMapper",
+  "comment": "An object for interpreting a trace according to a chosen platform\n\n\nPlatform selection is a bit of a work in progress, but the idea is to allow the mapper to choose\nrelevant languages, compiler specifications, data organization, etc., based on the current\ndebugger context. Most of these are fairly straightforward and relatively static. If the back-end\ncreates the trace with an actual language (non-DATA), then there\u0027s a default mapper for \"known\nhosts,\" (but this can be out prioritized by more complex mappers). If the back-end creates a\ntrace with a DATA language (usually indicating it doesn\u0027t recognize the target architecture),\nthen some pluggable examine the name of the debugger and its reported architecture to try to map\nit on the front end. There may not be any good opinions, in which case, the user can override\nwith any language. That\u0027s the \"simple\" cases.\n\n\nIn more complex cases, e.g., WoW64, the mapper may need to adjust the recommended language based\non, e.g., the current program counter and loaded modules. Essentially, it must determine the CPUs\ncurrent ISA mode and adjust accordingly. There are currently two known situations: 1)\nDisassembly, and 2) Data (namely pointer) Organization, controlled by the Compiler Spec. The\nselection logic differs slightly between the two. For disassembly, we allow the mapper specific\ncontrol of the selected platform, based on the starting address. For data placement, we allow the\nmapper specific control of the selected platform, based on the current PC. Note that the starting\naddress of the data itself may not always be relevant. At the moment, because of limitations in\nthe Program API, we actually cannot support selection based on placement address.\nInstead, at the time we ask the mapper to add a platform to the trace\n(#addToTrace(TraceObject, long)), we provide the current focus and snap, so that it can\nderive the PC or whatever other context is necessary to make its decision. The returned platform\nis immediately set as current, so that data actions heed the chosen platform.",
+  "javadoc": "An object for interpreting a trace according to a chosen platform\n\n\u003cp\u003e\nPlatform selection is a bit of a work in progress, but the idea is to allow the mapper to choose\nrelevant languages, compiler specifications, data organization, etc., based on the current\ndebugger context. Most of these are fairly straightforward and relatively static. If the back-end\ncreates the trace with an actual language (non-DATA), then there\u0027s a default mapper for \"known\nhosts,\" (but this can be out prioritized by more complex mappers). If the back-end creates a\ntrace with a DATA language (usually indicating it doesn\u0027t recognize the target architecture),\nthen some pluggable examine the name of the debugger and its reported architecture to try to map\nit on the front end. There may not be any good opinions, in which case, the user can override\nwith any language. That\u0027s the \"simple\" cases.\n\n\u003cp\u003e\nIn more complex cases, e.g., WoW64, the mapper may need to adjust the recommended language based\non, e.g., the current program counter and loaded modules. Essentially, it must determine the CPUs\ncurrent ISA mode and adjust accordingly. There are currently two known situations: 1)\nDisassembly, and 2) Data (namely pointer) Organization, controlled by the Compiler Spec. The\nselection logic differs slightly between the two. For disassembly, we allow the mapper specific\ncontrol of the selected platform, based on the starting address. For data placement, we allow the\nmapper specific control of the selected platform, based on the current PC. Note that the starting\naddress of the data itself may not always be relevant. At the moment, because of limitations in\nthe {@link Program} API, we actually cannot support selection based on placement address.\nInstead, at the time we ask the mapper to add a platform to the trace\n({@link #addToTrace(TraceObject, long)}), we provide the current focus and snap, so that it can\nderive the PC or whatever other context is necessary to make its decision. The returned platform\nis immediately set as current, so that data actions heed the chosen platform.",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "fields": [],
+  "methods": [
+    {
+      "name": "getCompilerSpec",
+      "comment": "Get the compiler for a given object",
+      "javadoc": "Get the compiler for a given object\n@param object the object\n@param snap the snap\n@return the compiler spec",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "object",
+          "type_long": "ghidra.trace.model.target.TraceObject",
+          "type_short": "TraceObject",
+          "comment": "the object"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.CompilerSpec",
+        "type_short": "CompilerSpec",
+        "comment": "the compiler spec"
+      },
+      "throws": []
+    },
+    {
+      "name": "getLangauge",
+      "comment": "Get the language for a given object",
+      "javadoc": "Get the language for a given object\n@param object the object\n@param snap the snap\n@return the language",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "object",
+          "type_long": "ghidra.trace.model.target.TraceObject",
+          "type_short": "TraceObject",
+          "comment": "the object"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.lang.Language",
+        "type_short": "Language",
+        "comment": "the language"
+      },
+      "throws": []
+    },
+    {
+      "name": "addToTrace",
+      "comment": "Prepare the given trace for interpretation under this mapper\n\n\nLikely, this will need to modify the trace database. It must start its own transaction for\ndoing so.",
+      "javadoc": "Prepare the given trace for interpretation under this mapper\n\n\u003cp\u003e\nLikely, this will need to modify the trace database. It must start its own transaction for\ndoing so.\n@param newFocus the newly-focused object\n@param snap the snap\n@return the resulting platform, which may have already existed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newFocus",
+          "type_long": "ghidra.trace.model.target.TraceObject",
+          "type_short": "TraceObject",
+          "comment": "the newly-focused object"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.trace.model.guest.TracePlatform",
+        "type_short": "TracePlatform",
+        "comment": "the resulting platform, which may have already existed"
+      },
+      "throws": []
+    },
+    {
+      "name": "canInterpret",
+      "comment": "When focus changes, decide if this mapper should remain active",
+      "javadoc": "When focus changes, decide if this mapper should remain active\n@param newFocus the newly-focused object\n@param snap the snap, usually the current snap\n@return true to remain active, false to select a new mapper",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "newFocus",
+          "type_long": "ghidra.trace.model.target.TraceObject",
+          "type_short": "TraceObject",
+          "comment": "the newly-focused object"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap, usually the current snap"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true to remain active, false to select a new mapper"
+      },
+      "throws": []
+    },
+    {
+      "name": "disassemble",
+      "comment": "Disassemble starting at a given address and snap, limited to a given address set\n\n\nNote that the mapper may use an alternative platform than that returned by\n#addToTrace(TraceObject, long).",
+      "javadoc": "Disassemble starting at a given address and snap, limited to a given address set\n\n\u003cp\u003e\nNote that the mapper may use an alternative platform than that returned by\n{@link #addToTrace(TraceObject, long)}.\n@param thread the thread if applicable\n@param object the object for platform context\n@param start the starting address\n@param restricted the limit of disassembly\n@param snap the snap, usually the current snap\n@param monitor a monitor for the disassembler\n@return the result",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "thread",
+          "type_long": "ghidra.trace.model.thread.TraceThread",
+          "type_short": "TraceThread",
+          "comment": "the thread if applicable"
+        },
+        {
+          "name": "object",
+          "type_long": "ghidra.trace.model.target.TraceObject",
+          "type_short": "TraceObject",
+          "comment": "the object for platform context"
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the starting address"
+        },
+        {
+          "name": "restricted",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the limit of disassembly"
+        },
+        {
+          "name": "snap",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "the snap, usually the current snap"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "a monitor for the disassembler"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.debug.api.platform.DisassemblyResult",
+        "type_short": "DisassemblyResult",
+        "comment": "the result"
+      },
+      "throws": []
+    }
+  ]
+}

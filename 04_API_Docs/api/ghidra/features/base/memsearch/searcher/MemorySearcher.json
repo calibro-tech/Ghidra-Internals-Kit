@@ -1,0 +1,522 @@
+{
+  "name": "MemorySearcher",
+  "comment": "Class for searching bytes from a byteSource (memory) using a ByteMatcher. It handles\nbreaking the search down into a series of searches, handling gaps in the address set and\nbreaking large address ranges down into manageable sizes.\n\nIt is created with a specific byte source, matcher, address set, and search limit. Clients can\nthen either call the #findAll(Accumulator, TaskMonitor) method or use it to incrementally\nsearch using #findNext(Address, TaskMonitor), \n#findPrevious(Address, TaskMonitor), or #findOnce(Address, boolean, TaskMonitor).",
+  "javadoc": "Class for searching bytes from a byteSource (memory) using a {@link ByteMatcher}. It handles\nbreaking the search down into a series of searches, handling gaps in the address set and\nbreaking large address ranges down into manageable sizes.\n\u003cP\u003e\nIt is created with a specific byte source, matcher, address set, and search limit. Clients can\nthen either call the {@link #findAll(Accumulator, TaskMonitor)} method or use it to incrementally\nsearch using {@link #findNext(Address, TaskMonitor)}, \n{@link #findPrevious(Address, TaskMonitor)}, or {@link #findOnce(Address, boolean, TaskMonitor)}.\n@param \u003cT\u003e The client object type used to identify matching patterns",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "DEFAULT_CHUNK_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "16384"
+    },
+    {
+      "name": "OVERLAP_SIZE",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "100"
+    },
+    {
+      "name": "preBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.AddressableByteSequence",
+      "type_short": "AddressableByteSequence",
+      "constant_value": null
+    },
+    {
+      "name": "mainBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.AddressableByteSequence",
+      "type_short": "AddressableByteSequence",
+      "constant_value": null
+    },
+    {
+      "name": "postBytes",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.bytesearch.AddressableByteSequence",
+      "type_short": "AddressableByteSequence",
+      "constant_value": null
+    },
+    {
+      "name": "matcher",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.features.base.memsearch.matcher.ByteMatcher\u003cT\u003e",
+      "type_short": "ByteMatcher",
+      "constant_value": null
+    },
+    {
+      "name": "chunkSize",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "filter",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.function.Predicate\u003cghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e\u003e",
+      "type_short": "Predicate",
+      "constant_value": null
+    },
+    {
+      "name": "searchLimit",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "searchSet",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.program.model.address.AddressSetView",
+      "type_short": "AddressSetView",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param byteSource the source of the bytes to be searched\n@param matcher the matcher that can find matches in a byte sequence\n@param addresses the address in the byte source to search\n@param searchLimit the max number of hits before stopping",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "byteSource",
+          "type_long": "ghidra.features.base.memsearch.bytesource.AddressableByteSource",
+          "type_short": "AddressableByteSource",
+          "comment": "the source of the bytes to be searched"
+        },
+        {
+          "name": "matcher",
+          "type_long": "ghidra.features.base.memsearch.matcher.ByteMatcher\u003cT\u003e",
+          "type_short": "ByteMatcher",
+          "comment": "the matcher that can find matches in a byte sequence"
+        },
+        {
+          "name": "addresses",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the address in the byte source to search"
+        },
+        {
+          "name": "searchLimit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the max number of hits before stopping"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructor",
+      "javadoc": "Constructor\n@param byteSource the source of the bytes to be searched\n@param matcher the matcher that can find matches in a byte sequence\n@param addresses the address in the byte source to search\n@param searchLimit the max number of hits before stopping\n@param chunkSize the maximum number of bytes to feed to the matcher at any one time.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "byteSource",
+          "type_long": "ghidra.features.base.memsearch.bytesource.AddressableByteSource",
+          "type_short": "AddressableByteSource",
+          "comment": "the source of the bytes to be searched"
+        },
+        {
+          "name": "matcher",
+          "type_long": "ghidra.features.base.memsearch.matcher.ByteMatcher\u003cT\u003e",
+          "type_short": "ByteMatcher",
+          "comment": "the matcher that can find matches in a byte sequence"
+        },
+        {
+          "name": "addresses",
+          "type_long": "ghidra.program.model.address.AddressSetView",
+          "type_short": "AddressSetView",
+          "comment": "the address in the byte source to search"
+        },
+        {
+          "name": "searchLimit",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the max number of hits before stopping"
+        },
+        {
+          "name": "chunkSize",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the maximum number of bytes to feed to the matcher at any one time."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setMatchFilter",
+      "comment": "Sets any match filters. The filter can be used to exclude matches that don\u0027t meet some\ncriteria that is not captured in the byte matcher such as alignment and code unit type.",
+      "javadoc": "Sets any match filters. The filter can be used to exclude matches that don\u0027t meet some\ncriteria that is not captured in the byte matcher such as alignment and code unit type.\n@param filter the predicate to use to filter search results",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "filter",
+          "type_long": "java.util.function.Predicate\u003cghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e\u003e",
+          "type_short": "Predicate",
+          "comment": "the predicate to use to filter search results"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findAll",
+      "comment": "Searches all the addresses in this search\u0027s AddressSetView using the byte matcher to\nfind matches. As each match is found (and passes any filters), the match is given to the \naccumulator. The search continues until either the entire address set has been search or\nthe search limit has been reached.",
+      "javadoc": "Searches all the addresses in this search\u0027s {@link AddressSetView} using the byte matcher to\nfind matches. As each match is found (and passes any filters), the match is given to the \naccumulator. The search continues until either the entire address set has been search or\nthe search limit has been reached.\n@param accumulator the accumulator for found matches\n@param monitor the task monitor\n@return true if the search completed searching through the entire address set.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "accumulator",
+          "type_long": "ghidra.util.datastruct.Accumulator\u003cghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e\u003e",
+          "type_short": "Accumulator",
+          "comment": "the accumulator for found matches"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the search completed searching through the entire address set."
+      },
+      "throws": []
+    },
+    {
+      "name": "findOnce",
+      "comment": "Searches forwards or backwards starting at the given address until a match is found or\nthe start or end of the address set is reached. It does not currently wrap the search.",
+      "javadoc": "Searches forwards or backwards starting at the given address until a match is found or\nthe start or end of the address set is reached. It does not currently wrap the search.\n@param start the address to start searching\n@param forward if true, search forward, otherwise, search backwards.\n@param monitor the task monitor\n@return the first match found or null if no match found.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address to start searching"
+        },
+        {
+          "name": "forward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, search forward, otherwise, search backwards."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": "the first match found or null if no match found."
+      },
+      "throws": []
+    },
+    {
+      "name": "findNext",
+      "comment": "Searches forwards starting at the given address until a match is found or\nthe end of the address set is reached. It does not currently wrap the search.",
+      "javadoc": "Searches forwards starting at the given address until a match is found or\nthe end of the address set is reached. It does not currently wrap the search.\n@param start the address to start searching\n@param monitor the task monitor\n@return the first match found or null if no match found.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address to start searching"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": "the first match found or null if no match found."
+      },
+      "throws": []
+    },
+    {
+      "name": "findPrevious",
+      "comment": "Searches backwards starting at the given address until a match is found or\nthe beginning of the address set is reached. It does not currently wrap the search.",
+      "javadoc": "Searches backwards starting at the given address until a match is found or\nthe beginning of the address set is reached. It does not currently wrap the search.\n@param start the address to start searching\n@param monitor the task monitor\n@return the first match found or null if no match found.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": "the address to start searching"
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": "the first match found or null if no match found."
+      },
+      "throws": []
+    },
+    {
+      "name": "findFirst",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findLast",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "start",
+          "type_long": "ghidra.program.model.address.Address",
+          "type_short": "Address",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findFirst",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findLast",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e",
+        "type_short": "MemoryMatch",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findAll",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "accumulator",
+          "type_long": "ghidra.util.datastruct.Accumulator\u003cghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e\u003e",
+          "type_short": "Accumulator",
+          "comment": ""
+        },
+        {
+          "name": "range",
+          "type_long": "ghidra.program.model.address.AddressRange",
+          "type_short": "AddressRange",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "rotateBuffers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "rotateBuffersBackwards",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "findAllInBuffers",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "accumulator",
+          "type_long": "ghidra.util.datastruct.Accumulator\u003cghidra.features.base.memsearch.searcher.MemoryMatch\u003cT\u003e\u003e",
+          "type_short": "Accumulator",
+          "comment": ""
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

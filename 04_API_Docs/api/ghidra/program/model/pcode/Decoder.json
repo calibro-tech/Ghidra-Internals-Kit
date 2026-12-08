@@ -1,0 +1,604 @@
+{
+  "name": "Decoder",
+  "comment": "An interface for reading structured data from a stream\n\nAll data is loosely structured as with an XML document.  A document contains a nested set\nof elements, with labels corresponding to the ElementId class. A single element can hold\nzero or more attributes and zero or more child elements.  An attribute holds a primitive\ndata element (boolean, long, String) and is labeled by an AttributeId. The document is traversed\nusing a sequence of openElement() and closeElement() calls, intermixed with read*() calls to extract\nthe data. The elements are traversed in a depth first order.  Attributes within an element can\nbe traversed in order using repeated calls to the getNextAttributeId() method, followed by a calls to\none of the read*(void) methods to extract the data.  Alternately a read*(AttributeId) call can be used\nto extract data for an attribute known to be in the element.  There is a special content attribute\nwhose data can be extracted using a read*(AttributeId) call that is passed the special ATTRIB_CONTENT id.\nThis attribute will not be traversed by getNextAttributeId().",
+  "javadoc": "An interface for reading structured data from a stream\n\nAll data is loosely structured as with an XML document.  A document contains a nested set\nof elements, with labels corresponding to the ElementId class. A single element can hold\nzero or more attributes and zero or more child elements.  An attribute holds a primitive\ndata element (boolean, long, String) and is labeled by an AttributeId. The document is traversed\nusing a sequence of openElement() and closeElement() calls, intermixed with read*() calls to extract\nthe data. The elements are traversed in a depth first order.  Attributes within an element can\nbe traversed in order using repeated calls to the getNextAttributeId() method, followed by a calls to\none of the read*(void) methods to extract the data.  Alternately a read*(AttributeId) call can be used\nto extract data for an attribute known to be in the element.  There is a special content attribute\nwhose data can be extracted using a read*(AttributeId) call that is passed the special ATTRIB_CONTENT id.\nThis attribute will not be traversed by getNextAttributeId().",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "ghidra.program.model.pcode.ByteIngest"
+  ],
+  "fields": [],
+  "methods": [
+    {
+      "name": "getAddressFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressFactory",
+        "type_short": "AddressFactory",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setAddressFactory",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "addrFactory",
+          "type_long": "ghidra.program.model.address.AddressFactory",
+          "type_short": "AddressFactory",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "peekElement",
+      "comment": "Peek at the next child element of the current parent, without traversing in (opening) it.\nThe element id is returned, which can be compared to ElementId labels.\nIf there are no remaining child elements to traverse, 0 is returned.",
+      "javadoc": "Peek at the next child element of the current parent, without traversing in (opening) it.\nThe element id is returned, which can be compared to ElementId labels.\nIf there are no remaining child elements to traverse, 0 is returned.\n@return the element id or 0\n@throws DecoderException for an unexpected end of stream",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the element id or 0"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for an unexpected end of stream"
+        }
+      ]
+    },
+    {
+      "name": "openElement",
+      "comment": "Open (traverse into) the next child element of the current parent.\nThe child becomes the current parent.\nThe list of attributes is initialized for use with getNextAttributeId.",
+      "javadoc": "Open (traverse into) the next child element of the current parent.\nThe child becomes the current parent.\nThe list of attributes is initialized for use with getNextAttributeId.\n@return the id of the child element or 0 if there are no additional children\n@throws DecoderException for an unexpected end of stream",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the id of the child element or 0 if there are no additional children"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for an unexpected end of stream"
+        }
+      ]
+    },
+    {
+      "name": "openElement",
+      "comment": "Open (traverse into) the next child element, which must be of a specific type\nThe child becomes the current parent, and its attributes are initialized for use with\ngetNextAttributeId. The child must match the given element id or an exception is thrown.",
+      "javadoc": "Open (traverse into) the next child element, which must be of a specific type\nThe child becomes the current parent, and its attributes are initialized for use with\ngetNextAttributeId. The child must match the given element id or an exception is thrown.\n@param elemId is the given element id to match\n@return the id of the child element\n@throws DecoderException if the expected element is not the next element",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "elemId",
+          "type_long": "ghidra.program.model.pcode.ElementId",
+          "type_short": "ElementId",
+          "comment": "is the given element id to match"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the id of the child element"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected element is not the next element"
+        }
+      ]
+    },
+    {
+      "name": "closeElement",
+      "comment": "Close the current element\nThe data for the current element is considered fully processed. If the element has additional\nchildren, an exception is thrown. The stream must indicate the end of the element in some way.",
+      "javadoc": "Close the current element\nThe data for the current element is considered fully processed. If the element has additional\nchildren, an exception is thrown. The stream must indicate the end of the element in some way.\n@param id is the id of the element to close (which must be the current element)\n@throws DecoderException if not at end of expected element",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the id of the element to close (which must be the current element)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if not at end of expected element"
+        }
+      ]
+    },
+    {
+      "name": "closeElementSkipping",
+      "comment": "Close the current element, skipping any child elements that have not yet been parsed.\nThis closes the given element, which must be current.  If there are child elements that have\nnot been parsed, this is not considered an error, and they are skipped over in the parse.",
+      "javadoc": "Close the current element, skipping any child elements that have not yet been parsed.\nThis closes the given element, which must be current.  If there are child elements that have\nnot been parsed, this is not considered an error, and they are skipped over in the parse.\n@param id is the id of the element to close (which must be the current element)\n@throws DecoderException if the indicated element is not the current element",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "id",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "is the id of the element to close (which must be the current element)"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the indicated element is not the current element"
+        }
+      ]
+    },
+    {
+      "name": "getNextAttributeId",
+      "comment": "Get the next attribute id for the current element\nAttributes are automatically set up for traversal using this method, when the element is\nopened. If all attributes have been traversed (or there are no attributes), 0 is returned.",
+      "javadoc": "Get the next attribute id for the current element\nAttributes are automatically set up for traversal using this method, when the element is\nopened. If all attributes have been traversed (or there are no attributes), 0 is returned.\n@return the id of the next attribute or 0\n@throws DecoderException for unexpected end of stream",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the id of the next attribute or 0"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for unexpected end of stream"
+        }
+      ]
+    },
+    {
+      "name": "getIndexedAttributeId",
+      "comment": "Get the id for the (current) attribute, assuming it is indexed.\nAssuming the previous call to getNextAttributeId() returned the id of ATTRIB_UNKNOWN,\nreinterpret the attribute as being an indexed form of the given attribute. If the attribute\nmatches, return this indexed id, otherwise return ATTRIB_UNKNOWN.",
+      "javadoc": "Get the id for the (current) attribute, assuming it is indexed.\nAssuming the previous call to getNextAttributeId() returned the id of ATTRIB_UNKNOWN,\nreinterpret the attribute as being an indexed form of the given attribute. If the attribute\nmatches, return this indexed id, otherwise return ATTRIB_UNKNOWN.\n@param attribId is the attribute being indexed\n@return the indexed id or ATTRIB_UNKNOWN\n@throws DecoderException for unexpected end of stream",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the attribute being indexed"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the indexed id or ATTRIB_UNKNOWN"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "for unexpected end of stream"
+        }
+      ]
+    },
+    {
+      "name": "rewindAttributes",
+      "comment": "Reset attribute traversal for the current element\nAttributes for a single element can be traversed more than once using the getNextAttributeId\nmethod.",
+      "javadoc": "Reset attribute traversal for the current element\nAttributes for a single element can be traversed more than once using the getNextAttributeId\nmethod.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "readBool",
+      "comment": "Parse the current attribute as a boolean value\nThe last attribute, as returned by getNextAttributeId, is treated as a boolean, and its\nvalue is returned.",
+      "javadoc": "Parse the current attribute as a boolean value\nThe last attribute, as returned by getNextAttributeId, is treated as a boolean, and its\nvalue is returned.\n@return the boolean value associated with the current attribute.\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "the boolean value associated with the current attribute."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readBool",
+      "comment": "Find and parse a specific attribute in the current element as a boolean value\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then parsed as a boolean and its value returned.\nIf there is no attribute matching the id, an exception is thrown.\nParsing via getNextAttributeId is reset.",
+      "javadoc": "Find and parse a specific attribute in the current element as a boolean value\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then parsed as a boolean and its value returned.\nIf there is no attribute matching the id, an exception is thrown.\nParsing via getNextAttributeId is reset.\n@param attribId is the specific attribute id to match\n@return the boolean value\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "the boolean value"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readSignedInteger",
+      "comment": "Parse the current attribute as a signed integer value\nThe last attribute, as returned by getNextAttributeId, is treated as a signed integer,\nand its value is returned.",
+      "javadoc": "Parse the current attribute as a signed integer value\nThe last attribute, as returned by getNextAttributeId, is treated as a signed integer,\nand its value is returned.\n@return the signed integer value associated with the current attribute.\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the signed integer value associated with the current attribute."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readSignedInteger",
+      "comment": "Find and parse a specific attribute in the current element as a signed integer\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then parsed as a signed integer and its value returned.\nIf there is no attribute matching the id, an exception is thrown.\nParsing via getNextAttributeId is reset.",
+      "javadoc": "Find and parse a specific attribute in the current element as a signed integer\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then parsed as a signed integer and its value returned.\nIf there is no attribute matching the id, an exception is thrown.\nParsing via getNextAttributeId is reset.\n@param attribId is the specific attribute id to match\n@return the signed integer value\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the signed integer value"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readSignedIntegerExpectString",
+      "comment": "Parse the current attribute as either a signed integer value or a string.\nIf the attribute is an integer, its value is returned.\nIf the attribute is a string, it must match an expected string passed to the method,\nand a predetermined integer value associated with the string is returned.\nIf the attribute string does not match, or the attribute is encoded as anything other than\na string or signed integer, an exception is thrown.",
+      "javadoc": "Parse the current attribute as either a signed integer value or a string.\nIf the attribute is an integer, its value is returned.\nIf the attribute is a string, it must match an expected string passed to the method,\nand a predetermined integer value associated with the string is returned.\nIf the attribute string does not match, or the attribute is encoded as anything other than\na string or signed integer, an exception is thrown.\n@param expect is the string value to expect if the attribute is encoded as a string\n@param expectval is the integer value to return if the attribute matches the expected string\n@return the encoded integer or the integer value associated with the expected string\n@throws DecoderException is an integer value or expected string cannot be parsed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "expect",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the string value to expect if the attribute is encoded as a string"
+        },
+        {
+          "name": "expectval",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the integer value to return if the attribute matches the expected string"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the encoded integer or the integer value associated with the expected string"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "is an integer value or expected string cannot be parsed"
+        }
+      ]
+    },
+    {
+      "name": "readSignedIntegerExpectString",
+      "comment": "Find and parse a specific attribute in the current element as either a signed integer\nor a string. If the attribute is an integer, its value is returned.\nIf the attribute is encoded as a string, it must match an expected string\npassed to this method. In this case, a predetermined integer value is passed back,\nindicating a matching string was parsed.  If the attribute string does not match, or\nthe attribute is encoded as anything other than a string or signed integer, an exception\nis thrown.",
+      "javadoc": "Find and parse a specific attribute in the current element as either a signed integer\nor a string. If the attribute is an integer, its value is returned.\nIf the attribute is encoded as a string, it must match an expected string\npassed to this method. In this case, a predetermined integer value is passed back,\nindicating a matching string was parsed.  If the attribute string does not match, or\nthe attribute is encoded as anything other than a string or signed integer, an exception\nis thrown.\n@param attribId is the specific attribute id to match\n@param expect is the string to expect, if the attribute is not encoded as an integer\n@param expectval is the integer value to return if the attribute matches the expected string\n@return the encoded integer or the integer value associated with the expected string\n@throws DecoderException if an integer value or expected string cannot be parsed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        },
+        {
+          "name": "expect",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "is the string to expect, if the attribute is not encoded as an integer"
+        },
+        {
+          "name": "expectval",
+          "type_long": "long",
+          "type_short": "long",
+          "comment": "is the integer value to return if the attribute matches the expected string"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the encoded integer or the integer value associated with the expected string"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if an integer value or expected string cannot be parsed"
+        }
+      ]
+    },
+    {
+      "name": "readUnsignedInteger",
+      "comment": "Parse the current attribute as an unsigned integer value\nThe last attribute, as returned by getNextAttributeId, is treated as an unsigned integer,\nand its value is returned.",
+      "javadoc": "Parse the current attribute as an unsigned integer value\nThe last attribute, as returned by getNextAttributeId, is treated as an unsigned integer,\nand its value is returned.\n@return the unsigned integer value associated with the current attribute.\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the unsigned integer value associated with the current attribute."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readUnsignedInteger",
+      "comment": "Find and parse a specific attribute in the current element as an unsigned integer\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then parsed as an unsigned integer and its value returned.\nIf there is no attribute matching the id, an exception is thrown.\nParsing via getNextAttributeId is reset.",
+      "javadoc": "Find and parse a specific attribute in the current element as an unsigned integer\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then parsed as an unsigned integer and its value returned.\nIf there is no attribute matching the id, an exception is thrown.\nParsing via getNextAttributeId is reset.\n@param attribId is the specific attribute id to match\n@return the unsigned integer value\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        }
+      ],
+      "return": {
+        "type_long": "long",
+        "type_short": "long",
+        "comment": "the unsigned integer value"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readString",
+      "comment": "Parse the current attribute as a string\nThe last attribute, as returned by getNextAttributeId, is returned as a string.",
+      "javadoc": "Parse the current attribute as a string\nThe last attribute, as returned by getNextAttributeId, is returned as a string.\n@return the string associated with the current attribute.\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the string associated with the current attribute."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readString",
+      "comment": "Find the specific attribute in the current element and return it as a string\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then returned as a string.  If there is no attribute matching the id,\nand exception is thrown. Parse via getNextAttributeId is reset.",
+      "javadoc": "Find the specific attribute in the current element and return it as a string\nThe set of attributes for the current element is searched for a match to the given attribute\nid. This attribute is then returned as a string.  If there is no attribute matching the id,\nand exception is thrown. Parse via getNextAttributeId is reset.\n@param attribId is the specific attribute id to match\n@return the string associated with the attribute\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        }
+      ],
+      "return": {
+        "type_long": "java.lang.String",
+        "type_short": "String",
+        "comment": "the string associated with the attribute"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readSpace",
+      "comment": "Parse the current attribute as an address space\nThe last attribute, as returned by getNextAttributeId, is returned as an address space.",
+      "javadoc": "Parse the current attribute as an address space\nThe last attribute, as returned by getNextAttributeId, is returned as an address space.\n@return the address space associated with the current attribute.\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the address space associated with the current attribute."
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readSpace",
+      "comment": "Find the specific attribute in the current element and return it as an address space\nSearch attributes from the current element for a match to the given attribute id.\nReturn this attribute as an address space. If there is no attribute matching the id, an\nexception is thrown. Parse via getNextAttributeId is reset.",
+      "javadoc": "Find the specific attribute in the current element and return it as an address space\nSearch attributes from the current element for a match to the given attribute id.\nReturn this attribute as an address space. If there is no attribute matching the id, an\nexception is thrown. Parse via getNextAttributeId is reset.\n@param attribId is the specific attribute id to match\n@return the address space associated with the attribute\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.program.model.address.AddressSpace",
+        "type_short": "AddressSpace",
+        "comment": "the address space associated with the attribute"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readOpcode",
+      "comment": "Parse the current attribute is a p-code opcode\nThe last attribute, as returned by getNextAttributeId, is returned as an opcode.\nThe opcode is one of the constants specified in PcodeOp",
+      "javadoc": "Parse the current attribute is a p-code opcode\nThe last attribute, as returned by getNextAttributeId, is returned as an opcode.\nThe opcode is one of the constants specified in {@link PcodeOp}\n@return the opcode associated with the current attribute\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the opcode associated with the current attribute"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "readOpcode",
+      "comment": "Find the specific attribute in the current element and return it as an opcode\nSearch attributes from the current element for a match to the given attribute id.\nReturn this attribute as an opcode constant from PcodeOp. If there is no\nmatching attribute id, an exception is thrown. Parse via getNextAttributeId is reset.",
+      "javadoc": "Find the specific attribute in the current element and return it as an opcode\nSearch attributes from the current element for a match to the given attribute id.\nReturn this attribute as an opcode constant from {@link PcodeOp}. If there is no\nmatching attribute id, an exception is thrown. Parse via getNextAttributeId is reset.\n@param attribId is the specific attribute id to match\n@return the opcode associated with the attribute\n@throws DecoderException if the expected value is not present",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "attribId",
+          "type_long": "ghidra.program.model.pcode.AttributeId",
+          "type_short": "AttributeId",
+          "comment": "is the specific attribute id to match"
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": "the opcode associated with the attribute"
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if the expected value is not present"
+        }
+      ]
+    },
+    {
+      "name": "skipElement",
+      "comment": "Skip parsing of the next element\nThe element skipped is the one that would be opened by the next call to openElement.",
+      "javadoc": "Skip parsing of the next element\nThe element skipped is the one that would be opened by the next call to openElement.\n@throws DecoderException if there is no new element",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": [
+        {
+          "type_long": "ghidra.program.model.pcode.DecoderException",
+          "type_short": "DecoderException",
+          "comment": "if there is no new element"
+        }
+      ]
+    }
+  ]
+}

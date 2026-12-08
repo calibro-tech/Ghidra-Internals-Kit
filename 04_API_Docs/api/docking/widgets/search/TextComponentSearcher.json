@@ -1,0 +1,426 @@
+{
+  "name": "TextComponentSearcher",
+  "comment": "A class to find text matches in the given TextComponent.  This class will search for all\nmatches and cache the results for future requests when the user presses Next or Previous.  All\nmatches will be highlighted in the text component.  The match containing the cursor will be a \ndifferent highlight color than the others.  When the find dialog is closed, all highlights are\nremoved.\n\nIf #searchAll(String, boolean) is called, then the search results will not be cached, as \nthey are when #search(String, CursorPosition, boolean, boolean) is used.  The expectation\nis that clients will cache the search results themselves.",
+  "javadoc": "A class to find text matches in the given {@link TextComponent}.  This class will search for all\nmatches and cache the results for future requests when the user presses Next or Previous.  All\nmatches will be highlighted in the text component.  The match containing the cursor will be a \ndifferent highlight color than the others.  When the find dialog is closed, all highlights are\nremoved.\n\u003cp\u003e\nIf {@link #searchAll(String, boolean)} is called, then the search results will not be cached, as \nthey are when {@link #search(String, CursorPosition, boolean, boolean)} is used.  The expectation\nis that clients will cache the search results themselves.",
+  "static": false,
+  "access": "public",
+  "implements": [
+    "docking.widgets.search.FindDialogSearcher"
+  ],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "MAX_CONTEXT_CHARS",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": "100"
+    },
+    {
+      "name": "maxContextChars",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "int",
+      "type_short": "int",
+      "constant_value": null
+    },
+    {
+      "name": "editorPane",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "javax.swing.JEditorPane",
+      "type_short": "JEditorPane",
+      "constant_value": null
+    },
+    {
+      "name": "worker",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.worker.Worker",
+      "type_short": "Worker",
+      "constant_value": null
+    },
+    {
+      "name": "searchResults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "docking.widgets.search.TextComponentSearchResults",
+      "type_short": "TextComponentSearchResults",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "editorPane",
+          "type_long": "javax.swing.JEditorPane",
+          "type_short": "JEditorPane",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setEditorPane",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "editorPane",
+          "type_long": "javax.swing.JEditorPane",
+          "type_short": "JEditorPane",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEditorPane",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "javax.swing.JEditorPane",
+        "type_short": "JEditorPane",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setMaxContextChars",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "",
+      "params": [
+        {
+          "name": "max",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "hasSearchResults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isStale",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getCursorPosition",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.CursorPosition",
+        "type_short": "CursorPosition",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getStart",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.CursorPosition",
+        "type_short": "CursorPosition",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getEnd",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "docking.widgets.CursorPosition",
+        "type_short": "CursorPosition",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "searchAll",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "useRegex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.search.TextComponentSearchResults",
+        "type_short": "TextComponentSearchResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "search",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "cursorPosition",
+          "type_long": "docking.widgets.CursorPosition",
+          "type_short": "CursorPosition",
+          "comment": ""
+        },
+        {
+          "name": "searchForward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        },
+        {
+          "name": "useRegex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.search.SearchResults",
+        "type_short": "SearchResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "updateSearchResults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "useRegex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doSearch",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "text",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "useRegex",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.search.TextComponentSearchResults",
+        "type_short": "TextComponentSearchResults",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "getSearchStart",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "startPosition",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": ""
+        },
+        {
+          "name": "isForward",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "int",
+        "type_short": "int",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "createSearchResults",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "theWorker",
+          "type_long": "ghidra.util.worker.Worker",
+          "type_short": "Worker",
+          "comment": ""
+        },
+        {
+          "name": "editor",
+          "type_long": "javax.swing.JEditorPane",
+          "type_short": "JEditorPane",
+          "comment": ""
+        },
+        {
+          "name": "searchText",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": ""
+        },
+        {
+          "name": "matchesByPosition",
+          "type_long": "java.util.TreeMap\u003cjava.lang.Integer,docking.widgets.search.TextComponentSearchLocation\u003e",
+          "type_short": "TreeMap",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "docking.widgets.search.TextComponentSearchResults",
+        "type_short": "TextComponentSearchResults",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}

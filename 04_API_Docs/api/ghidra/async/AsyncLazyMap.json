@@ -1,0 +1,433 @@
+{
+  "name": "AsyncLazyMap",
+  "comment": "A map of cached values computed upon the first request, asynchronously\n\n\nEach key present in the cache behaves similarly to AsyncLazyValue. The cache starts\nempty. Whenever a key is requested, a computation for that key is started, but a future is\nimmediately returned. If the computation succeeds, the completed future is cached indefinitely,\nand the result is recorded. Any subsequent requests for the same key return the same future, even\nif the computation for that key has not yet completed. Thus, when it completes, all requests for\nthat key will be fulfilled by the result of the first request. If the computation completes\nexceptionally, the key is optionally removed from the cache. Thus, a subsequent request for a\nfailed key may retry the computation.\n\n\nValues can also be provided \"out of band.\" That is, they may be provided by an alternative\ncomputation. This is accomplished using #get(Object, Function), #put(Object) or\n#put(Object, Object). The last immediately provides a value and completes any outstanding\nrequests, even if there was an active computation for the key. The first claims the key and\npromises to provide the value at a later time.\n\n\nAt any point, an unmodifiable view of the completed, cached values may be obtained.",
+  "javadoc": "A map of cached values computed upon the first request, asynchronously\n\n\u003cp\u003e\nEach key present in the cache behaves similarly to {@link AsyncLazyValue}. The cache starts\nempty. Whenever a key is requested, a computation for that key is started, but a future is\nimmediately returned. If the computation succeeds, the completed future is cached indefinitely,\nand the result is recorded. Any subsequent requests for the same key return the same future, even\nif the computation for that key has not yet completed. Thus, when it completes, all requests for\nthat key will be fulfilled by the result of the first request. If the computation completes\nexceptionally, the key is optionally removed from the cache. Thus, a subsequent request for a\nfailed key may retry the computation.\n\n\u003cp\u003e\nValues can also be provided \"out of band.\" That is, they may be provided by an alternative\ncomputation. This is accomplished using {@link #get(Object, Function)}, {@link #put(Object)} or\n{@link #put(Object, Object)}. The last immediately provides a value and completes any outstanding\nrequests, even if there was an active computation for the key. The first claims the key and\npromises to provide the value at a later time.\n\n\u003cp\u003e\nAt any point, an unmodifiable view of the completed, cached values may be obtained.\n@param \u003cK\u003e the type of keys\n@param \u003cV\u003e the type of values",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "futures",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cK,ghidra.async.AsyncLazyMap.KeyedFuture\u003cK,V\u003e\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "map",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cK,V\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "unmodifiable",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.Map\u003cK,V\u003e",
+      "type_short": "Map",
+      "constant_value": null
+    },
+    {
+      "name": "function",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.function.Function\u003cK,java.util.concurrent.CompletableFuture\u003cV\u003e\u003e",
+      "type_short": "Function",
+      "constant_value": null
+    },
+    {
+      "name": "forgetErrors",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.function.BiPredicate\u003c? super K,? super java.lang.Throwable\u003e",
+      "type_short": "BiPredicate",
+      "constant_value": null
+    },
+    {
+      "name": "forgetValues",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "type_long": "java.util.function.BiPredicate\u003c? super K,? super V\u003e",
+      "type_short": "BiPredicate",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Construct a lazy map for the given function",
+      "javadoc": "Construct a lazy map for the given function\n@param map the backing map. The lazy map ought to have an exclusive reference to this map.\n           Mutations to the map outside of those caused by the lazy map may cause undefined\n           behavior.\n@param function specifies the computation, given a key",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "map",
+          "type_long": "java.util.Map\u003cK,V\u003e",
+          "type_short": "Map",
+          "comment": "the backing map. The lazy map ought to have an exclusive reference to this map.\n           Mutations to the map outside of those caused by the lazy map may cause undefined\n           behavior."
+        },
+        {
+          "name": "function",
+          "type_long": "java.util.function.Function\u003cK,java.util.concurrent.CompletableFuture\u003cV\u003e\u003e",
+          "type_short": "Function",
+          "comment": "specifies the computation, given a key"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "putFuture",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": ""
+        },
+        {
+          "name": "future",
+          "type_long": "ghidra.async.AsyncLazyMap.KeyedFuture\u003cK,V\u003e",
+          "type_short": "KeyedFuture",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "forgetErrors",
+      "comment": "Sets a predicate to determine which errors to forget (i.e., retry)\n\n\n\nA request resulting in an error that is remembered will not be retried until the cache is\ninvalidated. For a forgotten error, the request is retried if re-requested later.\n\n\nThis will replace the behavior of any previous error-testing predicate.",
+      "javadoc": "Sets a predicate to determine which errors to forget (i.e., retry)\n\n\n\u003cp\u003e\nA request resulting in an error that is remembered will not be retried until the cache is\ninvalidated. For a forgotten error, the request is retried if re-requested later.\n\n\u003cp\u003e\nThis will replace the behavior of any previous error-testing predicate.\n@param predicate the predicate\n@return this lazy map",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.BiPredicate\u003c? super K,? super java.lang.Throwable\u003e",
+          "type_short": "BiPredicate",
+          "comment": "the predicate"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap\u003cK,V\u003e",
+        "type_short": "AsyncLazyMap",
+        "comment": "this lazy map"
+      },
+      "throws": []
+    },
+    {
+      "name": "rememberErrors",
+      "comment": "Sets a predicate to determine which errors to remember",
+      "javadoc": "Sets a predicate to determine which errors to remember\n@see #forgetErrors(BiPredicate)\n@param predicate the predicate\n@return this lazy map",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.BiPredicate\u003c? super K,? super java.lang.Throwable\u003e",
+          "type_short": "BiPredicate",
+          "comment": "the predicate"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap\u003cK,V\u003e",
+        "type_short": "AsyncLazyMap",
+        "comment": "this lazy map"
+      },
+      "throws": []
+    },
+    {
+      "name": "forgetValues",
+      "comment": "Sets a predicate to determine which values to forget\n\n\nThe predicate is applied to a cached entry when its key is re-requested. If forgotten, the\nrequest will launch a fresh computation. The predicate is also applied at the time a\ncomputation is completed. An entry that is forgotten still completes normally; however, it\nnever enters the cache, thus a subsequent request for the same key will launch a fresh\ncomputation.\n\n\nThis will replace the behavior of any previous value-testing predicate.",
+      "javadoc": "Sets a predicate to determine which values to forget\n\n\u003cp\u003e\nThe predicate is applied to a cached entry when its key is re-requested. If forgotten, the\nrequest will launch a fresh computation. The predicate is also applied at the time a\ncomputation is completed. An entry that is forgotten still completes normally; however, it\nnever enters the cache, thus a subsequent request for the same key will launch a fresh\ncomputation.\n\n\u003cp\u003e\nThis will replace the behavior of any previous value-testing predicate.\n@param predicate the rule for forgetting entries\n@return this lazy map",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.BiPredicate\u003c? super K,? super V\u003e",
+          "type_short": "BiPredicate",
+          "comment": "the rule for forgetting entries"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap\u003cK,V\u003e",
+        "type_short": "AsyncLazyMap",
+        "comment": "this lazy map"
+      },
+      "throws": []
+    },
+    {
+      "name": "rememberValues",
+      "comment": "Sets a predicate to determine which values to remember",
+      "javadoc": "Sets a predicate to determine which values to remember\n@see #forgetValues(BiPredicate)\n@param predicate the rule for \u003cem\u003enot\u003c/em\u003e forgetting entries\n@return this lazy map",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "predicate",
+          "type_long": "java.util.function.BiPredicate\u003c? super K,? super V\u003e",
+          "type_short": "BiPredicate",
+          "comment": "the rule for not forgetting entries"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap\u003cK,V\u003e",
+        "type_short": "AsyncLazyMap",
+        "comment": "this lazy map"
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Request the value for a given key, using an alternative computation\n\n\nIf this is called before any other get or put, the given function is launched for the given\nkey. A CompletableFuture is returned immediately. Subsequent gets or puts on the same\nkey will return the same future without starting any new computation.",
+      "javadoc": "Request the value for a given key, using an alternative computation\n\n\u003cp\u003e\nIf this is called before any other get or put, the given function is launched for the given\nkey. A {@link CompletableFuture} is returned immediately. Subsequent gets or puts on the same\nkey will return the same future without starting any new computation.\n@param key the key\n@param func an alternative computation function, given a key\n@return a future, possibly already completed, for the key\u0027s value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        },
+        {
+          "name": "func",
+          "type_long": "java.util.function.Function\u003cK,java.util.concurrent.CompletableFuture\u003cV\u003e\u003e",
+          "type_short": "Function",
+          "comment": "an alternative computation function, given a key"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap.KeyedFuture\u003cK,V\u003e",
+        "type_short": "KeyedFuture",
+        "comment": "a future, possibly already completed, for the key\u0027s value"
+      },
+      "throws": []
+    },
+    {
+      "name": "get",
+      "comment": "Request the value for a given key\n\n\nIf this is called before any other get or put, the computation given at construction is\nlaunched for the given key. A CompletableFuture is returned immediately. Subsequent\ncalls gets or puts on the same key return the same future without starting any new\ncomputation.",
+      "javadoc": "Request the value for a given key\n\n\u003cp\u003e\nIf this is called before any other get or put, the computation given at construction is\nlaunched for the given key. A {@link CompletableFuture} is returned immediately. Subsequent\ncalls gets or puts on the same key return the same future without starting any new\ncomputation.\n@param key the key\n@return a future, possible already completed, for the key\u0027s value",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap.KeyedFuture\u003cK,V\u003e",
+        "type_short": "KeyedFuture",
+        "comment": "a future, possible already completed, for the key\u0027s value"
+      },
+      "throws": []
+    },
+    {
+      "name": "put",
+      "comment": "Immediately provide an out-of-band value for a given key\n\n\nOn occasion, the value for a key may become known outside of the specified computation. This\nmethod circumvents the function given during construction by providing the value for a key.\nIf there is an outstanding request for the key\u0027s value -- a rare occasion -- it is completed\nimmediately with the provided value. Calling this method for a key that has already completed\nhas no effect.\n\n\nThis is equivalent to the code , but atomic.",
+      "javadoc": "Immediately provide an out-of-band value for a given key\n\n\u003cp\u003e\nOn occasion, the value for a key may become known outside of the specified computation. This\nmethod circumvents the function given during construction by providing the value for a key.\nIf there is an outstanding request for the key\u0027s value -- a rare occasion -- it is completed\nimmediately with the provided value. Calling this method for a key that has already completed\nhas no effect.\n\n\u003cp\u003e\nThis is equivalent to the code {@code map.put(k).complete(value)}, but atomic.\n@param key the key whose value to provide\n@param value the provided value\n@return true if the key was completed by this call, false if the key had already been\n        completed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key whose value to provide"
+        },
+        {
+          "name": "value",
+          "type_long": "V",
+          "type_short": "V",
+          "comment": "the provided value"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if the key was completed by this call, false if the key had already been\n        completed"
+      },
+      "throws": []
+    },
+    {
+      "name": "put",
+      "comment": "Provide an out-of-band value for a given key\n\n\nIf this is called before #get(Object), the computation given at construction is\nignored for the given key. A new CompletableFuture is returned instead. The caller\nmust see to this future\u0027s completion. Subsequent calls to either #get(Object) or\n#put(Object) on the same key return this same future without starting any\ncomputation.\n\n\nUnder normal circumstances, the caller cannot determine whether or not it has \"claimed\" the\ncomputation for the key. If the usual computation is already running, then the computations\nare essentially in a race. As such, it is essential that alternative computations result in\nthe same value for a given key as the usual computation. In other words, the functions must\nnot differ, but the means of computation can differ. Otherwise, race conditions may arise.",
+      "javadoc": "Provide an out-of-band value for a given key\n\n\u003cp\u003e\nIf this is called before {@link #get(Object)}, the computation given at construction is\nignored for the given key. A new {@link CompletableFuture} is returned instead. The caller\nmust see to this future\u0027s completion. Subsequent calls to either {@link #get(Object)} or\n{@link #put(Object)} on the same key return this same future without starting any\ncomputation.\n\n\u003cp\u003e\nUnder normal circumstances, the caller cannot determine whether or not it has \"claimed\" the\ncomputation for the key. If the usual computation is already running, then the computations\nare essentially in a race. As such, it is essential that alternative computations result in\nthe same value for a given key as the usual computation. In other words, the functions must\nnot differ, but the means of computation can differ. Otherwise, race conditions may arise.\n@param key the key whose value to provide\n@return a promise that the caller must fulfill or arrange to have fulfilled",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key whose value to provide"
+        }
+      ],
+      "return": {
+        "type_long": "ghidra.async.AsyncLazyMap.KeyedFuture\u003cK,V\u003e",
+        "type_short": "KeyedFuture",
+        "comment": "a promise that the caller must fulfill or arrange to have fulfilled"
+      },
+      "throws": []
+    },
+    {
+      "name": "forget",
+      "comment": "Remove a key from the map, without canceling any pending computation\n\n\nIf the removed future has not yet completed, its value will never be added to the map of\nvalues. Subsequent gets or puts to the invalidated key will behave as if the key had never\nbeen requested.",
+      "javadoc": "Remove a key from the map, without canceling any pending computation\n\n\u003cp\u003e\nIf the removed future has not yet completed, its value will never be added to the map of\nvalues. Subsequent gets or puts to the invalidated key will behave as if the key had never\nbeen requested.\n@param key the key to remove\n@return the invalidated future",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key to remove"
+        }
+      ],
+      "return": {
+        "type_long": "java.util.concurrent.CompletableFuture\u003cV\u003e",
+        "type_short": "CompletableFuture",
+        "comment": "the invalidated future"
+      },
+      "throws": []
+    },
+    {
+      "name": "remove",
+      "comment": "Remove a key from the map, canceling any pending computation",
+      "javadoc": "Remove a key from the map, canceling any pending computation\n@param key the key to remove\n@return the previous value, if completed",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key to remove"
+        }
+      ],
+      "return": {
+        "type_long": "V",
+        "type_short": "V",
+        "comment": "the previous value, if completed"
+      },
+      "throws": []
+    },
+    {
+      "name": "getCompletedMap",
+      "comment": "Get a view of completed keys with values\n\n\nThe view is unmodifiable, but the backing map may still be modified as more keys are\ncompleted. Thus, access to the view ought to be synchronized on this lazy map.",
+      "javadoc": "Get a view of completed keys with values\n\n\u003cp\u003e\nThe view is unmodifiable, but the backing map may still be modified as more keys are\ncompleted. Thus, access to the view ought to be synchronized on this lazy map.\n@return a map view of keys to values",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Map\u003cK,V\u003e",
+        "type_short": "Map",
+        "comment": "a map view of keys to values"
+      },
+      "throws": []
+    },
+    {
+      "name": "getPendingKeySet",
+      "comment": "Get a copy of the keys which are requested but not completed\n\n\nThis should only be used for diagnostics.",
+      "javadoc": "Get a copy of the keys which are requested but not completed\n\n\u003cp\u003e\nThis should only be used for diagnostics.\n@return a copy of the pending key set",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "java.util.Set\u003cK\u003e",
+        "type_short": "Set",
+        "comment": "a copy of the pending key set"
+      },
+      "throws": []
+    },
+    {
+      "name": "clear",
+      "comment": "Clear the lazy map, including pending requests\n\n\nPending requests will be cancelled",
+      "javadoc": "Clear the lazy map, including pending requests\n\n\u003cp\u003e\nPending requests will be cancelled",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "retainKeys",
+      "comment": "Retain only those entries whose keys appear in the given collection\n\n\nAll removed entries with pending computations will be canceled",
+      "javadoc": "Retain only those entries whose keys appear in the given collection\n\n\u003cp\u003e\nAll removed entries with pending computations will be canceled\n@param keys the keys to retain",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "keys",
+          "type_long": "java.util.Collection\u003cK\u003e",
+          "type_short": "Collection",
+          "comment": "the keys to retain"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "containsKey",
+      "comment": "Check if a given key is in the map, pending or completed",
+      "javadoc": "Check if a given key is in the map, pending or completed\n@param key the key to check\n@return true if present, false otherwise",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "key",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": "the key to check"
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": "true if present, false otherwise"
+      },
+      "throws": []
+    }
+  ]
+}

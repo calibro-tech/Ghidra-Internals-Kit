@@ -1,0 +1,405 @@
+{
+  "name": "AbstractWorker",
+  "comment": "Class that uses a single thread to execute scheduled jobs.\n\nSubclasses provide the BlockingQueue implementation, which allows for controlling how\njobs get scheduled (e.g., FIFO or priority-based).",
+  "javadoc": "Class that uses a single thread to execute scheduled jobs.\n\u003cp\u003e\nSubclasses provide the {@link BlockingQueue} implementation, which allows for controlling how\njobs get scheduled (e.g., FIFO or priority-based).\n@param \u003cT\u003e the type",
+  "static": false,
+  "access": "public",
+  "implements": [],
+  "extends": "java.lang.Object",
+  "fields": [
+    {
+      "name": "concurrentQ",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.concurrent.ConcurrentQ\u003cT,java.lang.Object\u003e",
+      "type_short": "ConcurrentQ",
+      "constant_value": null
+    },
+    {
+      "name": "busyListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "ghidra.util.task.BusyListener",
+      "type_short": "BusyListener",
+      "constant_value": null
+    },
+    {
+      "name": "isDisposed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "boolean",
+      "type_short": "boolean",
+      "constant_value": null
+    },
+    {
+      "name": "isBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "java.util.concurrent.atomic.AtomicBoolean",
+      "type_short": "AtomicBoolean",
+      "constant_value": null
+    },
+    {
+      "name": "qProgressListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "type_long": "generic.concurrent.QProgressListener\u003cT\u003e",
+      "type_short": "QProgressListener",
+      "constant_value": null
+    }
+  ],
+  "methods": [
+    {
+      "name": "\u003cinit\u003e",
+      "comment": "Constructs a new Worker with the given name.",
+      "javadoc": "Constructs a new Worker with the given name.\n@param queue the queue into which jobs will be place (e.g. PriorityBlockingQueue or\n             LinkedBlockingQueue).\n@param isPersistentThread if true, the worker thread will stay around when idle; false means\n            that the thread will go away if not needed. Should be true for high frequency\n            usage.\n@param name the name of this worker. The thread that executes the jobs will have this name.\n@param shareThreadPool true signals to use the given name to find/create a thread pool that\n            can be shared throughout the system.\n@param monitor the task monitor that allows for cancelling of jobs.",
+      "static": false,
+      "access": "protected",
+      "params": [
+        {
+          "name": "queue",
+          "type_long": "java.util.concurrent.BlockingQueue\u003cT\u003e",
+          "type_short": "BlockingQueue",
+          "comment": "the queue into which jobs will be place (e.g. PriorityBlockingQueue or\n             LinkedBlockingQueue)."
+        },
+        {
+          "name": "isPersistentThread",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "if true, the worker thread will stay around when idle; false means\n            that the thread will go away if not needed. Should be true for high frequency\n            usage."
+        },
+        {
+          "name": "name",
+          "type_long": "java.lang.String",
+          "type_short": "String",
+          "comment": "the name of this worker. The thread that executes the jobs will have this name."
+        },
+        {
+          "name": "shareThreadPool",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": "true signals to use the given name to find/create a thread pool that\n            can be shared throughout the system."
+        },
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": "the task monitor that allows for cancelling of jobs."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setTaskMonitor",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "monitor",
+          "type_long": "ghidra.util.task.TaskMonitor",
+          "type_short": "TaskMonitor",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "reportException",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "java.lang.Throwable",
+          "type_short": "Throwable",
+          "comment": ""
+        },
+        {
+          "name": "job",
+          "type_long": "K",
+          "type_short": "K",
+          "comment": ""
+        },
+        {
+          "name": "isCancelled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "canSquashException",
+      "comment": "",
+      "javadoc": "",
+      "static": true,
+      "access": "private",
+      "params": [
+        {
+          "name": "t",
+          "type_long": "java.lang.Throwable",
+          "type_short": "Throwable",
+          "comment": ""
+        },
+        {
+          "name": "isCancelled",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "schedule",
+      "comment": "Schedules the job for execution.  Jobs will be processed according to the queue supplied at\nconstruction time (e.g., in priority order or 1 at a time).",
+      "javadoc": "Schedules the job for execution.  Jobs will be processed according to the queue supplied at\nconstruction time (e.g., in priority order or 1 at a time).\n@param job the job to be executed.",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "job",
+          "type_long": "T",
+          "type_short": "T",
+          "comment": "the job to be executed."
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearAllJobs",
+      "comment": "Clears any pending jobs and cancels any currently executing job.",
+      "javadoc": "Clears any pending jobs and cancels any currently executing job.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearAllJobs",
+      "comment": "Clears any pending jobs and currently executing jobs that match the given predicate.",
+      "javadoc": "Clears any pending jobs and currently executing jobs that match the given predicate.\n@param p the predicate",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "java.util.function.Predicate\u003cT\u003e",
+          "type_short": "Predicate",
+          "comment": "the predicate"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "doClearAllJobs",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "p",
+          "type_long": "java.util.function.Predicate\u003cT\u003e",
+          "type_short": "Predicate",
+          "comment": ""
+        },
+        {
+          "name": "interruptRunninJob",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearAllJobsWithInterrupt_IKnowTheRisks",
+      "comment": "Clears any pending jobs and cancels any currently executing job.\n\nWarning: Calling this method may leave the program in a bad state.  Thus, it is\nrecommended that you only do so when you known that any job that could possibly be scheduled\ndoes not manipulate sensitive parts of the program; for example, opening file handles that\nshould be closed before finishing.\n\nIf you are unsure about whether your jobs handle interrupt correctly, then don\u0027t use this\nmethod.\n",
+      "javadoc": "Clears any pending jobs and cancels any currently executing job.\n\u003cp\u003e\n\u003cb\u003eWarning: Calling this method may leave the program in a bad state.  Thus, it is\nrecommended that you only do so when you known that any job that could possibly be scheduled\ndoes not manipulate sensitive parts of the program; for example, opening file handles that\nshould be closed before finishing.\u003c/b\u003e\n\u003cp\u003e\u003cb\u003e\nIf you are unsure about whether your jobs handle interrupt correctly, then don\u0027t use this\nmethod.\n\u003c/b\u003e",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "clearPendingJobs",
+      "comment": "Clears any jobs from the queue that have not yet been run.  This does not cancel the\ncurrently running job.",
+      "javadoc": "Clears any jobs from the queue \u003cb\u003ethat have not yet been run\u003c/b\u003e.  This does not cancel the\ncurrently running job.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "dispose",
+      "comment": "Disposes this worker and terminates its thread.",
+      "javadoc": "Disposes this worker and terminates its thread.",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isDisposed",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "private",
+      "params": [
+        {
+          "name": "b",
+          "type_long": "boolean",
+          "type_short": "boolean",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "setBusyListener",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "listener",
+          "type_long": "ghidra.util.task.BusyListener",
+          "type_short": "BusyListener",
+          "comment": ""
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "isBusy",
+      "comment": "",
+      "javadoc": "",
+      "static": false,
+      "access": "public",
+      "params": [],
+      "return": {
+        "type_long": "boolean",
+        "type_short": "boolean",
+        "comment": ""
+      },
+      "throws": []
+    },
+    {
+      "name": "waitUntilNoJobsScheduled",
+      "comment": "This method will block until there are no scheduled jobs in this worker. This method assumes\nthat all jobs have a priority less than Long.MAX_VALUE.\n\nFor a non-priority queue, this call will not wait for jobs that are scheduled after this\ncall was made.",
+      "javadoc": "This method will block until there are no scheduled jobs in this worker. This method assumes\nthat all jobs have a priority less than Long.MAX_VALUE.\n\u003cp\u003e\nFor a non-priority queue, this call will not wait for jobs that are scheduled after this\ncall was made.\n@param maxWait the max number of milliseconds to wait",
+      "static": false,
+      "access": "public",
+      "params": [
+        {
+          "name": "maxWait",
+          "type_long": "int",
+          "type_short": "int",
+          "comment": "the max number of milliseconds to wait"
+        }
+      ],
+      "return": {
+        "type_long": "void",
+        "type_short": "void",
+        "comment": ""
+      },
+      "throws": []
+    }
+  ]
+}
